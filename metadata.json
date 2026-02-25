@@ -1,0 +1,5 @@
+{
+  "name": "Bookmark Manager",
+  "description": "A simple application to manage, import, and export bookmarks.",
+  "requestFramePermissions": []
+}
