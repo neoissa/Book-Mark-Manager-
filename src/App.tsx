@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Plus, Download, Upload, Trash2, ExternalLink, Bookmark as BookmarkIcon, ArrowUp, ArrowDown, Clock, Type, Search, Folder, Globe, Copy, CheckSquare, Square } from 'lucide-react';
-import initialData from './data.json';
+import { Plus, Download, Upload, Trash2, ExternalLink, Bookmark as BookmarkIcon, ArrowUp, ArrowDown, Clock, Type, Search, Folder, Globe, Copy, CheckSquare, Square, Edit2, X, Check, Cloud, ChevronDown, ChevronRight, FolderPlus } from 'lucide-react';
 
 interface Bookmark {
   id: string;
@@ -14,6 +13,82 @@ interface Bookmark {
 type SortField = 'name' | 'createdAt';
 type SortOrder = 'asc' | 'desc';
 
+const FolderNode: React.FC<{ 
+  node: any; 
+  level: number; 
+  selectedCategory: string | null; 
+  setSelectedCategory: (c: string | null) => void; 
+  handleDeleteCategory: (c: string) => void; 
+}> = ({ 
+  node, 
+  level, 
+  selectedCategory, 
+  setSelectedCategory, 
+  handleDeleteCategory 
+}) => {
+  const [isExpanded, setIsExpanded] = useState(true);
+  const childrenNodes = Object.values(node.children) as any[];
+  const hasChildren = childrenNodes.length > 0;
+
+  return (
+    <div>
+      <div 
+        className={`flex items-center justify-between px-2 py-1.5 rounded-lg text-sm font-medium transition-colors cursor-pointer group ${
+          selectedCategory === node.path 
+            ? 'bg-indigo-50 text-indigo-700' 
+            : 'text-neutral-700 hover:bg-neutral-100'
+        }`}
+        style={{ paddingLeft: `${level * 12 + 8}px` }}
+        onClick={() => setSelectedCategory(node.path)}
+      >
+        <div className="flex items-center gap-1.5 truncate pr-2">
+          {hasChildren ? (
+            <button 
+              onClick={(e) => { e.stopPropagation(); setIsExpanded(!isExpanded); }}
+              className="p-0.5 hover:bg-neutral-200 rounded text-neutral-500"
+            >
+              {isExpanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+            </button>
+          ) : (
+            <span className="w-5"></span>
+          )}
+          <Folder size={14} className={selectedCategory === node.path ? 'text-indigo-600' : 'text-neutral-400'} />
+          <span className="truncate">{node.name}</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="bg-neutral-100 text-neutral-600 py-0.5 px-2 rounded-full text-xs">
+            {node.totalCount}
+          </span>
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              handleDeleteCategory(node.path);
+            }}
+            className="text-neutral-400 hover:text-red-600 transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100"
+            title="Delete folder"
+          >
+            <Trash2 size={14} />
+          </button>
+        </div>
+      </div>
+      {isExpanded && hasChildren && (
+        <div className="mt-0.5 space-y-0.5">
+          {childrenNodes.map((child) => (
+            <FolderNode 
+              key={child.path}
+              node={child}
+              level={level + 1}
+              selectedCategory={selectedCategory}
+              setSelectedCategory={setSelectedCategory}
+              handleDeleteCategory={handleDeleteCategory}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
 export default function App() {
   const [bookmarks, setBookmarks] = useState<Bookmark[]>([]);
   const [name, setName] = useState('');
@@ -26,30 +101,72 @@ export default function App() {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [selectedBookmarks, setSelectedBookmarks] = useState<Set<string>>(new Set());
   const [isSelectionMode, setIsSelectionMode] = useState(false);
+  const [editingBookmarkId, setEditingBookmarkId] = useState<string | null>(null);
+  const [editForm, setEditForm] = useState<Partial<Bookmark>>({});
+  const [isLoaded, setIsLoaded] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [lastSaved, setLastSaved] = useState<Date | null>(null);
+  const [folders, setFolders] = useState<string[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const bookmarksRef = useRef(bookmarks);
+  const foldersRef = useRef(folders);
 
-  // Load from local storage on mount
+  // Keep ref in sync with state for the interval
   useEffect(() => {
-    const saved = localStorage.getItem('bookmarks');
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        if (parsed && parsed.length > 0) {
-          setBookmarks(parsed);
-          return;
+    bookmarksRef.current = bookmarks;
+  }, [bookmarks]);
+
+  useEffect(() => {
+    foldersRef.current = folders;
+  }, [folders]);
+
+  // Load from cloud storage on mount
+  useEffect(() => {
+    fetch('/api/bookmarks')
+      .then(res => res.json())
+      .then(data => {
+        if (Array.isArray(data)) {
+          setBookmarks(data);
+          setFolders([]);
+        } else if (data && typeof data === 'object') {
+          setBookmarks(data.bookmarks || []);
+          setFolders(data.folders || []);
         }
-      } catch (e) {
-        console.error('Failed to parse bookmarks from local storage', e);
-      }
-    }
-    // Fallback to initial data if empty or failed
-    setBookmarks(initialData as Bookmark[]);
+      })
+      .catch(err => console.error('Failed to load bookmarks from cloud', err))
+      .finally(() => setIsLoaded(true));
   }, []);
 
-  // Save to local storage whenever bookmarks change
+  const saveToCloud = async (dataToSave: { bookmarks: Bookmark[], folders: string[] }) => {
+    setIsSaving(true);
+    try {
+      await fetch('/api/bookmarks', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(dataToSave)
+      });
+      setLastSaved(new Date());
+    } catch (err) {
+      console.error('Failed to save bookmarks to cloud', err);
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  // Save to cloud storage whenever bookmarks change
   useEffect(() => {
-    localStorage.setItem('bookmarks', JSON.stringify(bookmarks));
-  }, [bookmarks]);
+    if (!isLoaded) return;
+    saveToCloud({ bookmarks, folders });
+  }, [bookmarks, folders, isLoaded]);
+
+  // Auto-save every 30 seconds as a fallback
+  useEffect(() => {
+    if (!isLoaded) return;
+    const interval = setInterval(() => {
+      saveToCloud({ bookmarks: bookmarksRef.current, folders: foldersRef.current });
+    }, 30000);
+    return () => clearInterval(interval);
+  }, [isLoaded]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -94,11 +211,26 @@ export default function App() {
   };
 
   const handleDeleteCategory = (catToDelete: string) => {
-    if (window.confirm(`Are you sure you want to delete the category "${catToDelete}" and all its bookmarks?`)) {
-      setBookmarks(bookmarks.filter(b => b.category !== catToDelete));
-      if (selectedCategory === catToDelete) {
+    if (window.confirm(`Are you sure you want to delete the folder "${catToDelete}" and all its contents?`)) {
+      setBookmarks(bookmarks.filter(b => b.category !== catToDelete && !b.category.startsWith(catToDelete + '/')));
+      setFolders(folders.filter(f => f !== catToDelete && !f.startsWith(catToDelete + '/')));
+      if (selectedCategory === catToDelete || selectedCategory?.startsWith(catToDelete + '/')) {
         setSelectedCategory(null);
       }
+    }
+  };
+
+  const handleCreateFolder = () => {
+    const name = prompt('Enter new folder name:');
+    if (!name) return;
+    
+    const newPath = selectedCategory && selectedCategory !== 'Uncategorized' 
+      ? `${selectedCategory}/${name}` 
+      : name;
+      
+    if (!folders.includes(newPath)) {
+      setFolders([...folders, newPath]);
+      setSelectedCategory(newPath);
     }
   };
 
@@ -114,6 +246,41 @@ export default function App() {
 
   const handleMoveCategory = (id: string, newCategory: string) => {
     setBookmarks(bookmarks.map(b => b.id === id ? { ...b, category: newCategory } : b));
+  };
+
+  const startEditing = (bookmark: Bookmark) => {
+    setEditingBookmarkId(bookmark.id);
+    setEditForm({
+      name: bookmark.name,
+      url: bookmark.url,
+      description: bookmark.description,
+      category: bookmark.category
+    });
+  };
+
+  const cancelEditing = () => {
+    setEditingBookmarkId(null);
+    setEditForm({});
+  };
+
+  const saveEditing = (id: string) => {
+    if (!editForm.name || !editForm.url) return;
+    
+    let finalUrl = editForm.url;
+    if (!/^https?:\/\//i.test(finalUrl)) {
+      finalUrl = 'https://' + finalUrl;
+    }
+
+    setBookmarks(bookmarks.map(b => b.id === id ? {
+      ...b,
+      name: editForm.name!,
+      url: finalUrl,
+      description: editForm.description || '',
+      category: editForm.category || 'Uncategorized'
+    } : b));
+    
+    setEditingBookmarkId(null);
+    setEditForm({});
   };
 
   const toggleSelection = (id: string) => {
@@ -257,7 +424,9 @@ export default function App() {
     const matchesSearch = b.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
                           b.url.toLowerCase().includes(searchQuery.toLowerCase()) ||
                           b.description.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesCategory = selectedCategory ? b.category === selectedCategory : true;
+    const matchesCategory = selectedCategory 
+      ? b.category === selectedCategory || b.category.startsWith(selectedCategory + '/')
+      : true;
     return matchesSearch && matchesCategory;
   });
 
@@ -282,7 +451,56 @@ export default function App() {
     }
   };
 
-  const categories = Array.from(new Set(bookmarks.map(b => b.category || 'Uncategorized'))).sort();
+  const allCategories = Array.from(new Set([
+    ...bookmarks.map(b => b.category || 'Uncategorized'),
+    ...folders
+  ])).filter(Boolean).sort();
+
+  const tree = { name: 'Root', path: '', children: {} as any, directCount: 0, totalCount: 0 };
+  
+  allCategories.forEach(path => {
+    const parts = path.split('/');
+    let current = tree;
+    let currentPath = '';
+    
+    parts.forEach((part) => {
+      currentPath = currentPath ? `${currentPath}/${part}` : part;
+      if (!current.children[part]) {
+        current.children[part] = { 
+          name: part, 
+          path: currentPath, 
+          children: {},
+          directCount: 0,
+          totalCount: 0
+        };
+      }
+      current = current.children[part];
+    });
+  });
+
+  // Calculate direct counts
+  bookmarks.forEach(b => {
+    const path = b.category || 'Uncategorized';
+    const parts = path.split('/');
+    let current = tree;
+    parts.forEach(part => {
+      if (current.children[part]) {
+        current = current.children[part];
+      }
+    });
+    current.directCount = (current.directCount || 0) + 1;
+  });
+
+  // Calculate total counts recursively
+  const calculateCounts = (node: any) => {
+    let count = node.directCount || 0;
+    Object.values(node.children).forEach((child: any) => {
+      count += calculateCounts(child);
+    });
+    node.totalCount = count;
+    return count;
+  };
+  calculateCounts(tree);
 
   return (
     <div className="min-h-screen bg-neutral-50 text-neutral-900 font-sans">
@@ -292,7 +510,22 @@ export default function App() {
             <div className="p-2 bg-indigo-600 text-white rounded-xl shadow-sm">
               <BookmarkIcon size={24} />
             </div>
-            <h1 className="text-2xl font-semibold tracking-tight">Bookmark Manager</h1>
+            <div>
+              <h1 className="text-2xl font-semibold tracking-tight">Bookmark Manager</h1>
+              <div className="flex items-center gap-1.5 text-xs text-neutral-500 mt-0.5 h-4">
+                {isSaving ? (
+                  <>
+                    <Cloud size={12} className="animate-pulse" />
+                    <span>Saving to cloud...</span>
+                  </>
+                ) : lastSaved ? (
+                  <>
+                    <Check size={12} className="text-emerald-500" />
+                    <span>Saved {lastSaved.toLocaleTimeString()}</span>
+                  </>
+                ) : null}
+              </div>
+            </div>
           </div>
           
           <div className="flex-1 max-w-md mx-auto md:mx-4 relative">
@@ -337,7 +570,16 @@ export default function App() {
           {/* Sidebar / Categories */}
           <div className="lg:col-span-1 space-y-6">
             <div className="bg-white p-4 rounded-2xl shadow-sm border border-neutral-200">
-              <h2 className="text-sm font-semibold text-neutral-500 uppercase tracking-wider mb-3 px-2">Categories</h2>
+              <div className="flex items-center justify-between mb-3 px-2">
+                <h2 className="text-sm font-semibold text-neutral-500 uppercase tracking-wider">Folders</h2>
+                <button 
+                  onClick={handleCreateFolder}
+                  className="p-1 text-neutral-400 hover:text-indigo-600 hover:bg-indigo-50 rounded transition-colors"
+                  title="New Folder"
+                >
+                  <FolderPlus size={16} />
+                </button>
+              </div>
               <ul className="space-y-1">
                 <li>
                   <button
@@ -357,41 +599,17 @@ export default function App() {
                     </span>
                   </button>
                 </li>
-                {categories.map(cat => {
-                  const count = bookmarks.filter(b => b.category === cat).length;
-                  return (
-                    <li key={cat}>
-                      <div
-                        onClick={() => setSelectedCategory(cat)}
-                        className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors cursor-pointer group ${
-                          selectedCategory === cat 
-                            ? 'bg-indigo-50 text-indigo-700' 
-                            : 'text-neutral-700 hover:bg-neutral-100'
-                        }`}
-                      >
-                        <div className="flex items-center gap-2 truncate pr-2">
-                          <Folder size={16} className={selectedCategory === cat ? 'text-indigo-600' : 'text-neutral-400'} />
-                          <span className="truncate">{cat}</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <span className="bg-neutral-100 text-neutral-600 py-0.5 px-2 rounded-full text-xs">
-                            {count}
-                          </span>
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleDeleteCategory(cat as string);
-                            }}
-                            className="text-neutral-400 hover:text-red-600 transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100"
-                            title="Delete category"
-                          >
-                            <Trash2 size={14} />
-                          </button>
-                        </div>
-                      </div>
-                    </li>
-                  );
-                })}
+                {Object.values(tree.children).map((child: any) => (
+                  <li key={child.path}>
+                    <FolderNode 
+                      node={child}
+                      level={0}
+                      selectedCategory={selectedCategory}
+                      setSelectedCategory={setSelectedCategory}
+                      handleDeleteCategory={handleDeleteCategory}
+                    />
+                  </li>
+                ))}
               </ul>
             </div>
 
@@ -438,7 +656,7 @@ export default function App() {
                     list="category-options"
                   />
                   <datalist id="category-options">
-                    {categories.map(cat => <option key={cat} value={cat} />)}
+                    {allCategories.map(cat => <option key={cat} value={cat} />)}
                   </datalist>
                 </div>
                 <div>
@@ -573,66 +791,139 @@ export default function App() {
                   </div>
 
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-1">
-                      <h3 className="text-base font-medium text-neutral-900 truncate">
-                        {bookmark.name}
-                      </h3>
-                      <a 
-                        href={bookmark.url} 
-                        target="_blank" 
-                        rel="noopener noreferrer"
-                        className="text-neutral-400 hover:text-indigo-600 transition-colors ml-1"
-                        title="Open link"
-                        onClick={(e) => isSelectionMode && e.preventDefault()}
-                      >
-                        <ExternalLink size={14} />
-                      </a>
-                    </div>
-                    <a 
-                      href={bookmark.url} 
-                      target="_blank" 
-                      rel="noopener noreferrer"
-                      className="text-sm text-indigo-600 hover:underline truncate block mb-2"
-                      onClick={(e) => isSelectionMode && e.preventDefault()}
-                    >
-                      {bookmark.url}
-                    </a>
-                    {bookmark.description && (
-                      <p className="text-sm text-neutral-600 line-clamp-2 mb-3">
-                        {bookmark.description}
-                      </p>
+                    {editingBookmarkId === bookmark.id ? (
+                      <div className="space-y-3 pr-2">
+                        <div>
+                          <label className="block text-xs font-medium text-neutral-500 mb-1">Name</label>
+                          <input
+                            type="text"
+                            value={editForm.name || ''}
+                            onChange={(e) => setEditForm({...editForm, name: e.target.value})}
+                            className="w-full px-2 py-1.5 border border-neutral-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
+                            autoFocus
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-medium text-neutral-500 mb-1">URL</label>
+                          <input
+                            type="text"
+                            value={editForm.url || ''}
+                            onChange={(e) => setEditForm({...editForm, url: e.target.value})}
+                            className="w-full px-2 py-1.5 border border-neutral-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-medium text-neutral-500 mb-1">Category</label>
+                          <input
+                            type="text"
+                            value={editForm.category || ''}
+                            onChange={(e) => setEditForm({...editForm, category: e.target.value})}
+                            className="w-full px-2 py-1.5 border border-neutral-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
+                            list="edit-category-options"
+                          />
+                          <datalist id="edit-category-options">
+                            {allCategories.map(cat => <option key={cat} value={cat} />)}
+                          </datalist>
+                        </div>
+                        <div>
+                          <label className="block text-xs font-medium text-neutral-500 mb-1">Description</label>
+                          <textarea
+                            value={editForm.description || ''}
+                            onChange={(e) => setEditForm({...editForm, description: e.target.value})}
+                            rows={2}
+                            className="w-full px-2 py-1.5 border border-neutral-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm resize-none"
+                          />
+                        </div>
+                        <div className="flex gap-2 pt-1">
+                          <button
+                            onClick={(e) => { e.stopPropagation(); saveEditing(bookmark.id); }}
+                            className="flex items-center gap-1 px-3 py-1.5 bg-indigo-600 text-white text-sm font-medium rounded-md hover:bg-indigo-700 transition-colors"
+                          >
+                            <Check size={14} />
+                            Save
+                          </button>
+                          <button
+                            onClick={(e) => { e.stopPropagation(); cancelEditing(); }}
+                            className="flex items-center gap-1 px-3 py-1.5 bg-neutral-100 text-neutral-700 text-sm font-medium rounded-md hover:bg-neutral-200 transition-colors"
+                          >
+                            <X size={14} />
+                            Cancel
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="flex items-center gap-2 mb-1">
+                          <h3 className="text-base font-medium text-neutral-900 truncate">
+                            {bookmark.name}
+                          </h3>
+                          <a 
+                            href={bookmark.url} 
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                            className="text-neutral-400 hover:text-indigo-600 transition-colors ml-1"
+                            title="Open link"
+                            onClick={(e) => isSelectionMode && e.preventDefault()}
+                          >
+                            <ExternalLink size={14} />
+                          </a>
+                        </div>
+                        <a 
+                          href={bookmark.url} 
+                          target="_blank" 
+                          rel="noopener noreferrer"
+                          className="text-sm text-indigo-600 hover:underline truncate block mb-2"
+                          onClick={(e) => isSelectionMode && e.preventDefault()}
+                        >
+                          {bookmark.url}
+                        </a>
+                        {bookmark.description && (
+                          <p className="text-sm text-neutral-600 line-clamp-2 mb-3">
+                            {bookmark.description}
+                          </p>
+                        )}
+                        <div className="flex items-center gap-2 mt-2">
+                          <select
+                            value={bookmark.category}
+                            onChange={(e) => handleMoveCategory(bookmark.id, e.target.value)}
+                            onClick={(e) => e.stopPropagation()}
+                            className="text-xs font-medium bg-neutral-100 text-neutral-600 border-none rounded py-1 pl-2 pr-6 focus:ring-0 cursor-pointer hover:bg-neutral-200 transition-colors appearance-none"
+                            style={{ backgroundImage: `url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e")`, backgroundPosition: 'right 0.2rem center', backgroundSize: '1.2em 1.2em', backgroundRepeat: 'no-repeat' }}
+                          >
+                            {allCategories.map(cat => (
+                              <option key={cat} value={cat}>{cat}</option>
+                            ))}
+                          </select>
+                        </div>
+                      </>
                     )}
-                    <div className="flex items-center gap-2 mt-2">
-                      <select
-                        value={bookmark.category}
-                        onChange={(e) => handleMoveCategory(bookmark.id, e.target.value)}
-                        onClick={(e) => e.stopPropagation()}
-                        className="text-xs font-medium bg-neutral-100 text-neutral-600 border-none rounded py-1 pl-2 pr-6 focus:ring-0 cursor-pointer hover:bg-neutral-200 transition-colors appearance-none"
-                        style={{ backgroundImage: `url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e")`, backgroundPosition: 'right 0.2rem center', backgroundSize: '1.2em 1.2em', backgroundRepeat: 'no-repeat' }}
-                      >
-                        {categories.map(cat => (
-                          <option key={cat} value={cat}>{cat}</option>
-                        ))}
-                      </select>
-                    </div>
                   </div>
                   
-                  <div className="flex flex-col sm:flex-row items-center gap-1 opacity-100 sm:opacity-0 group-hover:opacity-100 transition-opacity">
-                    <button
-                      onClick={(e) => { e.stopPropagation(); handleDuplicate(bookmark); }}
-                      className="p-2 text-neutral-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
-                      title="Duplicate bookmark"
-                    >
-                      <Copy size={16} />
-                    </button>
-                    <button
-                      onClick={(e) => { e.stopPropagation(); handleDelete(bookmark.id); }}
-                      className="p-2 text-neutral-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                      title="Delete bookmark"
-                    >
-                      <Trash2 size={16} />
-                    </button>
-                  </div>
+                  {editingBookmarkId !== bookmark.id && (
+                    <div className="flex flex-col sm:flex-row items-center gap-1 opacity-100 sm:opacity-0 group-hover:opacity-100 transition-opacity">
+                      <button
+                        onClick={(e) => { e.stopPropagation(); startEditing(bookmark); }}
+                        className="p-2 text-neutral-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
+                        title="Edit bookmark"
+                      >
+                        <Edit2 size={16} />
+                      </button>
+                      <button
+                        onClick={(e) => { e.stopPropagation(); handleDuplicate(bookmark); }}
+                        className="p-2 text-neutral-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
+                        title="Duplicate bookmark"
+                      >
+                        <Copy size={16} />
+                      </button>
+                      <button
+                        onClick={(e) => { e.stopPropagation(); handleDelete(bookmark.id); }}
+                        className="p-2 text-neutral-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                        title="Delete bookmark"
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </div>
+                  )}
                 </div>
               )})
             )}
