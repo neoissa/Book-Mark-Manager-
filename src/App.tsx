@@ -104,6 +104,7 @@ export default function App() {
   const [editingBookmarkId, setEditingBookmarkId] = useState<string | null>(null);
   const [editForm, setEditForm] = useState<Partial<Bookmark>>({});
   const [isLoaded, setIsLoaded] = useState(false);
+  const [loadError, setLoadError] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [lastSaved, setLastSaved] = useState<Date | null>(null);
   const [folders, setFolders] = useState<string[]>([]);
@@ -123,7 +124,10 @@ export default function App() {
   // Load from cloud storage on mount
   useEffect(() => {
     fetch('/api/bookmarks')
-      .then(res => res.json())
+      .then(res => {
+        if (!res.ok) throw new Error('Failed to fetch');
+        return res.json();
+      })
       .then(data => {
         if (Array.isArray(data)) {
           setBookmarks(data);
@@ -132,19 +136,25 @@ export default function App() {
           setBookmarks(data.bookmarks || []);
           setFolders(data.folders || []);
         }
+        setIsLoaded(true);
       })
-      .catch(err => console.error('Failed to load bookmarks from cloud', err))
-      .finally(() => setIsLoaded(true));
+      .catch(err => {
+        console.error('Failed to load bookmarks from cloud', err);
+        setLoadError(true);
+      });
   }, []);
 
   const saveToCloud = async (dataToSave: { bookmarks: Bookmark[], folders: string[] }) => {
+    if (loadError) return; // Prevent saving if we failed to load (prevents data wipe)
+    
     setIsSaving(true);
     try {
-      await fetch('/api/bookmarks', {
+      const res = await fetch('/api/bookmarks', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(dataToSave)
       });
+      if (!res.ok) throw new Error('Server returned ' + res.status);
       setLastSaved(new Date());
     } catch (err) {
       console.error('Failed to save bookmarks to cloud', err);
@@ -513,7 +523,9 @@ export default function App() {
             <div>
               <h1 className="text-2xl font-semibold tracking-tight">Bookmark Manager</h1>
               <div className="flex items-center gap-1.5 text-xs text-neutral-500 mt-0.5 h-4">
-                {isSaving ? (
+                {loadError ? (
+                  <span className="text-red-500">Failed to connect to cloud</span>
+                ) : isSaving ? (
                   <>
                     <Cloud size={12} className="animate-pulse" />
                     <span>Saving to cloud...</span>
