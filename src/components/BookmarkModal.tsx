@@ -1,0 +1,192 @@
+import React, { useState, useEffect } from 'react';
+import { X, Sparkles } from 'lucide-react';
+import { useStore, Bookmark } from '../store';
+
+interface BookmarkModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  bookmarkToEdit?: Bookmark;
+}
+
+export function BookmarkModal({ isOpen, onClose, bookmarkToEdit }: BookmarkModalProps) {
+  const { addBookmark, updateBookmark, folders } = useStore();
+  
+  const [title, setTitle] = useState('');
+  const [url, setUrl] = useState('');
+  const [description, setDescription] = useState('');
+  const [folder, setFolder] = useState('');
+  const [tagsInput, setTagsInput] = useState('');
+  const [isSummarizing, setIsSummarizing] = useState(false);
+
+  useEffect(() => {
+    if (isOpen) {
+      if (bookmarkToEdit) {
+        setTitle(bookmarkToEdit.title);
+        setUrl(bookmarkToEdit.url);
+        setDescription(bookmarkToEdit.description);
+        setFolder(bookmarkToEdit.folder || '');
+        setTagsInput(bookmarkToEdit.tags.join(', '));
+      } else {
+        setTitle('');
+        setUrl('');
+        setDescription('');
+        setFolder('');
+        setTagsInput('');
+      }
+    }
+  }, [isOpen, bookmarkToEdit]);
+
+  if (!isOpen) return null;
+
+  const handleAutoSummarize = async () => {
+    if (!url) return;
+    setIsSummarizing(true);
+    // Mock AI summarization
+    setTimeout(() => {
+      setDescription(`This is an AI-generated summary for ${url}. It automatically extracts the main points and context of the webpage to help you remember why you saved it.`);
+      if (!tagsInput) {
+        setTagsInput('ai-tagged, auto-summary, web');
+      }
+      setIsSummarizing(false);
+    }, 1500);
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    const tags = tagsInput.split(',').map(t => t.trim()).filter(t => t.length > 0);
+    
+    if (bookmarkToEdit) {
+      updateBookmark(bookmarkToEdit.id, {
+        title,
+        url,
+        description,
+        folder: folder || null,
+        tags,
+      });
+    } else {
+      addBookmark({
+        id: crypto.randomUUID(),
+        title,
+        url,
+        description,
+        folder: folder || null,
+        tags,
+        favorite: false,
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+      });
+    }
+    
+    onClose();
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+      <div className="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
+        <div className="flex items-center justify-between p-4 border-b border-neutral-100">
+          <h2 className="text-lg font-semibold text-neutral-900">
+            {bookmarkToEdit ? 'Edit Bookmark' : 'Add Bookmark'}
+          </h2>
+          <button
+            onClick={onClose}
+            className="p-1 text-neutral-400 hover:text-neutral-600 rounded-lg hover:bg-neutral-100 transition-colors"
+          >
+            <X size={20} />
+          </button>
+        </div>
+        
+        <form onSubmit={handleSubmit} className="p-4 space-y-4">
+          <div>
+            <label className="block text-sm font-medium text-neutral-700 mb-1">URL *</label>
+            <input
+              type="url"
+              required
+              value={url}
+              onChange={(e) => setUrl(e.target.value)}
+              placeholder="https://example.com"
+              className="w-full px-3 py-2 border border-neutral-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all"
+            />
+          </div>
+          
+          <div>
+            <label className="block text-sm font-medium text-neutral-700 mb-1">Title *</label>
+            <input
+              type="text"
+              required
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="Website Title"
+              className="w-full px-3 py-2 border border-neutral-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all"
+            />
+          </div>
+          
+          <div>
+            <div className="flex items-center justify-between mb-1">
+              <label className="block text-sm font-medium text-neutral-700">Description</label>
+              <button
+                type="button"
+                onClick={handleAutoSummarize}
+                disabled={!url || isSummarizing}
+                className="flex items-center gap-1 text-xs font-medium text-indigo-600 hover:text-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              >
+                <Sparkles size={12} className={isSummarizing ? "animate-pulse" : ""} />
+                {isSummarizing ? 'Summarizing...' : 'Auto-Summarize'}
+              </button>
+            </div>
+            <textarea
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Optional description..."
+              rows={3}
+              className="w-full px-3 py-2 border border-neutral-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all resize-none"
+            />
+          </div>
+          
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-neutral-700 mb-1">Folder</label>
+              <select
+                value={folder}
+                onChange={(e) => setFolder(e.target.value)}
+                className="w-full px-3 py-2 border border-neutral-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all bg-white"
+              >
+                <option value="">None</option>
+                {folders.map(f => (
+                  <option key={f.id} value={f.id}>{f.name}</option>
+                ))}
+              </select>
+            </div>
+            
+            <div>
+              <label className="block text-sm font-medium text-neutral-700 mb-1">Tags</label>
+              <input
+                type="text"
+                value={tagsInput}
+                onChange={(e) => setTagsInput(e.target.value)}
+                placeholder="react, tutorial, web"
+                className="w-full px-3 py-2 border border-neutral-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all"
+              />
+            </div>
+          </div>
+          
+          <div className="pt-4 flex justify-end gap-3">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100 rounded-lg transition-colors"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="px-4 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition-colors shadow-sm"
+            >
+              {bookmarkToEdit ? 'Save Changes' : 'Add Bookmark'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}

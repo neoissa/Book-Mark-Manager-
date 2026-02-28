@@ -1,0 +1,364 @@
+import { create } from 'zustand';
+
+export interface Bookmark {
+  id: string;
+  title: string;
+  url: string;
+  description: string;
+  tags: string[];
+  folder: string | null;
+  favorite: boolean;
+  createdAt: number;
+  updatedAt: number;
+  lastOpened?: number;
+  openCount?: number;
+  thumbnailUrl?: string;
+  autoSummary?: string;
+}
+
+export interface Folder {
+  id: string;
+  name: string;
+  parentId: string | null;
+}
+
+export interface Panel {
+  id: string;
+  type: 'bookmarks' | 'news' | 'reading-list' | 'custom' | 'clock' | 'notes' | 'add-bookmark' | 'weather' | 'google-sites' | 'work-bookmarks';
+  title: string;
+  order: number;
+  size?: 'small' | 'medium' | 'large';
+  settings?: any;
+}
+
+export interface Tab {
+  id: string;
+  name: string;
+  url: string;
+  icon: string;
+}
+
+export interface DedicatedAppItem {
+  id: string;
+  name: string;
+  url: string;
+}
+
+export interface City {
+  id: string;
+  name: string;
+  country: string;
+}
+
+export interface NewsSource {
+  id: string;
+  name: string;
+  url: string;
+  enabled: boolean;
+}
+
+export interface Settings {
+  theme: 'light' | 'dark' | 'system';
+  showQuickLinks: boolean;
+  dedicatedAppUrl?: string;
+  dedicatedAppName?: string;
+}
+
+interface AppState {
+  bookmarks: Bookmark[];
+  folders: Folder[];
+  panels: Panel[];
+  tabs: Tab[];
+  dedicatedApps: DedicatedAppItem[];
+  cities: City[];
+  newsSources: NewsSource[];
+  settings: Settings;
+  isLoaded: boolean;
+  isSaving: boolean;
+  loadError: boolean;
+  lastSaved: number | null;
+  searchQuery: string;
+  
+  // Modal State
+  isBookmarkModalOpen: boolean;
+  bookmarkToEdit: Bookmark | undefined;
+  openBookmarkModal: (bookmark?: Bookmark) => void;
+  closeBookmarkModal: () => void;
+  
+  // Actions
+  setBookmarks: (bookmarks: Bookmark[]) => void;
+  addBookmark: (bookmark: Bookmark) => void;
+  updateBookmark: (id: string, updates: Partial<Bookmark>) => void;
+  deleteBookmark: (id: string) => void;
+  deleteBookmarks: (ids: string[]) => void;
+  openBookmark: (id: string) => void;
+  
+  setFolders: (folders: Folder[]) => void;
+  addFolder: (folder: Folder) => void;
+  deleteFolder: (id: string) => void;
+  
+  setPanels: (panels: Panel[]) => void;
+  updatePanelOrder: (panels: Panel[]) => void;
+  
+  setTabs: (tabs: Tab[]) => void;
+  addTab: (tab: Tab) => void;
+  updateTab: (id: string, updates: Partial<Tab>) => void;
+  deleteTab: (id: string) => void;
+
+  setDedicatedApps: (apps: DedicatedAppItem[]) => void;
+  addDedicatedApp: (app: DedicatedAppItem) => void;
+  updateDedicatedApp: (id: string, updates: Partial<DedicatedAppItem>) => void;
+  deleteDedicatedApp: (id: string) => void;
+
+  setCities: (cities: City[]) => void;
+  addCity: (city: City) => void;
+  deleteCity: (id: string) => void;
+
+  setNewsSources: (sources: NewsSource[]) => void;
+  addNewsSource: (source: NewsSource) => void;
+  updateNewsSource: (id: string, updates: Partial<NewsSource>) => void;
+  deleteNewsSource: (id: string) => void;
+  
+  setSettings: (settings: Partial<Settings>) => void;
+  setSearchQuery: (query: string) => void;
+  
+  loadData: () => Promise<void>;
+  saveData: () => Promise<void>;
+}
+
+export const useStore = create<AppState>((set, get) => ({
+  bookmarks: [],
+  folders: [],
+  panels: [
+    { id: 'p0', type: 'add-bookmark', title: 'Quick Add', order: 0, size: 'small' },
+    { id: 'p1', type: 'bookmarks', title: 'My Bookmarks', order: 1, size: 'large' },
+    { id: 'p2', type: 'weather', title: 'Weather', order: 2, size: 'small' },
+    { id: 'p3', type: 'news', title: 'Tech News', order: 3, size: 'medium' },
+    { id: 'p4', type: 'google-sites', title: 'Google Sites', order: 4, size: 'medium' },
+    { id: 'p5', type: 'work-bookmarks', title: 'Work Links', order: 5, size: 'medium' },
+    { id: 'p6', type: 'clock', title: 'World Clock', order: 6, size: 'medium', settings: { remoteTimezone: 'Europe/London' } },
+    { id: 'p7', type: 'notes', title: 'Quick Notes', order: 7, size: 'large', settings: { content: '' } },
+  ],
+  tabs: [
+    { id: 't1', name: 'Email', url: 'https://mail.google.com', icon: 'Mail' },
+    { id: 't2', name: 'Tasks', url: 'https://tasks.google.com', icon: 'CheckSquare' },
+  ],
+  dedicatedApps: [],
+  cities: [
+    { id: 'c1', name: 'San Francisco', country: 'US' },
+    { id: 'c2', name: 'London', country: 'UK' },
+  ],
+  newsSources: [
+    { id: 'n1', name: 'TechCrunch', url: 'https://techcrunch.com/feed/', enabled: true },
+    { id: 'n2', name: 'Hacker News', url: 'https://news.ycombinator.com/rss', enabled: true },
+  ],
+  settings: { theme: 'system', showQuickLinks: true },
+  isLoaded: false,
+  isSaving: false,
+  loadError: false,
+  lastSaved: null,
+  searchQuery: '',
+
+  isBookmarkModalOpen: false,
+  bookmarkToEdit: undefined,
+  openBookmarkModal: (bookmark) => set({ isBookmarkModalOpen: true, bookmarkToEdit: bookmark }),
+  closeBookmarkModal: () => set({ isBookmarkModalOpen: false, bookmarkToEdit: undefined }),
+
+  openBookmark: (id) => {
+    const state = get();
+    const bookmark = state.bookmarks.find(b => b.id === id);
+    if (bookmark) {
+      state.updateBookmark(id, { 
+        lastOpened: Date.now(),
+        openCount: (bookmark.openCount || 0) + 1
+      });
+      window.open(bookmark.url, '_blank');
+    }
+  },
+
+  setBookmarks: (bookmarks) => set({ bookmarks }),
+  addBookmark: (bookmark) => {
+    set((state) => ({ bookmarks: [bookmark, ...state.bookmarks] }));
+    get().saveData();
+  },
+  updateBookmark: (id, updates) => {
+    set((state) => ({
+      bookmarks: state.bookmarks.map((b) => (b.id === id ? { ...b, ...updates, updatedAt: Date.now() } : b)),
+    }));
+    get().saveData();
+  },
+  deleteBookmark: (id) => {
+    set((state) => ({ bookmarks: state.bookmarks.filter((b) => b.id !== id) }));
+    get().saveData();
+  },
+  deleteBookmarks: (ids) => {
+    const idSet = new Set(ids);
+    set((state) => ({ bookmarks: state.bookmarks.filter((b) => !idSet.has(b.id)) }));
+    get().saveData();
+  },
+
+  setFolders: (folders) => set({ folders }),
+  addFolder: (folder) => {
+    set((state) => ({ folders: [...state.folders, folder] }));
+    get().saveData();
+  },
+  deleteFolder: (id) => {
+    set((state) => ({
+      folders: state.folders.filter((f) => f.id !== id),
+      bookmarks: state.bookmarks.map((b) => (b.folder === id ? { ...b, folder: null } : b)),
+    }));
+    get().saveData();
+  },
+
+  setPanels: (panels) => {
+    set({ panels });
+    get().saveData();
+  },
+  updatePanelOrder: (panels) => {
+    set({ panels });
+    get().saveData();
+  },
+
+  setTabs: (tabs) => { set({ tabs }); get().saveData(); },
+  addTab: (tab) => { set((state) => ({ tabs: [...state.tabs, tab] })); get().saveData(); },
+  updateTab: (id, updates) => {
+    set((state) => ({ tabs: state.tabs.map((t) => (t.id === id ? { ...t, ...updates } : t)) }));
+    get().saveData();
+  },
+  deleteTab: (id) => { set((state) => ({ tabs: state.tabs.filter((t) => t.id !== id) })); get().saveData(); },
+
+  setDedicatedApps: (dedicatedApps) => { set({ dedicatedApps }); get().saveData(); },
+  addDedicatedApp: (app) => { set((state) => ({ dedicatedApps: [...state.dedicatedApps, app] })); get().saveData(); },
+  updateDedicatedApp: (id, updates) => {
+    set((state) => ({ dedicatedApps: state.dedicatedApps.map((a) => (a.id === id ? { ...a, ...updates } : a)) }));
+    get().saveData();
+  },
+  deleteDedicatedApp: (id) => { set((state) => ({ dedicatedApps: state.dedicatedApps.filter((a) => a.id !== id) })); get().saveData(); },
+
+  setCities: (cities) => { set({ cities }); get().saveData(); },
+  addCity: (city) => { set((state) => ({ cities: [...state.cities, city] })); get().saveData(); },
+  deleteCity: (id) => { set((state) => ({ cities: state.cities.filter((c) => c.id !== id) })); get().saveData(); },
+
+  setNewsSources: (newsSources) => { set({ newsSources }); get().saveData(); },
+  addNewsSource: (source) => { set((state) => ({ newsSources: [...state.newsSources, source] })); get().saveData(); },
+  updateNewsSource: (id, updates) => {
+    set((state) => ({ newsSources: state.newsSources.map((n) => (n.id === id ? { ...n, ...updates } : n)) }));
+    get().saveData();
+  },
+  deleteNewsSource: (id) => { set((state) => ({ newsSources: state.newsSources.filter((n) => n.id !== id) })); get().saveData(); },
+
+  setSettings: (newSettings) => {
+    set((state) => ({ settings: { ...state.settings, ...newSettings } }));
+    get().saveData();
+  },
+  
+  setSearchQuery: (searchQuery) => set({ searchQuery }),
+
+  loadData: async () => {
+    try {
+      const res = await fetch('/api/bookmarks');
+      if (!res.ok) throw new Error('Failed to fetch');
+      const data = await res.json();
+      
+      // Migration logic for old data format
+      let parsedBookmarks: Bookmark[] = [];
+      let parsedFolders: Folder[] = [];
+      let parsedDedicatedApps: DedicatedAppItem[] = data.dedicatedApps || [];
+      
+      if (Array.isArray(data)) {
+        // Very old format
+        parsedBookmarks = data.map(migrateBookmark);
+      } else if (data && typeof data === 'object') {
+        parsedBookmarks = (data.bookmarks || []).map(migrateBookmark);
+        
+        // Handle old string array folders vs new object folders
+        if (Array.isArray(data.folders) && data.folders.length > 0) {
+          if (typeof data.folders[0] === 'string') {
+            parsedFolders = data.folders.map((f: string) => ({
+              id: f,
+              name: f.split('/').pop() || f,
+              parentId: f.includes('/') ? f.substring(0, f.lastIndexOf('/')) : null
+            }));
+          } else {
+            parsedFolders = data.folders;
+          }
+        }
+
+        // Migrate old settings dedicated app to new array
+        if (parsedDedicatedApps.length === 0 && data.settings?.dedicatedAppUrl) {
+          parsedDedicatedApps = [{
+            id: 'default-app',
+            name: data.settings.dedicatedAppName || 'My App',
+            url: data.settings.dedicatedAppUrl
+          }];
+        }
+      }
+
+      set({
+        bookmarks: parsedBookmarks,
+        folders: parsedFolders,
+        panels: data.panels || get().panels,
+        tabs: data.tabs || get().tabs,
+        dedicatedApps: parsedDedicatedApps,
+        cities: data.cities || get().cities,
+        newsSources: data.newsSources || get().newsSources,
+        settings: data.settings || get().settings,
+        isLoaded: true,
+        loadError: false,
+      });
+    } catch (err) {
+      console.error('Failed to load data', err);
+      set({ loadError: true, isLoaded: true });
+    }
+  },
+
+  saveData: async () => {
+    const state = get();
+    if (state.loadError) return; // Prevent saving if load failed
+
+    set({ isSaving: true });
+    try {
+      const dataToSave = {
+        bookmarks: state.bookmarks,
+        folders: state.folders,
+        panels: state.panels,
+        tabs: state.tabs,
+        dedicatedApps: state.dedicatedApps,
+        cities: state.cities,
+        newsSources: state.newsSources,
+        settings: state.settings,
+      };
+      
+      const res = await fetch('/api/bookmarks', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(dataToSave),
+      });
+      
+      if (!res.ok) throw new Error('Failed to save');
+      set({ lastSaved: Date.now(), isSaving: false });
+    } catch (err) {
+      console.error('Failed to save data', err);
+      set({ isSaving: false });
+    }
+  },
+}));
+
+// Helper to migrate old bookmark format to new
+function migrateBookmark(b: any): Bookmark {
+  return {
+    id: b.id || crypto.randomUUID(),
+    title: b.title || b.name || '',
+    url: b.url || '',
+    description: b.description || '',
+    tags: b.tags || [],
+    folder: b.folder || b.category || null,
+    favorite: !!b.favorite,
+    createdAt: b.createdAt || Date.now(),
+    updatedAt: b.updatedAt || b.createdAt || Date.now(),
+    lastOpened: b.lastOpened,
+    openCount: b.openCount || 0,
+    thumbnailUrl: b.thumbnailUrl,
+    autoSummary: b.autoSummary,
+  };
+}
