@@ -7,7 +7,7 @@ export function DedicatedApp() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { dedicatedApps, addDedicatedApp, updateDedicatedApp, deleteDedicatedApp } = useStore();
-  
+
   const currentApp = dedicatedApps.find(a => a.id === id);
   const isNew = !id || !currentApp;
 
@@ -33,7 +33,7 @@ export function DedicatedApp() {
     if (finalUrl && !finalUrl.startsWith('http')) {
       finalUrl = 'https://' + finalUrl;
     }
-    
+
     if (isNew) {
       const newId = crypto.randomUUID();
       addDedicatedApp({ id: newId, url: finalUrl, name: name.trim() || 'My App' });
@@ -64,7 +64,7 @@ export function DedicatedApp() {
               <p className="text-sm text-neutral-500">Embed your favorite web app directly in the dashboard.</p>
             </div>
           </div>
-          
+
           <form onSubmit={handleSave} className="p-6 space-y-6">
             <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex gap-3 text-amber-800">
               <AlertCircle size={20} className="shrink-0 mt-0.5" />
@@ -86,7 +86,7 @@ export function DedicatedApp() {
                   className="w-full px-4 py-2 border border-neutral-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all"
                 />
               </div>
-              
+
               <div>
                 <label className="block text-sm font-medium text-neutral-700 mb-1">App URL</label>
                 <input
@@ -155,7 +155,7 @@ export function DedicatedApp() {
             Open in new tab
           </a>
           <div className="w-px h-4 bg-neutral-200 mx-1"></div>
-          <button 
+          <button
             onClick={() => setIsEditing(true)}
             className="text-sm text-neutral-500 hover:text-neutral-900 px-3 py-1.5 rounded-md hover:bg-neutral-100 transition-colors flex items-center gap-1.5"
           >
@@ -164,7 +164,7 @@ export function DedicatedApp() {
           </button>
         </div>
       </div>
-      
+
       <div className="flex-1 bg-neutral-100 relative">
         <iframe
           src={currentApp.url}
