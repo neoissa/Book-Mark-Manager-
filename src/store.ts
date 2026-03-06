@@ -295,11 +295,17 @@ export const useStore = create<AppState>((set, get) => ({
   },
   deleteBookmark: (id) => {
     set((state) => ({ bookmarks: state.bookmarks.filter((b) => b.id !== id) }));
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      if (user) supabase.from('bookmarks').delete().eq('id', id).then();
+    });
     get().saveData();
   },
   deleteBookmarks: (ids) => {
     const idSet = new Set(ids);
     set((state) => ({ bookmarks: state.bookmarks.filter((b) => !idSet.has(b.id)) }));
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      if (user) supabase.from('bookmarks').delete().in('id', ids).then();
+    });
     get().saveData();
   },
 
@@ -319,6 +325,9 @@ export const useStore = create<AppState>((set, get) => ({
       folders: state.folders.filter((f) => f.id !== id),
       bookmarks: state.bookmarks.map((b) => (b.folder === id ? { ...b, folder: null } : b)),
     }));
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      if (user) supabase.from('folders').delete().eq('id', id).then();
+    });
     get().saveData();
   },
 
@@ -389,7 +398,13 @@ export const useStore = create<AppState>((set, get) => ({
     set((state) => ({ tabs: state.tabs.map((t) => (t.id === id ? { ...t, ...updates } : t)) }));
     get().saveData();
   },
-  deleteTab: (id) => { set((state) => ({ tabs: state.tabs.filter((t) => t.id !== id) })); get().saveData(); },
+  deleteTab: (id) => {
+    set((state) => ({ tabs: state.tabs.filter((t) => t.id !== id) }));
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      if (user) supabase.from('tabs').delete().eq('id', id).then();
+    });
+    get().saveData();
+  },
 
   setDedicatedApps: (dedicatedApps) => { set({ dedicatedApps }); get().saveData(); },
   addDedicatedApp: (app) => { set((state) => ({ dedicatedApps: [...state.dedicatedApps, app] })); get().saveData(); },
@@ -397,11 +412,23 @@ export const useStore = create<AppState>((set, get) => ({
     set((state) => ({ dedicatedApps: state.dedicatedApps.map((a) => (a.id === id ? { ...a, ...updates } : a)) }));
     get().saveData();
   },
-  deleteDedicatedApp: (id) => { set((state) => ({ dedicatedApps: state.dedicatedApps.filter((a) => a.id !== id) })); get().saveData(); },
+  deleteDedicatedApp: (id) => {
+    set((state) => ({ dedicatedApps: state.dedicatedApps.filter((a) => a.id !== id) }));
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      if (user) supabase.from('dedicated_apps').delete().eq('id', id).then();
+    });
+    get().saveData();
+  },
 
   setCities: (cities) => { set({ cities }); get().saveData(); },
   addCity: (city) => { set((state) => ({ cities: [...state.cities, city] })); get().saveData(); },
-  deleteCity: (id) => { set((state) => ({ cities: state.cities.filter((c) => c.id !== id) })); get().saveData(); },
+  deleteCity: (id) => {
+    set((state) => ({ cities: state.cities.filter((c) => c.id !== id) }));
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      if (user) supabase.from('cities').delete().eq('id', id).then();
+    });
+    get().saveData();
+  },
 
   setNewsSources: (newsSources) => { set({ newsSources }); get().saveData(); },
   addNewsSource: (source) => { set((state) => ({ newsSources: [...state.newsSources, source] })); get().saveData(); },
@@ -409,7 +436,13 @@ export const useStore = create<AppState>((set, get) => ({
     set((state) => ({ newsSources: state.newsSources.map((n) => (n.id === id ? { ...n, ...updates } : n)) }));
     get().saveData();
   },
-  deleteNewsSource: (id) => { set((state) => ({ newsSources: state.newsSources.filter((n) => n.id !== id) })); get().saveData(); },
+  deleteNewsSource: (id) => {
+    set((state) => ({ newsSources: state.newsSources.filter((n) => n.id !== id) }));
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      if (user) supabase.from('news_sources').delete().eq('id', id).then();
+    });
+    get().saveData();
+  },
 
   setSettings: (newSettings) => {
     set((state) => ({ settings: { ...state.settings, ...newSettings } }));
