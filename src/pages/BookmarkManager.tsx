@@ -8,7 +8,7 @@ import { parseBookmarksHTML } from '../utils/bookmarkImporter';
 import { DownloadCloud } from 'lucide-react';
 
 export function BookmarkManager() {
-  const { bookmarks, folders, searchQuery, deleteBookmark, updateBookmark, openBookmarkModal } = useStore();
+  const { bookmarks, folders, searchQuery, deleteBookmark, updateBookmark, openBookmarkModal, deleteFolder } = useStore();
   const [selectedFolder, setSelectedFolder] = useState<string | null>(null);
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
@@ -111,19 +111,33 @@ export function BookmarkManager() {
           </h3>
           <div className="space-y-1">
             {folders.map(folder => (
-              <button
-                key={folder.id}
-                onClick={() => setSelectedFolder(folder.id)}
-                className={cn(
-                  "w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors",
-                  selectedFolder === folder.id
-                    ? "bg-indigo-50 text-indigo-700"
-                    : "text-neutral-600 hover:bg-neutral-100"
-                )}
-              >
-                <Folder size={16} />
-                {folder.name}
-              </button>
+              <div key={folder.id} className="group relative">
+                <button
+                  onClick={() => setSelectedFolder(folder.id)}
+                  className={cn(
+                    "w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors pr-8",
+                    selectedFolder === folder.id
+                      ? "bg-indigo-50 text-indigo-700"
+                      : "text-neutral-600 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"
+                  )}
+                >
+                  <Folder size={16} />
+                  <span className="truncate">{folder.name}</span>
+                </button>
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (window.confirm(`Are you sure you want to delete the folder "${folder.name}"? Bookmarks inside will be moved to "All Bookmarks".`)) {
+                      deleteFolder(folder.id);
+                      if (selectedFolder === folder.id) setSelectedFolder(null);
+                    }
+                  }}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-neutral-400 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all rounded-md hover:bg-red-50 dark:hover:bg-red-950/30"
+                  title="Delete Folder"
+                >
+                  <Trash2 size={14} />
+                </button>
+              </div>
             ))}
             {folders.length === 0 && (
               <div className="px-3 py-2 text-sm text-neutral-400 italic">No folders yet</div>
