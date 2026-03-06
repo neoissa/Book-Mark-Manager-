@@ -1,26 +1,21 @@
+const tables = ['bookmarks', 'folders', 'panels', 'tabs', 'dedicated_apps', 'cities', 'news_sources', 'todos'];
+const policies = tables.flatMap(table => [
+    `DROP POLICY IF EXISTS "Users can insert their own ${table}" ON ${table};`,
+    `DROP POLICY IF EXISTS "Users can update their own ${table}" ON ${table};`,
+    `DROP POLICY IF EXISTS "Users can delete their own ${table}" ON ${table};`,
+    `DROP POLICY IF EXISTS "Users can select their own ${table}" ON ${table};`,
+    `CREATE POLICY "Users can insert their own ${table}" ON ${table} FOR INSERT WITH CHECK (auth.uid() = user_id);`,
+    `CREATE POLICY "Users can update their own ${table}" ON ${table} FOR UPDATE USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);`,
+    `CREATE POLICY "Users can delete their own ${table}" ON ${table} FOR DELETE USING (auth.uid() = user_id);`,
+    `CREATE POLICY "Users can select their own ${table}" ON ${table} FOR SELECT USING (auth.uid() = user_id);`
+]);
+
 const query = `
--- Drop existing policies just in case they were partially created
-DROP POLICY IF EXISTS "Users can insert their own panels" ON panels;
-DROP POLICY IF EXISTS "Users can update their own panels" ON panels;
-DROP POLICY IF EXISTS "Users can insert their own tabs" ON tabs;
-DROP POLICY IF EXISTS "Users can update their own tabs" ON tabs;
-DROP POLICY IF EXISTS "Users can insert their own cities" ON cities;
-DROP POLICY IF EXISTS "Users can update their own cities" ON cities;
-DROP POLICY IF EXISTS "Users can insert their own news_sources" ON news_sources;
-DROP POLICY IF EXISTS "Users can update their own news_sources" ON news_sources;
+-- ENABLE RLS on all tables
+${tables.map(t => `ALTER TABLE ${t} ENABLE ROW LEVEL SECURITY;`).join('\n')}
 
--- Recreate properly with INSERT and UPDATE scopes
-CREATE POLICY "Users can insert their own panels" ON panels FOR INSERT WITH CHECK (auth.uid() = user_id);
-CREATE POLICY "Users can update their own panels" ON panels FOR UPDATE USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
-
-CREATE POLICY "Users can insert their own tabs" ON tabs FOR INSERT WITH CHECK (auth.uid() = user_id);
-CREATE POLICY "Users can update their own tabs" ON tabs FOR UPDATE USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
-
-CREATE POLICY "Users can insert their own cities" ON cities FOR INSERT WITH CHECK (auth.uid() = user_id);
-CREATE POLICY "Users can update their own cities" ON cities FOR UPDATE USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
-
-CREATE POLICY "Users can insert their own news_sources" ON news_sources FOR INSERT WITH CHECK (auth.uid() = user_id);
-CREATE POLICY "Users can update their own news_sources" ON news_sources FOR UPDATE USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
+-- RECREATE POLICIES
+${policies.join('\n')}
 `;
 
 fetch('https://api.supabase.com/v1/projects/jctzcsclxhsjnwzbsswx/query', {

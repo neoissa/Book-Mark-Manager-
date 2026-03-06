@@ -157,26 +157,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
         {/* Header */}
         <header className="h-16 bg-white dark:bg-neutral-900 border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between px-6 shrink-0 transition-colors">
           <div className="flex-1 max-w-xl flex items-center gap-4">
-            <div className="px-3 py-1 rounded-full bg-neutral-100 dark:bg-neutral-800 border border-neutral-200/50 dark:border-neutral-700/50 flex items-center gap-2 shrink-0">
-              {syncStatus === 'syncing' || isSaving ? (
-                <>
-                  <div className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
-                  <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider">Syncing...</span>
-                </>
-              ) : syncStatus === 'error' ? (
-                <>
-                  <div className="w-2 h-2 rounded-full bg-red-500" />
-                  <span className="text-[10px] font-bold text-red-600 dark:text-red-400 uppercase tracking-wider">Sync Error</span>
-                </>
-              ) : (
-                <>
-                  <div className={`w-2 h-2 rounded-full ${lastSaved ? 'bg-emerald-500' : 'bg-neutral-400'}`} />
-                  <span className="text-[10px] font-bold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider">
-                    {lastSaved ? 'Synced' : 'Ready'}
-                  </span>
-                </>
-              )}
-            </div>
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" size={18} />
               <input
@@ -218,6 +198,23 @@ export function Layout({ children }: { children: React.ReactNode }) {
             </div>
 
             <div className="w-px h-6 bg-neutral-200 dark:bg-neutral-800"></div>
+
+            <button
+              onClick={() => syncWithSupabase()}
+              className="p-2 text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors relative"
+              title={syncStatus === 'error' ? 'Sync Error - Click to retry' : 'Sync with Cloud'}
+            >
+              {syncStatus === 'syncing' || isSaving ? (
+                <RefreshCw size={20} className="animate-spin text-amber-500" />
+              ) : syncStatus === 'error' ? (
+                <Cloud size={20} className="text-red-500" />
+              ) : (
+                <Cloud size={20} className={lastSaved ? 'text-emerald-500' : ''} />
+              )}
+              {syncStatus === 'error' && (
+                <div className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full border-2 border-white dark:border-neutral-900" />
+              )}
+            </button>
 
             <button
               onClick={cycleTheme}

@@ -301,7 +301,12 @@ export const useStore = create<AppState>((set, get) => ({
   deleteBookmark: (id) => {
     set((state) => ({ bookmarks: state.bookmarks.filter((b) => b.id !== id) }));
     supabase.auth.getUser().then(({ data: { user } }) => {
-      if (user) supabase.from('bookmarks').delete().eq('id', id).then();
+      if (user) {
+        supabase.from('bookmarks').delete().eq('id', id).then(({ error }) => {
+          if (error) console.error('❌ Supabase delete error [bookmark]:', error);
+          else console.log('✅ Bookmark deleted from Supabase');
+        });
+      }
     });
     get().saveData();
   },
@@ -309,7 +314,12 @@ export const useStore = create<AppState>((set, get) => ({
     const idSet = new Set(ids);
     set((state) => ({ bookmarks: state.bookmarks.filter((b) => !idSet.has(b.id)) }));
     supabase.auth.getUser().then(({ data: { user } }) => {
-      if (user) supabase.from('bookmarks').delete().in('id', ids).then();
+      if (user) {
+        supabase.from('bookmarks').delete().in('id', ids).then(({ error }) => {
+          if (error) console.error('❌ Supabase bulk delete error:', error);
+          else console.log('✅ Bookmarks deleted from Supabase');
+        });
+      }
     });
     get().saveData();
   },
@@ -733,7 +743,9 @@ export const useStore = create<AppState>((set, get) => ({
               console.log('🔄 Real-time: Updated bookmark', updatedB.title);
               set({ bookmarks: state.bookmarks.map(b => b.id === updatedB.id ? updatedB : b) });
             } else if (payload.eventType === 'DELETE') {
-              set({ bookmarks: state.bookmarks.filter(b => b.id !== (payload.old as any).id) });
+              const deletedId = (payload.old as any).id;
+              console.log('🗑️ Real-time: Removed bookmark', deletedId);
+              set({ bookmarks: state.bookmarks.filter(b => b.id !== deletedId) });
             }
           }
         )
