@@ -17,9 +17,11 @@ export function BookmarkModal({ isOpen, onClose, bookmarkToEdit }: BookmarkModal
   const [folder, setFolder] = useState('');
   const [tagsInput, setTagsInput] = useState('');
   const [isSummarizing, setIsSummarizing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (isOpen) {
+      setError(null);
       if (bookmarkToEdit) {
         setTitle(bookmarkToEdit.title);
         setUrl(bookmarkToEdit.url);
@@ -53,6 +55,7 @@ export function BookmarkModal({ isOpen, onClose, bookmarkToEdit }: BookmarkModal
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setError(null);
 
     const tags = tagsInput.split(',').map(t => t.trim()).filter(t => t.length > 0);
 
@@ -65,6 +68,7 @@ export function BookmarkModal({ isOpen, onClose, bookmarkToEdit }: BookmarkModal
         tags,
       });
     } else {
+      const prevCount = useStore.getState().bookmarks.length;
       addBookmark({
         id: crypto.randomUUID(),
         title,
@@ -76,6 +80,12 @@ export function BookmarkModal({ isOpen, onClose, bookmarkToEdit }: BookmarkModal
         createdAt: Date.now(),
         updatedAt: Date.now(),
       });
+      const nextCount = useStore.getState().bookmarks.length;
+
+      if (nextCount === prevCount) {
+        setError('This URL is already saved in your bookmarks.');
+        return;
+      }
     }
 
     onClose();
@@ -97,6 +107,11 @@ export function BookmarkModal({ isOpen, onClose, bookmarkToEdit }: BookmarkModal
         </div>
 
         <form onSubmit={handleSubmit} className="p-4 space-y-4">
+          {error && (
+            <div className="bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-900/50 text-red-600 dark:text-red-400 px-3 py-2 rounded-lg text-xs font-medium">
+              {error}
+            </div>
+          )}
           <div>
             <label className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">URL *</label>
             <input

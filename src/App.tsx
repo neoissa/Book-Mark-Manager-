@@ -25,12 +25,20 @@ export default function App() {
       }
     });
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_OUT' && isAuthenticated) {
+        alert("Your session expired. Please log in again.");
+        setShowLogin(true);
+      }
+
       setIsAuthenticated(!!session);
+
       if (session) {
         setShowLogin(false);
         localStorage.removeItem('guest-mode');
-        loadData();
+        if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
+          loadData();
+        }
       }
     });
 

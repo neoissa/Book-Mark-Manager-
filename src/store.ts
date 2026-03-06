@@ -284,6 +284,11 @@ export const useStore = create<AppState>((set, get) => ({
 
   setBookmarks: (bookmarks) => set({ bookmarks }),
   addBookmark: (bookmark) => {
+    const existing = get().bookmarks.find(b => b.url.trim().toLowerCase() === bookmark.url.trim().toLowerCase());
+    if (existing) {
+      console.warn('Duplicate bookmark URL detected:', bookmark.url);
+      return;
+    }
     set((state) => ({ bookmarks: [bookmark, ...state.bookmarks] }));
     get().saveData();
   },

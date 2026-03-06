@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useStore, Bookmark } from '../store';
-import { Search, Folder, Tag, Star, Clock, MoreVertical, ExternalLink, Trash2, Edit2, Copy, Check, Plus } from 'lucide-react';
+import { Search, Folder, Tag, Star, Clock, MoreVertical, ExternalLink, Trash2, Edit2, Copy, Check, Plus, ChevronRight, ChevronDown } from 'lucide-react';
 import { cn } from '../utils';
 import { formatDistanceToNow } from 'date-fns';
 import { FolderModal } from '../components/FolderModal';
@@ -14,10 +14,19 @@ export function BookmarkManager() {
   const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [isFolderModalOpen, setIsFolderModalOpen] = useState(false);
+  const [sortBy, setSortBy] = useState<'newest' | 'oldest' | 'alpha' | 'most-used'>('newest');
 
   const [isOrganizing, setIsOrganizing] = useState(false);
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const { importBookmarks } = useStore();
+  const [expandedFolders, setExpandedFolders] = useState<Set<string>>(new Set());
+
+  const toggleFolder = (folderId: string) => {
+    const next = new Set(expandedFolders);
+    if (next.has(folderId)) next.delete(folderId);
+    else next.add(folderId);
+    setExpandedFolders(next);
+  };
 
   const handleImport = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -65,6 +74,14 @@ export function BookmarkManager() {
     }
   };
 
+  const sortedBookmarks = [...filteredBookmarks].sort((a, b) => {
+    if (sortBy === 'newest') return b.createdAt - a.createdAt;
+    if (sortBy === 'oldest') return a.createdAt - b.createdAt;
+    if (sortBy === 'alpha') return a.title.localeCompare(b.title);
+    if (sortBy === 'most-used') return (b.openCount || 0) - (a.openCount || 0);
+    return 0;
+  });
+
   return (
     <div className="h-full flex flex-col md:flex-row gap-6 max-w-7xl mx-auto">
       {/* Sidebar Filters */}
@@ -110,34 +127,17 @@ export function BookmarkManager() {
             </button>
           </h3>
           <div className="space-y-1">
-            {folders.map(folder => (
-              <div key={folder.id} className="group relative">
-                <button
-                  onClick={() => setSelectedFolder(folder.id)}
-                  className={cn(
-                    "w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors pr-8",
-                    selectedFolder === folder.id
-                      ? "bg-indigo-50 text-indigo-700"
-                      : "text-neutral-600 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"
-                  )}
-                >
-                  <Folder size={16} />
-                  <span className="truncate">{folder.name}</span>
-                </button>
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    if (window.confirm(`Are you sure you want to delete the folder "${folder.name}"? Bookmarks inside will be moved to "All Bookmarks".`)) {
-                      deleteFolder(folder.id);
-                      if (selectedFolder === folder.id) setSelectedFolder(null);
-                    }
-                  }}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-neutral-400 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all rounded-md hover:bg-red-50 dark:hover:bg-red-950/30"
-                  title="Delete Folder"
-                >
-                  <Trash2 size={14} />
-                </button>
-              </div>
+            {buildFolderTree(folders).map(folder => (
+              <FolderTreeItem
+                key={folder.id}
+                folder={folder}
+                selectedFolder={selectedFolder}
+                onSelect={setSelectedFolder}
+                onDelete={deleteFolder}
+                expandedFolders={expandedFolders}
+                onToggle={toggleFolder}
+                bookmarkCount={bookmarks.filter(b => b.folder === folder.id).length}
+              />
             ))}
             {folders.length === 0 && (
               <div className="px-3 py-2 text-sm text-neutral-400 italic">No folders yet</div>
@@ -176,14 +176,21 @@ export function BookmarkManager() {
               <Star size={14} className={isOrganizing ? "animate-pulse fill-indigo-600" : "fill-indigo-600"} />
               {isOrganizing ? 'Organizing...' : 'AI Organize'}
             </button>
-            <button className="text-sm text-neutral-500 hover:text-neutral-900 px-3 py-1.5 rounded-md hover:bg-neutral-100 transition-colors">
-              Sort by Date
-            </button>
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as any)}
+              className="text-sm text-neutral-600 bg-neutral-100 hover:bg-neutral-200 px-3 py-1.5 rounded-md outline-none transition-colors border-none focus:ring-2 focus:ring-indigo-500/20"
+            >
+              <option value="newest">Newest First</option>
+              <option value="oldest">Oldest First</option>
+              <option value="alpha">A-Z</option>
+              <option value="most-used">Most Used</option>
+            </select>
           </div>
         </div>
 
         <div className="flex-1 overflow-y-auto p-4 space-y-3">
-          {filteredBookmarks.map(bookmark => (
+          {sortedBookmarks.map(bookmark => (
             <div
               key={bookmark.id}
               className="group flex items-start gap-4 p-4 rounded-xl border border-neutral-100 hover:border-indigo-100 hover:shadow-md hover:shadow-indigo-500/5 transition-all bg-white"
@@ -276,6 +283,114 @@ export function BookmarkManager() {
         isOpen={isFolderModalOpen}
         onClose={() => setIsFolderModalOpen(false)}
       />
+    </div>
+  );
+}
+
+interface TreeFolder {
+  id: string;
+  name: string;
+  parentId: string | null;
+  children: TreeFolder[];
+}
+
+function buildFolderTree(folders: any[], parentId: string | null = null): TreeFolder[] {
+  return folders
+    .filter(f => f.parentId === parentId)
+    .map(f => ({ ...f, children: buildFolderTree(folders, f.id) }));
+}
+
+interface FolderTreeItemProps {
+  folder: TreeFolder;
+  selectedFolder: string | null;
+  onSelect: (id: string | null) => void;
+  onDelete: (id: string) => void;
+  expandedFolders: Set<string>;
+  onToggle: (id: string) => void;
+  bookmarkCount: number;
+  level?: number;
+  key?: string | number;
+}
+
+function FolderTreeItem({
+  folder,
+  selectedFolder,
+  onSelect,
+  onDelete,
+  expandedFolders,
+  onToggle,
+  bookmarkCount,
+  level = 0
+}: FolderTreeItemProps) {
+  const isExpanded = expandedFolders.has(folder.id);
+  const hasChildren = folder.children.length > 0;
+  const { bookmarks } = useStore();
+
+  return (
+    <div className="space-y-1">
+      <div className="group relative">
+        <button
+          onClick={() => onSelect(folder.id)}
+          className={cn(
+            "w-full flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors pr-12 relative",
+            selectedFolder === folder.id
+              ? "bg-indigo-50 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400"
+              : "text-neutral-600 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"
+          )}
+          style={{ paddingLeft: `${(level * 16) + 12}px` }}
+        >
+          {hasChildren ? (
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                onToggle(folder.id);
+              }}
+              className="p-0.5 hover:bg-neutral-200 dark:hover:bg-neutral-700 rounded transition-colors"
+            >
+              {isExpanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+            </button>
+          ) : (
+            <div className="w-[18px]" />
+          )}
+          <Folder size={14} className={cn(selectedFolder === folder.id ? "text-indigo-500" : "text-neutral-400")} />
+          <span className="truncate flex-1 text-left">{folder.name}</span>
+          <span className="text-[10px] font-bold text-neutral-400 bg-neutral-100 dark:bg-neutral-800 px-1.5 py-0.5 rounded-full">
+            {bookmarkCount}
+          </span>
+        </button>
+
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            if (window.confirm(`Are you sure you want to delete the folder "${folder.name}"? Bookmarks inside will be moved to "All Bookmarks".`)) {
+              onDelete(folder.id);
+              if (selectedFolder === folder.id) onSelect(null);
+            }
+          }}
+          className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-neutral-400 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all rounded-md hover:bg-red-50 dark:hover:bg-red-950/30"
+          title="Delete Folder"
+        >
+          <Trash2 size={14} />
+        </button>
+      </div>
+
+      {isExpanded && hasChildren && (
+        <div className="space-y-1">
+          {folder.children.map(child => (
+            <FolderTreeItem
+              key={child.id}
+              folder={child}
+              selectedFolder={selectedFolder}
+              onSelect={onSelect}
+              onDelete={onDelete}
+              expandedFolders={expandedFolders}
+              onToggle={onToggle}
+              bookmarkCount={bookmarks.filter(b => b.folder === child.id).length}
+              level={level + 1}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

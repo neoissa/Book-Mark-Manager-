@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { LayoutDashboard, Bookmark as BookmarkIcon, Settings, Search, Plus, Cloud, Check, AlertCircle, Monitor, AppWindow, Briefcase, User, RefreshCw } from 'lucide-react';
+import { LayoutDashboard, Bookmark as BookmarkIcon, Settings, Search, Plus, Cloud, Check, AlertCircle, Monitor, AppWindow, Briefcase, User, RefreshCw, Sun, Moon } from 'lucide-react';
 import { useStore } from '../store';
 import { cn } from '../utils';
 import { BookmarkModal } from './BookmarkModal';
@@ -13,7 +13,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
     isSaving, lastSaved, loadError, searchQuery, setSearchQuery,
     isBookmarkModalOpen, closeBookmarkModal, openBookmarkModal,
     bookmarkToEdit, dedicatedApps, profileType, setProfileType,
-    syncStatus, syncWithSupabase, settings
+    syncStatus, syncWithSupabase, settings, setSettings
   } = useStore();
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
@@ -21,13 +21,31 @@ export function Layout({ children }: { children: React.ReactNode }) {
     const root = window.document.documentElement;
     const theme = settings?.theme || 'system';
 
+    const applyTheme = () => {
+      if (theme === 'system') {
+        const systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        root.classList.toggle('dark', systemTheme === 'dark');
+      } else {
+        root.classList.toggle('dark', theme === 'dark');
+      }
+    };
+
+    applyTheme();
+
     if (theme === 'system') {
-      const systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      root.classList.toggle('dark', systemTheme === 'dark');
-    } else {
-      root.classList.toggle('dark', theme === 'dark');
+      const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+      const handleChange = () => applyTheme();
+      mediaQuery.addEventListener('change', handleChange);
+      return () => mediaQuery.removeEventListener('change', handleChange);
     }
   }, [settings?.theme]);
+
+  const cycleTheme = () => {
+    const themes: ('light' | 'dark' | 'system')[] = ['light', 'dark', 'system'];
+    const currentTheme = settings?.theme || 'system';
+    const nextTheme = themes[(themes.indexOf(currentTheme as any) + 1) % themes.length];
+    setSettings({ theme: nextTheme });
+  };
 
   return (
     <div className="min-h-screen bg-neutral-50 dark:bg-neutral-950 flex flex-col md:flex-row transition-colors duration-300">
@@ -139,6 +157,26 @@ export function Layout({ children }: { children: React.ReactNode }) {
         {/* Header */}
         <header className="h-16 bg-white dark:bg-neutral-900 border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between px-6 shrink-0 transition-colors">
           <div className="flex-1 max-w-xl flex items-center gap-4">
+            <div className="px-3 py-1 rounded-full bg-neutral-100 dark:bg-neutral-800 border border-neutral-200/50 dark:border-neutral-700/50 flex items-center gap-2 shrink-0">
+              {syncStatus === 'syncing' || isSaving ? (
+                <>
+                  <div className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
+                  <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider">Syncing...</span>
+                </>
+              ) : syncStatus === 'error' ? (
+                <>
+                  <div className="w-2 h-2 rounded-full bg-red-500" />
+                  <span className="text-[10px] font-bold text-red-600 dark:text-red-400 uppercase tracking-wider">Sync Error</span>
+                </>
+              ) : (
+                <>
+                  <div className={`w-2 h-2 rounded-full ${lastSaved ? 'bg-emerald-500' : 'bg-neutral-400'}`} />
+                  <span className="text-[10px] font-bold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider">
+                    {lastSaved ? 'Synced' : 'Ready'}
+                  </span>
+                </>
+              )}
+            </div>
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" size={18} />
               <input
@@ -180,6 +218,16 @@ export function Layout({ children }: { children: React.ReactNode }) {
             </div>
 
             <div className="w-px h-6 bg-neutral-200 dark:bg-neutral-800"></div>
+
+            <button
+              onClick={cycleTheme}
+              className="p-2 text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+              title={`Theme: ${settings?.theme || 'system'}`}
+            >
+              {settings?.theme === 'light' ? <Sun size={20} /> :
+                settings?.theme === 'dark' ? <Moon size={20} /> :
+                  <Monitor size={20} />}
+            </button>
 
             <button
               onClick={() => setIsSettingsOpen(true)}

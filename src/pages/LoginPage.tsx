@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import { supabase } from '../lib/supabase';
-import { Bookmark, Mail, Lock, LogIn, UserPlus, Eye, EyeOff } from 'lucide-react';
+import { Bookmark, Mail, Lock, LogIn, UserPlus, Eye, EyeOff, RefreshCw } from 'lucide-react';
 
 interface LoginPageProps {
     onLogin: () => void;
 }
 
 export function LoginPage({ onLogin }: LoginPageProps) {
-    const [mode, setMode] = useState<'login' | 'register' | 'magic'>('login');
+    const [mode, setMode] = useState<'login' | 'register' | 'magic' | 'reset'>('login');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
@@ -53,6 +53,21 @@ export function LoginPage({ onLogin }: LoginPageProps) {
         setLoading(false);
     };
 
+    const handleReset = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setLoading(true);
+        setMessage(null);
+        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+            redirectTo: window.location.origin
+        });
+        if (error) {
+            setMessage({ type: 'error', text: error.message });
+        } else {
+            setMessage({ type: 'success', text: 'Password reset email sent! Check your inbox.' });
+        }
+        setLoading(false);
+    };
+
     return (
         <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-50 via-white to-purple-50 dark:from-neutral-950 dark:via-neutral-900 dark:to-indigo-950 px-4">
             <div className="w-full max-w-md">
@@ -68,8 +83,8 @@ export function LoginPage({ onLogin }: LoginPageProps) {
                 {/* Card */}
                 <div className="bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-xl p-8">
                     {/* Mode selector */}
-                    <div className="flex rounded-xl border border-neutral-200 dark:border-neutral-800 p-1 mb-6 gap-1">
-                        {(['login', 'register', 'magic'] as const).map(m => (
+                    <div className="flex rounded-xl border border-neutral-200 dark:border-neutral-800 p-1 mb-6 gap-1 overflow-x-auto scrollbar-hide">
+                        {(['login', 'register', 'magic', 'reset'] as const).map(m => (
                             <button
                                 key={m}
                                 onClick={() => { setMode(m); setMessage(null); }}
@@ -78,12 +93,17 @@ export function LoginPage({ onLogin }: LoginPageProps) {
                                     : 'text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200'
                                     }`}
                             >
-                                {m === 'login' ? 'Login' : m === 'register' ? 'Register' : 'Magic Link'}
+                                {m === 'login' ? 'Login' : m === 'register' ? 'Register' : m === 'magic' ? 'Magic Link' : 'Reset'}
                             </button>
                         ))}
                     </div>
 
-                    <form onSubmit={mode === 'login' ? handleLogin : mode === 'register' ? handleRegister : handleMagicLink} className="space-y-4">
+                    <form onSubmit={
+                        mode === 'login' ? handleLogin :
+                            mode === 'register' ? handleRegister :
+                                mode === 'magic' ? handleMagicLink :
+                                    handleReset
+                    } className="space-y-4">
                         {/* Email */}
                         <div>
                             <label className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">Email</label>
@@ -100,8 +120,8 @@ export function LoginPage({ onLogin }: LoginPageProps) {
                             </div>
                         </div>
 
-                        {/* Password (not for magic link) */}
-                        {mode !== 'magic' && (
+                        {/* Password (not for magic link or reset) */}
+                        {mode !== 'magic' && mode !== 'reset' && (
                             <div>
                                 <label className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">Password</label>
                                 <div className="relative">
@@ -147,8 +167,10 @@ export function LoginPage({ onLogin }: LoginPageProps) {
                                 <><LogIn size={16} /> Sign In</>
                             ) : mode === 'register' ? (
                                 <><UserPlus size={16} /> Create Account</>
-                            ) : (
+                            ) : mode === 'magic' ? (
                                 <><Mail size={16} /> Send Magic Link</>
+                            ) : (
+                                <><RefreshCw size={16} /> Send Reset Email</>
                             )}
                         </button>
                     </form>

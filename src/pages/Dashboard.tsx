@@ -22,6 +22,7 @@ import { GripVertical, MoreVertical, ExternalLink, Star, Clock, FileText, Plus, 
 import { cn } from '../utils';
 import { formatDistanceToNow } from 'date-fns';
 import { PanelSettingsModal } from '../components/PanelSettingsModal';
+import { PanelCustomizationModal } from '../components/PanelCustomizationModal';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 
 export function Dashboard() {
@@ -40,6 +41,7 @@ export function Dashboard() {
   const [newTabName, setNewTabName] = useState('');
   const [newTabUrl, setNewTabUrl] = useState('');
   const [editingPanel, setEditingPanel] = useState<Panel | null>(null);
+  const [isCustomizingPanels, setIsCustomizingPanels] = useState(false);
 
   useEffect(() => {
     if (activeTabId && !mountedTabs.has(activeTabId)) {
@@ -176,7 +178,10 @@ export function Dashboard() {
               <LogOut size={18} />
             </button>
             <div className="w-px h-6 bg-neutral-200 dark:bg-neutral-800 mx-1" />
-            <button className="text-sm font-medium text-indigo-600 hover:text-indigo-700 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950 dark:text-indigo-400 dark:hover:bg-indigo-900/50 px-3 py-1.5 rounded-md transition-colors">
+            <button
+              onClick={() => setIsCustomizingPanels(true)}
+              className="text-sm font-medium text-indigo-600 hover:text-indigo-700 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950 dark:text-indigo-400 dark:hover:bg-indigo-900/50 px-3 py-1.5 rounded-md transition-colors"
+            >
               Customize Panels
             </button>
           </div>
@@ -325,6 +330,10 @@ export function Dashboard() {
           panel={editingPanel}
         />
       )}
+      <PanelCustomizationModal
+        isOpen={isCustomizingPanels}
+        onClose={() => setIsCustomizingPanels(false)}
+      />
     </div>
   );
 }
@@ -987,7 +996,7 @@ function NotesPanel({ settings, panelId }: { settings: any, panelId: string }) {
   );
 }
 
-const CityWeather: React.FC<{ city: City }> = ({ city }) => {
+const CityWeather: React.FC<{ city: City; unit: 'C' | 'F' }> = ({ city, unit }) => {
   const [data, setData] = useState<{ temp: number, condition: string } | null>(null);
   const [loading, setLoading] = useState(true);
   const { deleteCity } = useStore();
@@ -1053,7 +1062,7 @@ const CityWeather: React.FC<{ city: City }> = ({ city }) => {
       </div>
       <div className="flex items-center gap-3 relative z-10">
         <div className="text-2xl font-black text-neutral-900 dark:text-neutral-100 tabular-nums">
-          {data ? `${data.temp}°` : '--°'}
+          {data ? (unit === 'F' ? `${Math.round(data.temp * 9 / 5 + 32)}°F` : `${data.temp}°C`) : '--°'}
         </div>
         <button
           onClick={() => deleteCity(city.id)}
@@ -1070,6 +1079,7 @@ function WeatherPanel({ settings, panelId }: { settings: any, panelId: string })
   const { cities, addCity } = useStore();
   const [isAdding, setIsAdding] = useState(false);
   const [newCityName, setNewCityName] = useState('');
+  const [unit, setUnit] = useState<'C' | 'F'>('C');
 
   const handleAddCity = (e: React.FormEvent) => {
     e.preventDefault();
@@ -1085,9 +1095,25 @@ function WeatherPanel({ settings, panelId }: { settings: any, panelId: string })
 
   return (
     <div className="flex flex-col h-full">
+      <div className="flex items-center justify-between mb-4 px-1">
+        <span className="text-[10px] font-black text-neutral-400 uppercase tracking-widest">Monitored Cities</span>
+        <button
+          onClick={() => setUnit(unit === 'C' ? 'F' : 'C')}
+          className="flex bg-neutral-100 dark:bg-neutral-800 p-0.5 rounded-lg border border-neutral-200/50 dark:border-neutral-700/50"
+        >
+          <div className={cn(
+            "px-2 py-0.5 rounded-md text-[10px] font-black transition-all",
+            unit === 'C' ? "bg-white dark:bg-neutral-700 text-indigo-600 shadow-sm" : "text-neutral-400"
+          )}>°C</div>
+          <div className={cn(
+            "px-2 py-0.5 rounded-md text-[10px] font-black transition-all",
+            unit === 'F' ? "bg-white dark:bg-neutral-700 text-indigo-600 shadow-sm" : "text-neutral-400"
+          )}>°F</div>
+        </button>
+      </div>
       <div className="flex-1 overflow-y-auto pr-1 space-y-3 custom-scrollbar">
         {cities.map(city => (
-          <CityWeather key={city.id} city={city} />
+          <CityWeather key={city.id} city={city} unit={unit} />
         ))}
         {cities.length === 0 && !isAdding && (
           <div className="py-12 text-center text-neutral-400">
