@@ -120,6 +120,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
           <Link
             to="/bookmarks"
+            onClick={() => {
+              // This is a bit of a hack to force a component update if already on the page
+              // but react-router-dom should handle search param changes automatically
+            }}
             className={cn(
               "flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors",
               location.pathname === '/bookmarks'

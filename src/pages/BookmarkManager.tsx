@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { useStore, Bookmark } from '../store';
-import { Search, Folder, Tag, Star, Clock, MoreVertical, ExternalLink, Trash2, Edit2, Copy, Check, Plus, ChevronRight, ChevronDown } from 'lucide-react';
+import { useStore } from '../store';
+import { useSearchParams } from 'react-router-dom';
+import { Search, Folder, Tag, Star, Clock, MoreVertical, ExternalLink, Trash2, Edit2, Copy, Check, Plus, ChevronRight, ChevronDown, FolderPlus, Grid, List as ListIcon, Filter, ArrowUpDown } from 'lucide-react';
 import { cn } from '../utils';
 import { formatDistanceToNow } from 'date-fns';
 import { FolderModal } from '../components/FolderModal';
@@ -8,8 +9,18 @@ import { parseBookmarksHTML } from '../utils/bookmarkImporter';
 import { DownloadCloud } from 'lucide-react';
 
 export function BookmarkManager() {
-  const { bookmarks, folders, searchQuery, deleteBookmark, updateBookmark, openBookmarkModal, deleteFolder } = useStore();
-  const [selectedFolder, setSelectedFolder] = useState<string | null>(null);
+  const { bookmarks, folders, searchQuery, deleteBookmark, updateBookmark, openBookmarkModal, deleteFolder, addFolder } = useStore();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const selectedFolderId = searchParams.get('folder');
+
+  const setSelectedFolderId = (id: string | null) => {
+    if (id) {
+      setSearchParams({ folder: id });
+    } else {
+      setSearchParams({});
+    }
+  };
+
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -57,7 +68,7 @@ export function BookmarkManager() {
       b.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
       b.tags.some(t => t.toLowerCase().includes(searchQuery.toLowerCase()));
 
-    const matchesFolder = selectedFolder ? b.folder === selectedFolder : true;
+    const matchesFolder = selectedFolderId ? b.folder === selectedFolderId : true;
     const matchesTag = selectedTag ? b.tags.includes(selectedTag) : true;
     const matchesFavorite = showFavoritesOnly ? b.favorite : true;
 
@@ -90,10 +101,10 @@ export function BookmarkManager() {
           <h3 className="text-xs font-semibold text-neutral-400 uppercase tracking-wider mb-3 px-2">Filters</h3>
           <div className="space-y-1">
             <button
-              onClick={() => { setSelectedFolder(null); setSelectedTag(null); setShowFavoritesOnly(false); }}
+              onClick={() => { setSelectedFolderId(null); setSelectedTag(null); setShowFavoritesOnly(false); }}
               className={cn(
                 "w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors",
-                !selectedFolder && !selectedTag && !showFavoritesOnly
+                !selectedFolderId && !selectedTag && !showFavoritesOnly
                   ? "bg-indigo-50 text-indigo-700"
                   : "text-neutral-600 hover:bg-neutral-100"
               )}
@@ -131,8 +142,8 @@ export function BookmarkManager() {
               <FolderTreeItem
                 key={folder.id}
                 folder={folder}
-                selectedFolder={selectedFolder}
-                onSelect={setSelectedFolder}
+                selectedFolder={selectedFolderId}
+                onSelect={setSelectedFolderId}
                 onDelete={deleteFolder}
                 expandedFolders={expandedFolders}
                 onToggle={toggleFolder}
