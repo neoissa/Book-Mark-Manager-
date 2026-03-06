@@ -18,7 +18,7 @@ export default function App() {
     supabase.auth.getSession().then(({ data: { session } }) => {
       setIsAuthenticated(!!session);
       setSessionChecked(true);
-      if (!session && !localStorage.getItem('guest-mode')) {
+      if (!session) {
         setShowLogin(true);
       } else {
         loadData();
@@ -56,7 +56,6 @@ export default function App() {
     return (
       <LoginPage onLogin={() => {
         setShowLogin(false);
-        localStorage.setItem('guest-mode', 'true');
         loadData();
       }} />
     );
