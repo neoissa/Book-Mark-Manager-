@@ -509,8 +509,26 @@ export const useStore = create<AppState>((set, get) => ({
     const LS_KEY = `bookmark-manager-data-${profileType}`;
 
     set({ isSaving: true });
+
+    // 1. ALWAYS save to localStorage FIRST synchronously (never lose data on network fail)
+    const dataToSave = {
+      bookmarks: state.bookmarks,
+      folders: state.folders,
+      panels: state.panels,
+      tabs: state.tabs,
+      dedicatedApps: state.dedicatedApps,
+      cities: state.cities,
+      newsSources: state.newsSources,
+      settings: state.settings,
+    };
     try {
-      // 1. Save to Supabase if authenticated
+      localStorage.setItem(LS_KEY, JSON.stringify(dataToSave));
+    } catch (e) {
+      console.error('localStorage save failed', e);
+    }
+
+    try {
+      // 2. Save to Supabase if authenticated
       const { data: { user } } = await supabase.auth.getUser();
       if (user) {
         set({ syncStatus: 'syncing' });
@@ -539,19 +557,6 @@ export const useStore = create<AppState>((set, get) => ({
         set({ syncStatus: 'idle' });
       }
 
-      // 2. Always save to localStorage as a reliable local backup
-      const dataToSave = {
-        bookmarks: state.bookmarks,
-        folders: state.folders,
-        panels: state.panels,
-        tabs: state.tabs,
-        dedicatedApps: state.dedicatedApps,
-        cities: state.cities,
-        newsSources: state.newsSources,
-        settings: state.settings,
-      };
-      localStorage.setItem(LS_KEY, JSON.stringify(dataToSave));
-
       // 3. Also try the local API (for dev server)
       try {
         await fetch('/api/bookmarks', {
@@ -563,7 +568,8 @@ export const useStore = create<AppState>((set, get) => ({
 
       set({ lastSaved: Date.now(), isSaving: false });
     } catch (err) {
-      console.error('Failed to save data', err);
+      console.error('Failed to save data to cloud', err);
+      // Even if cloud failed, we already saved to localStorage, so we just show error state
       set({ isSaving: false, syncStatus: 'error' });
     }
   },
