@@ -314,7 +314,7 @@ export const useStore = create<AppState>((set, get) => ({
 
   saveData: async () => {
     const state = get();
-    if (state.loadError) return; // Prevent saving if load failed
+    if (state.loadError || !state.isLoaded) return; // Prevent saving if load failed or not yet loaded
 
     set({ isSaving: true });
     try {
