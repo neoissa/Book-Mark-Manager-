@@ -456,7 +456,7 @@ export const useStore = create<AppState>((set, get) => ({
         if (cErr) console.error('cities fetch error:', cErr);
         if (nsErr) console.error('news_sources fetch error:', nsErr);
 
-        if (remoteBookmarks || remoteFolders || remotePanels || remoteTabs || remoteDedicatedApps) {
+        if (remoteBookmarks !== null || remoteFolders !== null || remotePanels !== null || remoteTabs !== null || remoteDedicatedApps !== null) {
           let loadedTabs = (remoteTabs && remoteTabs.length > 0) ? remoteTabs : [];
 
           // Filter out legacy tracker tabs and duplicates of permanent tabs
@@ -467,7 +467,7 @@ export const useStore = create<AppState>((set, get) => ({
           loadedTabs = [...DEFAULT_TABS, ...loadedTabs];
 
           set({
-            bookmarks: (remoteBookmarks && remoteBookmarks.length > 0) ? remoteBookmarks.map(dbToBookmark) : [],
+            bookmarks: (remoteBookmarks && remoteBookmarks.length > 0) ? remoteBookmarks.map(dbToBookmark) : get().bookmarks,
             folders: (remoteFolders && remoteFolders.length > 0) ? remoteFolders.map(dbToFolder) : [],
             panels: (remotePanels && remotePanels.length > 0) ? remotePanels : get().panels,
             tabs: loadedTabs,
