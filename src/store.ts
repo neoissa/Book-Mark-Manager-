@@ -78,13 +78,13 @@ interface AppState {
   loadError: boolean;
   lastSaved: number | null;
   searchQuery: string;
-  
+
   // Modal State
   isBookmarkModalOpen: boolean;
   bookmarkToEdit: Bookmark | undefined;
   openBookmarkModal: (bookmark?: Bookmark) => void;
   closeBookmarkModal: () => void;
-  
+
   // Actions
   setBookmarks: (bookmarks: Bookmark[]) => void;
   addBookmark: (bookmark: Bookmark) => void;
@@ -92,14 +92,14 @@ interface AppState {
   deleteBookmark: (id: string) => void;
   deleteBookmarks: (ids: string[]) => void;
   openBookmark: (id: string) => void;
-  
+
   setFolders: (folders: Folder[]) => void;
   addFolder: (folder: Folder) => void;
   deleteFolder: (id: string) => void;
-  
+
   setPanels: (panels: Panel[]) => void;
   updatePanelOrder: (panels: Panel[]) => void;
-  
+
   setTabs: (tabs: Tab[]) => void;
   addTab: (tab: Tab) => void;
   updateTab: (id: string, updates: Partial<Tab>) => void;
@@ -118,10 +118,10 @@ interface AppState {
   addNewsSource: (source: NewsSource) => void;
   updateNewsSource: (id: string, updates: Partial<NewsSource>) => void;
   deleteNewsSource: (id: string) => void;
-  
+
   setSettings: (settings: Partial<Settings>) => void;
   setSearchQuery: (query: string) => void;
-  
+
   loadData: () => Promise<void>;
   saveData: () => Promise<void>;
 }
@@ -168,7 +168,7 @@ export const useStore = create<AppState>((set, get) => ({
     const state = get();
     const bookmark = state.bookmarks.find(b => b.id === id);
     if (bookmark) {
-      state.updateBookmark(id, { 
+      state.updateBookmark(id, {
         lastOpened: Date.now(),
         openCount: (bookmark.openCount || 0) + 1
       });
@@ -251,7 +251,7 @@ export const useStore = create<AppState>((set, get) => ({
     set((state) => ({ settings: { ...state.settings, ...newSettings } }));
     get().saveData();
   },
-  
+
   setSearchQuery: (searchQuery) => set({ searchQuery }),
 
   loadData: async () => {
@@ -259,18 +259,18 @@ export const useStore = create<AppState>((set, get) => ({
       const res = await fetch('/api/bookmarks');
       if (!res.ok) throw new Error('Failed to fetch');
       const data = await res.json();
-      
+
       // Migration logic for old data format
       let parsedBookmarks: Bookmark[] = [];
       let parsedFolders: Folder[] = [];
-      let parsedDedicatedApps: DedicatedAppItem[] = data.dedicatedApps || [];
-      
+      let parsedDedicatedApps: DedicatedAppItem[] = Array.isArray(data.dedicatedApps) ? data.dedicatedApps : get().dedicatedApps;
+
       if (Array.isArray(data)) {
         // Very old format
         parsedBookmarks = data.map(migrateBookmark);
       } else if (data && typeof data === 'object') {
         parsedBookmarks = (data.bookmarks || []).map(migrateBookmark);
-        
+
         // Handle old string array folders vs new object folders
         if (Array.isArray(data.folders) && data.folders.length > 0) {
           if (typeof data.folders[0] === 'string') {
@@ -285,7 +285,7 @@ export const useStore = create<AppState>((set, get) => ({
         }
 
         // Migrate old settings dedicated app to new array
-        if (parsedDedicatedApps.length === 0 && data.settings?.dedicatedAppUrl) {
+        if ((!parsedDedicatedApps || parsedDedicatedApps.length === 0) && data.settings?.dedicatedAppUrl) {
           parsedDedicatedApps = [{
             id: 'default-app',
             name: data.settings.dedicatedAppName || 'My App',
@@ -328,13 +328,13 @@ export const useStore = create<AppState>((set, get) => ({
         newsSources: state.newsSources,
         settings: state.settings,
       };
-      
+
       const res = await fetch('/api/bookmarks', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(dataToSave),
       });
-      
+
       if (!res.ok) throw new Error('Failed to save');
       set({ lastSaved: Date.now(), isSaving: false });
     } catch (err) {
