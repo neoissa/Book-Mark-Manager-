@@ -49,6 +49,7 @@ export interface Tab {
   name: string;
   url: string;
   icon: string;
+  isPermanent?: boolean;
 }
 
 export interface DedicatedAppItem {
@@ -173,10 +174,10 @@ export const useStore = create<AppState>((set, get) => ({
     { id: ensureUUID('p7'), type: 'notes', title: 'Quick Notes', order: 7, size: 'small', settings: { content: '' } },
   ],
   tabs: [
-    { id: ensureUUID('t1'), name: 'Email', url: 'https://mail.google.com', icon: 'Mail' },
-    { id: ensureUUID('t2'), name: 'Tasks', url: 'https://tasks.google.com', icon: 'CheckSquare' },
-    { id: ensureUUID('t3'), name: 'Ramadan Tracker', url: 'https://ramadan-tracker-sigma.vercel.app/', icon: 'Moon' },
-    { id: ensureUUID('t4'), name: 'Kick-off Poll', url: 'https://kickoff-poll.vercel.app/#/', icon: 'Layout' },
+    { id: ensureUUID('t1'), name: 'Email', url: 'https://mail.google.com', icon: 'Mail', isPermanent: true },
+    { id: ensureUUID('t2'), name: 'Tasks', url: 'https://tasks.google.com', icon: 'CheckSquare', isPermanent: true },
+    { id: ensureUUID('t3'), name: 'Ramadan Tracker', url: 'https://ramadan-tracker-sigma.vercel.app/', icon: 'Moon', isPermanent: true },
+    { id: ensureUUID('t4'), name: 'Kick-off Poll', url: 'https://kickoff-poll.vercel.app/#/', icon: 'Layout', isPermanent: true },
   ],
   dedicatedApps: [],
   cities: [
@@ -386,24 +387,23 @@ export const useStore = create<AppState>((set, get) => ({
           supabase.from('news_sources').select('*').eq('user_id', user.id)
         ]);
 
-        if (remoteBookmarks || remotePanels || remoteTabs) {
-          let loadedTabs = remoteTabs || get().tabs;
-          if (loadedTabs.length === 0) loadedTabs = get().tabs; // Use defaults if brand new user
+        if (remoteBookmarks || (remotePanels && remotePanels.length > 0) || (remoteTabs && remoteTabs.length > 0)) {
+          let loadedTabs = (remoteTabs && remoteTabs.length > 0) ? remoteTabs : get().tabs;
 
-          // Ensure new permanent apps are present
-          if (!loadedTabs.some((t: Tab) => t.url.includes('ramadan-tracker'))) {
-            loadedTabs.push({ id: 't3', name: 'Ramadan Tracker', url: 'https://ramadan-tracker-sigma.vercel.app/', icon: 'Moon', order: 99 });
-          }
-          if (!loadedTabs.some((t: Tab) => t.url.includes('kickoff-poll'))) {
-            loadedTabs.push({ id: 't4', name: 'Kick-off Poll', url: 'https://kickoff-poll.vercel.app/#/', icon: 'Layout', order: 100 });
-          }
+          // Ensure built-in permanent apps are always present
+          const permanentTabs = get().tabs.filter(t => t.isPermanent);
+          permanentTabs.forEach(pTab => {
+            if (!loadedTabs.some((t: Tab) => t.url.includes(new URL(pTab.url).hostname))) {
+              loadedTabs.push(pTab);
+            }
+          });
 
           set({
             bookmarks: remoteBookmarks || [],
             panels: remotePanels && remotePanels.length > 0 ? remotePanels : get().panels,
             tabs: loadedTabs,
-            cities: remoteCities || get().cities,
-            newsSources: remoteNewsSources || get().newsSources,
+            cities: (remoteCities && remoteCities.length > 0) ? remoteCities : get().cities,
+            newsSources: (remoteNewsSources && remoteNewsSources.length > 0) ? remoteNewsSources : get().newsSources,
             isLoaded: true,
             syncStatus: 'idle'
           });
@@ -431,12 +431,12 @@ export const useStore = create<AppState>((set, get) => ({
 
         set({
           bookmarks: parsedBookmarks,
-          folders: (data.folders || get().folders).map(migrateId),
+          folders: (data.folders && data.folders.length > 0 ? data.folders : get().folders).map(migrateId),
           panels: (data.panels && data.panels.length > 0 ? data.panels : get().panels).map(migrateId),
-          tabs: lsTabs.map(migrateId),
-          dedicatedApps: (data.dedicatedApps || get().dedicatedApps).map(migrateId),
-          cities: (data.cities || get().cities).map(migrateId),
-          newsSources: (data.newsSources || get().newsSources).map(migrateId),
+          tabs: (lsTabs && lsTabs.length > 0 ? lsTabs : get().tabs).map(migrateId),
+          dedicatedApps: (data.dedicatedApps && data.dedicatedApps.length > 0 ? data.dedicatedApps : get().dedicatedApps).map(migrateId),
+          cities: (data.cities && data.cities.length > 0 ? data.cities : get().cities).map(migrateId),
+          newsSources: (data.newsSources && data.newsSources.length > 0 ? data.newsSources : get().newsSources).map(migrateId),
           settings: data.settings || get().settings,
           isLoaded: true,
           loadError: false,
@@ -495,10 +495,10 @@ export const useStore = create<AppState>((set, get) => ({
           bookmarks: parsedBookmarks,
           folders: parsedFolders.map(migrateId),
           panels: (data.panels && data.panels.length > 0 ? data.panels : get().panels).map(migrateId),
-          tabs: apiTabs.map(migrateId),
+          tabs: (apiTabs && apiTabs.length > 0 ? apiTabs : get().tabs).map(migrateId),
           dedicatedApps: parsedDedicatedApps.map(migrateId),
-          cities: (data.cities || get().cities).map(migrateId),
-          newsSources: (data.newsSources || get().newsSources).map(migrateId),
+          cities: (data.cities && data.cities.length > 0 ? data.cities : get().cities).map(migrateId),
+          newsSources: (data.newsSources && data.newsSources.length > 0 ? data.newsSources : get().newsSources).map(migrateId),
           settings: data.settings || get().settings,
           isLoaded: true,
           loadError: false,
@@ -549,13 +549,25 @@ export const useStore = create<AppState>((set, get) => ({
         // Helper for upserting
         const upsertData = async (table: string, items: any[], extra = {}) => {
           if (!items.length) return;
-          const toUpsert = items.map(item => ({
-            ...item,
-            user_id: user.id,
-            profile_type: table === 'cities' || table === 'news_sources' ? undefined : profileType,
-            ...extra
-          }));
-          await supabase.from(table).upsert(toUpsert, { onConflict: 'id' });
+
+          const skipProfileType = ['cities', 'news_sources'].includes(table);
+
+          const toUpsert = items.map(item => {
+            // Strip undefined values
+            const cleanItem = Object.fromEntries(
+              Object.entries(item).filter(([_, v]) => v !== undefined)
+            );
+
+            return {
+              ...cleanItem,
+              user_id: user.id,
+              ...(skipProfileType ? {} : { profile_type: profileType }),
+              ...extra
+            };
+          });
+
+          const { error } = await supabase.from(table).upsert(toUpsert, { onConflict: 'id' });
+          if (error) console.error('Supabase upsert error [' + table + ']:', error);
         };
 
         await Promise.all([

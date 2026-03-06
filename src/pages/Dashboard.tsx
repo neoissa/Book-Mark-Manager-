@@ -22,27 +22,23 @@ import { GripVertical, MoreVertical, ExternalLink, Star, Clock, FileText, Plus, 
 import { cn } from '../utils';
 import { formatDistanceToNow } from 'date-fns';
 import { PanelSettingsModal } from '../components/PanelSettingsModal';
+import { ErrorBoundary } from '../components/ErrorBoundary';
 
 export function Dashboard() {
-  const { panels, updatePanelOrder, setPanels, bookmarks, tabs: storeTabs, addTab, deleteTab } = useStore();
-
-  // Dynamically ensure permanent apps are always present
-  const tabs = React.useMemo(() => {
-    let currentTabs = [...storeTabs];
-    if (!currentTabs.some(t => t.url.includes('ramadan-tracker'))) {
-      currentTabs.push({ id: ensureUUID('t3'), name: 'Ramadan Tracker', url: 'https://ramadan-tracker-sigma.vercel.app/', icon: 'Moon' });
-    }
-    if (!currentTabs.some(t => t.url.includes('kickoff-poll'))) {
-      currentTabs.push({ id: ensureUUID('t4'), name: 'Kick-off Poll', url: 'https://kickoff-poll.vercel.app/#/', icon: 'Layout' });
-    }
-    return currentTabs;
-  }, [storeTabs]);
+  const { panels, updatePanelOrder, setPanels, bookmarks, tabs, addTab, deleteTab } = useStore();
 
   const [activeTabId, setActiveTabId] = useState<string | null>(tabs.length > 0 ? tabs[0].id : null);
+  const [mountedTabs, setMountedTabs] = useState<Set<string>>(new Set(activeTabId ? [activeTabId] : []));
   const [isAddingTab, setIsAddingTab] = useState(false);
   const [newTabName, setNewTabName] = useState('');
   const [newTabUrl, setNewTabUrl] = useState('');
   const [editingPanel, setEditingPanel] = useState<Panel | null>(null);
+
+  useEffect(() => {
+    if (activeTabId && !mountedTabs.has(activeTabId)) {
+      setMountedTabs(prev => new Set([...prev, activeTabId]));
+    }
+  }, [activeTabId, mountedTabs]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -192,7 +188,7 @@ export function Dashboard() {
                   </div>
                 )}
                 {tab.name}
-                {![ensureUUID('t1'), ensureUUID('t2'), ensureUUID('t3'), ensureUUID('t4'), ensureUUID('t-ramadan'), ensureUUID('t-kickoff')].includes(tab.id) && (
+                {!tab.isPermanent && (
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
@@ -258,7 +254,7 @@ export function Dashboard() {
         </div>
 
         <div className="flex-1 bg-neutral-100 dark:bg-neutral-950/50 relative">
-          {tabs.map(tab => (
+          {tabs.map(tab => mountedTabs.has(tab.id) ? (
             <iframe
               key={tab.id}
               src={tab.url}
@@ -269,7 +265,7 @@ export function Dashboard() {
               )}
               sandbox="allow-same-origin allow-scripts allow-popups allow-forms allow-top-navigation-by-user-activation"
             />
-          ))}
+          ) : null)}
           {tabs.length === 0 && (
             <div className="absolute inset-0 flex flex-col items-center justify-center text-neutral-400 dark:text-neutral-600">
               <Globe size={48} className="mb-4 opacity-20" />
@@ -372,7 +368,9 @@ const SortablePanel: React.FC<{
         "flex-1 overflow-y-auto bg-white dark:bg-neutral-900",
         panel.type !== 'notes' && "p-4"
       )}>
-        <PanelContent panel={panel} />
+        <ErrorBoundary name={panel.title}>
+          <PanelContent panel={panel} />
+        </ErrorBoundary>
       </div>
     </div>
   );
@@ -382,6 +380,9 @@ function PanelContent({ panel }: { panel: Panel }) {
   const { bookmarks, openBookmarkModal } = useStore();
 
   if (panel.type === 'add-bookmark') {
+    const [isAddingCollection, setIsAddingCollection] = useState(false);
+    const [collectionName, setCollectionName] = useState('');
+
     return (
       <div className="flex flex-col items-center justify-center h-full gap-4 text-center">
         <div className="w-16 h-16 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-2xl flex items-center justify-center shadow-inner">
@@ -391,28 +392,53 @@ function PanelContent({ panel }: { panel: Panel }) {
           <h3 className="font-medium text-neutral-900 dark:text-neutral-100 mb-1">Save a new link</h3>
           <p className="text-sm text-neutral-500 dark:text-neutral-400 mb-4 px-4">Keep track of your favorite websites, articles, and tools.</p>
         </div>
-        <div className="flex gap-2">
-          <button
-            onClick={() => openBookmarkModal()}
-            className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl font-medium transition-colors shadow-sm shadow-blue-600/20"
-          >
-            <Plus size={18} />
-            Add Bookmark
-          </button>
-          <button
-            onClick={() => {
-              const name = window.prompt('Collection Name:');
-              if (name) {
+
+        {isAddingCollection ? (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (collectionName.trim()) {
                 const { addFolder } = useStore.getState();
-                addFolder({ id: crypto.randomUUID(), name, parentId: null });
+                addFolder({ id: crypto.randomUUID(), name: collectionName.trim(), parentId: null });
+                setCollectionName('');
+                setIsAddingCollection(false);
               }
             }}
-            className="flex items-center gap-2 bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-300 px-5 py-2.5 rounded-xl font-medium transition-all"
+            className="flex items-center gap-2 w-full max-w-[240px]"
           >
-            <BookmarkIcon size={18} />
-            New Collection
-          </button>
-        </div>
+            <input
+              autoFocus
+              type="text"
+              placeholder="Collection Name"
+              value={collectionName}
+              onChange={(e) => setCollectionName(e.target.value)}
+              className="flex-1 text-sm px-3 py-2 rounded-xl bg-neutral-100 dark:bg-neutral-800 outline-none focus:ring-2 focus:ring-indigo-500/20"
+            />
+            <button type="submit" className="p-2 text-indigo-600 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-lg">
+              <Check size={18} />
+            </button>
+            <button type="button" onClick={() => setIsAddingCollection(false)} className="p-2 text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-lg">
+              <X size={18} />
+            </button>
+          </form>
+        ) : (
+          <div className="flex gap-2">
+            <button
+              onClick={() => openBookmarkModal()}
+              className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl font-medium transition-colors shadow-sm shadow-blue-600/20"
+            >
+              <Plus size={18} />
+              Add Bookmark
+            </button>
+            <button
+              onClick={() => setIsAddingCollection(true)}
+              className="flex items-center gap-2 bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-300 px-5 py-2.5 rounded-xl font-medium transition-all"
+            >
+              <BookmarkIcon size={18} />
+              New Collection
+            </button>
+          </div>
+        )}
       </div>
     );
   }
@@ -507,27 +533,34 @@ function PanelContent({ panel }: { panel: Panel }) {
 
     return (
       <div className="space-y-3">
-        {googleBookmarks.map(bookmark => (
-          <a
-            key={bookmark.id}
-            href={bookmark.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group block p-3 rounded-xl hover:bg-neutral-50 dark:hover:bg-neutral-800 border border-transparent hover:border-neutral-100 dark:hover:border-neutral-700 transition-all"
-          >
-            <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0 flex-1">
-                <h4 className="text-sm font-medium text-neutral-900 dark:text-neutral-100 truncate group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
-                  {bookmark.title}
-                </h4>
-                <p className="text-xs text-neutral-500 dark:text-neutral-400 truncate mt-0.5">
-                  {new URL(bookmark.url).hostname}
-                </p>
+        {googleBookmarks.map(bookmark => {
+          let hostname = 'google.com';
+          try {
+            hostname = new URL(bookmark.url).hostname;
+          } catch { }
+
+          return (
+            <a
+              key={bookmark.id}
+              href={bookmark.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group block p-3 rounded-xl hover:bg-neutral-50 dark:hover:bg-neutral-800 border border-transparent hover:border-neutral-100 dark:hover:border-neutral-700 transition-all"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0 flex-1">
+                  <h4 className="text-sm font-medium text-neutral-900 dark:text-neutral-100 truncate group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                    {bookmark.title}
+                  </h4>
+                  <p className="text-xs text-neutral-500 dark:text-neutral-400 truncate mt-0.5">
+                    {hostname}
+                  </p>
+                </div>
+                <ExternalLink size={14} className="text-neutral-300 dark:text-neutral-600 group-hover:text-indigo-400 dark:group-hover:text-indigo-300 shrink-0" />
               </div>
-              <ExternalLink size={14} className="text-neutral-300 dark:text-neutral-600 group-hover:text-indigo-400 dark:group-hover:text-indigo-300 shrink-0" />
-            </div>
-          </a>
-        ))}
+            </a>
+          );
+        })}
         {googleBookmarks.length === 0 && (
           <div className="text-center py-8 text-neutral-400 text-sm">
             No Google sites bookmarked.
@@ -542,27 +575,34 @@ function PanelContent({ panel }: { panel: Panel }) {
 
     return (
       <div className="space-y-3">
-        {workBookmarks.map(bookmark => (
-          <a
-            key={bookmark.id}
-            href={bookmark.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group block p-3 rounded-xl hover:bg-neutral-50 dark:hover:bg-neutral-800 border border-transparent hover:border-neutral-100 dark:hover:border-neutral-700 transition-all"
-          >
-            <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0 flex-1">
-                <h4 className="text-sm font-medium text-neutral-900 dark:text-neutral-100 truncate group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
-                  {bookmark.title}
-                </h4>
-                <p className="text-xs text-neutral-500 dark:text-neutral-400 truncate mt-0.5">
-                  {new URL(bookmark.url).hostname}
-                </p>
+        {workBookmarks.map(bookmark => {
+          let hostname = 'link';
+          try {
+            hostname = new URL(bookmark.url).hostname;
+          } catch { }
+
+          return (
+            <a
+              key={bookmark.id}
+              href={bookmark.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group block p-3 rounded-xl hover:bg-neutral-50 dark:hover:bg-neutral-800 border border-transparent hover:border-neutral-100 dark:hover:border-neutral-700 transition-all"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0 flex-1">
+                  <h4 className="text-sm font-medium text-neutral-900 dark:text-neutral-100 truncate group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                    {bookmark.title}
+                  </h4>
+                  <p className="text-xs text-neutral-500 dark:text-neutral-400 truncate mt-0.5">
+                    {hostname}
+                  </p>
+                </div>
+                <ExternalLink size={14} className="text-neutral-300 dark:text-neutral-600 group-hover:text-indigo-400 dark:group-hover:text-indigo-300 shrink-0" />
               </div>
-              <ExternalLink size={14} className="text-neutral-300 dark:text-neutral-600 group-hover:text-indigo-400 dark:group-hover:text-indigo-300 shrink-0" />
-            </div>
-          </a>
-        ))}
+            </a>
+          );
+        })}
         {workBookmarks.length === 0 && (
           <div className="text-center py-8 text-neutral-400 text-sm">
             No work bookmarks.
@@ -579,27 +619,34 @@ function PanelContent({ panel }: { panel: Panel }) {
 
     return (
       <div className="space-y-3">
-        {readingList.map(bookmark => (
-          <a
-            key={bookmark.id}
-            href={bookmark.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group block p-3 rounded-xl hover:bg-neutral-50 dark:hover:bg-neutral-800 border border-transparent hover:border-neutral-100 dark:hover:border-neutral-700 transition-all"
-          >
-            <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0 flex-1">
-                <h4 className="text-sm font-medium text-neutral-900 dark:text-neutral-100 truncate group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
-                  {bookmark.title}
-                </h4>
-                <p className="text-xs text-neutral-500 dark:text-neutral-400 truncate mt-0.5">
-                  {new URL(bookmark.url).hostname}
-                </p>
+        {readingList.map(bookmark => {
+          let hostname = 'link';
+          try {
+            hostname = new URL(bookmark.url).hostname;
+          } catch { }
+
+          return (
+            <a
+              key={bookmark.id}
+              href={bookmark.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group block p-3 rounded-xl hover:bg-neutral-50 dark:hover:bg-neutral-800 border border-transparent hover:border-neutral-100 dark:hover:border-neutral-700 transition-all"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0 flex-1">
+                  <h4 className="text-sm font-medium text-neutral-900 dark:text-neutral-100 truncate group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                    {bookmark.title}
+                  </h4>
+                  <p className="text-xs text-neutral-500 dark:text-neutral-400 truncate mt-0.5">
+                    {hostname}
+                  </p>
+                </div>
+                <ExternalLink size={14} className="text-neutral-300 dark:text-neutral-600 group-hover:text-indigo-400 dark:group-hover:text-indigo-300 shrink-0" />
               </div>
-              <ExternalLink size={14} className="text-neutral-300 dark:text-neutral-600 group-hover:text-indigo-400 dark:group-hover:text-indigo-300 shrink-0" />
-            </div>
-          </a>
-        ))}
+            </a>
+          );
+        })}
         {readingList.length === 0 && (
           <div className="text-center py-8 text-neutral-400 text-sm">
             No items in reading list.
@@ -707,7 +754,7 @@ function NewsPanel({ settings, panelId }: { settings: any, panelId: string }) {
       }
     };
     fetchNews();
-  }, [JSON.stringify(activeSources), isEditing]);
+  }, [activeSources.map(s => s.id + s.enabled).join(','), isEditing]);
 
   const handleAddSource = (e: React.FormEvent) => {
     e.preventDefault();
