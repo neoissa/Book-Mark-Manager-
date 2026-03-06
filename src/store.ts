@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { supabase } from './lib/supabase';
 
 export interface Bookmark {
   id: string;
@@ -16,15 +17,27 @@ export interface Bookmark {
   autoSummary?: string;
 }
 
+export interface Todo {
+  id: string;
+  text: string;
+  completed: boolean;
+  profile_type: 'personal' | 'work';
+  createdAt: number;
+}
+
 export interface Folder {
   id: string;
   name: string;
   parentId: string | null;
+  color?: string;
+  icon?: string;
 }
+
+export type Collection = Folder; // Using Folder as Collection for now to maintain compatibility but extending features
 
 export interface Panel {
   id: string;
-  type: 'bookmarks' | 'news' | 'reading-list' | 'custom' | 'clock' | 'notes' | 'add-bookmark' | 'weather' | 'google-sites' | 'work-bookmarks';
+  type: 'bookmarks' | 'news' | 'reading-list' | 'custom' | 'clock' | 'notes' | 'add-bookmark' | 'weather' | 'google-sites' | 'work-bookmarks' | 'collection' | 'most-used' | 'prayer-times' | 'todo';
   title: string;
   order: number;
   size?: 'small' | 'medium' | 'large';
@@ -77,7 +90,10 @@ interface AppState {
   isSaving: boolean;
   loadError: boolean;
   lastSaved: number | null;
+  syncStatus: 'idle' | 'syncing' | 'error';
+  profileType: 'personal' | 'work';
   searchQuery: string;
+  todos: Todo[];
 
   // Modal State
   isBookmarkModalOpen: boolean;
@@ -95,6 +111,7 @@ interface AppState {
 
   setFolders: (folders: Folder[]) => void;
   addFolder: (folder: Folder) => void;
+  updateFolder: (id: string, updates: Partial<Folder>) => void;
   deleteFolder: (id: string) => void;
 
   setPanels: (panels: Panel[]) => void;
@@ -121,9 +138,15 @@ interface AppState {
 
   setSettings: (settings: Partial<Settings>) => void;
   setSearchQuery: (query: string) => void;
+  setProfileType: (type: 'personal' | 'work') => void;
+  setTodos: (todos: Todo[]) => void;
+  addTodo: (text: string) => Promise<void>;
+  toggleTodo: (id: string) => void;
+  deleteTodo: (id: string) => void;
 
   loadData: () => Promise<void>;
   saveData: () => Promise<void>;
+  syncWithSupabase: () => Promise<void>;
 }
 
 export const useStore = create<AppState>((set, get) => ({
@@ -131,13 +154,13 @@ export const useStore = create<AppState>((set, get) => ({
   folders: [],
   panels: [
     { id: 'p0', type: 'add-bookmark', title: 'Quick Add', order: 0, size: 'small' },
-    { id: 'p1', type: 'bookmarks', title: 'My Bookmarks', order: 1, size: 'large' },
+    { id: 'p1', type: 'bookmarks', title: 'My Bookmarks', order: 1, size: 'small' },
     { id: 'p2', type: 'weather', title: 'Weather', order: 2, size: 'small' },
-    { id: 'p3', type: 'news', title: 'Tech News', order: 3, size: 'medium' },
-    { id: 'p4', type: 'google-sites', title: 'Google Sites', order: 4, size: 'medium' },
-    { id: 'p5', type: 'work-bookmarks', title: 'Work Links', order: 5, size: 'medium' },
-    { id: 'p6', type: 'clock', title: 'World Clock', order: 6, size: 'medium', settings: { remoteTimezone: 'Europe/London' } },
-    { id: 'p7', type: 'notes', title: 'Quick Notes', order: 7, size: 'large', settings: { content: '' } },
+    { id: 'p3', type: 'news', title: 'Tech News', order: 3, size: 'small' },
+    { id: 'p4', type: 'google-sites', title: 'Google Sites', order: 4, size: 'small' },
+    { id: 'p5', type: 'work-bookmarks', title: 'Work Links', order: 5, size: 'small' },
+    { id: 'p6', type: 'clock', title: 'World Clock', order: 6, size: 'small', settings: { remoteTimezone: 'Europe/London' } },
+    { id: 'p7', type: 'notes', title: 'Quick Notes', order: 7, size: 'small', settings: { content: '' } },
   ],
   tabs: [
     { id: 't1', name: 'Email', url: 'https://mail.google.com', icon: 'Mail' },
@@ -158,6 +181,9 @@ export const useStore = create<AppState>((set, get) => ({
   loadError: false,
   lastSaved: null,
   searchQuery: '',
+  syncStatus: 'idle',
+  profileType: 'personal',
+  todos: [],
 
   isBookmarkModalOpen: false,
   bookmarkToEdit: undefined,
@@ -168,11 +194,18 @@ export const useStore = create<AppState>((set, get) => ({
     const state = get();
     const bookmark = state.bookmarks.find(b => b.id === id);
     if (bookmark) {
+      const openCount = (bookmark.openCount || 0) + 1;
       state.updateBookmark(id, {
         lastOpened: Date.now(),
-        openCount: (bookmark.openCount || 0) + 1
+        openCount: openCount
       });
       window.open(bookmark.url, '_blank');
+
+      // Sync hit to Supabase
+      supabase.from('bookmarks').update({
+        open_count: openCount,
+        last_opened: new Date().toISOString()
+      }).eq('id', id).then();
     }
   },
 
@@ -202,6 +235,12 @@ export const useStore = create<AppState>((set, get) => ({
     set((state) => ({ folders: [...state.folders, folder] }));
     get().saveData();
   },
+  updateFolder: (id, updates) => {
+    set((state) => ({
+      folders: state.folders.map((f) => (f.id === id ? { ...f, ...updates } : f)),
+    }));
+    get().saveData();
+  },
   deleteFolder: (id) => {
     set((state) => ({
       folders: state.folders.filter((f) => f.id !== id),
@@ -213,6 +252,50 @@ export const useStore = create<AppState>((set, get) => ({
   setPanels: (panels) => {
     set({ panels });
     get().saveData();
+  },
+
+  setTodos: (todos) => set({ todos }),
+  addTodo: async (text) => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) {
+      console.error('Must be logged in to add tasks');
+      return;
+    }
+
+    const newTodo: Todo = {
+      id: crypto.randomUUID(),
+      text,
+      completed: false,
+      profile_type: get().profileType,
+      createdAt: Date.now()
+    };
+    set((state) => ({ todos: [newTodo, ...state.todos] }));
+    get().saveData();
+
+    const { error } = await supabase.from('todos').insert([{
+      id: newTodo.id,
+      user_id: user.id,
+      text: newTodo.text,
+      profile_type: newTodo.profile_type
+    }]);
+
+    if (error) {
+      console.error('Supabase todo error:', error);
+      console.error('Failed to sync task');
+    }
+  },
+  toggleTodo: (id) => {
+    set((state) => ({
+      todos: state.todos.map(t => t.id === id ? { ...t, completed: !t.completed } : t)
+    }));
+    const todo = get().todos.find(t => t.id === id);
+    if (todo) {
+      supabase.from('todos').update({ completed: todo.completed }).eq('id', id).then();
+    }
+  },
+  deleteTodo: (id) => {
+    set((state) => ({ todos: state.todos.filter(t => t.id !== id) }));
+    supabase.from('todos').delete().eq('id', id).then();
   },
   updatePanelOrder: (panels) => {
     set({ panels });
@@ -253,25 +336,63 @@ export const useStore = create<AppState>((set, get) => ({
   },
 
   setSearchQuery: (searchQuery) => set({ searchQuery }),
+  setProfileType: (profileType) => {
+    set({ profileType });
+    get().loadData(); // Reload for specific profile
+  },
 
   loadData: async () => {
+    const { profileType } = get();
     try {
+      // 1. Try to load from Supabase first if authenticated
+      const { data: { user } } = await supabase.auth.getUser();
+
+      if (user) {
+        set({ syncStatus: 'syncing' });
+
+        // Parallel fetch for all relevant tables
+        const [
+          { data: remoteBookmarks },
+          { data: remotePanels },
+          { data: remoteTabs },
+          { data: remoteCities },
+          { data: remoteNewsSources }
+        ] = await Promise.all([
+          supabase.from('bookmarks').select('*').eq('user_id', user.id).eq('profile_type', profileType).order('order'),
+          supabase.from('panels').select('*').eq('user_id', user.id).eq('profile_type', profileType).order('order'),
+          supabase.from('tabs').select('*').eq('user_id', user.id).eq('profile_type', profileType).order('order'),
+          supabase.from('cities').select('*').eq('user_id', user.id),
+          supabase.from('news_sources').select('*').eq('user_id', user.id)
+        ]);
+
+        if (remoteBookmarks || remotePanels || remoteTabs) {
+          set({
+            bookmarks: remoteBookmarks || [],
+            panels: remotePanels || get().panels,
+            tabs: remoteTabs || get().tabs,
+            cities: remoteCities || get().cities,
+            newsSources: remoteNewsSources || get().newsSources,
+            isLoaded: true,
+            syncStatus: 'idle'
+          });
+          return;
+        }
+      }
+
+      // 2. Fallback to Local API
       const res = await fetch('/api/bookmarks');
       if (!res.ok) throw new Error('Failed to fetch');
       const data = await res.json();
 
-      // Migration logic for old data format
+      // Migration & Parsing Logic (Existing)
       let parsedBookmarks: Bookmark[] = [];
       let parsedFolders: Folder[] = [];
       let parsedDedicatedApps: DedicatedAppItem[] = Array.isArray(data.dedicatedApps) ? data.dedicatedApps : get().dedicatedApps;
 
       if (Array.isArray(data)) {
-        // Very old format
         parsedBookmarks = data.map(migrateBookmark);
       } else if (data && typeof data === 'object') {
         parsedBookmarks = (data.bookmarks || []).map(migrateBookmark);
-
-        // Handle old string array folders vs new object folders
         if (Array.isArray(data.folders) && data.folders.length > 0) {
           if (typeof data.folders[0] === 'string') {
             parsedFolders = data.folders.map((f: string) => ({
@@ -283,8 +404,6 @@ export const useStore = create<AppState>((set, get) => ({
             parsedFolders = data.folders;
           }
         }
-
-        // Migrate old settings dedicated app to new array
         if ((!parsedDedicatedApps || parsedDedicatedApps.length === 0) && data.settings?.dedicatedAppUrl) {
           parsedDedicatedApps = [{
             id: 'default-app',
@@ -308,16 +427,48 @@ export const useStore = create<AppState>((set, get) => ({
       });
     } catch (err) {
       console.error('Failed to load data', err);
-      set({ loadError: true, isLoaded: true });
+      set({ loadError: true, isLoaded: true, syncStatus: 'error' });
     }
   },
 
   saveData: async () => {
     const state = get();
-    if (state.loadError || !state.isLoaded) return; // Prevent saving if load failed or not yet loaded
+    if (state.loadError || !state.isLoaded) return;
 
     set({ isSaving: true });
     try {
+      // 1. Save to Supabase if authenticated
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        set({ syncStatus: 'syncing' });
+
+        const { profileType } = state;
+
+        // Helper for upserting
+        const upsertData = async (table: string, items: any[], extra = {}) => {
+          if (!items.length) return;
+          const toUpsert = items.map(item => ({
+            ...item,
+            user_id: user.id,
+            profile_type: table === 'cities' || table === 'news_sources' ? undefined : profileType,
+            ...extra
+          }));
+          await supabase.from(table).upsert(toUpsert, { onConflict: 'id' });
+        };
+
+        await Promise.all([
+          upsertData('bookmarks', state.bookmarks),
+          upsertData('folders', state.folders),
+          upsertData('panels', state.panels),
+          upsertData('tabs', state.tabs),
+          upsertData('cities', state.cities),
+          upsertData('news_sources', state.newsSources)
+        ]);
+
+        set({ syncStatus: 'idle' });
+      }
+
+      // 2. Save to Local API (Legacy sync)
       const dataToSave = {
         bookmarks: state.bookmarks,
         folders: state.folders,
@@ -329,18 +480,21 @@ export const useStore = create<AppState>((set, get) => ({
         settings: state.settings,
       };
 
-      const res = await fetch('/api/bookmarks', {
+      await fetch('/api/bookmarks', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(dataToSave),
       });
 
-      if (!res.ok) throw new Error('Failed to save');
       set({ lastSaved: Date.now(), isSaving: false });
     } catch (err) {
       console.error('Failed to save data', err);
-      set({ isSaving: false });
+      set({ isSaving: false, syncStatus: 'error' });
     }
+  },
+
+  syncWithSupabase: async () => {
+    await get().loadData();
   },
 }));
 
