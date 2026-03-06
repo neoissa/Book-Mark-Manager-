@@ -3,7 +3,7 @@ import { createServer as createViteServer } from 'vite';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { createClient } from 'redis';
+import { kv } from '@vercel/kv';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -13,20 +13,6 @@ const PORT = 3000;
 const DATA_FILE = path.join(__dirname, 'bookmarks_data.json');
 
 app.use(express.json({ limit: '50mb' }));
-
-// Initialize redis client
-let redisClient: ReturnType<typeof createClient> | null = null;
-if (process.env.KV_REST_API_URL) {
-  // if user provided standard redis url or upstash redis url
-  redisClient = createClient({
-    url: process.env.KV_REST_API_URL // We'll just reuse the same env var name for simplicity
-  });
-
-  redisClient.on('error', (err) => console.error('Redis Client Error', err));
-
-  // connect asynchronously
-  redisClient.connect().catch(console.error);
-}
 
 // Initialize data file if it doesn't exist
 if (!fs.existsSync(DATA_FILE)) {
@@ -41,27 +27,27 @@ if (!fs.existsSync(DATA_FILE)) {
 // API Routes
 app.get('/api/bookmarks', async (req, res) => {
   try {
-    if (redisClient && redisClient.isOpen) {
-      const dataString = await redisClient.get('bookmarks_data');
-      if (dataString) {
-        return res.json(JSON.parse(dataString));
+    if (process.env.KV_REST_API_URL && process.env.KV_REST_API_TOKEN) {
+      const data = await kv.get('bookmarks_data');
+      if (data) {
+        return res.json(data);
       }
 
       // If KV is empty, try to migrate from local file
-      console.log('Redis is empty, attempting to migrate local data...');
+      console.log('KV is empty, attempting to migrate local data...');
       if (fs.existsSync(DATA_FILE)) {
         const localData = fs.readFileSync(DATA_FILE, 'utf-8');
         const parsedData = JSON.parse(localData);
 
         // Only migrate if there's actual data
         if ((parsedData.bookmarks && parsedData.bookmarks.length > 0) || (Array.isArray(parsedData) && parsedData.length > 0)) {
-          console.log('Migrating local data to Redis...');
+          console.log('Migrating local data to KV...');
           // Handle both old array format and new object format
           const dataToSave = Array.isArray(parsedData)
             ? { bookmarks: parsedData, folders: [] }
             : parsedData;
 
-          await redisClient.set('bookmarks_data', JSON.stringify(dataToSave));
+          await kv.set('bookmarks_data', dataToSave);
           return res.json(dataToSave);
         }
       }
@@ -78,8 +64,8 @@ app.get('/api/bookmarks', async (req, res) => {
 
 app.put('/api/bookmarks', async (req, res) => {
   try {
-    if (redisClient && redisClient.isOpen) {
-      await redisClient.set('bookmarks_data', JSON.stringify(req.body));
+    if (process.env.KV_REST_API_URL && process.env.KV_REST_API_TOKEN) {
+      await kv.set('bookmarks_data', req.body);
       return res.json({ success: true });
     }
     fs.writeFileSync(DATA_FILE, JSON.stringify(req.body, null, 2));

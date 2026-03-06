@@ -1,42 +1,12 @@
-import { createClient } from 'redis';
+import { kv } from '@vercel/kv';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import fs from 'fs';
 import path from 'path';
 
-// Using module scope to persist connection across invocations if possible
-let redisClient: ReturnType<typeof createClient> | null = null;
-let isConnecting = false;
-
-async function getRedisClient() {
-  if (!process.env.KV_REST_API_URL) return null;
-
-  if (!redisClient) {
-    redisClient = createClient({
-      url: process.env.KV_REST_API_URL
-    });
-    redisClient.on('error', (err) => console.error('Redis Client Error', err));
-  }
-
-  if (!redisClient.isOpen && !isConnecting) {
-    isConnecting = true;
-    try {
-      await redisClient.connect();
-    } catch (e) {
-      console.error("Failed connecting to redis", e);
-    } finally {
-      isConnecting = false;
-    }
-  }
-
-  return redisClient.isOpen ? redisClient : null;
-}
-
 export default async function handler(req: VercelRequest, res: VercelResponse) {
-  const client = await getRedisClient();
-
   // Check if KV is configured
-  if (!client) {
-    console.warn('Redis is not configured or failed to connect.');
+  if (!process.env.KV_REST_API_URL || !process.env.KV_REST_API_TOKEN) {
+    console.warn('Vercel KV is not configured. Please create a KV database in your Vercel project settings.');
     if (req.method === 'GET') {
       try {
         const dataFile = path.join(process.cwd(), 'bookmarks_data.json');
@@ -51,15 +21,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       }
       return res.status(200).json({ bookmarks: [], folders: [] });
     } else {
-      return res.status(500).json({ error: 'Redis is not configured. Cannot save bookmarks.' });
+      return res.status(500).json({ error: 'Vercel KV is not configured. Cannot save bookmarks.' });
     }
   }
 
   if (req.method === 'GET') {
     try {
-      const dataString = await client.get('bookmarks_data');
-      if (dataString) {
-        return res.status(200).json(JSON.parse(dataString));
+      const data = await kv.get('bookmarks_data');
+      if (data) {
+        return res.status(200).json(data);
       }
 
       // If KV is empty, try to migrate from local file
@@ -76,7 +46,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
               ? { bookmarks: parsedData, folders: [] }
               : parsedData;
 
-            await client.set('bookmarks_data', JSON.stringify(dataToSave));
+            await kv.set('bookmarks_data', dataToSave);
             return res.status(200).json(dataToSave);
           }
         }
@@ -91,7 +61,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
   } else if (req.method === 'PUT') {
     try {
-      await client.set('bookmarks_data', JSON.stringify(req.body));
+      await kv.set('bookmarks_data', req.body);
       res.status(200).json({ success: true });
     } catch (error) {
       console.error('Failed to save to KV', error);
@@ -102,4 +72,3 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     res.status(405).end(`Method ${req.method} Not Allowed`);
   }
 }
-
