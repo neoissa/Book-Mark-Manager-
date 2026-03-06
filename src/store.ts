@@ -208,10 +208,12 @@ interface AppState {
   deleteTodo: (id: string) => void;
   importBookmarks: (bookmarks: Bookmark[], folders: Folder[]) => void;
 
-  loadData: () => Promise<void>;
+  loadData: (force?: boolean) => Promise<void>;
   saveData: () => Promise<void>;
   syncWithSupabase: () => Promise<void>;
   subscribeToRealtime: () => () => void;
+  signOut: () => Promise<void>;
+  clearAllBookmarks: () => Promise<void>;
 }
 
 // Helper to ensure IDs are valid UUIDs for Supabase
@@ -420,48 +422,53 @@ export const useStore = create<AppState>((set, get) => ({
     get().loadData(); // Reload for specific profile
   },
 
-  loadData: async () => {
+  loadData: async (force?: boolean) => {
     const { profileType } = get();
     const LS_KEY = `bookmark-manager-data-${profileType}`;
 
     try {
-      // STEP 1: Always load localStorage first so bookmarks appear instantly on refresh
-      const lsRaw = localStorage.getItem(LS_KEY);
-      if (lsRaw) {
-        try {
-          const data = JSON.parse(lsRaw);
-          const migrateBookmark = (b: any) => ({ ...b, id: ensureUUID(b.id) });
-          const migrateId = (item: any) => ({ ...item, id: ensureUUID(item.id) });
+      // STEP 1: Always load localStorage first (unless forcing) so bookmarks appear instantly on refresh
+      if (!force) {
+        const lsRaw = localStorage.getItem(LS_KEY);
+        if (lsRaw) {
+          try {
+            const data = JSON.parse(lsRaw);
+            const migrateBookmark = (b: any) => ({ ...b, id: ensureUUID(b.id) });
+            const migrateId = (item: any) => ({ ...item, id: ensureUUID(item.id) });
 
-          let lsTabs = data.tabs || [];
-          lsTabs = lsTabs
-            .filter((t: Tab) => !t.url?.includes('ramadan-tracker') && !t.url?.includes('kickoff-poll'))
-            .filter((t: Tab) => !DEFAULT_TABS.some(dt => dt.name === t.name));
-          lsTabs = [...DEFAULT_TABS, ...lsTabs];
+            let lsTabs = data.tabs || [];
+            lsTabs = lsTabs
+              .filter((t: Tab) => !t.url?.includes('ramadan-tracker') && !t.url?.includes('kickoff-poll'))
+              .filter((t: Tab) => !DEFAULT_TABS.some(dt => dt.name === t.name));
+            lsTabs = [...DEFAULT_TABS, ...lsTabs];
 
-          set({
-            bookmarks: (data.bookmarks || []).map(migrateBookmark),
-            folders: (data.folders || []).map(migrateId),
-            panels: (data.panels && data.panels.length > 0 ? data.panels : get().panels).map(migrateId),
-            tabs: lsTabs.map(migrateId),
-            dedicatedApps: ensureDefaultDedicatedApps((data.dedicatedApps || []).map(migrateId)),
-            cities: (data.cities && data.cities.length > 0 ? data.cities : get().cities).map(migrateId),
-            newsSources: (data.newsSources && data.newsSources.length > 0 ? data.newsSources : get().newsSources).map(migrateId),
-            settings: data.settings || get().settings,
-            isLoaded: true,
-            loadError: false,
-          });
-        } catch (e) {
-          console.error('localStorage parse error', e);
+            set({
+              bookmarks: (data.bookmarks || []).map(migrateBookmark),
+              folders: (data.folders || []).map(migrateId),
+              panels: (data.panels && data.panels.length > 0 ? data.panels : get().panels).map(migrateId),
+              tabs: lsTabs.map(migrateId),
+              dedicatedApps: ensureDefaultDedicatedApps((data.dedicatedApps || []).map(migrateId)),
+              cities: (data.cities && data.cities.length > 0 ? data.cities : get().cities).map(migrateId),
+              newsSources: (data.newsSources && data.newsSources.length > 0 ? data.newsSources : get().newsSources).map(migrateId),
+              settings: data.settings || get().settings,
+              isLoaded: true,
+              loadError: false,
+            });
+          } catch (e) {
+            console.error('localStorage parse error', e);
+            set({ isLoaded: true });
+          }
+        } else {
           set({ isLoaded: true });
         }
-      } else {
-        set({ isLoaded: true });
       }
 
       // STEP 2: Try Supabase in background — only override if it actually has data
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return;
+      if (!user) {
+        if (force) set({ isLoaded: true }); // Ensure isLoaded is true if forced but no user
+        return;
+      }
 
       set({ syncStatus: 'syncing' });
 
@@ -513,10 +520,11 @@ export const useStore = create<AppState>((set, get) => ({
           dedicatedApps: ensureDefaultDedicatedApps(remoteDedicatedApps || []),
           cities: (remoteCities && remoteCities.length > 0) ? remoteCities : get().cities,
           newsSources: (remoteNewsSources && remoteNewsSources.length > 0) ? remoteNewsSources : get().newsSources,
+          isLoaded: true,
           syncStatus: 'idle'
         });
       } else {
-        set({ syncStatus: 'idle' });
+        set({ isLoaded: true, syncStatus: 'idle' });
       }
 
     } catch (err) {
@@ -611,7 +619,7 @@ export const useStore = create<AppState>((set, get) => ({
   },
 
   syncWithSupabase: async () => {
-    await get().loadData();
+    await get().loadData(true);
   },
 
   subscribeToRealtime: () => {
@@ -664,6 +672,60 @@ export const useStore = create<AppState>((set, get) => ({
     return () => {
       if (channel) supabase.removeChannel(channel);
     };
+  },
+
+  signOut: async () => {
+    const { profileType } = get();
+    const LS_KEY = `bookmark-manager-data-${profileType}`;
+
+    await supabase.auth.signOut();
+    localStorage.removeItem(LS_KEY);
+    localStorage.removeItem('supabase.auth.token'); // Fallback for some versions
+
+    // Reset local state
+    set({
+      bookmarks: [],
+      folders: [],
+      tabs: DEFAULT_TABS,
+      dedicatedApps: DEFAULT_DEDICATED_APPS,
+      isLoaded: false,
+      syncStatus: 'idle'
+    });
+
+    // Force refresh to clear any remaining sensitive data/interceptors
+    window.location.href = '/';
+  },
+
+  clearAllBookmarks: async () => {
+    const { profileType } = get();
+    const { data: { user } } = await supabase.auth.getUser();
+
+    if (!user) return;
+
+    set({ syncStatus: 'syncing' });
+
+    const { error } = await supabase
+      .from('bookmarks')
+      .delete()
+      .eq('user_id', user.id)
+      .eq('profile_type', profileType);
+
+    if (error) {
+      console.error('Error clearing bookmarks:', error);
+      set({ syncStatus: 'idle' });
+      return;
+    }
+
+    set({ bookmarks: [], syncStatus: 'idle' });
+
+    // Also update localStorage
+    const LS_KEY = `bookmark-manager-data-${profileType}`;
+    const lsRaw = localStorage.getItem(LS_KEY);
+    if (lsRaw) {
+      const data = JSON.parse(lsRaw);
+      data.bookmarks = [];
+      localStorage.setItem(LS_KEY, JSON.stringify(data));
+    }
   },
 }));
 

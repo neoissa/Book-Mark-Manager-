@@ -18,14 +18,14 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { useStore, Panel, Tab, City, ensureUUID } from '../store';
-import { GripVertical, MoreVertical, ExternalLink, Star, Clock, FileText, Plus, X, Mail, CheckSquare, Globe, Check, CloudRain, Sun, Cloud, MapPin, Maximize2, Minimize2, Bookmark as BookmarkIcon, RefreshCw, Trash2, Rss, Settings as SettingsIcon } from 'lucide-react';
+import { GripVertical, MoreVertical, ExternalLink, Star, Clock, FileText, Plus, X, Mail, CheckSquare, Globe, Check, CloudRain, Sun, Cloud, MapPin, Maximize2, Minimize2, Bookmark as BookmarkIcon, RefreshCw, Trash2, Rss, Settings as SettingsIcon, LogOut } from 'lucide-react';
 import { cn } from '../utils';
 import { formatDistanceToNow } from 'date-fns';
 import { PanelSettingsModal } from '../components/PanelSettingsModal';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 
 export function Dashboard() {
-  const { panels, updatePanelOrder, setPanels, bookmarks, tabs, addTab, deleteTab } = useStore();
+  const { panels, updatePanelOrder, setPanels, bookmarks, tabs, addTab, deleteTab, syncWithSupabase, clearAllBookmarks, signOut, syncStatus } = useStore();
 
   const [activeTabId, setActiveTabId] = useState<string | null>(tabs.find(t => t.name === 'Gmail')?.id ?? tabs[0]?.id ?? null);
   const [mountedTabs, setMountedTabs] = useState<Set<string>>(new Set(activeTabId ? [activeTabId] : []));
@@ -142,10 +142,44 @@ export function Dashboard() {
     <div className="max-w-7xl mx-auto space-y-8 pb-12">
       <div className="space-y-6">
         <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-bold text-neutral-900 tracking-tight">Dashboard</h1>
-          <button className="text-sm font-medium text-indigo-600 hover:text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-md transition-colors">
-            Customize Panels
-          </button>
+          <h1 className="text-2xl font-bold text-neutral-900 dark:text-neutral-100 tracking-tight">Dashboard</h1>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => syncWithSupabase()}
+              disabled={syncStatus === 'syncing'}
+              className={cn(
+                "p-2 rounded-lg transition-colors",
+                syncStatus === 'syncing'
+                  ? "text-neutral-400 bg-neutral-100 dark:bg-neutral-800"
+                  : "text-neutral-600 hover:text-indigo-600 hover:bg-indigo-50 dark:text-neutral-400 dark:hover:text-indigo-400 dark:hover:bg-indigo-950/50"
+              )}
+              title="Force Sync"
+            >
+              <RefreshCw size={18} className={cn(syncStatus === 'syncing' && "animate-spin")} />
+            </button>
+            <button
+              onClick={() => {
+                if (window.confirm('Are you sure you want to clear ALL bookmarks? This cannot be undone.')) {
+                  clearAllBookmarks();
+                }
+              }}
+              className="p-2 text-neutral-600 hover:text-red-600 hover:bg-red-50 dark:text-neutral-400 dark:hover:text-red-400 dark:hover:bg-red-950/50 rounded-lg transition-colors"
+              title="Clear All Bookmarks"
+            >
+              <Trash2 size={18} />
+            </button>
+            <button
+              onClick={() => signOut()}
+              className="p-2 text-neutral-600 hover:text-red-600 hover:bg-red-50 dark:text-neutral-400 dark:hover:text-red-400 dark:hover:bg-red-950/50 rounded-lg transition-colors"
+              title="Sign Out"
+            >
+              <LogOut size={18} />
+            </button>
+            <div className="w-px h-6 bg-neutral-200 dark:bg-neutral-800 mx-1" />
+            <button className="text-sm font-medium text-indigo-600 hover:text-indigo-700 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950 dark:text-indigo-400 dark:hover:bg-indigo-900/50 px-3 py-1.5 rounded-md transition-colors">
+              Customize Panels
+            </button>
+          </div>
         </div>
 
         <DndContext
