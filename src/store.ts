@@ -576,8 +576,8 @@ export const useStore = create<AppState>((set, get) => ({
           return merged;
         };
 
-        const mergedBookmarks = mergeItems(currentState.bookmarks, (remoteBookmarks || []).map(dbToBookmark));
-        const mergedFolders = mergeItems(currentState.folders, (remoteFolders || []).map(dbToFolder));
+        const mergedBookmarks = mergeItems(currentState.bookmarks, (remoteBookmarks || []).map(dbToBookmark), 'id', 'updatedAt', 'updatedAt');
+        const mergedFolders = mergeItems(currentState.folders, (remoteFolders || []).map(dbToFolder), 'id', 'updatedAt', 'updatedAt');
         const mergedCities = mergeItems(currentState.cities, remoteCities || []);
         const mergedNews = mergeItems(currentState.newsSources, remoteNewsSources || []);
 
