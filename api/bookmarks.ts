@@ -1,44 +1,59 @@
-import { kv } from '@vercel/kv';
+import { createClient } from 'redis';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 
 const REDIS_KEY = 'bookmarks_data';
 
+let client: ReturnType<typeof createClient> | null = null;
+
+async function getClient() {
+  if (!process.env.REDIS_URL) return null;
+
+  if (!client) {
+    client = createClient({ url: process.env.REDIS_URL });
+    client.on('error', (err) => console.error('Redis error:', err));
+  }
+
+  if (!client.isOpen) {
+    await client.connect();
+  }
+
+  return client;
+}
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
-  // Allow CORS for all origins
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, PUT, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 
-  if (req.method === 'OPTIONS') {
-    return res.status(200).end();
-  }
+  if (req.method === 'OPTIONS') return res.status(200).end();
 
-  // Debug endpoint — visit /api/bookmarks?debug=1 in your browser to check env vars
+  // Debug endpoint: /api/bookmarks?debug=1
   if (req.method === 'GET' && req.query?.debug === '1') {
     return res.status(200).json({
-      hasKvUrl: !!process.env.KV_REST_API_URL,
-      hasKvToken: !!process.env.KV_REST_API_TOKEN,
-      kvUrlPrefix: process.env.KV_REST_API_URL?.substring(0, 30) ?? 'NOT SET',
+      hasRedisUrl: !!process.env.REDIS_URL,
+      redisUrlPrefix: process.env.REDIS_URL?.substring(0, 20) ?? 'NOT SET',
     });
   }
 
-  // Guard: if Vercel KV is not linked, tell the user clearly
-  if (!process.env.KV_REST_API_URL || !process.env.KV_REST_API_TOKEN) {
-    const message = 'Vercel KV environment variables are missing. Please link a KV store to this project in your Vercel dashboard under Storage.';
-    console.error(message);
+  const redis = await getClient();
+
+  if (!redis) {
+    const msg = 'REDIS_URL is not configured in environment variables.';
+    console.error(msg);
     if (req.method === 'GET') {
-      return res.status(200).json({ bookmarks: [], folders: [], dedicatedApps: [], _error: message });
+      return res.status(200).json({ bookmarks: [], folders: [], dedicatedApps: [], _error: msg });
     }
-    return res.status(503).json({ error: message });
+    return res.status(503).json({ error: msg });
   }
 
   if (req.method === 'GET') {
     try {
-      const data = await kv.get<object>(REDIS_KEY);
-      return res.status(200).json(data ?? { bookmarks: [], folders: [], dedicatedApps: [] });
-    } catch (error: any) {
-      console.error('KV GET error:', error?.message ?? error);
-      return res.status(500).json({ error: 'Failed to fetch from KV', detail: error?.message });
+      const raw = await redis.get(REDIS_KEY);
+      if (raw) return res.status(200).json(JSON.parse(raw));
+      return res.status(200).json({ bookmarks: [], folders: [], dedicatedApps: [] });
+    } catch (err: any) {
+      console.error('GET error:', err?.message);
+      return res.status(500).json({ error: 'Failed to fetch', detail: err?.message });
     }
   }
 
@@ -46,13 +61,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     try {
       const body = req.body;
       if (!body || typeof body !== 'object') {
-        return res.status(400).json({ error: 'Invalid body: expected a JSON object.' });
+        return res.status(400).json({ error: 'Invalid body' });
       }
-      await kv.set(REDIS_KEY, body);
+      await redis.set(REDIS_KEY, JSON.stringify(body));
       return res.status(200).json({ success: true });
-    } catch (error: any) {
-      console.error('KV PUT error:', error?.message ?? error);
-      return res.status(500).json({ error: 'Failed to save to KV', detail: error?.message });
+    } catch (err: any) {
+      console.error('PUT error:', err?.message);
+      return res.status(500).json({ error: 'Failed to save', detail: err?.message });
     }
   }
 
