@@ -480,6 +480,7 @@ export const useStore = create<AppState>((set, get) => ({
               .filter((t: Tab) => !DEFAULT_TABS.some(dt => dt.name === t.name));
             lsTabs = [...DEFAULT_TABS, ...lsTabs];
 
+            console.log(`📦 Loaded ${data.bookmarks?.length || 0} bookmarks from localStorage [${profileType}]`);
             set({
               bookmarks: (data.bookmarks || []).map(migrateBookmark),
               folders: (data.folders || []).map(migrateId),
@@ -497,6 +498,7 @@ export const useStore = create<AppState>((set, get) => ({
             set({ isLoaded: true });
           }
         } else {
+          console.log(`ℹ️ No localStorage data found for ${profileType}`);
           set({ isLoaded: true });
         }
       }
@@ -528,7 +530,9 @@ export const useStore = create<AppState>((set, get) => ({
         supabase.from('news_sources').select('*').eq('user_id', user.id)
       ]);
 
-      if (bErr) console.error('bookmarks fetch error:', bErr);
+      if (bErr) console.error('❌ Bookmarks fetch error:', bErr);
+      else console.log(`☁️ Fetched ${remoteBookmarks?.length || 0} bookmarks from Supabase`);
+
       if (fErr) console.error('folders fetch error:', fErr);
       if (pErr) console.error('panels fetch error:', pErr);
       if (tErr) console.error('tabs fetch error:', tErr);
@@ -715,13 +719,18 @@ export const useStore = create<AppState>((set, get) => ({
           { event: '*', schema: 'public', table: 'bookmarks', filter: `user_id=eq.${user.id}` },
           (payload) => {
             const state = get();
+            const newest = payload.new as any;
+            if (newest && newest.profile_type && newest.profile_type !== state.profileType) return;
+
             if (payload.eventType === 'INSERT') {
               const newB = dbToBookmark(payload.new);
               if (!state.bookmarks.find(b => b.id === newB.id)) {
+                console.log('✨ Real-time: Added bookmark', newB.title);
                 set({ bookmarks: [newB, ...state.bookmarks] });
               }
             } else if (payload.eventType === 'UPDATE') {
               const updatedB = dbToBookmark(payload.new);
+              console.log('🔄 Real-time: Updated bookmark', updatedB.title);
               set({ bookmarks: state.bookmarks.map(b => b.id === updatedB.id ? updatedB : b) });
             } else if (payload.eventType === 'DELETE') {
               set({ bookmarks: state.bookmarks.filter(b => b.id !== (payload.old as any).id) });
