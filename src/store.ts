@@ -431,22 +431,30 @@ export const useStore = create<AppState>((set, get) => ({
         set({ syncStatus: 'syncing' });
 
         const [
-          { data: remoteBookmarks },
-          { data: remoteFolders },
-          { data: remotePanels },
-          { data: remoteTabs },
-          { data: remoteDedicatedApps },
-          { data: remoteCities },
-          { data: remoteNewsSources }
+          { data: remoteBookmarks, error: bErr },
+          { data: remoteFolders, error: fErr },
+          { data: remotePanels, error: pErr },
+          { data: remoteTabs, error: tErr },
+          { data: remoteDedicatedApps, error: daErr },
+          { data: remoteCities, error: cErr },
+          { data: remoteNewsSources, error: nsErr }
         ] = await Promise.all([
-          supabase.from('bookmarks').select('*').eq('user_id', user.id).eq('profile_type', profileType).order('order'),
-          supabase.from('folders').select('*').eq('user_id', user.id).eq('profile_type', profileType).order('order'),
+          supabase.from('bookmarks').select('*').eq('user_id', user.id).eq('profile_type', profileType).order('created_at', { ascending: false }),
+          supabase.from('folders').select('*').eq('user_id', user.id).eq('profile_type', profileType).order('name'),
           supabase.from('panels').select('*').eq('user_id', user.id).eq('profile_type', profileType).order('order'),
           supabase.from('tabs').select('*').eq('user_id', user.id).eq('profile_type', profileType).order('order'),
           supabase.from('dedicated_apps').select('*').eq('user_id', user.id).order('name'),
           supabase.from('cities').select('*').eq('user_id', user.id),
           supabase.from('news_sources').select('*').eq('user_id', user.id)
         ]);
+
+        if (bErr) console.error('bookmarks fetch error:', bErr);
+        if (fErr) console.error('folders fetch error:', fErr);
+        if (pErr) console.error('panels fetch error:', pErr);
+        if (tErr) console.error('tabs fetch error:', tErr);
+        if (daErr) console.error('dedicated_apps fetch error:', daErr);
+        if (cErr) console.error('cities fetch error:', cErr);
+        if (nsErr) console.error('news_sources fetch error:', nsErr);
 
         if (remoteBookmarks || remoteFolders || remotePanels || remoteTabs || remoteDedicatedApps) {
           let loadedTabs = (remoteTabs && remoteTabs.length > 0) ? remoteTabs : [];
@@ -624,50 +632,56 @@ export const useStore = create<AppState>((set, get) => ({
   },
 
   subscribeToRealtime: () => {
-    const channel = supabase
-      .channel('db-changes')
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'bookmarks' },
-        (payload) => {
-          const state = get();
-          if (payload.eventType === 'INSERT') {
-            const newB = dbToBookmark(payload.new);
-            if (!state.bookmarks.find(b => b.id === newB.id)) {
-              set({ bookmarks: [...state.bookmarks, newB] });
+    let channel: ReturnType<typeof supabase.channel> | null = null;
+
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      if (!user) return;
+
+      channel = supabase
+        .channel(`user-data-${user.id}`)
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'bookmarks', filter: `user_id=eq.${user.id}` },
+          (payload) => {
+            const state = get();
+            if (payload.eventType === 'INSERT') {
+              const newB = dbToBookmark(payload.new);
+              if (!state.bookmarks.find(b => b.id === newB.id)) {
+                set({ bookmarks: [newB, ...state.bookmarks] });
+              }
+            } else if (payload.eventType === 'UPDATE') {
+              const updatedB = dbToBookmark(payload.new);
+              set({ bookmarks: state.bookmarks.map(b => b.id === updatedB.id ? updatedB : b) });
+            } else if (payload.eventType === 'DELETE') {
+              set({ bookmarks: state.bookmarks.filter(b => b.id !== (payload.old as any).id) });
             }
-          } else if (payload.eventType === 'UPDATE') {
-            const updatedB = dbToBookmark(payload.new);
-            set({ bookmarks: state.bookmarks.map(b => b.id === updatedB.id ? updatedB : b) });
-          } else if (payload.eventType === 'DELETE') {
-            set({ bookmarks: state.bookmarks.filter(b => b.id !== payload.old.id) });
           }
-        }
-      )
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'folders' },
-        (payload) => {
-          const state = get();
-          if (payload.eventType === 'INSERT') {
-            const newF = dbToFolder(payload.new);
-            if (!state.folders.find(f => f.id === newF.id)) {
-              set({ folders: [...state.folders, newF] });
+        )
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'folders', filter: `user_id=eq.${user.id}` },
+          (payload) => {
+            const state = get();
+            if (payload.eventType === 'INSERT') {
+              const newF = dbToFolder(payload.new);
+              if (!state.folders.find(f => f.id === newF.id)) {
+                set({ folders: [...state.folders, newF] });
+              }
+            } else if (payload.eventType === 'UPDATE') {
+              const updatedF = dbToFolder(payload.new);
+              set({ folders: state.folders.map(f => f.id === updatedF.id ? updatedF : f) });
+            } else if (payload.eventType === 'DELETE') {
+              set({ folders: state.folders.filter(f => f.id !== (payload.old as any).id) });
             }
-          } else if (payload.eventType === 'UPDATE') {
-            const updatedF = dbToFolder(payload.new);
-            set({ folders: state.folders.map(f => f.id === updatedF.id ? updatedF : f) });
-          } else if (payload.eventType === 'DELETE') {
-            set({ folders: state.folders.filter(f => f.id !== payload.old.id) });
           }
-        }
-      )
-      .subscribe();
+        )
+        .subscribe();
+    });
 
     return () => {
-      supabase.removeChannel(channel);
+      if (channel) supabase.removeChannel(channel);
     };
-  }
+  },
 }));
 
 // Helper to migrate old bookmark format to new
