@@ -18,13 +18,26 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { useStore, Panel, Tab, City } from '../store';
-import { GripVertical, MoreVertical, ExternalLink, Star, Clock, FileText, Plus, X, Mail, CheckSquare, Globe, Check, CloudRain, Sun, Cloud, MapPin, Maximize2, Minimize2, Bookmark as BookmarkIcon, RefreshCw, Trash2, Rss, Settings as SettingsIcon } from 'lucide-react';
+import { GripVertical, MoreVertical, ExternalLink, Star, Clock, FileText, Plus, X, Mail, CheckSquare, Globe, Check, CloudRain, Sun, Cloud, MapPin, Maximize2, Minimize2, Bookmark as BookmarkIcon, RefreshCw, Trash2, Rss, Settings as SettingsIcon, Moon, Layout } from 'lucide-react';
 import { cn } from '../utils';
 import { formatDistanceToNow } from 'date-fns';
 import { PanelSettingsModal } from '../components/PanelSettingsModal';
 
 export function Dashboard() {
-  const { panels, updatePanelOrder, setPanels, bookmarks, tabs, addTab, deleteTab } = useStore();
+  const { panels, updatePanelOrder, setPanels, bookmarks, tabs: storeTabs, addTab, deleteTab } = useStore();
+
+  // Dynamically ensure permanent apps are always present
+  const tabs = React.useMemo(() => {
+    let currentTabs = [...storeTabs];
+    if (!currentTabs.some(t => t.url.includes('ramadan-tracker'))) {
+      currentTabs.push({ id: 't-ramadan', name: 'Ramadan Tracker', url: 'https://ramadan-tracker-sigma.vercel.app/', icon: 'Moon' });
+    }
+    if (!currentTabs.some(t => t.url.includes('kickoff-poll'))) {
+      currentTabs.push({ id: 't-kickoff', name: 'Kick-off Poll', url: 'https://kickoff-poll.vercel.app/#/', icon: 'Layout' });
+    }
+    return currentTabs;
+  }, [storeTabs]);
+
   const [activeTabId, setActiveTabId] = useState<string | null>(tabs.length > 0 ? tabs[0].id : null);
   const [isAddingTab, setIsAddingTab] = useState(false);
   const [newTabName, setNewTabName] = useState('');
@@ -157,36 +170,43 @@ export function Dashboard() {
 
       {/* Multi-Tab App Loader */}
       <div className="bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-sm overflow-hidden flex flex-col h-[600px]">
-        <div className="flex items-center gap-1 p-2 border-b border-neutral-100 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/50 overflow-x-auto">
-          {tabs.map(tab => (
-            <div
-              key={tab.id}
-              onClick={() => setActiveTabId(tab.id)}
-              className={cn(
-                "group flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium cursor-pointer transition-all shrink-0",
-                activeTabId === tab.id
-                  ? "bg-white dark:bg-neutral-800 text-indigo-600 dark:text-indigo-400 shadow-sm border border-neutral-200/60 dark:border-neutral-700"
-                  : "text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200 hover:bg-neutral-200/50 dark:hover:bg-neutral-800/50 border border-transparent"
-              )}
-            >
-              {getIcon(tab.icon)}
-              {tab.name}
+        <div className="flex items-center gap-1 p-2 border-b border-neutral-100 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/50">
+          <div className="flex gap-1 overflow-x-auto pb-2 scrollbar-hide shrink-0">
+            {tabs.map((tab) => (
               <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  const remaining = tabs.filter(t => t.id !== tab.id);
-                  deleteTab(tab.id);
-                  if (activeTabId === tab.id) setActiveTabId(remaining[0]?.id ?? null);
-                }}
+                key={tab.id}
+                onClick={() => setActiveTabId(tab.id)}
                 className={cn(
-                  "p-0.5 rounded-md opacity-0 group-hover:opacity-100 transition-opacity",
-                  activeTabId === tab.id ? "hover:bg-indigo-50 text-indigo-400 hover:text-indigo-600" : "hover:bg-neutral-300 text-neutral-400 hover:text-neutral-600"
+                  "group flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors relative",
+                  activeTabId === tab.id
+                    ? "bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 shadow-sm"
+                    : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200 hover:bg-white/50 dark:hover:bg-neutral-800/50"
                 )}
               >
-                <X size={14} />
+                {/* Render specific icons for permanent apps */}
+                {tab.name === 'Ramadan Tracker' && <Moon size={16} />}
+                {tab.name === 'Kick-off Poll' && <Layout size={16} />}
+                {tab.name !== 'Ramadan Tracker' && tab.name !== 'Kick-off Poll' && (
+                  <div className="w-4 h-4 rounded-full bg-indigo-100 dark:bg-indigo-900/50 flex items-center justify-center text-[10px] text-indigo-600 dark:text-indigo-400">
+                    {tab.name.charAt(0)}
+                  </div>
+                )}
+                {tab.name}
+                {!['t1', 't2', 't3', 't4', 't-ramadan', 't-kickoff'].includes(tab.id) && (
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      deleteTab(tab.id);
+                      if (activeTabId === tab.id) setActiveTabId(tabs[0]?.id || null);
+                    }}
+                    className="opacity-0 group-hover:opacity-100 p-0.5 hover:bg-neutral-200 dark:hover:bg-neutral-700 rounded transition-all ml-1"
+                  >
+                    <X size={12} className="text-neutral-500" />
+                  </button>
+                )}
               </button>
-            </div>
-          ))}
+            ))}
+          </div>
 
           {isAddingTab ? (
             <form onSubmit={handleAddTab} className="flex items-center gap-2 ml-2 bg-white dark:bg-neutral-800 px-3 py-1.5 rounded-xl border border-indigo-200 dark:border-indigo-900/50 shadow-sm shrink-0">
