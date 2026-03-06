@@ -58,6 +58,68 @@ export interface DedicatedAppItem {
   url: string;
 }
 
+function bookmarkToDb(b: Bookmark, userId: string, profileType: string): Record<string, any> {
+  return {
+    id: b.id, user_id: userId, profile_type: profileType,
+    title: b.title, url: b.url, description: b.description ?? '',
+    tags: b.tags ?? [], folder: b.folder ?? null, favorite: b.favorite ?? false,
+    created_at: b.createdAt ? new Date(b.createdAt).toISOString() : new Date().toISOString(),
+    updated_at: b.updatedAt ? new Date(b.updatedAt).toISOString() : new Date().toISOString(),
+    last_opened: b.lastOpened ? new Date(b.lastOpened).toISOString() : null,
+    open_count: b.openCount ?? 0,
+    thumbnail_url: b.thumbnailUrl ?? null,
+    auto_summary: b.autoSummary ?? null,
+  };
+}
+
+function dbToBookmark(row: Record<string, any>): Bookmark {
+  return {
+    id: row.id, title: row.title ?? '', url: row.url ?? '',
+    description: row.description ?? '', tags: row.tags ?? [],
+    folder: row.folder ?? null, favorite: row.favorite ?? false,
+    createdAt: row.created_at ? new Date(row.created_at).getTime() : Date.now(),
+    updatedAt: row.updated_at ? new Date(row.updated_at).getTime() : Date.now(),
+    lastOpened: row.last_opened ? new Date(row.last_opened).getTime() : undefined,
+    openCount: row.open_count ?? 0,
+    thumbnailUrl: row.thumbnail_url ?? undefined,
+    autoSummary: row.auto_summary ?? undefined,
+  };
+}
+
+function folderToDb(f: Folder, userId: string, profileType: string): Record<string, any> {
+  return {
+    id: f.id, user_id: userId, profile_type: profileType,
+    name: f.name, parent_id: f.parentId ?? null,
+    color: f.color ?? null, icon: f.icon ?? null,
+  };
+}
+
+function dbToFolder(row: Record<string, any>): Folder {
+  return {
+    id: row.id, name: row.name ?? '',
+    parentId: row.parent_id ?? null,
+    color: row.color ?? undefined, icon: row.icon ?? undefined,
+  };
+}
+
+const DEFAULT_TABS: Tab[] = [
+  { id: ensureUUID('t1'), name: 'Gmail', url: 'https://mail.google.com', icon: 'Mail', isPermanent: true },
+  { id: ensureUUID('t2'), name: 'Tasks', url: 'https://tasks.google.com', icon: 'CheckSquare', isPermanent: true },
+];
+
+const DEFAULT_DEDICATED_APPS: DedicatedAppItem[] = [
+  { id: ensureUUID('app-ramadan'), name: 'Ramadan Tracker', url: 'https://ramadan-tracker-sigma.vercel.app/' },
+  { id: ensureUUID('app-kickoff'), name: 'Kick-off Poll', url: 'https://kickoff-poll.vercel.app/#/' },
+];
+
+function ensureDefaultDedicatedApps(apps: DedicatedAppItem[]): DedicatedAppItem[] {
+  const result = [...apps];
+  DEFAULT_DEDICATED_APPS.forEach(def => {
+    if (!result.some(a => a.url === def.url)) result.push(def);
+  });
+  return result;
+}
+
 export interface City {
   id: string;
   name: string;
@@ -149,6 +211,7 @@ interface AppState {
   loadData: () => Promise<void>;
   saveData: () => Promise<void>;
   syncWithSupabase: () => Promise<void>;
+  subscribeToRealtime: () => () => void;
 }
 
 // Helper to ensure IDs are valid UUIDs for Supabase
@@ -173,13 +236,8 @@ export const useStore = create<AppState>((set, get) => ({
     { id: ensureUUID('p6'), type: 'clock', title: 'World Clock', order: 6, size: 'small', settings: { remoteTimezone: 'Europe/London' } },
     { id: ensureUUID('p7'), type: 'notes', title: 'Quick Notes', order: 7, size: 'small', settings: { content: '' } },
   ],
-  tabs: [
-    { id: ensureUUID('t1'), name: 'Email', url: 'https://mail.google.com', icon: 'Mail', isPermanent: true },
-    { id: ensureUUID('t2'), name: 'Tasks', url: 'https://tasks.google.com', icon: 'CheckSquare', isPermanent: true },
-    { id: ensureUUID('t3'), name: 'Ramadan Tracker', url: 'https://ramadan-tracker-sigma.vercel.app/', icon: 'Moon', isPermanent: true },
-    { id: ensureUUID('t4'), name: 'Kick-off Poll', url: 'https://kickoff-poll.vercel.app/#/', icon: 'Layout', isPermanent: true },
-  ],
-  dedicatedApps: [],
+  tabs: DEFAULT_TABS,
+  dedicatedApps: DEFAULT_DEDICATED_APPS,
   cities: [
     { id: ensureUUID('c1'), name: 'San Francisco', country: 'US' },
     { id: ensureUUID('c2'), name: 'London', country: 'UK' },
@@ -372,36 +430,40 @@ export const useStore = create<AppState>((set, get) => ({
       if (user) {
         set({ syncStatus: 'syncing' });
 
-        // Parallel fetch for all relevant tables
         const [
           { data: remoteBookmarks },
+          { data: remoteFolders },
           { data: remotePanels },
           { data: remoteTabs },
+          { data: remoteDedicatedApps },
           { data: remoteCities },
           { data: remoteNewsSources }
         ] = await Promise.all([
           supabase.from('bookmarks').select('*').eq('user_id', user.id).eq('profile_type', profileType).order('order'),
+          supabase.from('folders').select('*').eq('user_id', user.id).eq('profile_type', profileType).order('order'),
           supabase.from('panels').select('*').eq('user_id', user.id).eq('profile_type', profileType).order('order'),
           supabase.from('tabs').select('*').eq('user_id', user.id).eq('profile_type', profileType).order('order'),
+          supabase.from('dedicated_apps').select('*').eq('user_id', user.id).order('name'),
           supabase.from('cities').select('*').eq('user_id', user.id),
           supabase.from('news_sources').select('*').eq('user_id', user.id)
         ]);
 
-        if (remoteBookmarks || (remotePanels && remotePanels.length > 0) || (remoteTabs && remoteTabs.length > 0)) {
-          let loadedTabs = (remoteTabs && remoteTabs.length > 0) ? remoteTabs : get().tabs;
+        if (remoteBookmarks || remoteFolders || remotePanels || remoteTabs || remoteDedicatedApps) {
+          let loadedTabs = (remoteTabs && remoteTabs.length > 0) ? remoteTabs : [];
 
-          // Ensure built-in permanent apps are always present
-          const permanentTabs = get().tabs.filter(t => t.isPermanent);
-          permanentTabs.forEach(pTab => {
-            if (!loadedTabs.some((t: Tab) => t.url.includes(new URL(pTab.url).hostname))) {
-              loadedTabs.push(pTab);
-            }
-          });
+          // Filter out legacy tracker tabs and duplicates of permanent tabs
+          loadedTabs = loadedTabs
+            .filter((t: Tab) => !t.url?.includes('ramadan-tracker') && !t.url?.includes('kickoff-poll'))
+            .filter((t: Tab) => !DEFAULT_TABS.some(dt => dt.name === t.name));
+
+          loadedTabs = [...DEFAULT_TABS, ...loadedTabs];
 
           set({
-            bookmarks: remoteBookmarks || [],
-            panels: remotePanels && remotePanels.length > 0 ? remotePanels : get().panels,
+            bookmarks: (remoteBookmarks && remoteBookmarks.length > 0) ? remoteBookmarks.map(dbToBookmark) : [],
+            folders: (remoteFolders && remoteFolders.length > 0) ? remoteFolders.map(dbToFolder) : [],
+            panels: (remotePanels && remotePanels.length > 0) ? remotePanels : get().panels,
             tabs: loadedTabs,
+            dedicatedApps: ensureDefaultDedicatedApps(remoteDedicatedApps || []),
             cities: (remoteCities && remoteCities.length > 0) ? remoteCities : get().cities,
             newsSources: (remoteNewsSources && remoteNewsSources.length > 0) ? remoteNewsSources : get().newsSources,
             isLoaded: true,
@@ -411,30 +473,24 @@ export const useStore = create<AppState>((set, get) => ({
         }
       }
 
-      // 2. Fallback to localStorage (works offline and on Vercel without login)
+      // 2. Fallback to localStorage
       const lsRaw = localStorage.getItem(LS_KEY);
       if (lsRaw) {
         const data = JSON.parse(lsRaw);
-        let parsedBookmarks: Bookmark[] = (data.bookmarks || []).map(migrateBookmark);
-        let lsTabs = data.tabs || get().tabs;
-        if (lsTabs.length === 0) lsTabs = get().tabs;
-
-        // Ensure new permanent apps are present
-        if (!lsTabs.some((t: Tab) => t.url.includes('ramadan-tracker'))) {
-          lsTabs.push({ id: ensureUUID('t3'), name: 'Ramadan Tracker', url: 'https://ramadan-tracker-sigma.vercel.app/', icon: 'Moon', order: 99 });
-        }
-        if (!lsTabs.some((t: Tab) => t.url.includes('kickoff-poll'))) {
-          lsTabs.push({ id: ensureUUID('t4'), name: 'Kick-off Poll', url: 'https://kickoff-poll.vercel.app/#/', icon: 'Layout', order: 100 });
-        }
-
+        const migrateBookmark = (b: any) => ({ ...b, id: ensureUUID(b.id) });
         const migrateId = (item: any) => ({ ...item, id: ensureUUID(item.id) });
 
+        let lsTabs = data.tabs || [];
+        lsTabs = lsTabs.filter((t: Tab) => !t.url?.includes('ramadan-tracker') && !t.url?.includes('kickoff-poll'))
+          .filter((t: Tab) => !DEFAULT_TABS.some(dt => dt.name === t.name));
+        lsTabs = [...DEFAULT_TABS, ...lsTabs];
+
         set({
-          bookmarks: parsedBookmarks,
-          folders: (data.folders && data.folders.length > 0 ? data.folders : get().folders).map(migrateId),
+          bookmarks: (data.bookmarks || []).map(migrateBookmark),
+          folders: (data.folders || []).map(migrateId),
           panels: (data.panels && data.panels.length > 0 ? data.panels : get().panels).map(migrateId),
-          tabs: (lsTabs && lsTabs.length > 0 ? lsTabs : get().tabs).map(migrateId),
-          dedicatedApps: (data.dedicatedApps && data.dedicatedApps.length > 0 ? data.dedicatedApps : get().dedicatedApps).map(migrateId),
+          tabs: lsTabs.map(migrateId),
+          dedicatedApps: ensureDefaultDedicatedApps((data.dedicatedApps || []).map(migrateId)),
           cities: (data.cities && data.cities.length > 0 ? data.cities : get().cities).map(migrateId),
           newsSources: (data.newsSources && data.newsSources.length > 0 ? data.newsSources : get().newsSources).map(migrateId),
           settings: data.settings || get().settings,
@@ -444,59 +500,25 @@ export const useStore = create<AppState>((set, get) => ({
         return;
       }
 
-      // 3. Last resort: try local API (for local dev with the Node server)
+      // 3. Last resort: try local API
       try {
         const res = await fetch('/api/bookmarks');
         if (!res.ok) throw new Error('Failed to fetch');
         const data = await res.json();
 
-        // Migration & Parsing Logic (Existing)
-        let parsedBookmarks: Bookmark[] = [];
-        let parsedFolders: Folder[] = [];
-        let parsedDedicatedApps: DedicatedAppItem[] = Array.isArray(data.dedicatedApps) ? data.dedicatedApps : get().dedicatedApps;
-
-        if (Array.isArray(data)) {
-          parsedBookmarks = data.map(migrateBookmark);
-        } else if (data && typeof data === 'object') {
-          parsedBookmarks = (data.bookmarks || []).map(migrateBookmark);
-          if (Array.isArray(data.folders) && data.folders.length > 0) {
-            if (typeof data.folders[0] === 'string') {
-              parsedFolders = data.folders.map((f: string) => ({
-                id: f,
-                name: f.split('/').pop() || f,
-                parentId: f.includes('/') ? f.substring(0, f.lastIndexOf('/')) : null
-              }));
-            } else {
-              parsedFolders = data.folders;
-            }
-          }
-          if ((!parsedDedicatedApps || parsedDedicatedApps.length === 0) && data.settings?.dedicatedAppUrl) {
-            parsedDedicatedApps = [{
-              id: 'default-app',
-              name: data.settings.dedicatedAppName || 'My App',
-              url: data.settings.dedicatedAppUrl
-            }];
-          }
-        }
-
-        let apiTabs = data.tabs || get().tabs;
-        if (apiTabs.length === 0) apiTabs = get().tabs;
-
-        if (!apiTabs.some((t: Tab) => t.url.includes('ramadan-tracker'))) {
-          apiTabs.push({ id: ensureUUID('t3'), name: 'Ramadan Tracker', url: 'https://ramadan-tracker-sigma.vercel.app/', icon: 'Moon', order: 99 });
-        }
-        if (!apiTabs.some((t: Tab) => t.url.includes('kickoff-poll'))) {
-          apiTabs.push({ id: ensureUUID('t4'), name: 'Kick-off Poll', url: 'https://kickoff-poll.vercel.app/#/', icon: 'Layout', order: 100 });
-        }
+        let apiTabs = Array.isArray(data.tabs) ? data.tabs : [];
+        apiTabs = apiTabs.filter((t: Tab) => !t.url?.includes('ramadan-tracker') && !t.url?.includes('kickoff-poll'))
+          .filter((t: Tab) => !DEFAULT_TABS.some(dt => dt.name === t.name));
+        apiTabs = [...DEFAULT_TABS, ...apiTabs];
 
         const migrateId = (item: any) => ({ ...item, id: ensureUUID(item.id) });
 
         set({
-          bookmarks: parsedBookmarks,
-          folders: parsedFolders.map(migrateId),
+          bookmarks: Array.isArray(data.bookmarks) ? data.bookmarks.map(dbToBookmark) : [],
+          folders: Array.isArray(data.folders) ? data.folders.map(dbToFolder) : [],
           panels: (data.panels && data.panels.length > 0 ? data.panels : get().panels).map(migrateId),
-          tabs: (apiTabs && apiTabs.length > 0 ? apiTabs : get().tabs).map(migrateId),
-          dedicatedApps: parsedDedicatedApps.map(migrateId),
+          tabs: apiTabs.map(migrateId),
+          dedicatedApps: ensureDefaultDedicatedApps((data.dedicatedApps || []).map(migrateId)),
           cities: (data.cities && data.cities.length > 0 ? data.cities : get().cities).map(migrateId),
           newsSources: (data.newsSources && data.newsSources.length > 0 ? data.newsSources : get().newsSources).map(migrateId),
           settings: data.settings || get().settings,
@@ -504,12 +526,10 @@ export const useStore = create<AppState>((set, get) => ({
           loadError: false,
         });
       } catch {
-        // API not available — just use default state
         set({ isLoaded: true, loadError: false });
       }
     } catch (err) {
       console.error('Failed to load data', err);
-      // Still mark as loaded so UI shows the default state
       set({ loadError: false, isLoaded: true, syncStatus: 'idle' });
     }
   },
@@ -546,37 +566,37 @@ export const useStore = create<AppState>((set, get) => ({
       if (user) {
         set({ syncStatus: 'syncing' });
 
-        // Helper for upserting
-        const upsertData = async (table: string, items: any[], extra = {}) => {
+        // 1. Bookmarks & Folders with mapping
+        const bookmarkRows = state.bookmarks.map(b => bookmarkToDb(b, user.id, profileType));
+        const { error: bErr } = await supabase.from('bookmarks').upsert(bookmarkRows, { onConflict: 'id' });
+        if (bErr) console.error('Supabase upsert error [bookmarks]:', bErr);
+
+        const folderRows = state.folders.map(f => folderToDb(f, user.id, profileType));
+        const { error: fErr } = await supabase.from('folders').upsert(folderRows, { onConflict: 'id' });
+        if (fErr) console.error('Supabase upsert error [folders]:', fErr);
+
+        // 2. Others without profile_type where appropriate
+        const upsertDataHelper = async (table: string, items: any[], includeProfile = true) => {
           if (!items.length) return;
-
-          const skipProfileType = ['cities', 'news_sources'].includes(table);
-
           const toUpsert = items.map(item => {
+            const row: any = { ...item, user_id: user.id };
+            if (includeProfile) row.profile_type = profileType;
             // Strip undefined values
-            const cleanItem = Object.fromEntries(
-              Object.entries(item).filter(([_, v]) => v !== undefined)
-            );
-
-            return {
-              ...cleanItem,
-              user_id: user.id,
-              ...(skipProfileType ? {} : { profile_type: profileType }),
-              ...extra
-            };
+            Object.keys(row).forEach(key => {
+              if (row[key] === undefined) delete row[key];
+            });
+            return row;
           });
-
           const { error } = await supabase.from(table).upsert(toUpsert, { onConflict: 'id' });
-          if (error) console.error('Supabase upsert error [' + table + ']:', error);
+          if (error) console.error(`Supabase upsert error [${table}]:`, error);
         };
 
         await Promise.all([
-          upsertData('bookmarks', state.bookmarks),
-          upsertData('folders', state.folders),
-          upsertData('panels', state.panels),
-          upsertData('tabs', state.tabs),
-          upsertData('cities', state.cities),
-          upsertData('news_sources', state.newsSources)
+          upsertDataHelper('panels', state.panels),
+          upsertDataHelper('tabs', state.tabs),
+          upsertDataHelper('dedicated_apps', state.dedicatedApps, false),
+          upsertDataHelper('cities', state.cities, false),
+          upsertDataHelper('news_sources', state.newsSources, false)
         ]);
 
         set({ syncStatus: 'idle' });
@@ -602,6 +622,52 @@ export const useStore = create<AppState>((set, get) => ({
   syncWithSupabase: async () => {
     await get().loadData();
   },
+
+  subscribeToRealtime: () => {
+    const channel = supabase
+      .channel('db-changes')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'bookmarks' },
+        (payload) => {
+          const state = get();
+          if (payload.eventType === 'INSERT') {
+            const newB = dbToBookmark(payload.new);
+            if (!state.bookmarks.find(b => b.id === newB.id)) {
+              set({ bookmarks: [...state.bookmarks, newB] });
+            }
+          } else if (payload.eventType === 'UPDATE') {
+            const updatedB = dbToBookmark(payload.new);
+            set({ bookmarks: state.bookmarks.map(b => b.id === updatedB.id ? updatedB : b) });
+          } else if (payload.eventType === 'DELETE') {
+            set({ bookmarks: state.bookmarks.filter(b => b.id !== payload.old.id) });
+          }
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'folders' },
+        (payload) => {
+          const state = get();
+          if (payload.eventType === 'INSERT') {
+            const newF = dbToFolder(payload.new);
+            if (!state.folders.find(f => f.id === newF.id)) {
+              set({ folders: [...state.folders, newF] });
+            }
+          } else if (payload.eventType === 'UPDATE') {
+            const updatedF = dbToFolder(payload.new);
+            set({ folders: state.folders.map(f => f.id === updatedF.id ? updatedF : f) });
+          } else if (payload.eventType === 'DELETE') {
+            set({ folders: state.folders.filter(f => f.id !== payload.old.id) });
+          }
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }
 }));
 
 // Helper to migrate old bookmark format to new

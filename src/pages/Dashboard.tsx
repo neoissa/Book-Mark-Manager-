@@ -18,7 +18,7 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { useStore, Panel, Tab, City, ensureUUID } from '../store';
-import { GripVertical, MoreVertical, ExternalLink, Star, Clock, FileText, Plus, X, Mail, CheckSquare, Globe, Check, CloudRain, Sun, Cloud, MapPin, Maximize2, Minimize2, Bookmark as BookmarkIcon, RefreshCw, Trash2, Rss, Settings as SettingsIcon, Moon, Layout } from 'lucide-react';
+import { GripVertical, MoreVertical, ExternalLink, Star, Clock, FileText, Plus, X, Mail, CheckSquare, Globe, Check, CloudRain, Sun, Cloud, MapPin, Maximize2, Minimize2, Bookmark as BookmarkIcon, RefreshCw, Trash2, Rss, Settings as SettingsIcon } from 'lucide-react';
 import { cn } from '../utils';
 import { formatDistanceToNow } from 'date-fns';
 import { PanelSettingsModal } from '../components/PanelSettingsModal';
@@ -27,9 +27,16 @@ import { ErrorBoundary } from '../components/ErrorBoundary';
 export function Dashboard() {
   const { panels, updatePanelOrder, setPanels, bookmarks, tabs, addTab, deleteTab } = useStore();
 
-  const [activeTabId, setActiveTabId] = useState<string | null>(tabs.length > 0 ? tabs[0].id : null);
+  const [activeTabId, setActiveTabId] = useState<string | null>(tabs.find(t => t.name === 'Gmail')?.id ?? tabs[0]?.id ?? null);
   const [mountedTabs, setMountedTabs] = useState<Set<string>>(new Set(activeTabId ? [activeTabId] : []));
   const [isAddingTab, setIsAddingTab] = useState(false);
+  const tabScrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (tabScrollRef.current) {
+      tabScrollRef.current.scrollLeft = 0;
+    }
+  }, []);
   const [newTabName, setNewTabName] = useState('');
   const [newTabUrl, setNewTabUrl] = useState('');
   const [editingPanel, setEditingPanel] = useState<Panel | null>(null);
@@ -164,10 +171,12 @@ export function Dashboard() {
         </DndContext>
       </div>
 
-      {/* Multi-Tab App Loader */}
       <div className="bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-sm overflow-hidden flex flex-col h-[600px]">
         <div className="flex items-center gap-1 p-2 border-b border-neutral-100 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/50">
-          <div className="flex gap-1 overflow-x-auto pb-2 scrollbar-hide shrink-0">
+          <div
+            ref={tabScrollRef}
+            className="flex gap-1 overflow-x-auto scroll-smooth pb-2 scrollbar-hide shrink-0"
+          >
             {tabs.map((tab) => (
               <button
                 key={tab.id}
@@ -179,14 +188,9 @@ export function Dashboard() {
                     : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200 hover:bg-white/50 dark:hover:bg-neutral-800/50"
                 )}
               >
-                {/* Render specific icons for permanent apps */}
-                {tab.name === 'Ramadan Tracker' && <Moon size={16} />}
-                {tab.name === 'Kick-off Poll' && <Layout size={16} />}
-                {tab.name !== 'Ramadan Tracker' && tab.name !== 'Kick-off Poll' && (
-                  <div className="w-4 h-4 rounded-full bg-indigo-100 dark:bg-indigo-900/50 flex items-center justify-center text-[10px] text-indigo-600 dark:text-indigo-400">
-                    {tab.name.charAt(0)}
-                  </div>
-                )}
+                <div className="w-4 h-4 rounded-full bg-indigo-100 dark:bg-indigo-900/50 flex items-center justify-center text-[10px] text-indigo-600 dark:text-indigo-400">
+                  {tab.name.charAt(0)}
+                </div>
                 {tab.name}
                 {!tab.isPermanent && (
                   <button
