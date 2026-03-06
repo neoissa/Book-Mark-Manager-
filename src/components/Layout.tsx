@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { LayoutDashboard, Bookmark as BookmarkIcon, Settings, Search, Plus, Cloud, Check, AlertCircle, Home, AppWindow, Briefcase, User, RefreshCw } from 'lucide-react';
+import { LayoutDashboard, Bookmark as BookmarkIcon, Settings, Search, Plus, Cloud, Check, AlertCircle, Monitor, AppWindow, Briefcase, User, RefreshCw } from 'lucide-react';
 import { useStore } from '../store';
 import { cn } from '../utils';
 import { BookmarkModal } from './BookmarkModal';
@@ -21,9 +21,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <aside className="w-full md:w-64 bg-slate-900 text-slate-300 border-r border-slate-800 flex flex-col shrink-0">
         <div className="p-4 border-b border-slate-800 flex items-center gap-3">
           <div className="w-8 h-8 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center text-white shadow-lg shadow-indigo-500/20">
-            <Home size={18} strokeWidth={2.5} />
+            <Monitor size={18} strokeWidth={2.5} />
           </div>
-          <span className="font-semibold text-white tracking-wide">HomeBase</span>
+          <span className="font-semibold text-white tracking-wide">Book-Mark Manager</span>
         </div>
 
         <nav className="p-4 space-y-1 flex-1 overflow-y-auto">
