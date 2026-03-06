@@ -74,8 +74,8 @@ export function LoginPage({ onLogin }: LoginPageProps) {
                                 key={m}
                                 onClick={() => { setMode(m); setMessage(null); }}
                                 className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition-all ${mode === m
-                                        ? 'bg-indigo-600 text-white shadow-sm'
-                                        : 'text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200'
+                                    ? 'bg-indigo-600 text-white shadow-sm'
+                                    : 'text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200'
                                     }`}
                             >
                                 {m === 'login' ? 'Login' : m === 'register' ? 'Register' : 'Magic Link'}
@@ -128,8 +128,8 @@ export function LoginPage({ onLogin }: LoginPageProps) {
                         {/* Message */}
                         {message && (
                             <div className={`text-sm px-4 py-3 rounded-xl font-medium ${message.type === 'error'
-                                    ? 'bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400'
-                                    : 'bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400'
+                                ? 'bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400'
+                                : 'bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400'
                                 }`}>
                                 {message.text}
                             </div>
@@ -158,14 +158,10 @@ export function LoginPage({ onLogin }: LoginPageProps) {
                     </p>
                 </div>
 
-                {/* Skip / Guest mode */}
                 <div className="text-center mt-4">
-                    <button
-                        onClick={onLogin}
-                        className="text-sm text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors"
-                    >
-                        Continue without an account →
-                    </button>
+                    <p className="text-xs text-neutral-400">
+                        Sign in to sync your bookmarks across all devices.
+                    </p>
                 </div>
             </div>
         </div>
