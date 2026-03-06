@@ -528,7 +528,6 @@ export const useStore = create<AppState>((set, get) => ({
       if (pErr) console.error('panels fetch error:', pErr);
       if (tErr) console.error('tabs fetch error:', tErr);
       if (daErr) console.error('dedicated_apps fetch error:', daErr);
-      if (cErr) console.error('cities fetch error:', cErr);
       if (nsErr) console.error('news_sources fetch error:', nsErr);
 
       const hasRemoteBookmarks = remoteBookmarks && remoteBookmarks.length > 0;
@@ -545,18 +544,57 @@ export const useStore = create<AppState>((set, get) => ({
           .filter((t: Tab) => !DEFAULT_TABS.some(dt => dt.name === t.name));
         loadedTabs = [...DEFAULT_TABS, ...loadedTabs];
 
+        const currentState = get();
+
+        // MERGE LOGIC: Use timestamps to decide "truth"
+        const mergeItems = (local: any[], remote: any[], idKey: string = 'id', timeKeyLocal: string = 'updatedAt', timeKeyRemote: string = 'updated_at') => {
+          const remoteMap = new Map(remote.map(r => [r[idKey], r]));
+          const localMap = new Map(local.map(l => [l[idKey], l]));
+
+          const allIds = new Set([...remoteMap.keys(), ...localMap.keys()]);
+          const merged: any[] = [];
+
+          allIds.forEach(id => {
+            const loc = localMap.get(id);
+            const rem = remoteMap.get(id);
+
+            if (loc && rem) {
+              const locTime = loc[timeKeyLocal] || 0;
+              const remTime = rem[timeKeyRemote] ? new Date(rem[timeKeyRemote]).getTime() : 0;
+
+              if (remTime >= locTime) {
+                merged.push(rem);
+              } else {
+                merged.push(loc);
+              }
+            } else if (rem) {
+              merged.push(rem);
+            } else if (loc) {
+              merged.push(loc);
+            }
+          });
+          return merged;
+        };
+
+        const mergedBookmarks = mergeItems(currentState.bookmarks, (remoteBookmarks || []).map(dbToBookmark));
+        const mergedFolders = mergeItems(currentState.folders, (remoteFolders || []).map(dbToFolder));
+        const mergedCities = mergeItems(currentState.cities, remoteCities || []);
+        const mergedNews = mergeItems(currentState.newsSources, remoteNewsSources || []);
+
         set({
-          bookmarks: hasRemoteBookmarks ? remoteBookmarks.map(dbToBookmark) : get().bookmarks,
-          folders: (remoteFolders && remoteFolders.length > 0) ? remoteFolders.map(dbToFolder) : get().folders,
-          panels: (remotePanels && remotePanels.length > 0) ? remotePanels : get().panels,
+          bookmarks: hasRemoteBookmarks ? mergedBookmarks : currentState.bookmarks,
+          folders: (remoteFolders && remoteFolders.length > 0) ? mergedFolders : currentState.folders,
+          panels: (remotePanels && remotePanels.length > 0) ? remotePanels : currentState.panels,
           tabs: loadedTabs,
           dedicatedApps: ensureDefaultDedicatedApps(remoteDedicatedApps || []),
-          cities: (remoteCities && remoteCities.length > 0) ? remoteCities : get().cities,
-          newsSources: (remoteNewsSources && remoteNewsSources.length > 0) ? remoteNewsSources : get().newsSources,
+          cities: (remoteCities && remoteCities.length > 0) ? mergedCities : currentState.cities,
+          newsSources: (remoteNewsSources && remoteNewsSources.length > 0) ? mergedNews : currentState.newsSources,
           isLoaded: true,
           syncStatus: 'idle'
         });
+        console.log(`✅ Background sync complete. Merged ${mergedBookmarks.length} bookmarks and ${mergedCities.length} folders/cities.`);
       } else {
+        console.log('ℹ️ No remote data found for this user/profile.');
         set({ isLoaded: true, syncStatus: 'idle' });
       }
 
@@ -699,6 +737,96 @@ export const useStore = create<AppState>((set, get) => ({
               set({ folders: state.folders.map(f => f.id === updatedF.id ? updatedF : f) });
             } else if (payload.eventType === 'DELETE') {
               set({ folders: state.folders.filter(f => f.id !== (payload.old as any).id) });
+            }
+          }
+        )
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'panels', filter: `user_id=eq.${user.id}` },
+          (payload) => {
+            const state = get();
+            if (payload.eventType === 'INSERT' || payload.eventType === 'UPDATE') {
+              const newItem = payload.new as Panel;
+              const exists = state.panels.find(p => p.id === newItem.id);
+              if (exists) {
+                set({ panels: state.panels.map(p => p.id === newItem.id ? newItem : p).sort((a, b) => a.order - b.order) });
+              } else {
+                set({ panels: [...state.panels, newItem].sort((a, b) => a.order - b.order) });
+              }
+            } else if (payload.eventType === 'DELETE') {
+              set({ panels: state.panels.filter(p => p.id !== (payload.old as any).id) });
+            }
+          }
+        )
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'tabs', filter: `user_id=eq.${user.id}` },
+          (payload) => {
+            const state = get();
+            if (payload.eventType === 'INSERT' || payload.eventType === 'UPDATE') {
+              const newItem = payload.new as Tab;
+              const exists = state.tabs.find(t => t.id === newItem.id);
+              if (exists) {
+                set({ tabs: state.tabs.map(t => t.id === newItem.id ? newItem : t) });
+              } else {
+                set({ tabs: [...state.tabs, newItem] });
+              }
+            } else if (payload.eventType === 'DELETE') {
+              set({ tabs: state.tabs.filter(t => t.id !== (payload.old as any).id) });
+            }
+          }
+        )
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'dedicated_apps', filter: `user_id=eq.${user.id}` },
+          (payload) => {
+            const state = get();
+            if (payload.eventType === 'INSERT' || payload.eventType === 'UPDATE') {
+              const newItem = payload.new as DedicatedAppItem;
+              const exists = state.dedicatedApps.find(a => a.id === newItem.id);
+              if (exists) {
+                set({ dedicatedApps: state.dedicatedApps.map(a => a.id === newItem.id ? newItem : a) });
+              } else {
+                set({ dedicatedApps: ensureDefaultDedicatedApps([...state.dedicatedApps, newItem]) });
+              }
+            } else if (payload.eventType === 'DELETE') {
+              set({ dedicatedApps: state.dedicatedApps.filter(a => a.id !== (payload.old as any).id) });
+            }
+          }
+        )
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'cities', filter: `user_id=eq.${user.id}` },
+          (payload) => {
+            const state = get();
+            if (payload.eventType === 'INSERT' || payload.eventType === 'UPDATE') {
+              const newItem = payload.new as City;
+              const exists = state.cities.find(c => c.id === newItem.id);
+              if (exists) {
+                set({ cities: state.cities.map(c => c.id === newItem.id ? newItem : c) });
+              } else {
+                set({ cities: [...state.cities, newItem] });
+              }
+            } else if (payload.eventType === 'DELETE') {
+              set({ cities: state.cities.filter(c => c.id !== (payload.old as any).id) });
+            }
+          }
+        )
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'news_sources', filter: `user_id=eq.${user.id}` },
+          (payload) => {
+            const state = get();
+            if (payload.eventType === 'INSERT' || payload.eventType === 'UPDATE') {
+              const newItem = payload.new as NewsSource;
+              const exists = state.newsSources.find(n => n.id === newItem.id);
+              if (exists) {
+                set({ newsSources: state.newsSources.map(n => n.id === newItem.id ? newItem : n) });
+              } else {
+                set({ newsSources: [...state.newsSources, newItem] });
+              }
+            } else if (payload.eventType === 'DELETE') {
+              set({ newsSources: state.newsSources.filter(n => n.id !== (payload.old as any).id) });
             }
           }
         )
