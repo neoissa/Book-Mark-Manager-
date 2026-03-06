@@ -37,7 +37,7 @@ export type Collection = Folder; // Using Folder as Collection for now to mainta
 
 export interface Panel {
   id: string;
-  type: 'bookmarks' | 'news' | 'reading-list' | 'custom' | 'clock' | 'notes' | 'add-bookmark' | 'weather' | 'google-sites' | 'work-bookmarks' | 'collection' | 'most-used' | 'prayer-times' | 'todo';
+  type: 'bookmarks' | 'news' | 'reading-list' | 'custom' | 'clock' | 'notes' | 'add-bookmark' | 'weather' | 'google-sites' | 'work-bookmarks' | 'collection' | 'most-used' | 'prayer-times' | 'todo' | 'favicon-grid';
   title: string;
   order: number;
   size?: 'small' | 'medium' | 'large';
@@ -143,6 +143,7 @@ interface AppState {
   addTodo: (text: string) => Promise<void>;
   toggleTodo: (id: string) => void;
   deleteTodo: (id: string) => void;
+  importBookmarks: (bookmarks: Bookmark[], folders: Folder[]) => void;
 
   loadData: () => Promise<void>;
   saveData: () => Promise<void>;
@@ -165,6 +166,8 @@ export const useStore = create<AppState>((set, get) => ({
   tabs: [
     { id: 't1', name: 'Email', url: 'https://mail.google.com', icon: 'Mail' },
     { id: 't2', name: 'Tasks', url: 'https://tasks.google.com', icon: 'CheckSquare' },
+    { id: 't3', name: 'Ramadan Tracker', url: 'https://ramadan-tracker-sigma.vercel.app/', icon: 'Moon' },
+    { id: 't4', name: 'Kick-off Poll', url: 'https://kickoff-poll.vercel.app/#/', icon: 'Layout' },
   ],
   dedicatedApps: [],
   cities: [
@@ -296,6 +299,14 @@ export const useStore = create<AppState>((set, get) => ({
   deleteTodo: (id) => {
     set((state) => ({ todos: state.todos.filter(t => t.id !== id) }));
     supabase.from('todos').delete().eq('id', id).then();
+  },
+
+  importBookmarks: (newBookmarks, newFolders) => {
+    set((state) => ({
+      bookmarks: [...state.bookmarks, ...newBookmarks],
+      folders: [...state.folders, ...newFolders]
+    }));
+    get().saveData();
   },
   updatePanelOrder: (panels) => {
     set({ panels });

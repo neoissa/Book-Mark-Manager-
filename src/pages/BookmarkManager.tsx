@@ -4,6 +4,8 @@ import { Search, Folder, Tag, Star, Clock, MoreVertical, ExternalLink, Trash2, E
 import { cn } from '../utils';
 import { formatDistanceToNow } from 'date-fns';
 import { FolderModal } from '../components/FolderModal';
+import { parseBookmarksHTML } from '../utils/bookmarkImporter';
+import { DownloadCloud } from 'lucide-react';
 
 export function BookmarkManager() {
   const { bookmarks, folders, searchQuery, deleteBookmark, updateBookmark, openBookmarkModal } = useStore();
@@ -14,6 +16,21 @@ export function BookmarkManager() {
   const [isFolderModalOpen, setIsFolderModalOpen] = useState(false);
 
   const [isOrganizing, setIsOrganizing] = useState(false);
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
+  const { importBookmarks } = useStore();
+
+  const handleImport = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const html = event.target?.result as string;
+      const { bookmarks, folders } = parseBookmarksHTML(html);
+      importBookmarks(bookmarks, folders);
+    };
+    reader.readAsText(file);
+  };
 
   const handleAiOrganize = () => {
     setIsOrganizing(true);
@@ -25,12 +42,12 @@ export function BookmarkManager() {
   };
 
   const filteredBookmarks = bookmarks.filter(b => {
-    const matchesSearch = 
+    const matchesSearch =
       b.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       b.url.toLowerCase().includes(searchQuery.toLowerCase()) ||
       b.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
       b.tags.some(t => t.toLowerCase().includes(searchQuery.toLowerCase()));
-      
+
     const matchesFolder = selectedFolder ? b.folder === selectedFolder : true;
     const matchesTag = selectedTag ? b.tags.includes(selectedTag) : true;
     const matchesFavorite = showFavoritesOnly ? b.favorite : true;
@@ -85,7 +102,7 @@ export function BookmarkManager() {
         <div>
           <h3 className="text-xs font-semibold text-neutral-400 uppercase tracking-wider mb-3 px-2 flex items-center justify-between">
             Folders
-            <button 
+            <button
               onClick={() => setIsFolderModalOpen(true)}
               className="hover:text-indigo-600 transition-colors"
             >
@@ -123,7 +140,21 @@ export function BookmarkManager() {
             <span className="ml-2 text-sm font-normal text-neutral-500">({filteredBookmarks.length})</span>
           </h2>
           <div className="flex items-center gap-2">
-            <button 
+            <input
+              type="file"
+              ref={fileInputRef}
+              onChange={handleImport}
+              accept=".html"
+              className="hidden"
+            />
+            <button
+              onClick={() => fileInputRef.current?.click()}
+              className="flex items-center gap-2 text-sm font-medium text-neutral-600 hover:text-neutral-700 bg-neutral-100 hover:bg-neutral-200 px-3 py-1.5 rounded-md transition-colors"
+            >
+              <DownloadCloud size={14} />
+              Import
+            </button>
+            <button
               onClick={handleAiOrganize}
               disabled={isOrganizing}
               className="flex items-center gap-2 text-sm font-medium text-indigo-600 hover:text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
@@ -149,7 +180,7 @@ export function BookmarkManager() {
               >
                 <Star size={20} className={bookmark.favorite ? "fill-amber-500 text-amber-500" : ""} />
               </button>
-              
+
               <div className="flex-1 min-w-0">
                 <a
                   href={bookmark.url}
@@ -160,17 +191,17 @@ export function BookmarkManager() {
                   <span className="truncate">{bookmark.title}</span>
                   <ExternalLink size={14} className="opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
                 </a>
-                
+
                 <p className="text-sm text-neutral-500 truncate mt-1">
                   {bookmark.url}
                 </p>
-                
+
                 {bookmark.description && (
                   <p className="text-sm text-neutral-600 mt-2 line-clamp-2">
                     {bookmark.description}
                   </p>
                 )}
-                
+
                 <div className="flex items-center gap-3 mt-3">
                   {bookmark.tags.length > 0 && (
                     <div className="flex items-center gap-2 flex-wrap">
@@ -214,7 +245,7 @@ export function BookmarkManager() {
               </div>
             </div>
           ))}
-          
+
           {filteredBookmarks.length === 0 && (
             <div className="flex flex-col items-center justify-center py-20 text-neutral-400">
               <div className="w-16 h-16 bg-neutral-50 rounded-full flex items-center justify-center mb-4">
@@ -227,9 +258,9 @@ export function BookmarkManager() {
         </div>
       </main>
 
-      <FolderModal 
-        isOpen={isFolderModalOpen} 
-        onClose={() => setIsFolderModalOpen(false)} 
+      <FolderModal
+        isOpen={isFolderModalOpen}
+        onClose={() => setIsFolderModalOpen(false)}
       />
     </div>
   );

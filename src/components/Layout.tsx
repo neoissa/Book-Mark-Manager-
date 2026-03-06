@@ -5,6 +5,7 @@ import { useStore } from '../store';
 import { cn } from '../utils';
 import { BookmarkModal } from './BookmarkModal';
 import { GlobalSearch } from './GlobalSearch';
+import { SettingsDrawer } from './SettingsDrawer';
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const location = useLocation();
@@ -12,13 +13,26 @@ export function Layout({ children }: { children: React.ReactNode }) {
     isSaving, lastSaved, loadError, searchQuery, setSearchQuery,
     isBookmarkModalOpen, closeBookmarkModal, openBookmarkModal,
     bookmarkToEdit, dedicatedApps, profileType, setProfileType,
-    syncStatus, syncWithSupabase
+    syncStatus, syncWithSupabase, settings
   } = useStore();
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+
+  React.useEffect(() => {
+    const root = window.document.documentElement;
+    const theme = settings?.theme || 'system';
+
+    if (theme === 'system') {
+      const systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      root.classList.toggle('dark', systemTheme === 'dark');
+    } else {
+      root.classList.toggle('dark', theme === 'dark');
+    }
+  }, [settings?.theme]);
 
   return (
-    <div className="min-h-screen bg-neutral-50 flex flex-col md:flex-row">
+    <div className="min-h-screen bg-neutral-50 dark:bg-neutral-950 flex flex-col md:flex-row transition-colors duration-300">
       {/* Sidebar */}
-      <aside className="w-full md:w-64 bg-slate-900 text-slate-300 border-r border-slate-800 flex flex-col shrink-0">
+      <aside className="w-full md:w-64 bg-slate-900 dark:bg-black text-slate-300 border-r border-slate-800 flex flex-col shrink-0">
         <div className="p-4 border-b border-slate-800 flex items-center gap-3">
           <div className="w-8 h-8 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center text-white shadow-lg shadow-indigo-500/20">
             <Monitor size={18} strokeWidth={2.5} />
@@ -123,7 +137,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       {/* Main Content */}
       <main className="flex-1 flex flex-col min-w-0 overflow-hidden">
         {/* Header */}
-        <header className="h-16 bg-white border-b border-neutral-200 flex items-center justify-between px-6 shrink-0">
+        <header className="h-16 bg-white dark:bg-neutral-900 border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between px-6 shrink-0 transition-colors">
           <div className="flex-1 max-w-xl flex items-center gap-4">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" size={18} />
@@ -132,20 +146,20 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 placeholder="Search bookmarks (Ctrl+K)..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 bg-neutral-100 border-transparent rounded-lg text-sm focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 transition-all outline-none"
+                className="w-full pl-10 pr-4 py-2 bg-neutral-100 dark:bg-neutral-800 border-transparent rounded-lg text-sm focus:bg-white dark:focus:bg-neutral-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 dark:focus:ring-indigo-500/20 transition-all outline-none text-neutral-900 dark:text-neutral-100"
               />
             </div>
           </div>
           <div className="flex items-center gap-4 ml-4">
             {/* Profile Switcher */}
-            <div className="flex bg-neutral-100 p-1 rounded-xl border border-neutral-200/50">
+            <div className="flex bg-neutral-100 dark:bg-neutral-800 p-1 rounded-xl border border-neutral-200/50 dark:border-neutral-700/50">
               <button
                 onClick={() => setProfileType('personal')}
                 className={cn(
                   "flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all",
                   profileType === 'personal'
-                    ? "bg-white text-indigo-600 shadow-sm shadow-indigo-500/10"
-                    : "text-neutral-500 hover:text-neutral-700"
+                    ? "bg-white dark:bg-neutral-700 text-indigo-600 dark:text-indigo-400 shadow-sm shadow-indigo-500/10"
+                    : "text-neutral-500 hover:text-neutral-700 dark:hover:text-neutral-300"
                 )}
               >
                 <User size={14} />
@@ -156,8 +170,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 className={cn(
                   "flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all",
                   profileType === 'work'
-                    ? "bg-white text-indigo-600 shadow-sm shadow-indigo-500/10"
-                    : "text-neutral-500 hover:text-neutral-700"
+                    ? "bg-white dark:bg-neutral-700 text-indigo-600 dark:text-indigo-400 shadow-sm shadow-indigo-500/10"
+                    : "text-neutral-500 hover:text-neutral-700 dark:hover:text-neutral-300"
                 )}
               >
                 <Briefcase size={14} />
@@ -165,9 +179,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
               </button>
             </div>
 
-            <div className="w-px h-6 bg-neutral-200"></div>
+            <div className="w-px h-6 bg-neutral-200 dark:bg-neutral-800"></div>
 
-            <button className="p-2 text-neutral-400 hover:text-neutral-600 rounded-full hover:bg-neutral-100 transition-colors">
+            <button
+              onClick={() => setIsSettingsOpen(true)}
+              className="p-2 text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200 rounded-full hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+            >
               <Settings size={20} />
             </button>
             <button
@@ -192,6 +209,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
         bookmarkToEdit={bookmarkToEdit}
       />
       <GlobalSearch />
+      <SettingsDrawer
+        isOpen={isSettingsOpen}
+        onClose={() => setIsSettingsOpen(false)}
+      />
     </div>
   );
 }
