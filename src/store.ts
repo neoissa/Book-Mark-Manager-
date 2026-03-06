@@ -565,7 +565,8 @@ export const useStore = create<AppState>((set, get) => ({
 
             if (loc && rem) {
               const locTime = loc[timeKeyLocal] || 0;
-              const remTime = rem[timeKeyRemote] ? new Date(rem[timeKeyRemote]).getTime() : 0;
+              const remoteVal = rem[timeKeyRemote];
+              const remTime = typeof remoteVal === 'number' ? remoteVal : (remoteVal ? new Date(remoteVal).getTime() : 0);
 
               if (remTime >= locTime) {
                 merged.push(rem);
@@ -583,8 +584,8 @@ export const useStore = create<AppState>((set, get) => ({
 
         const mergedBookmarks = mergeItems(currentState.bookmarks, (remoteBookmarks || []).map(dbToBookmark), 'id', 'updatedAt', 'updatedAt');
         const mergedFolders = mergeItems(currentState.folders, (remoteFolders || []).map(dbToFolder), 'id', 'updatedAt', 'updatedAt');
-        const mergedCities = mergeItems(currentState.cities, remoteCities || []);
-        const mergedNews = mergeItems(currentState.newsSources, remoteNewsSources || []);
+        const mergedCities = mergeItems(currentState.cities, remoteCities || [], 'id', 'updatedAt', 'updatedAt');
+        const mergedNews = mergeItems(currentState.newsSources, remoteNewsSources || [], 'id', 'updatedAt', 'updatedAt');
 
         set({
           bookmarks: hasRemoteBookmarks ? mergedBookmarks : currentState.bookmarks,
