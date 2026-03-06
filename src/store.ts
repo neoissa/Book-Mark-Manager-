@@ -354,6 +354,7 @@ export const useStore = create<AppState>((set, get) => ({
 
   loadData: async () => {
     const { profileType } = get();
+    const LS_KEY = `bookmark-manager-data-${profileType}`;
     try {
       // 1. Try to load from Supabase first if authenticated
       const { data: { user } } = await supabase.auth.getUser();
@@ -390,61 +391,90 @@ export const useStore = create<AppState>((set, get) => ({
         }
       }
 
-      // 2. Fallback to Local API
-      const res = await fetch('/api/bookmarks');
-      if (!res.ok) throw new Error('Failed to fetch');
-      const data = await res.json();
-
-      // Migration & Parsing Logic (Existing)
-      let parsedBookmarks: Bookmark[] = [];
-      let parsedFolders: Folder[] = [];
-      let parsedDedicatedApps: DedicatedAppItem[] = Array.isArray(data.dedicatedApps) ? data.dedicatedApps : get().dedicatedApps;
-
-      if (Array.isArray(data)) {
-        parsedBookmarks = data.map(migrateBookmark);
-      } else if (data && typeof data === 'object') {
-        parsedBookmarks = (data.bookmarks || []).map(migrateBookmark);
-        if (Array.isArray(data.folders) && data.folders.length > 0) {
-          if (typeof data.folders[0] === 'string') {
-            parsedFolders = data.folders.map((f: string) => ({
-              id: f,
-              name: f.split('/').pop() || f,
-              parentId: f.includes('/') ? f.substring(0, f.lastIndexOf('/')) : null
-            }));
-          } else {
-            parsedFolders = data.folders;
-          }
-        }
-        if ((!parsedDedicatedApps || parsedDedicatedApps.length === 0) && data.settings?.dedicatedAppUrl) {
-          parsedDedicatedApps = [{
-            id: 'default-app',
-            name: data.settings.dedicatedAppName || 'My App',
-            url: data.settings.dedicatedAppUrl
-          }];
-        }
+      // 2. Fallback to localStorage (works offline and on Vercel without login)
+      const lsRaw = localStorage.getItem(LS_KEY);
+      if (lsRaw) {
+        const data = JSON.parse(lsRaw);
+        let parsedBookmarks: Bookmark[] = (data.bookmarks || []).map(migrateBookmark);
+        set({
+          bookmarks: parsedBookmarks,
+          folders: data.folders || get().folders,
+          panels: data.panels || get().panels,
+          tabs: data.tabs || get().tabs,
+          dedicatedApps: data.dedicatedApps || get().dedicatedApps,
+          cities: data.cities || get().cities,
+          newsSources: data.newsSources || get().newsSources,
+          settings: data.settings || get().settings,
+          isLoaded: true,
+          loadError: false,
+        });
+        return;
       }
 
-      set({
-        bookmarks: parsedBookmarks,
-        folders: parsedFolders,
-        panels: data.panels || get().panels,
-        tabs: data.tabs || get().tabs,
-        dedicatedApps: parsedDedicatedApps,
-        cities: data.cities || get().cities,
-        newsSources: data.newsSources || get().newsSources,
-        settings: data.settings || get().settings,
-        isLoaded: true,
-        loadError: false,
-      });
+      // 3. Last resort: try local API (for local dev with the Node server)
+      try {
+        const res = await fetch('/api/bookmarks');
+        if (!res.ok) throw new Error('Failed to fetch');
+        const data = await res.json();
+
+        // Migration & Parsing Logic (Existing)
+        let parsedBookmarks: Bookmark[] = [];
+        let parsedFolders: Folder[] = [];
+        let parsedDedicatedApps: DedicatedAppItem[] = Array.isArray(data.dedicatedApps) ? data.dedicatedApps : get().dedicatedApps;
+
+        if (Array.isArray(data)) {
+          parsedBookmarks = data.map(migrateBookmark);
+        } else if (data && typeof data === 'object') {
+          parsedBookmarks = (data.bookmarks || []).map(migrateBookmark);
+          if (Array.isArray(data.folders) && data.folders.length > 0) {
+            if (typeof data.folders[0] === 'string') {
+              parsedFolders = data.folders.map((f: string) => ({
+                id: f,
+                name: f.split('/').pop() || f,
+                parentId: f.includes('/') ? f.substring(0, f.lastIndexOf('/')) : null
+              }));
+            } else {
+              parsedFolders = data.folders;
+            }
+          }
+          if ((!parsedDedicatedApps || parsedDedicatedApps.length === 0) && data.settings?.dedicatedAppUrl) {
+            parsedDedicatedApps = [{
+              id: 'default-app',
+              name: data.settings.dedicatedAppName || 'My App',
+              url: data.settings.dedicatedAppUrl
+            }];
+          }
+        }
+
+        set({
+          bookmarks: parsedBookmarks,
+          folders: parsedFolders,
+          panels: data.panels || get().panels,
+          tabs: data.tabs || get().tabs,
+          dedicatedApps: parsedDedicatedApps,
+          cities: data.cities || get().cities,
+          newsSources: data.newsSources || get().newsSources,
+          settings: data.settings || get().settings,
+          isLoaded: true,
+          loadError: false,
+        });
+      } catch {
+        // API not available — just use default state
+        set({ isLoaded: true, loadError: false });
+      }
     } catch (err) {
       console.error('Failed to load data', err);
-      set({ loadError: true, isLoaded: true, syncStatus: 'error' });
+      // Still mark as loaded so UI shows the default state
+      set({ loadError: false, isLoaded: true, syncStatus: 'idle' });
     }
   },
 
   saveData: async () => {
     const state = get();
-    if (state.loadError || !state.isLoaded) return;
+    if (!state.isLoaded) return;
+
+    const profileType = state.profileType;
+    const LS_KEY = `bookmark-manager-data-${profileType}`;
 
     set({ isSaving: true });
     try {
@@ -452,8 +482,6 @@ export const useStore = create<AppState>((set, get) => ({
       const { data: { user } } = await supabase.auth.getUser();
       if (user) {
         set({ syncStatus: 'syncing' });
-
-        const { profileType } = state;
 
         // Helper for upserting
         const upsertData = async (table: string, items: any[], extra = {}) => {
@@ -479,7 +507,7 @@ export const useStore = create<AppState>((set, get) => ({
         set({ syncStatus: 'idle' });
       }
 
-      // 2. Save to Local API (Legacy sync)
+      // 2. Always save to localStorage as a reliable local backup
       const dataToSave = {
         bookmarks: state.bookmarks,
         folders: state.folders,
@@ -490,12 +518,16 @@ export const useStore = create<AppState>((set, get) => ({
         newsSources: state.newsSources,
         settings: state.settings,
       };
+      localStorage.setItem(LS_KEY, JSON.stringify(dataToSave));
 
-      await fetch('/api/bookmarks', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(dataToSave),
-      });
+      // 3. Also try the local API (for dev server)
+      try {
+        await fetch('/api/bookmarks', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(dataToSave),
+        });
+      } catch { /* ignore on Vercel */ }
 
       set({ lastSaved: Date.now(), isSaving: false });
     } catch (err) {
