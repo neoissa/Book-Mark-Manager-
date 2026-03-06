@@ -113,7 +113,7 @@ export function BookmarkManager() {
               All Bookmarks
             </button>
             <button
-              onClick={() => { setSelectedFolder(null); setSelectedTag(null); setShowFavoritesOnly(true); }}
+              onClick={() => { setSelectedFolderId(null); setSelectedTag(null); setShowFavoritesOnly(true); }}
               className={cn(
                 "w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors",
                 showFavoritesOnly
@@ -161,7 +161,7 @@ export function BookmarkManager() {
       <main className="flex-1 min-w-0 bg-white rounded-2xl border border-neutral-200 shadow-sm overflow-hidden flex flex-col h-[calc(100vh-8rem)]">
         <div className="p-4 border-b border-neutral-100 bg-neutral-50/50 flex items-center justify-between shrink-0">
           <h2 className="font-semibold text-neutral-800">
-            {showFavoritesOnly ? 'Favorites' : selectedFolder ? folders.find(f => f.id === selectedFolder)?.name : 'All Bookmarks'}
+            {showFavoritesOnly ? 'Favorites' : selectedFolderId ? folders.find(f => f.id === selectedFolderId)?.name : 'All Bookmarks'}
             <span className="ml-2 text-sm font-normal text-neutral-500">({filteredBookmarks.length})</span>
           </h2>
           <div className="flex items-center gap-2">
