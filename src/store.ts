@@ -150,33 +150,42 @@ interface AppState {
   syncWithSupabase: () => Promise<void>;
 }
 
+// Helper to ensure IDs are valid UUIDs for Supabase
+export function ensureUUID(id: string): string {
+  if (id.length >= 36) return id; // Already a UUID
+  // Map short IDs to deterministic UUIDs
+  const hash = Array.from(id).reduce((acc, char) => acc + char.charCodeAt(0).toString(16).padStart(2, '0'), '');
+  const padded = hash.padEnd(32, '0');
+  return `${padded.slice(0, 8)}-${padded.slice(8, 12)}-4${padded.slice(13, 16)}-a${padded.slice(17, 20)}-${padded.slice(20, 32)}`;
+}
+
 export const useStore = create<AppState>((set, get) => ({
   bookmarks: [],
   folders: [],
   panels: [
-    { id: 'p0', type: 'add-bookmark', title: 'Quick Add', order: 0, size: 'small' },
-    { id: 'p1', type: 'bookmarks', title: 'My Bookmarks', order: 1, size: 'small' },
-    { id: 'p2', type: 'weather', title: 'Weather', order: 2, size: 'small' },
-    { id: 'p3', type: 'news', title: 'Tech News', order: 3, size: 'small' },
-    { id: 'p4', type: 'google-sites', title: 'Google Sites', order: 4, size: 'small' },
-    { id: 'p5', type: 'work-bookmarks', title: 'Work Links', order: 5, size: 'small' },
-    { id: 'p6', type: 'clock', title: 'World Clock', order: 6, size: 'small', settings: { remoteTimezone: 'Europe/London' } },
-    { id: 'p7', type: 'notes', title: 'Quick Notes', order: 7, size: 'small', settings: { content: '' } },
+    { id: ensureUUID('p0'), type: 'add-bookmark', title: 'Quick Add', order: 0, size: 'small' },
+    { id: ensureUUID('p1'), type: 'bookmarks', title: 'My Bookmarks', order: 1, size: 'small' },
+    { id: ensureUUID('p2'), type: 'weather', title: 'Weather', order: 2, size: 'small' },
+    { id: ensureUUID('p3'), type: 'news', title: 'Tech News', order: 3, size: 'small' },
+    { id: ensureUUID('p4'), type: 'google-sites', title: 'Google Sites', order: 4, size: 'small' },
+    { id: ensureUUID('p5'), type: 'work-bookmarks', title: 'Work Links', order: 5, size: 'small' },
+    { id: ensureUUID('p6'), type: 'clock', title: 'World Clock', order: 6, size: 'small', settings: { remoteTimezone: 'Europe/London' } },
+    { id: ensureUUID('p7'), type: 'notes', title: 'Quick Notes', order: 7, size: 'small', settings: { content: '' } },
   ],
   tabs: [
-    { id: 't1', name: 'Email', url: 'https://mail.google.com', icon: 'Mail' },
-    { id: 't2', name: 'Tasks', url: 'https://tasks.google.com', icon: 'CheckSquare' },
-    { id: 't3', name: 'Ramadan Tracker', url: 'https://ramadan-tracker-sigma.vercel.app/', icon: 'Moon' },
-    { id: 't4', name: 'Kick-off Poll', url: 'https://kickoff-poll.vercel.app/#/', icon: 'Layout' },
+    { id: ensureUUID('t1'), name: 'Email', url: 'https://mail.google.com', icon: 'Mail' },
+    { id: ensureUUID('t2'), name: 'Tasks', url: 'https://tasks.google.com', icon: 'CheckSquare' },
+    { id: ensureUUID('t3'), name: 'Ramadan Tracker', url: 'https://ramadan-tracker-sigma.vercel.app/', icon: 'Moon' },
+    { id: ensureUUID('t4'), name: 'Kick-off Poll', url: 'https://kickoff-poll.vercel.app/#/', icon: 'Layout' },
   ],
   dedicatedApps: [],
   cities: [
-    { id: 'c1', name: 'San Francisco', country: 'US' },
-    { id: 'c2', name: 'London', country: 'UK' },
+    { id: ensureUUID('c1'), name: 'San Francisco', country: 'US' },
+    { id: ensureUUID('c2'), name: 'London', country: 'UK' },
   ],
   newsSources: [
-    { id: 'n1', name: 'TechCrunch', url: 'https://techcrunch.com/feed/', enabled: true },
-    { id: 'n2', name: 'Hacker News', url: 'https://news.ycombinator.com/rss', enabled: true },
+    { id: ensureUUID('n1'), name: 'TechCrunch', url: 'https://techcrunch.com/feed/', enabled: true },
+    { id: ensureUUID('n2'), name: 'Hacker News', url: 'https://news.ycombinator.com/rss', enabled: true },
   ],
   settings: { theme: 'system', showQuickLinks: true },
   isLoaded: false,
@@ -412,20 +421,22 @@ export const useStore = create<AppState>((set, get) => ({
 
         // Ensure new permanent apps are present
         if (!lsTabs.some((t: Tab) => t.url.includes('ramadan-tracker'))) {
-          lsTabs.push({ id: 't3', name: 'Ramadan Tracker', url: 'https://ramadan-tracker-sigma.vercel.app/', icon: 'Moon', order: 99 });
+          lsTabs.push({ id: ensureUUID('t3'), name: 'Ramadan Tracker', url: 'https://ramadan-tracker-sigma.vercel.app/', icon: 'Moon', order: 99 });
         }
         if (!lsTabs.some((t: Tab) => t.url.includes('kickoff-poll'))) {
-          lsTabs.push({ id: 't4', name: 'Kick-off Poll', url: 'https://kickoff-poll.vercel.app/#/', icon: 'Layout', order: 100 });
+          lsTabs.push({ id: ensureUUID('t4'), name: 'Kick-off Poll', url: 'https://kickoff-poll.vercel.app/#/', icon: 'Layout', order: 100 });
         }
+
+        const migrateId = (item: any) => ({ ...item, id: ensureUUID(item.id) });
 
         set({
           bookmarks: parsedBookmarks,
-          folders: data.folders || get().folders,
-          panels: data.panels && data.panels.length > 0 ? data.panels : get().panels,
-          tabs: lsTabs,
-          dedicatedApps: data.dedicatedApps || get().dedicatedApps,
-          cities: data.cities || get().cities,
-          newsSources: data.newsSources || get().newsSources,
+          folders: (data.folders || get().folders).map(migrateId),
+          panels: (data.panels && data.panels.length > 0 ? data.panels : get().panels).map(migrateId),
+          tabs: lsTabs.map(migrateId),
+          dedicatedApps: (data.dedicatedApps || get().dedicatedApps).map(migrateId),
+          cities: (data.cities || get().cities).map(migrateId),
+          newsSources: (data.newsSources || get().newsSources).map(migrateId),
           settings: data.settings || get().settings,
           isLoaded: true,
           loadError: false,
@@ -472,20 +483,22 @@ export const useStore = create<AppState>((set, get) => ({
         if (apiTabs.length === 0) apiTabs = get().tabs;
 
         if (!apiTabs.some((t: Tab) => t.url.includes('ramadan-tracker'))) {
-          apiTabs.push({ id: 't3', name: 'Ramadan Tracker', url: 'https://ramadan-tracker-sigma.vercel.app/', icon: 'Moon', order: 99 });
+          apiTabs.push({ id: ensureUUID('t3'), name: 'Ramadan Tracker', url: 'https://ramadan-tracker-sigma.vercel.app/', icon: 'Moon', order: 99 });
         }
         if (!apiTabs.some((t: Tab) => t.url.includes('kickoff-poll'))) {
-          apiTabs.push({ id: 't4', name: 'Kick-off Poll', url: 'https://kickoff-poll.vercel.app/#/', icon: 'Layout', order: 100 });
+          apiTabs.push({ id: ensureUUID('t4'), name: 'Kick-off Poll', url: 'https://kickoff-poll.vercel.app/#/', icon: 'Layout', order: 100 });
         }
+
+        const migrateId = (item: any) => ({ ...item, id: ensureUUID(item.id) });
 
         set({
           bookmarks: parsedBookmarks,
-          folders: parsedFolders,
-          panels: data.panels && data.panels.length > 0 ? data.panels : get().panels,
-          tabs: apiTabs,
-          dedicatedApps: parsedDedicatedApps,
-          cities: data.cities || get().cities,
-          newsSources: data.newsSources || get().newsSources,
+          folders: parsedFolders.map(migrateId),
+          panels: (data.panels && data.panels.length > 0 ? data.panels : get().panels).map(migrateId),
+          tabs: apiTabs.map(migrateId),
+          dedicatedApps: parsedDedicatedApps.map(migrateId),
+          cities: (data.cities || get().cities).map(migrateId),
+          newsSources: (data.newsSources || get().newsSources).map(migrateId),
           settings: data.settings || get().settings,
           isLoaded: true,
           loadError: false,

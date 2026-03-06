@@ -17,7 +17,7 @@ import {
   useSortable,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { useStore, Panel, Tab, City } from '../store';
+import { useStore, Panel, Tab, City, ensureUUID } from '../store';
 import { GripVertical, MoreVertical, ExternalLink, Star, Clock, FileText, Plus, X, Mail, CheckSquare, Globe, Check, CloudRain, Sun, Cloud, MapPin, Maximize2, Minimize2, Bookmark as BookmarkIcon, RefreshCw, Trash2, Rss, Settings as SettingsIcon, Moon, Layout } from 'lucide-react';
 import { cn } from '../utils';
 import { formatDistanceToNow } from 'date-fns';
@@ -30,10 +30,10 @@ export function Dashboard() {
   const tabs = React.useMemo(() => {
     let currentTabs = [...storeTabs];
     if (!currentTabs.some(t => t.url.includes('ramadan-tracker'))) {
-      currentTabs.push({ id: 't-ramadan', name: 'Ramadan Tracker', url: 'https://ramadan-tracker-sigma.vercel.app/', icon: 'Moon' });
+      currentTabs.push({ id: ensureUUID('t3'), name: 'Ramadan Tracker', url: 'https://ramadan-tracker-sigma.vercel.app/', icon: 'Moon' });
     }
     if (!currentTabs.some(t => t.url.includes('kickoff-poll'))) {
-      currentTabs.push({ id: 't-kickoff', name: 'Kick-off Poll', url: 'https://kickoff-poll.vercel.app/#/', icon: 'Layout' });
+      currentTabs.push({ id: ensureUUID('t4'), name: 'Kick-off Poll', url: 'https://kickoff-poll.vercel.app/#/', icon: 'Layout' });
     }
     return currentTabs;
   }, [storeTabs]);
@@ -192,7 +192,7 @@ export function Dashboard() {
                   </div>
                 )}
                 {tab.name}
-                {!['t1', 't2', 't3', 't4', 't-ramadan', 't-kickoff'].includes(tab.id) && (
+                {![ensureUUID('t1'), ensureUUID('t2'), ensureUUID('t3'), ensureUUID('t4'), ensureUUID('t-ramadan'), ensureUUID('t-kickoff')].includes(tab.id) && (
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
