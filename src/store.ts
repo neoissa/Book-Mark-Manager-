@@ -562,13 +562,16 @@ export const useStore = create<AppState>((set, get) => ({
     try {
       // 2. Save to Supabase if authenticated
       const { data: { user } } = await supabase.auth.getUser();
+      console.log('💾 saveData - user:', user?.email ?? 'NOT LOGGED IN');
       if (user) {
         set({ syncStatus: 'syncing' });
+        console.log('📤 Sending', get().bookmarks.length, 'bookmarks to Supabase...');
 
         // 1. Bookmarks & Folders with mapping
         const bookmarkRows = state.bookmarks.map(b => bookmarkToDb(b, user.id, profileType));
         const { error: bErr } = await supabase.from('bookmarks').upsert(bookmarkRows, { onConflict: 'id' });
-        if (bErr) console.error('Supabase upsert error [bookmarks]:', bErr);
+        if (bErr) console.error('❌ Supabase upsert error [bookmarks]:', bErr);
+        else console.log('✅ Bookmarks saved to Supabase successfully');
 
         const folderRows = state.folders.map(f => folderToDb(f, user.id, profileType));
         const { error: fErr } = await supabase.from('folders').upsert(folderRows, { onConflict: 'id' });
