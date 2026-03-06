@@ -423,129 +423,102 @@ export const useStore = create<AppState>((set, get) => ({
   loadData: async () => {
     const { profileType } = get();
     const LS_KEY = `bookmark-manager-data-${profileType}`;
+
     try {
-      // 1. Try to load from Supabase first if authenticated
-      const { data: { user } } = await supabase.auth.getUser();
+      // STEP 1: Always load localStorage first so bookmarks appear instantly on refresh
+      const lsRaw = localStorage.getItem(LS_KEY);
+      if (lsRaw) {
+        try {
+          const data = JSON.parse(lsRaw);
+          const migrateBookmark = (b: any) => ({ ...b, id: ensureUUID(b.id) });
+          const migrateId = (item: any) => ({ ...item, id: ensureUUID(item.id) });
 
-      if (user) {
-        set({ syncStatus: 'syncing' });
-
-        const [
-          { data: remoteBookmarks, error: bErr },
-          { data: remoteFolders, error: fErr },
-          { data: remotePanels, error: pErr },
-          { data: remoteTabs, error: tErr },
-          { data: remoteDedicatedApps, error: daErr },
-          { data: remoteCities, error: cErr },
-          { data: remoteNewsSources, error: nsErr }
-        ] = await Promise.all([
-          supabase.from('bookmarks').select('*').eq('user_id', user.id).eq('profile_type', profileType).order('created_at', { ascending: false }),
-          supabase.from('folders').select('*').eq('user_id', user.id).eq('profile_type', profileType).order('name'),
-          supabase.from('panels').select('*').eq('user_id', user.id).eq('profile_type', profileType).order('order'),
-          supabase.from('tabs').select('*').eq('user_id', user.id).eq('profile_type', profileType).order('order'),
-          supabase.from('dedicated_apps').select('*').eq('user_id', user.id).order('name'),
-          supabase.from('cities').select('*').eq('user_id', user.id),
-          supabase.from('news_sources').select('*').eq('user_id', user.id)
-        ]);
-
-        if (bErr) console.error('bookmarks fetch error:', bErr);
-        if (fErr) console.error('folders fetch error:', fErr);
-        if (pErr) console.error('panels fetch error:', pErr);
-        if (tErr) console.error('tabs fetch error:', tErr);
-        if (daErr) console.error('dedicated_apps fetch error:', daErr);
-        if (cErr) console.error('cities fetch error:', cErr);
-        if (nsErr) console.error('news_sources fetch error:', nsErr);
-
-        const hasRemoteData = (remoteBookmarks && remoteBookmarks.length > 0) ||
-          (remoteFolders && remoteFolders.length > 0) ||
-          (remotePanels && remotePanels.length > 0) ||
-          (remoteTabs && remoteTabs.length > 0) ||
-          (remoteCities && remoteCities.length > 0) ||
-          (remoteNewsSources && remoteNewsSources.length > 0);
-
-        if (hasRemoteData) {
-          let loadedTabs = (remoteTabs && remoteTabs.length > 0) ? remoteTabs : [];
-
-          // Filter out legacy tracker tabs and duplicates of permanent tabs
-          loadedTabs = loadedTabs
+          let lsTabs = data.tabs || [];
+          lsTabs = lsTabs
             .filter((t: Tab) => !t.url?.includes('ramadan-tracker') && !t.url?.includes('kickoff-poll'))
             .filter((t: Tab) => !DEFAULT_TABS.some(dt => dt.name === t.name));
-
-          loadedTabs = [...DEFAULT_TABS, ...loadedTabs];
+          lsTabs = [...DEFAULT_TABS, ...lsTabs];
 
           set({
-            bookmarks: (remoteBookmarks && remoteBookmarks.length > 0) ? remoteBookmarks.map(dbToBookmark) : [],
-            folders: (remoteFolders && remoteFolders.length > 0) ? remoteFolders.map(dbToFolder) : [],
-            panels: (remotePanels && remotePanels.length > 0) ? remotePanels : get().panels,
-            tabs: loadedTabs,
-            dedicatedApps: ensureDefaultDedicatedApps(remoteDedicatedApps || []),
-            cities: (remoteCities && remoteCities.length > 0) ? remoteCities : get().cities,
-            newsSources: (remoteNewsSources && remoteNewsSources.length > 0) ? remoteNewsSources : get().newsSources,
+            bookmarks: (data.bookmarks || []).map(migrateBookmark),
+            folders: (data.folders || []).map(migrateId),
+            panels: (data.panels && data.panels.length > 0 ? data.panels : get().panels).map(migrateId),
+            tabs: lsTabs.map(migrateId),
+            dedicatedApps: ensureDefaultDedicatedApps((data.dedicatedApps || []).map(migrateId)),
+            cities: (data.cities && data.cities.length > 0 ? data.cities : get().cities).map(migrateId),
+            newsSources: (data.newsSources && data.newsSources.length > 0 ? data.newsSources : get().newsSources).map(migrateId),
+            settings: data.settings || get().settings,
             isLoaded: true,
-            syncStatus: 'idle'
+            loadError: false,
           });
-          return;
+        } catch (e) {
+          console.error('localStorage parse error', e);
+          set({ isLoaded: true });
         }
+      } else {
+        set({ isLoaded: true });
+      }
 
-        // Supabase returned empty - fall through to localStorage
+      // STEP 2: Try Supabase in background — only override if it actually has data
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+
+      set({ syncStatus: 'syncing' });
+
+      const [
+        { data: remoteBookmarks, error: bErr },
+        { data: remoteFolders, error: fErr },
+        { data: remotePanels, error: pErr },
+        { data: remoteTabs, error: tErr },
+        { data: remoteDedicatedApps, error: daErr },
+        { data: remoteCities, error: cErr },
+        { data: remoteNewsSources, error: nsErr }
+      ] = await Promise.all([
+        supabase.from('bookmarks').select('*').eq('user_id', user.id).eq('profile_type', profileType).order('created_at', { ascending: false }),
+        supabase.from('folders').select('*').eq('user_id', user.id).eq('profile_type', profileType).order('name'),
+        supabase.from('panels').select('*').eq('user_id', user.id).eq('profile_type', profileType).order('order'),
+        supabase.from('tabs').select('*').eq('user_id', user.id).eq('profile_type', profileType).order('order'),
+        supabase.from('dedicated_apps').select('*').eq('user_id', user.id).order('name'),
+        supabase.from('cities').select('*').eq('user_id', user.id),
+        supabase.from('news_sources').select('*').eq('user_id', user.id)
+      ]);
+
+      if (bErr) console.error('bookmarks fetch error:', bErr);
+      if (fErr) console.error('folders fetch error:', fErr);
+      if (pErr) console.error('panels fetch error:', pErr);
+      if (tErr) console.error('tabs fetch error:', tErr);
+      if (daErr) console.error('dedicated_apps fetch error:', daErr);
+      if (cErr) console.error('cities fetch error:', cErr);
+      if (nsErr) console.error('news_sources fetch error:', nsErr);
+
+      const hasRemoteBookmarks = remoteBookmarks && remoteBookmarks.length > 0;
+      const hasRemoteData = hasRemoteBookmarks ||
+        (remoteFolders && remoteFolders.length > 0) ||
+        (remotePanels && remotePanels.length > 0) ||
+        (remoteCities && remoteCities.length > 0) ||
+        (remoteNewsSources && remoteNewsSources.length > 0);
+
+      if (hasRemoteData) {
+        let loadedTabs = (remoteTabs && remoteTabs.length > 0) ? remoteTabs : [];
+        loadedTabs = loadedTabs
+          .filter((t: Tab) => !t.url?.includes('ramadan-tracker') && !t.url?.includes('kickoff-poll'))
+          .filter((t: Tab) => !DEFAULT_TABS.some(dt => dt.name === t.name));
+        loadedTabs = [...DEFAULT_TABS, ...loadedTabs];
+
+        set({
+          bookmarks: hasRemoteBookmarks ? remoteBookmarks.map(dbToBookmark) : get().bookmarks,
+          folders: (remoteFolders && remoteFolders.length > 0) ? remoteFolders.map(dbToFolder) : get().folders,
+          panels: (remotePanels && remotePanels.length > 0) ? remotePanels : get().panels,
+          tabs: loadedTabs,
+          dedicatedApps: ensureDefaultDedicatedApps(remoteDedicatedApps || []),
+          cities: (remoteCities && remoteCities.length > 0) ? remoteCities : get().cities,
+          newsSources: (remoteNewsSources && remoteNewsSources.length > 0) ? remoteNewsSources : get().newsSources,
+          syncStatus: 'idle'
+        });
+      } else {
         set({ syncStatus: 'idle' });
       }
 
-      // 2. Fallback to localStorage
-      const lsRaw = localStorage.getItem(LS_KEY);
-      if (lsRaw) {
-        const data = JSON.parse(lsRaw);
-        const migrateBookmark = (b: any) => ({ ...b, id: ensureUUID(b.id) });
-        const migrateId = (item: any) => ({ ...item, id: ensureUUID(item.id) });
-
-        let lsTabs = data.tabs || [];
-        lsTabs = lsTabs.filter((t: Tab) => !t.url?.includes('ramadan-tracker') && !t.url?.includes('kickoff-poll'))
-          .filter((t: Tab) => !DEFAULT_TABS.some(dt => dt.name === t.name));
-        lsTabs = [...DEFAULT_TABS, ...lsTabs];
-
-        set({
-          bookmarks: (data.bookmarks || []).map(migrateBookmark),
-          folders: (data.folders || []).map(migrateId),
-          panels: (data.panels && data.panels.length > 0 ? data.panels : get().panels).map(migrateId),
-          tabs: lsTabs.map(migrateId),
-          dedicatedApps: ensureDefaultDedicatedApps((data.dedicatedApps || []).map(migrateId)),
-          cities: (data.cities && data.cities.length > 0 ? data.cities : get().cities).map(migrateId),
-          newsSources: (data.newsSources && data.newsSources.length > 0 ? data.newsSources : get().newsSources).map(migrateId),
-          settings: data.settings || get().settings,
-          isLoaded: true,
-          loadError: false,
-        });
-        return;
-      }
-
-      // 3. Last resort: try local API
-      try {
-        const res = await fetch('/api/bookmarks');
-        if (!res.ok) throw new Error('Failed to fetch');
-        const data = await res.json();
-
-        let apiTabs = Array.isArray(data.tabs) ? data.tabs : [];
-        apiTabs = apiTabs.filter((t: Tab) => !t.url?.includes('ramadan-tracker') && !t.url?.includes('kickoff-poll'))
-          .filter((t: Tab) => !DEFAULT_TABS.some(dt => dt.name === t.name));
-        apiTabs = [...DEFAULT_TABS, ...apiTabs];
-
-        const migrateId = (item: any) => ({ ...item, id: ensureUUID(item.id) });
-
-        set({
-          bookmarks: Array.isArray(data.bookmarks) ? data.bookmarks.map(dbToBookmark) : [],
-          folders: Array.isArray(data.folders) ? data.folders.map(dbToFolder) : [],
-          panels: (data.panels && data.panels.length > 0 ? data.panels : get().panels).map(migrateId),
-          tabs: apiTabs.map(migrateId),
-          dedicatedApps: ensureDefaultDedicatedApps((data.dedicatedApps || []).map(migrateId)),
-          cities: (data.cities && data.cities.length > 0 ? data.cities : get().cities).map(migrateId),
-          newsSources: (data.newsSources && data.newsSources.length > 0 ? data.newsSources : get().newsSources).map(migrateId),
-          settings: data.settings || get().settings,
-          isLoaded: true,
-          loadError: false,
-        });
-      } catch {
-        set({ isLoaded: true, loadError: false });
-      }
     } catch (err) {
       console.error('Failed to load data', err);
       set({ loadError: false, isLoaded: true, syncStatus: 'idle' });
