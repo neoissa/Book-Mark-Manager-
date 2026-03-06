@@ -378,10 +378,21 @@ export const useStore = create<AppState>((set, get) => ({
         ]);
 
         if (remoteBookmarks || remotePanels || remoteTabs) {
+          let loadedTabs = remoteTabs || get().tabs;
+          if (loadedTabs.length === 0) loadedTabs = get().tabs; // Use defaults if brand new user
+
+          // Ensure new permanent apps are present
+          if (!loadedTabs.some((t: Tab) => t.url.includes('ramadan-tracker'))) {
+            loadedTabs.push({ id: 't3', name: 'Ramadan Tracker', url: 'https://ramadan-tracker-sigma.vercel.app/', icon: 'Moon', order: 99 });
+          }
+          if (!loadedTabs.some((t: Tab) => t.url.includes('kickoff-poll'))) {
+            loadedTabs.push({ id: 't4', name: 'Kick-off Poll', url: 'https://kickoff-poll.vercel.app/#/', icon: 'Layout', order: 100 });
+          }
+
           set({
             bookmarks: remoteBookmarks || [],
-            panels: remotePanels || get().panels,
-            tabs: remoteTabs || get().tabs,
+            panels: remotePanels && remotePanels.length > 0 ? remotePanels : get().panels,
+            tabs: loadedTabs,
             cities: remoteCities || get().cities,
             newsSources: remoteNewsSources || get().newsSources,
             isLoaded: true,
@@ -396,11 +407,22 @@ export const useStore = create<AppState>((set, get) => ({
       if (lsRaw) {
         const data = JSON.parse(lsRaw);
         let parsedBookmarks: Bookmark[] = (data.bookmarks || []).map(migrateBookmark);
+        let lsTabs = data.tabs || get().tabs;
+        if (lsTabs.length === 0) lsTabs = get().tabs;
+
+        // Ensure new permanent apps are present
+        if (!lsTabs.some((t: Tab) => t.url.includes('ramadan-tracker'))) {
+          lsTabs.push({ id: 't3', name: 'Ramadan Tracker', url: 'https://ramadan-tracker-sigma.vercel.app/', icon: 'Moon', order: 99 });
+        }
+        if (!lsTabs.some((t: Tab) => t.url.includes('kickoff-poll'))) {
+          lsTabs.push({ id: 't4', name: 'Kick-off Poll', url: 'https://kickoff-poll.vercel.app/#/', icon: 'Layout', order: 100 });
+        }
+
         set({
           bookmarks: parsedBookmarks,
           folders: data.folders || get().folders,
-          panels: data.panels || get().panels,
-          tabs: data.tabs || get().tabs,
+          panels: data.panels && data.panels.length > 0 ? data.panels : get().panels,
+          tabs: lsTabs,
           dedicatedApps: data.dedicatedApps || get().dedicatedApps,
           cities: data.cities || get().cities,
           newsSources: data.newsSources || get().newsSources,
@@ -446,11 +468,21 @@ export const useStore = create<AppState>((set, get) => ({
           }
         }
 
+        let apiTabs = data.tabs || get().tabs;
+        if (apiTabs.length === 0) apiTabs = get().tabs;
+
+        if (!apiTabs.some((t: Tab) => t.url.includes('ramadan-tracker'))) {
+          apiTabs.push({ id: 't3', name: 'Ramadan Tracker', url: 'https://ramadan-tracker-sigma.vercel.app/', icon: 'Moon', order: 99 });
+        }
+        if (!apiTabs.some((t: Tab) => t.url.includes('kickoff-poll'))) {
+          apiTabs.push({ id: 't4', name: 'Kick-off Poll', url: 'https://kickoff-poll.vercel.app/#/', icon: 'Layout', order: 100 });
+        }
+
         set({
           bookmarks: parsedBookmarks,
           folders: parsedFolders,
-          panels: data.panels || get().panels,
-          tabs: data.tabs || get().tabs,
+          panels: data.panels && data.panels.length > 0 ? data.panels : get().panels,
+          tabs: apiTabs,
           dedicatedApps: parsedDedicatedApps,
           cities: data.cities || get().cities,
           newsSources: data.newsSources || get().newsSources,
