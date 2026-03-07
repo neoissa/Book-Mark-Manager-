@@ -42,8 +42,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
   const cycleTheme = () => {
     const themes: ('light' | 'dark' | 'system')[] = ['light', 'dark', 'system'];
-    const currentTheme = settings?.theme || 'system';
-    const nextTheme = themes[(themes.indexOf(currentTheme as any) + 1) % themes.length];
+    const currentTheme = (settings?.theme || 'system') as 'light' | 'dark' | 'system';
+    const nextTheme = themes[(themes.indexOf(currentTheme) + 1) % themes.length];
     setSettings({ theme: nextTheme });
   };
 

@@ -45,9 +45,9 @@ export function BookmarkModal({ isOpen, onClose, bookmarkToEdit }: BookmarkModal
     setIsSummarizing(true);
     setError(null);
     try {
-      const apiKey = process.env.GEMINI_API_KEY;
+      const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
       if (!apiKey) {
-        setError('Gemini API key not configured. Add GEMINI_API_KEY to your .env file.');
+        setError('Gemini API key not configured. Add VITE_GEMINI_API_KEY to your .env file.');
         return;
       }
       const prompt = `You are a bookmark assistant. Given this URL: "${url}", provide:
@@ -75,7 +75,7 @@ Respond in this exact JSON format:
       if (jsonMatch) {
         const parsed = JSON.parse(jsonMatch[0]);
         if (parsed.description) setDescription(parsed.description);
-        if (parsed.tags && !tagsInput) setTagsInput(parsed.tags);
+        if (parsed.tags) setTagsInput(parsed.tags);
       } else {
         // Fallback: use raw text as description
         setDescription(text.trim());
@@ -127,95 +127,95 @@ Respond in this exact JSON format:
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-      <div className="bg-white dark:bg-neutral-900 rounded-2xl shadow-xl w-full max-w-md overflow-hidden border border-transparent dark:border-neutral-800 transition-colors">
-        <div className="flex items-center justify-between p-4 border-b border-neutral-100 dark:border-neutral-800">
-          <h2 className="text-lg font-semibold text-neutral-900 dark:text-neutral-100">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-900/40 backdrop-blur-md p-4 animate-in fade-in duration-300">
+      <div className="bg-white rounded-[2rem] shadow-premium-hover w-full max-w-md overflow-hidden border border-neutral-100/50 transition-all scale-in duration-300">
+        <div className="flex items-center justify-between px-6 py-5 border-b border-neutral-50">
+          <h2 className="text-xl font-bold text-neutral-900">
             {bookmarkToEdit ? 'Edit Bookmark' : 'Add Bookmark'}
           </h2>
           <button
             onClick={onClose}
-            className="p-1 text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+            className="p-2 text-neutral-400 hover:text-neutral-900 hover:bg-neutral-50 rounded-xl transition-all"
           >
             <X size={20} />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-4 space-y-4">
+        <form onSubmit={handleSubmit} className="p-6 space-y-5">
           {error && (
-            <div className="bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-900/50 text-red-600 dark:text-red-400 px-3 py-2 rounded-lg text-xs font-medium">
+            <div className="bg-red-50 border border-red-100 text-red-600 px-4 py-3 rounded-xl text-xs font-bold uppercase tracking-wider">
               {error}
             </div>
           )}
-          <div>
-            <label className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">URL *</label>
+          <div className="space-y-1.5">
+            <label className="block text-xs font-bold text-neutral-400 uppercase tracking-widest ml-1">URL</label>
             <input
               type="url"
               required
               value={url}
               onChange={(e) => setUrl(e.target.value)}
               placeholder="https://example.com"
-              className="w-full px-3 py-2 bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all text-neutral-900 dark:text-neutral-100"
+              className="w-full px-4 py-3 bg-neutral-50 border border-neutral-100 rounded-2xl focus:ring-4 focus:ring-primary/10 focus:border-primary focus:bg-white outline-none transition-all text-neutral-900 font-medium"
             />
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">Title *</label>
+          <div className="space-y-1.5">
+            <label className="block text-xs font-bold text-neutral-400 uppercase tracking-widest ml-1">Title</label>
             <input
               type="text"
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="Website Title"
-              className="w-full px-3 py-2 bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all text-neutral-900 dark:text-neutral-100"
+              placeholder="Give it a name..."
+              className="w-full px-4 py-3 bg-neutral-50 border border-neutral-100 rounded-2xl focus:ring-4 focus:ring-primary/10 focus:border-primary focus:bg-white outline-none transition-all text-neutral-900 font-medium"
             />
           </div>
 
-          <div>
+          <div className="space-y-1.5">
             <div className="flex items-center justify-between mb-1">
-              <label className="block text-sm font-medium text-neutral-700 dark:text-neutral-300">Description</label>
+              <label className="block text-xs font-bold text-neutral-400 uppercase tracking-widest ml-1">Description</label>
               <button
                 type="button"
                 onClick={handleAutoSummarize}
                 disabled={!url || isSummarizing}
-                className="flex items-center gap-1 text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                className="flex items-center gap-1.5 text-[10px] font-bold text-primary hover:text-primary-hover disabled:opacity-50 transition-colors uppercase tracking-widest"
               >
                 <Sparkles size={12} className={isSummarizing ? "animate-pulse" : ""} />
-                {isSummarizing ? 'Summarizing...' : 'Auto-Summarize'}
+                {isSummarizing ? 'AI Summarizing...' : 'AI Summarize'}
               </button>
             </div>
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Optional description..."
+              placeholder="What's this about?"
               rows={3}
-              className="w-full px-3 py-2 bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all resize-none text-neutral-900 dark:text-neutral-100"
+              className="w-full px-4 py-3 bg-neutral-50 border border-neutral-100 rounded-2xl focus:ring-4 focus:ring-primary/10 focus:border-primary focus:bg-white outline-none transition-all resize-none text-neutral-900 font-medium leading-relaxed"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">Folder</label>
+            <div className="space-y-1.5">
+              <label className="block text-xs font-bold text-neutral-400 uppercase tracking-widest ml-1">Folder</label>
               <select
                 value={folder}
                 onChange={(e) => setFolder(e.target.value)}
-                className="w-full px-3 py-2 bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all text-neutral-900 dark:text-neutral-100"
+                className="w-full px-4 py-3 bg-neutral-50 border border-neutral-100 rounded-2xl focus:ring-4 focus:ring-primary/10 focus:border-primary focus:bg-white outline-none transition-all text-neutral-900 font-medium appearance-none"
               >
-                <option value="">None</option>
+                <option value="">No Folder</option>
                 {folders.map(f => (
                   <option key={f.id} value={f.id}>{f.name}</option>
                 ))}
               </select>
             </div>
 
-            <div>
-              <label className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">Tags</label>
+            <div className="space-y-1.5">
+              <label className="block text-xs font-bold text-neutral-400 uppercase tracking-widest ml-1">Tags</label>
               <input
                 type="text"
                 value={tagsInput}
                 onChange={(e) => setTagsInput(e.target.value)}
-                placeholder="react, tutorial, web"
-                className="w-full px-3 py-2 bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all text-neutral-900 dark:text-neutral-100"
+                placeholder="tech, news..."
+                className="w-full px-4 py-3 bg-neutral-50 border border-neutral-100 rounded-2xl focus:ring-4 focus:ring-primary/10 focus:border-primary focus:bg-white outline-none transition-all text-neutral-900 font-medium"
               />
             </div>
           </div>
@@ -224,13 +224,13 @@ Respond in this exact JSON format:
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-sm font-medium text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-lg transition-colors"
+              className="px-6 py-3 text-sm font-bold text-neutral-500 hover:text-neutral-900 transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-4 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition-colors shadow-sm"
+              className="px-8 py-3 text-sm font-bold text-white bg-primary hover:bg-primary-hover rounded-2xl transition-all shadow-lg shadow-primary/25 active:scale-95"
             >
               {bookmarkToEdit ? 'Save Changes' : 'Add Bookmark'}
             </button>

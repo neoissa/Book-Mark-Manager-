@@ -88,13 +88,13 @@ export function SettingsDrawer({ isOpen, onClose }: SettingsDrawerProps) {
                         <h3 className="text-xs font-black text-neutral-400 dark:text-neutral-500 uppercase tracking-widest">Appearance</h3>
                         <div className="grid grid-cols-3 gap-2">
                             {[
-                                { id: 'light', icon: Sun, label: 'Light' },
-                                { id: 'dark', icon: Moon, label: 'Dark' },
-                                { id: 'system', icon: Monitor, label: 'System' }
+                                { id: 'light' as const, icon: Sun, label: 'Light' },
+                                { id: 'dark' as const, icon: Moon, label: 'Dark' },
+                                { id: 'system' as const, icon: Monitor, label: 'System' }
                             ].map((theme) => (
                                 <button
                                     key={theme.id}
-                                    onClick={() => setSettings({ theme: theme.id as any })}
+                                    onClick={() => setSettings({ theme: theme.id })}
                                     className={cn(
                                         "flex flex-col items-center gap-2 p-3 rounded-xl border-2 transition-all",
                                         settings?.theme === theme.id

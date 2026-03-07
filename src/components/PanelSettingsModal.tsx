@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { X, Save, Trash2, Layout } from 'lucide-react';
 import { useStore, Panel } from '../store';
 import { cn } from '../utils';
@@ -13,6 +13,13 @@ export function PanelSettingsModal({ isOpen, onClose, panel }: PanelSettingsModa
     const { setPanels, panels } = useStore();
     const [title, setTitle] = useState(panel.title);
     const [size, setSize] = useState(panel.size || 'small');
+
+    useEffect(() => {
+        if (isOpen) {
+            setTitle(panel.title);
+            setSize(panel.size || 'small');
+        }
+    }, [isOpen, panel.id, panel.title, panel.size]);
 
     if (!isOpen) return null;
 
@@ -68,13 +75,13 @@ export function PanelSettingsModal({ isOpen, onClose, panel }: PanelSettingsModa
                         <label className="text-xs font-black text-neutral-400 dark:text-neutral-500 uppercase tracking-widest">Panel Width</label>
                         <div className="grid grid-cols-3 gap-2">
                             {[
-                                { id: 'small', label: '1 Col' },
-                                { id: 'medium', label: '2 Col' },
-                                { id: 'large', label: '3 Col' }
+                                { id: 'small' as const, label: '1 Col' },
+                                { id: 'medium' as const, label: '2 Col' },
+                                { id: 'large' as const, label: '3 Col' }
                             ].map((s) => (
                                 <button
                                     key={s.id}
-                                    onClick={() => setSize(s.id as any)}
+                                    onClick={() => setSize(s.id)}
                                     className={cn(
                                         "py-3 rounded-xl border-2 transition-all text-xs font-black uppercase tracking-wider",
                                         size === s.id

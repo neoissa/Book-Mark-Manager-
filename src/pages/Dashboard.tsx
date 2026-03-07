@@ -27,7 +27,7 @@ import { PanelCustomizationModal } from '../components/PanelCustomizationModal';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 
 export function Dashboard() {
-  const { panels, updatePanelOrder, setPanels, bookmarks, tabs, addTab, deleteTab, syncWithSupabase, clearAllBookmarks, signOut, syncStatus } = useStore();
+  const { panels, updatePanelOrder, setPanels, tabs, addTab, deleteTab, syncWithSupabase, clearAllBookmarks, signOut, syncStatus } = useStore();
 
   const [activeTabId, setActiveTabId] = useState<string | null>(tabs.find(t => t.name === 'Gmail')?.id ?? tabs[0]?.id ?? null);
   const [mountedTabs, setMountedTabs] = useState<Set<string>>(new Set(activeTabId ? [activeTabId] : []));
@@ -965,10 +965,19 @@ function NotesPanel({ settings, panelId }: { settings: any, panelId: string }) {
   const [content, setContent] = useState(settings?.content || '');
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const contentRef = useRef(content);
+  const isTypingRef = useRef(false);
 
   useEffect(() => {
     contentRef.current = content;
   }, [content]);
+
+  // Sync from external changes (e.g. realtime updates from another device)
+  // Only overwrite if user isn't actively typing
+  useEffect(() => {
+    if (!isTypingRef.current) {
+      setContent(settings?.content || '');
+    }
+  }, [settings?.content]);
 
   useEffect(() => {
     return () => {
@@ -985,10 +994,12 @@ function NotesPanel({ settings, panelId }: { settings: any, panelId: string }) {
   const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     const newContent = e.target.value;
     setContent(newContent);
+    isTypingRef.current = true;
 
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
     timeoutRef.current = setTimeout(() => {
       timeoutRef.current = null;
+      isTypingRef.current = false;
       const state = useStore.getState();
       state.setPanels(state.panels.map(p => p.id === panelId ? { ...p, settings: { ...p.settings, content: newContent } } : p));
     }, 1000);

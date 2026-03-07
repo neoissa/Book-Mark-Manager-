@@ -37,7 +37,7 @@ export function PanelCustomizationModal({ isOpen, onClose }: PanelCustomizationM
             const maxOrder = panels.length > 0 ? Math.max(...panels.map(p => p.order)) : -1;
             const newPanel: Panel = {
                 id: crypto.randomUUID(),
-                type: type as any,
+                type: type as Panel['type'],
                 title,
                 order: maxOrder + 1,
                 size: 'small',

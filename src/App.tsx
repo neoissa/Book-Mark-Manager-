@@ -56,6 +56,20 @@ export default function App() {
     return unsubscribe;
   }, [isAuthenticated]);
 
+  // Effect 3: Re-sync from Supabase whenever the tab becomes visible again
+  // This is the key fix for cross-device sync — ensures Device B picks up changes made on Device A
+  React.useEffect(() => {
+    if (!isAuthenticated) return;
+    const handleVisibilityChange = () => {
+      if (!document.hidden) {
+        console.log('👁️ Tab became visible — pulling latest from Supabase');
+        useStore.getState().loadData(true);
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
+  }, [isAuthenticated]);
+
   if (!sessionChecked || (isAuthenticated && !isLoaded)) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-neutral-50 dark:bg-neutral-950">

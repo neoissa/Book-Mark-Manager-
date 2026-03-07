@@ -32,6 +32,7 @@ export interface Folder {
   parentId: string | null;
   color?: string;
   icon?: string;
+  updatedAt?: number;
 }
 
 export type Collection = Folder; // Using Folder as Collection for now to maintain compatibility but extending features
@@ -93,6 +94,15 @@ function folderToDb(f: Folder, userId: string, profileType: string): Record<stri
     id: f.id, user_id: userId, profile_type: profileType,
     name: f.name, parent_id: f.parentId ?? null,
     color: f.color ?? null, icon: f.icon ?? null,
+    updated_at: f.updatedAt ? new Date(f.updatedAt).toISOString() : new Date().toISOString(),
+  };
+}
+
+function todoToDb(t: Todo, userId: string, profileType: string): Record<string, any> {
+  return {
+    id: t.id, user_id: userId, profile_type: profileType,
+    text: t.text, completed: t.completed,
+    created_at: t.createdAt ? new Date(t.createdAt).toISOString() : new Date().toISOString(),
   };
 }
 
@@ -101,6 +111,23 @@ function dbToFolder(row: Record<string, any>): Folder {
     id: row.id, name: row.name ?? '',
     parentId: row.parent_id ?? null,
     color: row.color ?? undefined, icon: row.icon ?? undefined,
+    updatedAt: row.updated_at ? new Date(row.updated_at).getTime() : undefined,
+  };
+}
+
+function tabToDb(t: Tab, userId: string, profileType: string): Record<string, any> {
+  return {
+    id: t.id, user_id: userId, profile_type: profileType,
+    name: t.name, url: t.url, icon: t.icon,
+    is_permanent: t.isPermanent ?? false,
+  };
+}
+
+function dbToTab(row: Record<string, any>): Tab {
+  return {
+    id: row.id, name: row.name ?? '',
+    url: row.url ?? '', icon: row.icon ?? '',
+    isPermanent: row.is_permanent ?? false,
   };
 }
 
@@ -128,6 +155,7 @@ export interface City {
   id: string;
   name: string;
   country: string;
+  updatedAt?: number;
 }
 
 export interface NewsSource {
@@ -135,6 +163,7 @@ export interface NewsSource {
   name: string;
   url: string;
   enabled: boolean;
+  updatedAt?: number;
 }
 
 export interface Settings {
@@ -335,7 +364,7 @@ export const useStore = create<AppState>((set, get) => ({
 
   setFolders: (folders) => set({ folders }),
   addFolder: (folder) => {
-    set((state) => ({ folders: [...state.folders, { ...folder, updatedAt: Date.now() } as any] }));
+    set((state) => ({ folders: [...state.folders, { ...folder, updatedAt: Date.now() }] }));
     get().saveData();
   },
   updateFolder: (id, updates) => {
@@ -442,7 +471,7 @@ export const useStore = create<AppState>((set, get) => ({
   deleteTab: (id) => {
     set((state) => ({ tabs: state.tabs.filter((t) => t.id !== id) }));
     supabase.auth.getUser().then(({ data: { user } }) => {
-      if (user) supabase.from('tabs').delete().eq('id', id).then();
+      if (user) supabase.from('tabs').delete().eq('id', id).then(({ error }) => { if (error) console.error('Failed to delete tab from Supabase:', error); });
     });
     get().saveData();
   },
@@ -456,7 +485,7 @@ export const useStore = create<AppState>((set, get) => ({
   deleteDedicatedApp: (id) => {
     set((state) => ({ dedicatedApps: state.dedicatedApps.filter((a) => a.id !== id) }));
     supabase.auth.getUser().then(({ data: { user } }) => {
-      if (user) supabase.from('dedicated_apps').delete().eq('id', id).then();
+      if (user) supabase.from('dedicated_apps').delete().eq('id', id).then(({ error }) => { if (error) console.error('Failed to delete app from Supabase:', error); });
     });
     get().saveData();
   },
@@ -466,7 +495,7 @@ export const useStore = create<AppState>((set, get) => ({
   deleteCity: (id) => {
     set((state) => ({ cities: state.cities.filter((c) => c.id !== id) }));
     supabase.auth.getUser().then(({ data: { user } }) => {
-      if (user) supabase.from('cities').delete().eq('id', id).then();
+      if (user) supabase.from('cities').delete().eq('id', id).then(({ error }) => { if (error) console.error('Failed to delete city from Supabase:', error); });
     });
     get().saveData();
   },
@@ -480,7 +509,7 @@ export const useStore = create<AppState>((set, get) => ({
   deleteNewsSource: (id) => {
     set((state) => ({ newsSources: state.newsSources.filter((n) => n.id !== id) }));
     supabase.auth.getUser().then(({ data: { user } }) => {
-      if (user) supabase.from('news_sources').delete().eq('id', id).then();
+      if (user) supabase.from('news_sources').delete().eq('id', id).then(({ error }) => { if (error) console.error('Failed to delete news source from Supabase:', error); });
     });
     get().saveData();
   },
@@ -569,15 +598,22 @@ export const useStore = create<AppState>((set, get) => ({
         supabase.from('todos').select('*').eq('user_id', user.id).eq('profile_type', profileType).order('created_at', { ascending: false })
       ]);
 
+      const fetchErrors = [bErr, fErr, pErr, tErr, daErr, cErr, nsErr, toErr].filter(Boolean);
+      if (fetchErrors.length > 0) {
+        fetchErrors.forEach(err => console.error('❌ Supabase fetch error:', err));
+        set({ syncStatus: 'error' });
+      }
+
       if (bErr) console.error('❌ Bookmarks fetch error:', bErr);
       else console.log(`☁️ Fetched ${remoteBookmarks?.length || 0} bookmarks from Supabase`);
 
-      if (fErr) console.error('folders fetch error:', fErr);
-      if (pErr) console.error('panels fetch error:', pErr);
-      if (tErr) console.error('tabs fetch error:', tErr);
-      if (daErr) console.error('dedicated_apps fetch error:', daErr);
-      if (nsErr) console.error('news_sources fetch error:', nsErr);
-      if (toErr) console.error('todos fetch error:', toErr);
+      if (fErr) console.error('❌ Folders fetch error:', fErr);
+      if (pErr) console.error('❌ Panels fetch error:', pErr);
+      if (tErr) console.error('❌ Tabs fetch error:', tErr);
+      if (daErr) console.error('❌ Dedicated apps fetch error:', daErr);
+      if (cErr) console.error('❌ Cities fetch error:', cErr);
+      if (nsErr) console.error('❌ News sources fetch error:', nsErr);
+      if (toErr) console.error('❌ Todos fetch error:', toErr);
       else console.log(`☁️ Fetched ${remoteTodos?.length || 0} todos from Supabase`);
 
       const hasRemoteBookmarks = remoteBookmarks && remoteBookmarks.length > 0;
@@ -589,7 +625,7 @@ export const useStore = create<AppState>((set, get) => ({
         (remoteTodos && remoteTodos.length > 0);
 
       if (hasRemoteData) {
-        let loadedTabs = (remoteTabs && remoteTabs.length > 0) ? remoteTabs : [];
+        let loadedTabs = (remoteTabs && remoteTabs.length > 0) ? remoteTabs.map(dbToTab) : [];
         loadedTabs = loadedTabs
           .filter((t: Tab) => !t.url?.includes('ramadan-tracker') && !t.url?.includes('kickoff-poll'))
           .filter((t: Tab) => !DEFAULT_TABS.some(dt => dt.name === t.name));
@@ -630,8 +666,8 @@ export const useStore = create<AppState>((set, get) => ({
 
         const mergedBookmarks = mergeItems(currentState.bookmarks, (remoteBookmarks || []).map(dbToBookmark), 'id', 'updatedAt', 'updatedAt');
         const mergedFolders = mergeItems(currentState.folders, (remoteFolders || []).map(dbToFolder), 'id', 'updatedAt', 'updatedAt');
-        const mergedCities = mergeItems(currentState.cities, remoteCities || [], 'id', 'updatedAt', 'updatedAt');
-        const mergedNews = mergeItems(currentState.newsSources, remoteNewsSources || [], 'id', 'updatedAt', 'updatedAt');
+        const mergedCities = mergeItems(currentState.cities, remoteCities || [], 'id', 'updatedAt', 'updated_at');
+        const mergedNews = mergeItems(currentState.newsSources, remoteNewsSources || [], 'id', 'updatedAt', 'updated_at');
 
         // Map remote todos: convert created_at string → createdAt number
         const mappedRemoteTodos: Todo[] = (remoteTodos || []).map((t: any) => ({
@@ -639,7 +675,7 @@ export const useStore = create<AppState>((set, get) => ({
           text: t.text,
           completed: t.completed ?? false,
           profile_type: t.profile_type,
-          createdAt: t.created_at ? new Date(t.created_at).getTime() : (t.createdAt || 0),
+          createdAt: t.created_at ? new Date(t.created_at).getTime() : (t.createdAt || Date.now()),
         }));
         const mergedTodos = mergeItems(currentState.todos, mappedRemoteTodos, 'id', 'createdAt', 'createdAt');
 
@@ -692,17 +728,25 @@ export const useStore = create<AppState>((set, get) => ({
           todos: currentState.todos,
           settings: currentState.settings,
         };
-        localStorage.setItem(LS_KEY, JSON.stringify(dataToSave));
+        try {
+          localStorage.setItem(LS_KEY, JSON.stringify(dataToSave));
+        } catch (lsErr) {
+          console.warn('⚠️ localStorage quota exceeded — data not cached locally:', lsErr);
+        }
 
         // 2. Save to Supabase if authenticated
         const { data: { user } } = await supabase.auth.getUser();
         if (user) {
           set({ syncStatus: 'syncing' });
+          let hadError = false;
+
           const bookmarkRows = currentState.bookmarks.map(b => bookmarkToDb(b, user.id, profileType));
-          await supabase.from('bookmarks').upsert(bookmarkRows, { onConflict: 'id' });
+          const { error: bUpsertErr } = await supabase.from('bookmarks').upsert(bookmarkRows, { onConflict: 'id' });
+          if (bUpsertErr) { console.error('❌ Bookmark upsert failed:', bUpsertErr); hadError = true; }
 
           const folderRows = currentState.folders.map(f => folderToDb(f, user.id, profileType));
-          await supabase.from('folders').upsert(folderRows, { onConflict: 'id' });
+          const { error: fUpsertErr } = await supabase.from('folders').upsert(folderRows, { onConflict: 'id' });
+          if (fUpsertErr) { console.error('❌ Folder upsert failed:', fUpsertErr); hadError = true; }
 
           const upsertDataHelper = async (table: string, items: any[], includeProfile = true) => {
             if (!items.length) return;
@@ -712,19 +756,26 @@ export const useStore = create<AppState>((set, get) => ({
               Object.keys(row).forEach(key => { if (row[key] === undefined) delete row[key]; });
               return row;
             });
-            await supabase.from(table).upsert(toUpsert, { onConflict: 'id' });
+            const { error } = await supabase.from(table).upsert(toUpsert, { onConflict: 'id' });
+            if (error) { console.error(`❌ ${table} upsert failed:`, error); hadError = true; }
           };
+
+          const todoRows = currentState.todos.map(t => todoToDb(t, user.id, profileType));
+          const { error: tUpsertErr } = await supabase.from('todos').upsert(todoRows, { onConflict: 'id' });
+          if (tUpsertErr) { console.error('❌ Todos upsert failed:', tUpsertErr); hadError = true; }
+
+          const tabRows = currentState.tabs.map(t => tabToDb(t, user.id, profileType));
+          const { error: tabUpsertErr } = await supabase.from('tabs').upsert(tabRows, { onConflict: 'id' });
+          if (tabUpsertErr) { console.error('❌ Tabs upsert failed:', tabUpsertErr); hadError = true; }
 
           await Promise.all([
             upsertDataHelper('panels', currentState.panels),
-            upsertDataHelper('tabs', currentState.tabs),
             upsertDataHelper('dedicated_apps', currentState.dedicatedApps, false),
             upsertDataHelper('cities', currentState.cities, false),
             upsertDataHelper('news_sources', currentState.newsSources, false),
-            upsertDataHelper('todos', currentState.todos)
           ]);
 
-          set({ syncStatus: 'idle' });
+          set({ syncStatus: hadError ? 'error' : 'idle' });
         }
 
         // 3. Optional local API
@@ -815,6 +866,8 @@ export const useStore = create<AppState>((set, get) => ({
           { event: '*', schema: 'public', table: 'panels', filter: `user_id=eq.${user.id}` },
           (payload) => {
             const state = get();
+            const rawPanel = payload.new as any;
+            if (rawPanel && rawPanel.profile_type && rawPanel.profile_type !== state.profileType) return;
             if (payload.eventType === 'INSERT' || payload.eventType === 'UPDATE') {
               const newItem = payload.new as Panel;
               const exists = state.panels.find(p => p.id === newItem.id);
@@ -834,7 +887,7 @@ export const useStore = create<AppState>((set, get) => ({
           (payload) => {
             const state = get();
             if (payload.eventType === 'INSERT' || payload.eventType === 'UPDATE') {
-              const newItem = payload.new as Tab;
+              const newItem = dbToTab(payload.new);
               const exists = state.tabs.find(t => t.id === newItem.id);
               if (exists) {
                 set({ tabs: state.tabs.map(t => t.id === newItem.id ? newItem : t) });
@@ -936,7 +989,18 @@ export const useStore = create<AppState>((set, get) => ({
             }
           }
         )
-        .subscribe();
+        .subscribe((status, err) => {
+          if (err) {
+            console.error('❌ Realtime subscription error:', err);
+            set({ syncStatus: 'error' });
+          } else if (status === 'SUBSCRIBED') {
+            console.log('✅ Realtime channel connected');
+            set({ syncStatus: 'idle' });
+          } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+            console.warn('⚠️ Realtime channel disconnected:', status);
+            set({ syncStatus: 'error' });
+          }
+        });
     });
 
     return () => {
