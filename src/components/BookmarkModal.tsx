@@ -43,14 +43,49 @@ export function BookmarkModal({ isOpen, onClose, bookmarkToEdit }: BookmarkModal
   const handleAutoSummarize = async () => {
     if (!url) return;
     setIsSummarizing(true);
-    // Mock AI summarization
-    setTimeout(() => {
-      setDescription(`This is an AI-generated summary for ${url}. It automatically extracts the main points and context of the webpage to help you remember why you saved it.`);
-      if (!tagsInput) {
-        setTagsInput('ai-tagged, auto-summary, web');
+    setError(null);
+    try {
+      const apiKey = process.env.GEMINI_API_KEY;
+      if (!apiKey) {
+        setError('Gemini API key not configured. Add GEMINI_API_KEY to your .env file.');
+        return;
       }
+      const prompt = `You are a bookmark assistant. Given this URL: "${url}", provide:
+1. A concise 1-2 sentence description of what this website/page is about and why someone might save it.
+2. 3-5 relevant tags (comma-separated, lowercase, no spaces in individual tags).
+
+Respond in this exact JSON format:
+{"description": "...", "tags": "tag1, tag2, tag3"}`;
+
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { temperature: 0.3, maxOutputTokens: 200 }
+          })
+        }
+      );
+      if (!res.ok) throw new Error(`Gemini API error: ${res.status}`);
+      const data = await res.json();
+      const text = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      const jsonMatch = text.match(/\{[\s\S]*\}/);
+      if (jsonMatch) {
+        const parsed = JSON.parse(jsonMatch[0]);
+        if (parsed.description) setDescription(parsed.description);
+        if (parsed.tags && !tagsInput) setTagsInput(parsed.tags);
+      } else {
+        // Fallback: use raw text as description
+        setDescription(text.trim());
+      }
+    } catch (err) {
+      console.error('AI summarize error:', err);
+      setError('Failed to generate summary. Please try again.');
+    } finally {
       setIsSummarizing(false);
-    }, 1500);
+    }
   };
 
   const handleSubmit = (e: React.FormEvent) => {

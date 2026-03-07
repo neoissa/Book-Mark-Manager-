@@ -18,7 +18,7 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { useStore, Panel, Tab, City, ensureUUID } from '../store';
-import { GripVertical, MoreVertical, ExternalLink, Star, Clock, FileText, Plus, X, Mail, CheckSquare, Globe, Check, CloudRain, Sun, Cloud, MapPin, Maximize2, Minimize2, Bookmark as BookmarkIcon, RefreshCw, Trash2, Rss, Settings as SettingsIcon, LogOut } from 'lucide-react';
+import { GripVertical, MoreVertical, ExternalLink, Star, Clock, FileText, Plus, X, Mail, CheckSquare, Globe, Check, CloudRain, Sun, Cloud, MapPin, Maximize2, Minimize2, Bookmark as BookmarkIcon, RefreshCw, Trash2, Rss, Settings as SettingsIcon, LogOut, AlertCircle } from 'lucide-react';
 import { cn } from '../utils';
 import { formatDistanceToNow } from 'date-fns';
 import { PanelSettingsModal } from '../components/PanelSettingsModal';
@@ -761,6 +761,7 @@ function NewsPanel({ settings, panelId }: { settings: any, panelId: string }) {
   const [isEditing, setIsEditing] = useState(false);
   const [news, setNews] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
+  const [failedSources, setFailedSources] = useState<string[]>([]);
 
   const activeSources = newsSources.filter(s => s.enabled);
 
@@ -768,10 +769,13 @@ function NewsPanel({ settings, panelId }: { settings: any, panelId: string }) {
     const fetchNews = async () => {
       if (activeSources.length === 0 || isEditing) {
         setNews([]);
+        setFailedSources([]);
         return;
       }
       setLoading(true);
+      setFailedSources([]);
       try {
+        const failed: string[] = [];
         const allNews = await Promise.all(
           activeSources.map(async (source) => {
             try {
@@ -785,13 +789,17 @@ function NewsPanel({ settings, panelId }: { settings: any, panelId: string }) {
                   time: item.pubDate,
                   link: item.link
                 }));
+              } else {
+                failed.push(source.name);
               }
             } catch (e) {
               console.error(`Failed to fetch source: ${source.name}`, e);
+              failed.push(source.name);
             }
             return [];
           })
         );
+        setFailedSources(failed);
         const sorted = allNews.flat().sort((a, b) => new Date(b.time).getTime() - new Date(a.time).getTime());
         setNews(sorted.slice(0, 6));
       } catch (err) {
@@ -927,6 +935,12 @@ function NewsPanel({ settings, panelId }: { settings: any, panelId: string }) {
           ))
         )}
       </div>
+      {!loading && failedSources.length > 0 && (
+        <div className="flex items-center gap-1.5 text-[10px] text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 border border-amber-100 dark:border-amber-900/40 rounded-lg px-2 py-1.5 mt-2">
+          <AlertCircle size={11} className="shrink-0" />
+          <span>{failedSources.length} source{failedSources.length > 1 ? 's' : ''} failed: {failedSources.join(', ')}</span>
+        </div>
+      )}
       <div className="pt-3 mt-auto flex items-center justify-between px-1">
         <div className="flex items-center gap-2">
           <div className={cn("w-1.5 h-1.5 rounded-full", loading ? "bg-amber-400 animate-pulse" : "bg-emerald-400")}></div>
@@ -981,9 +995,12 @@ function NotesPanel({ settings, panelId }: { settings: any, panelId: string }) {
     <div className="h-full flex flex-col bg-yellow-50/30 dark:bg-yellow-950/10">
       <div className="flex items-center justify-between p-2 border-b border-yellow-100/50 dark:border-yellow-900/30 bg-yellow-50/50 dark:bg-yellow-900/20">
         <span className="text-xs font-medium text-yellow-800 dark:text-yellow-400">Local Note</span>
-        <button className="text-xs flex items-center gap-1 text-yellow-700 dark:text-yellow-400 hover:text-yellow-900 dark:hover:text-yellow-200 bg-yellow-100/50 dark:bg-yellow-900/40 hover:bg-yellow-200/50 dark:hover:bg-yellow-900/60 px-2 py-1 rounded transition-colors">
+        <button
+          onClick={() => window.open('https://keep.google.com', '_blank', 'noopener,noreferrer')}
+          className="text-xs flex items-center gap-1 text-yellow-700 dark:text-yellow-400 hover:text-yellow-900 dark:hover:text-yellow-200 bg-yellow-100/50 dark:bg-yellow-900/40 hover:bg-yellow-200/50 dark:hover:bg-yellow-900/60 px-2 py-1 rounded transition-colors"
+        >
           <ExternalLink size={12} />
-          Connect Google Keep
+          Open Google Keep
         </button>
       </div>
       <textarea
@@ -999,10 +1016,12 @@ function NotesPanel({ settings, panelId }: { settings: any, panelId: string }) {
 const CityWeather: React.FC<{ city: City; unit: 'C' | 'F' }> = ({ city, unit }) => {
   const [data, setData] = useState<{ temp: number, condition: string } | null>(null);
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState(false);
   const { deleteCity } = useStore();
 
   useEffect(() => {
     async function fetchWeather() {
+      setFetchError(false);
       try {
         const geoRes = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city.name)}&count=1&language=en&format=json`);
         const geoData = await geoRes.json();
@@ -1025,9 +1044,12 @@ const CityWeather: React.FC<{ city: City; unit: 'C' | 'F' }> = ({ city, unit }) 
             temp: Math.round(weatherData.current_weather.temperature),
             condition
           });
+        } else {
+          setFetchError(true);
         }
       } catch (err) {
         console.error('Weather fetch error', err);
+        setFetchError(true);
       } finally {
         setLoading(false);
       }
@@ -1056,13 +1078,13 @@ const CityWeather: React.FC<{ city: City; unit: 'C' | 'F' }> = ({ city, unit }) 
         <div>
           <h4 className="font-semibold text-neutral-900 dark:text-neutral-100 text-sm">{city.name}</h4>
           <p className="text-[10px] text-neutral-500 dark:text-neutral-400 font-medium uppercase tracking-wider">
-            {loading ? 'Fetching...' : (data?.condition || 'Unknown')}
+            {loading ? 'Fetching...' : fetchError ? 'Unavailable' : (data?.condition || 'Unknown')}
           </p>
         </div>
       </div>
       <div className="flex items-center gap-3 relative z-10">
         <div className="text-2xl font-black text-neutral-900 dark:text-neutral-100 tabular-nums">
-          {data ? (unit === 'F' ? `${Math.round(data.temp * 9 / 5 + 32)}°F` : `${data.temp}°C`) : '--°'}
+          {fetchError ? <AlertCircle size={18} className="text-red-400" title="Failed to load weather" /> : data ? (unit === 'F' ? `${Math.round(data.temp * 9 / 5 + 32)}°F` : `${data.temp}°C`) : '--°'}
         </div>
         <button
           onClick={() => deleteCity(city.id)}
@@ -1338,19 +1360,24 @@ function TodoPanel({ settings, panelId }: { settings: any, panelId: string }) {
 function PrayerTimesPanel({ settings, panelId }: { settings: any, panelId: string }) {
   const [times, setTimes] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState(false);
   const [city, setCity] = useState(settings?.city || 'Detroit');
 
   useEffect(() => {
     async function fetchPrayers() {
       setLoading(true);
+      setFetchError(false);
       try {
         const res = await fetch(`https://api.aladhan.com/v1/timingsByCity?city=${city}&country=USA&method=2`);
         const data = await res.json();
         if (data.data) {
           setTimes(data.data.timings);
+        } else {
+          setFetchError(true);
         }
       } catch (err) {
         console.error('Prayer times error', err);
+        setFetchError(true);
       } finally {
         setLoading(false);
       }
@@ -1387,6 +1414,12 @@ function PrayerTimesPanel({ settings, panelId }: { settings: any, panelId: strin
       {loading && (
         <div className="flex items-center justify-center py-4">
           <RefreshCw size={20} className="animate-spin text-indigo-400 opacity-20" />
+        </div>
+      )}
+      {!loading && fetchError && (
+        <div className="flex items-center gap-2 text-xs text-red-500 dark:text-red-400 bg-red-50 dark:bg-red-950/30 border border-red-100 dark:border-red-900/40 rounded-xl px-3 py-2 mt-2">
+          <AlertCircle size={14} className="shrink-0" />
+          <span>Could not load prayer times. Check your connection and try again.</span>
         </div>
       )}
     </div>

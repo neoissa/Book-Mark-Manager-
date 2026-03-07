@@ -110,6 +110,8 @@ const DEFAULT_TABS: Tab[] = [
 const DEFAULT_DEDICATED_APPS: DedicatedAppItem[] = [
   { id: ensureUUID('app-ramadan'), name: 'Ramadan Tracker', url: 'https://ramadan-tracker-sigma.vercel.app/' },
   { id: ensureUUID('app-kickoff'), name: 'Kick-off Poll', url: 'https://kickoff-poll.vercel.app/#/' },
+  { id: ensureUUID('app-noor'), name: 'Noor Transliterate', url: 'https://noor-transliterate.vercel.app/' },
+  { id: ensureUUID('app-converter'), name: 'Magic Converter', url: 'https://magic-converter-eta.vercel.app/' },
 ];
 
 function ensureDefaultDedicatedApps(apps: DedicatedAppItem[]): DedicatedAppItem[] {
@@ -281,7 +283,9 @@ export const useStore = create<AppState>((set, get) => ({
       supabase.from('bookmarks').update({
         open_count: openCount,
         last_opened: new Date().toISOString()
-      }).eq('id', id).then();
+      }).eq('id', id).then(({ error }) => {
+        if (error) console.error('Failed to sync open count to Supabase:', error);
+      });
     }
   },
 
@@ -344,7 +348,8 @@ export const useStore = create<AppState>((set, get) => ({
       bookmarks: state.bookmarks.map((b) => (b.folder === id ? { ...b, folder: null } : b)),
     }));
     supabase.auth.getUser().then(({ data: { user } }) => {
-      if (user) supabase.from('folders').delete().eq('id', id).then();
+      if (user) supabase.from('folders').delete().eq('id', id)
+        .then(({ error }) => { if (error) console.error('Failed to delete folder from Supabase:', error); });
     });
     get().saveData();
   },
@@ -642,7 +647,7 @@ export const useStore = create<AppState>((set, get) => ({
 
     } catch (err) {
       console.error('Failed to load data', err);
-      set({ loadError: false, isLoaded: true, syncStatus: 'idle' });
+      set({ loadError: true, isLoaded: true, syncStatus: 'error' });
     }
   },
 

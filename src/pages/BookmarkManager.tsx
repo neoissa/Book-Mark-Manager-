@@ -52,13 +52,69 @@ export function BookmarkManager() {
     reader.readAsText(file);
   };
 
-  const handleAiOrganize = () => {
+  const handleAiOrganize = async () => {
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
+      alert('Gemini API key not configured. Add GEMINI_API_KEY to your .env file.');
+      return;
+    }
+    if (bookmarks.length === 0) {
+      alert('No bookmarks to organize.');
+      return;
+    }
     setIsOrganizing(true);
-    setTimeout(() => {
+    try {
+      const bookmarkList = bookmarks.slice(0, 50).map(b => `- ID:${b.id} | Title:${b.title} | URL:${b.url}`).join('\n');
+      const folderList = folders.map(f => `- ID:${f.id} | Name:${f.name}`).join('\n') || 'No folders yet';
+
+      const prompt = `You are a bookmark organizer. Given these bookmarks and existing folders, suggest tags for each bookmark.
+
+Existing folders:
+${folderList}
+
+Bookmarks to organize:
+${bookmarkList}
+
+For each bookmark, suggest 2-4 relevant tags (lowercase, hyphenated if needed).
+Respond ONLY with valid JSON array:
+[{"id": "bookmark-id", "tags": ["tag1", "tag2"]}]`;
+
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { temperature: 0.2, maxOutputTokens: 2000 }
+          })
+        }
+      );
+      if (!res.ok) throw new Error(`Gemini API error: ${res.status}`);
+      const data = await res.json();
+      const text = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      const jsonMatch = text.match(/\[[\s\S]*\]/);
+      if (jsonMatch) {
+        const suggestions: { id: string; tags: string[] }[] = JSON.parse(jsonMatch[0]);
+        let updatedCount = 0;
+        suggestions.forEach(({ id, tags }) => {
+          const bookmark = bookmarks.find(b => b.id === id);
+          if (bookmark && tags?.length > 0) {
+            const merged = Array.from(new Set([...bookmark.tags, ...tags]));
+            updateBookmark(id, { tags: merged });
+            updatedCount++;
+          }
+        });
+        alert(`AI Organization complete! Tagged ${updatedCount} bookmark${updatedCount !== 1 ? 's' : ''}.`);
+      } else {
+        alert('AI could not parse the bookmarks. Please try again.');
+      }
+    } catch (err) {
+      console.error('AI organize error:', err);
+      alert('Failed to organize bookmarks. Please check your API key and try again.');
+    } finally {
       setIsOrganizing(false);
-      // In a real app, this would call an API to auto-categorize bookmarks
-      alert('AI Organization complete! Bookmarks have been automatically tagged and categorized based on content.');
-    }, 2000);
+    }
   };
 
   const filteredBookmarks = bookmarks.filter(b => {
