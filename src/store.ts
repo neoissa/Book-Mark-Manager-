@@ -390,12 +390,14 @@ export const useStore = create<AppState>((set, get) => ({
     }));
     const todo = get().todos.find(t => t.id === id);
     if (todo) {
-      supabase.from('todos').update({ completed: todo.completed }).eq('id', id).then();
+      supabase.from('todos').update({ completed: todo.completed }).eq('id', id)
+        .then(({ error }) => { if (error) console.error('Failed to toggle todo in Supabase:', error); });
     }
   },
   deleteTodo: (id) => {
     set((state) => ({ todos: state.todos.filter(t => t.id !== id) }));
-    supabase.from('todos').delete().eq('id', id).then();
+    supabase.from('todos').delete().eq('id', id)
+      .then(({ error }) => { if (error) console.error('Failed to delete todo from Supabase:', error); });
   },
 
   importBookmarks: (newBookmarks, newFolders) => {
@@ -502,6 +504,7 @@ export const useStore = create<AppState>((set, get) => ({
               dedicatedApps: ensureDefaultDedicatedApps((data.dedicatedApps || []).map(migrateId)),
               cities: (data.cities && data.cities.length > 0 ? data.cities : get().cities).map(migrateId),
               newsSources: (data.newsSources && data.newsSources.length > 0 ? data.newsSources : get().newsSources).map(migrateId),
+              todos: data.todos || get().todos,
               settings: data.settings || get().settings,
               isLoaded: true,
               loadError: false,
@@ -532,7 +535,8 @@ export const useStore = create<AppState>((set, get) => ({
         { data: remoteTabs, error: tErr },
         { data: remoteDedicatedApps, error: daErr },
         { data: remoteCities, error: cErr },
-        { data: remoteNewsSources, error: nsErr }
+        { data: remoteNewsSources, error: nsErr },
+        { data: remoteTodos, error: toErr }
       ] = await Promise.all([
         supabase.from('bookmarks').select('*').eq('user_id', user.id).eq('profile_type', profileType).order('created_at', { ascending: false }),
         supabase.from('folders').select('*').eq('user_id', user.id).eq('profile_type', profileType).order('name'),
@@ -540,7 +544,8 @@ export const useStore = create<AppState>((set, get) => ({
         supabase.from('tabs').select('*').eq('user_id', user.id).eq('profile_type', profileType).order('order'),
         supabase.from('dedicated_apps').select('*').eq('user_id', user.id).order('name'),
         supabase.from('cities').select('*').eq('user_id', user.id),
-        supabase.from('news_sources').select('*').eq('user_id', user.id)
+        supabase.from('news_sources').select('*').eq('user_id', user.id),
+        supabase.from('todos').select('*').eq('user_id', user.id).eq('profile_type', profileType).order('created_at', { ascending: false })
       ]);
 
       if (bErr) console.error('❌ Bookmarks fetch error:', bErr);
@@ -551,13 +556,16 @@ export const useStore = create<AppState>((set, get) => ({
       if (tErr) console.error('tabs fetch error:', tErr);
       if (daErr) console.error('dedicated_apps fetch error:', daErr);
       if (nsErr) console.error('news_sources fetch error:', nsErr);
+      if (toErr) console.error('todos fetch error:', toErr);
+      else console.log(`☁️ Fetched ${remoteTodos?.length || 0} todos from Supabase`);
 
       const hasRemoteBookmarks = remoteBookmarks && remoteBookmarks.length > 0;
       const hasRemoteData = hasRemoteBookmarks ||
         (remoteFolders && remoteFolders.length > 0) ||
         (remotePanels && remotePanels.length > 0) ||
         (remoteCities && remoteCities.length > 0) ||
-        (remoteNewsSources && remoteNewsSources.length > 0);
+        (remoteNewsSources && remoteNewsSources.length > 0) ||
+        (remoteTodos && remoteTodos.length > 0);
 
       if (hasRemoteData) {
         let loadedTabs = (remoteTabs && remoteTabs.length > 0) ? remoteTabs : [];
@@ -604,6 +612,16 @@ export const useStore = create<AppState>((set, get) => ({
         const mergedCities = mergeItems(currentState.cities, remoteCities || [], 'id', 'updatedAt', 'updatedAt');
         const mergedNews = mergeItems(currentState.newsSources, remoteNewsSources || [], 'id', 'updatedAt', 'updatedAt');
 
+        // Map remote todos: convert created_at string → createdAt number
+        const mappedRemoteTodos: Todo[] = (remoteTodos || []).map((t: any) => ({
+          id: t.id,
+          text: t.text,
+          completed: t.completed ?? false,
+          profile_type: t.profile_type,
+          createdAt: t.created_at ? new Date(t.created_at).getTime() : (t.createdAt || 0),
+        }));
+        const mergedTodos = mergeItems(currentState.todos, mappedRemoteTodos, 'id', 'createdAt', 'createdAt');
+
         set({
           bookmarks: hasRemoteBookmarks ? mergedBookmarks : currentState.bookmarks,
           folders: (remoteFolders && remoteFolders.length > 0) ? mergedFolders : currentState.folders,
@@ -612,6 +630,7 @@ export const useStore = create<AppState>((set, get) => ({
           dedicatedApps: ensureDefaultDedicatedApps(remoteDedicatedApps || []),
           cities: (remoteCities && remoteCities.length > 0) ? mergedCities : currentState.cities,
           newsSources: (remoteNewsSources && remoteNewsSources.length > 0) ? mergedNews : currentState.newsSources,
+          todos: (remoteTodos && remoteTodos.length > 0) ? mergedTodos : currentState.todos,
           isLoaded: true,
           syncStatus: 'idle'
         });
@@ -649,6 +668,7 @@ export const useStore = create<AppState>((set, get) => ({
           dedicatedApps: currentState.dedicatedApps,
           cities: currentState.cities,
           newsSources: currentState.newsSources,
+          todos: currentState.todos,
           settings: currentState.settings,
         };
         localStorage.setItem(LS_KEY, JSON.stringify(dataToSave));
@@ -679,7 +699,8 @@ export const useStore = create<AppState>((set, get) => ({
             upsertDataHelper('tabs', currentState.tabs),
             upsertDataHelper('dedicated_apps', currentState.dedicatedApps, false),
             upsertDataHelper('cities', currentState.cities, false),
-            upsertDataHelper('news_sources', currentState.newsSources, false)
+            upsertDataHelper('news_sources', currentState.newsSources, false),
+            upsertDataHelper('todos', currentState.todos)
           ]);
 
           set({ syncStatus: 'idle' });
@@ -705,6 +726,8 @@ export const useStore = create<AppState>((set, get) => ({
   },
 
   syncWithSupabase: async () => {
+    // Push local changes first, then pull remote to merge
+    await get().saveData();
     await get().loadData(true);
   },
 
@@ -852,6 +875,42 @@ export const useStore = create<AppState>((set, get) => ({
               }
             } else if (payload.eventType === 'DELETE') {
               set({ newsSources: state.newsSources.filter(n => n.id !== (payload.old as any).id) });
+            }
+          }
+        )
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'todos', filter: `user_id=eq.${user.id}` },
+          (payload) => {
+            const state = get();
+            const raw = payload.new as any;
+            if (raw && raw.profile_type && raw.profile_type !== state.profileType) return;
+
+            if (payload.eventType === 'INSERT') {
+              const newTodo: Todo = {
+                id: raw.id,
+                text: raw.text,
+                completed: raw.completed ?? false,
+                profile_type: raw.profile_type,
+                createdAt: raw.created_at ? new Date(raw.created_at).getTime() : Date.now(),
+              };
+              if (!state.todos.find(t => t.id === newTodo.id)) {
+                console.log('✨ Real-time: Added todo', newTodo.text);
+                set({ todos: [newTodo, ...state.todos] });
+              }
+            } else if (payload.eventType === 'UPDATE') {
+              console.log('🔄 Real-time: Updated todo', raw.id);
+              set({
+                todos: state.todos.map(t =>
+                  t.id === raw.id ? { ...t, completed: raw.completed ?? t.completed, text: raw.text ?? t.text } : t
+                )
+              });
+            } else if (payload.eventType === 'DELETE') {
+              const deletedId = (payload.old as any).id;
+              if (deletedId) {
+                console.log('🗑️ Real-time: Removed todo', deletedId);
+                set({ todos: state.todos.filter(t => t.id !== deletedId) });
+              }
             }
           }
         )
