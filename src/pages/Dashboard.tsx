@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   DndContext,
   closestCenter,
@@ -425,11 +426,11 @@ const SortablePanel: React.FC<{
 
 function PanelContent({ panel }: { panel: Panel }) {
   const { bookmarks, openBookmarkModal } = useStore();
+  const navigate = useNavigate();
+  const [isAddingCollection, setIsAddingCollection] = useState(false);
+  const [collectionName, setCollectionName] = useState('');
 
   if (panel.type === 'add-bookmark') {
-    const [isAddingCollection, setIsAddingCollection] = useState(false);
-    const [collectionName, setCollectionName] = useState('');
-
     return (
       <div className="flex flex-col items-center justify-center h-full gap-4 text-center">
         <div className="w-16 h-16 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-2xl flex items-center justify-center shadow-inner">
@@ -445,10 +446,12 @@ function PanelContent({ panel }: { panel: Panel }) {
             onSubmit={(e) => {
               e.preventDefault();
               if (collectionName.trim()) {
+                const newId = crypto.randomUUID();
                 const { addFolder } = useStore.getState();
-                addFolder({ id: crypto.randomUUID(), name: collectionName.trim(), parentId: null });
+                addFolder({ id: newId, name: collectionName.trim(), parentId: null });
                 setCollectionName('');
                 setIsAddingCollection(false);
+                navigate(`/bookmarks?folder=${newId}`);
               }
             }}
             className="flex items-center gap-2 w-full max-w-[240px]"
@@ -618,7 +621,7 @@ function PanelContent({ panel }: { panel: Panel }) {
   }
 
   if (panel.type === 'work-bookmarks') {
-    const workBookmarks = bookmarks.filter(b => b.tags.includes('work'));
+    const workBookmarks = bookmarks.filter(b => b.profile_type === 'work');
 
     return (
       <div className="space-y-3">
@@ -654,7 +657,7 @@ function PanelContent({ panel }: { panel: Panel }) {
           <div className="text-center py-8 text-neutral-400 text-sm">
             No work bookmarks.
             <br />
-            <span className="text-xs">Add a 'work' tag to bookmarks.</span>
+            <span className="text-xs">Switch to your Work profile to see bookmarks here.</span>
           </div>
         )}
       </div>

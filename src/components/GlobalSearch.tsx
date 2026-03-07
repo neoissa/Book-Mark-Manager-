@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Search, Globe, Star, X, Command, ExternalLink } from 'lucide-react';
 import { useStore, Bookmark } from '../store';
 import { cn } from '../utils';
@@ -31,13 +31,15 @@ export function GlobalSearch() {
         }
     }, [isOpen]);
 
-    const filteredResults = query.trim() === ''
-        ? []
-        : bookmarks.filter(b =>
-            b.title.toLowerCase().includes(query.toLowerCase()) ||
-            b.url.toLowerCase().includes(query.toLowerCase()) ||
-            b.tags.some(t => t.toLowerCase().includes(query.toLowerCase()))
-        ).slice(0, 10);
+    const filteredResults = useMemo(() => {
+        if (query.trim() === '') return [];
+        const q = query.toLowerCase();
+        return bookmarks.filter(b =>
+            b.title.toLowerCase().includes(q) ||
+            b.url.toLowerCase().includes(q) ||
+            b.tags.some(t => t.toLowerCase().includes(q))
+        ).slice(0, 20);
+    }, [query, bookmarks]);
 
     const handleKeyDown = (e: React.KeyboardEvent) => {
         if (e.key === 'ArrowDown') {

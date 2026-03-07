@@ -15,6 +15,7 @@ export interface Bookmark {
   openCount?: number;
   thumbnailUrl?: string;
   autoSummary?: string;
+  profile_type?: 'personal' | 'work';
 }
 
 export interface Todo {
@@ -83,6 +84,7 @@ function dbToBookmark(row: Record<string, any>): Bookmark {
     openCount: row.open_count ?? 0,
     thumbnailUrl: row.thumbnail_url ?? undefined,
     autoSummary: row.auto_summary ?? undefined,
+    profile_type: row.profile_type ?? undefined,
   };
 }
 
@@ -355,8 +357,22 @@ export const useStore = create<AppState>((set, get) => ({
   },
 
   setPanels: (panels) => {
+    const removedIds = get().panels
+      .filter(old => !panels.some(p => p.id === old.id))
+      .map(p => p.id);
+
     set({ panels });
     get().saveData();
+
+    // Explicitly delete removed panels from Supabase — upsert alone won't remove them
+    if (removedIds.length > 0) {
+      supabase.auth.getUser().then(({ data: { user } }) => {
+        if (user) {
+          supabase.from('panels').delete().in('id', removedIds)
+            .then(({ error }) => { if (error) console.error('Failed to delete panels from Supabase:', error); });
+        }
+      });
+    }
   },
 
   setTodos: (todos) => set({ todos }),
@@ -738,9 +754,10 @@ export const useStore = create<AppState>((set, get) => ({
 
   subscribeToRealtime: () => {
     let channel: ReturnType<typeof supabase.channel> | null = null;
+    let cancelled = false; // guard against cleanup racing the async getUser
 
     supabase.auth.getUser().then(({ data: { user } }) => {
-      if (!user) return;
+      if (!user || cancelled) return;
 
       channel = supabase
         .channel(`user-data-${user.id}`)
@@ -923,7 +940,11 @@ export const useStore = create<AppState>((set, get) => ({
     });
 
     return () => {
-      if (channel) supabase.removeChannel(channel);
+      cancelled = true;
+      if (channel) {
+        supabase.removeChannel(channel);
+        channel = null;
+      }
     };
   },
 

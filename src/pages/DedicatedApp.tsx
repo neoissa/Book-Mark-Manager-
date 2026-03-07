@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useStore } from '../store';
-import { Settings, ExternalLink, Globe, AlertCircle, Trash2 } from 'lucide-react';
+import { Settings, ExternalLink, Globe, AlertCircle, Trash2, RefreshCw } from 'lucide-react';
 
 export function DedicatedApp() {
   const { id } = useParams<{ id: string }>();
@@ -14,18 +14,41 @@ export function DedicatedApp() {
   const [isEditing, setIsEditing] = useState(isNew);
   const [url, setUrl] = useState('');
   const [name, setName] = useState('');
+  const [iframeLoading, setIframeLoading] = useState(true);
+  const [iframeBlocked, setIframeBlocked] = useState(false);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
 
   useEffect(() => {
     if (currentApp) {
       setUrl(currentApp.url);
       setName(currentApp.name);
       setIsEditing(false);
+      setIframeLoading(true);
+      setIframeBlocked(false);
     } else {
       setUrl('');
       setName('');
       setIsEditing(true);
     }
   }, [currentApp, id]);
+
+  const handleIframeLoad = () => {
+    setIframeLoading(false);
+    // Try to detect X-Frame-Options block: blocked iframes load but have empty/inaccessible content
+    try {
+      const doc = iframeRef.current?.contentDocument;
+      if (doc && doc.title === '' && doc.body?.innerHTML === '') {
+        setIframeBlocked(true);
+      }
+    } catch {
+      // SecurityError means cross-origin — that's fine, it loaded successfully
+    }
+  };
+
+  const handleIframeError = () => {
+    setIframeLoading(false);
+    setIframeBlocked(true);
+  };
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
@@ -165,12 +188,43 @@ export function DedicatedApp() {
         </div>
       </div>
 
-      <div className="flex-1 bg-neutral-100 relative">
+      <div className="flex-1 bg-neutral-100 dark:bg-neutral-800 relative">
+        {iframeLoading && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-neutral-50 dark:bg-neutral-900 z-10">
+            <RefreshCw size={28} className="animate-spin text-indigo-400" />
+            <p className="text-sm text-neutral-400 font-medium">Loading {currentApp.name}...</p>
+          </div>
+        )}
+        {iframeBlocked && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-neutral-50 dark:bg-neutral-900 z-10 px-8 text-center">
+            <div className="w-14 h-14 rounded-2xl bg-amber-50 dark:bg-amber-950/40 flex items-center justify-center">
+              <AlertCircle size={28} className="text-amber-500" />
+            </div>
+            <div>
+              <h3 className="font-bold text-neutral-800 dark:text-neutral-100 mb-1">Can't embed this site</h3>
+              <p className="text-sm text-neutral-500 dark:text-neutral-400">
+                <strong>{currentApp.name}</strong> blocks embedding for security reasons (X-Frame-Options). You can still open it in a new tab.
+              </p>
+            </div>
+            <a
+              href={currentApp.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl transition-colors shadow-sm"
+            >
+              <ExternalLink size={15} />
+              Open in New Tab
+            </a>
+          </div>
+        )}
         <iframe
+          ref={iframeRef}
           src={currentApp.url}
           title={currentApp.name}
           className="absolute inset-0 w-full h-full border-none"
           sandbox="allow-same-origin allow-scripts allow-popups allow-forms"
+          onLoad={handleIframeLoad}
+          onError={handleIframeError}
         />
       </div>
     </div>

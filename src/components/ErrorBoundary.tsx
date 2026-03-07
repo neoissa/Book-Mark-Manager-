@@ -1,19 +1,29 @@
 import * as React from 'react';
 import { AlertCircle } from 'lucide-react';
 
-export class ErrorBoundary extends React.Component<any, any> {
-    constructor(props: any) {
+interface ErrorBoundaryProps {
+    children: React.ReactNode;
+    name?: string;
+    fallback?: React.ReactNode;
+}
+
+interface ErrorBoundaryState {
+    hasError: boolean;
+}
+
+export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoundaryState> {
+    constructor(props: ErrorBoundaryProps) {
         super(props);
         this.state = {
             hasError: false
         };
     }
 
-    public static getDerivedStateFromError(_: any): any {
+    public static getDerivedStateFromError(_: Error): ErrorBoundaryState {
         return { hasError: true };
     }
 
-    public componentDidCatch(error: any, info: any) {
+    public componentDidCatch(error: Error, info: React.ErrorInfo) {
         console.error(`Uncaught error in ${this.props.name || 'Component'}:`, error, info);
     }
 

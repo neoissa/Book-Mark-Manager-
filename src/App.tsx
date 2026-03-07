@@ -9,11 +9,12 @@ import { LoginPage } from './pages/LoginPage';
 import { supabase } from './lib/supabase';
 
 export default function App() {
-  const { loadData, isLoaded } = useStore();
+  const { isLoaded } = useStore();
   const [sessionChecked, setSessionChecked] = React.useState(false);
   const [isAuthenticated, setIsAuthenticated] = React.useState(false);
   const [showLogin, setShowLogin] = React.useState(false);
 
+  // Effect 1: Auth state — runs once only, never re-runs
   React.useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       setIsAuthenticated(!!session);
@@ -21,14 +22,15 @@ export default function App() {
       if (!session) {
         setShowLogin(true);
       } else {
-        loadData();
+        useStore.getState().loadData();
       }
     });
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === 'SIGNED_OUT' && isAuthenticated) {
-        alert("Your session expired. Please log in again.");
+      if (event === 'SIGNED_OUT') {
+        setIsAuthenticated(false);
         setShowLogin(true);
+        return;
       }
 
       setIsAuthenticated(!!session);
@@ -37,22 +39,22 @@ export default function App() {
         setShowLogin(false);
         localStorage.removeItem('guest-mode');
         if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
-          loadData();
+          useStore.getState().loadData();
         }
       }
     });
 
-    // Handle real-time subscription lifecycle
-    let unsubscribeRealtime: (() => void) | undefined;
-    if (isAuthenticated) {
-      unsubscribeRealtime = useStore.getState().subscribeToRealtime();
-    }
-
     return () => {
       subscription.unsubscribe();
-      if (unsubscribeRealtime) unsubscribeRealtime();
     };
-  }, [loadData, isAuthenticated]);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Effect 2: Realtime subscription — created when authenticated, torn down when not
+  React.useEffect(() => {
+    if (!isAuthenticated) return;
+    const unsubscribe = useStore.getState().subscribeToRealtime();
+    return unsubscribe;
+  }, [isAuthenticated]);
 
   if (!sessionChecked || (isAuthenticated && !isLoaded)) {
     return (
@@ -69,7 +71,7 @@ export default function App() {
     return (
       <LoginPage onLogin={() => {
         setShowLogin(false);
-        loadData();
+        useStore.getState().loadData();
       }} />
     );
   }
