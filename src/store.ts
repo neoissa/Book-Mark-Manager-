@@ -225,6 +225,9 @@ export function ensureUUID(id: string): string {
   return `${padded.slice(0, 8)}-${padded.slice(8, 12)}-4${padded.slice(13, 16)}-a${padded.slice(17, 20)}-${padded.slice(20, 32)}`;
 }
 
+// Persistence queue to prevent race conditions during rapid updates
+let saveQueue: Promise<void> = Promise.resolve();
+
 export const useStore = create<AppState>((set, get) => ({
   bookmarks: [],
   folders: [],
@@ -289,7 +292,7 @@ export const useStore = create<AppState>((set, get) => ({
       console.warn('Duplicate bookmark URL detected:', bookmark.url);
       return;
     }
-    set((state) => ({ bookmarks: [bookmark, ...state.bookmarks] }));
+    set((state) => ({ bookmarks: [{ ...bookmark, updatedAt: Date.now() }, ...state.bookmarks] }));
     get().saveData();
   },
   updateBookmark: (id, updates) => {
@@ -326,7 +329,7 @@ export const useStore = create<AppState>((set, get) => ({
 
   setFolders: (folders) => set({ folders }),
   addFolder: (folder) => {
-    set((state) => ({ folders: [...state.folders, folder] }));
+    set((state) => ({ folders: [...state.folders, { ...folder, updatedAt: Date.now() } as any] }));
     get().saveData();
   },
   updateFolder: (id, updates) => {
@@ -628,88 +631,77 @@ export const useStore = create<AppState>((set, get) => ({
     const state = get();
     if (!state.isLoaded) return;
 
-    const profileType = state.profileType;
-    const LS_KEY = `bookmark-manager-data-${profileType}`;
+    // Chain to the queue to prevent overlapping saves
+    saveQueue = saveQueue.then(async () => {
+      const currentState = get(); // Re-fetch state to get newest changes in the queue
+      const profileType = currentState.profileType;
+      const LS_KEY = `bookmark-manager-data-${profileType}`;
 
-    set({ isSaving: true });
+      set({ isSaving: true });
 
-    // 1. ALWAYS save to localStorage FIRST synchronously (never lose data on network fail)
-    const dataToSave = {
-      bookmarks: state.bookmarks,
-      folders: state.folders,
-      panels: state.panels,
-      tabs: state.tabs,
-      dedicatedApps: state.dedicatedApps,
-      cities: state.cities,
-      newsSources: state.newsSources,
-      settings: state.settings,
-    };
-    try {
-      localStorage.setItem(LS_KEY, JSON.stringify(dataToSave));
-    } catch (e) {
-      console.error('localStorage save failed', e);
-    }
-
-    try {
-      // 2. Save to Supabase if authenticated
-      const { data: { user } } = await supabase.auth.getUser();
-      console.log('💾 saveData - user:', user?.email ?? 'NOT LOGGED IN');
-      if (user) {
-        set({ syncStatus: 'syncing' });
-        console.log('📤 Sending', get().bookmarks.length, 'bookmarks to Supabase...');
-
-        // 1. Bookmarks & Folders with mapping
-        const bookmarkRows = state.bookmarks.map(b => bookmarkToDb(b, user.id, profileType));
-        const { error: bErr } = await supabase.from('bookmarks').upsert(bookmarkRows, { onConflict: 'id' });
-        if (bErr) console.error('❌ Supabase upsert error [bookmarks]:', bErr);
-        else console.log('✅ Bookmarks saved to Supabase successfully');
-
-        const folderRows = state.folders.map(f => folderToDb(f, user.id, profileType));
-        const { error: fErr } = await supabase.from('folders').upsert(folderRows, { onConflict: 'id' });
-        if (fErr) console.error('Supabase upsert error [folders]:', fErr);
-
-        // 2. Others without profile_type where appropriate
-        const upsertDataHelper = async (table: string, items: any[], includeProfile = true) => {
-          if (!items.length) return;
-          const toUpsert = items.map(item => {
-            const row: any = { ...item, user_id: user.id };
-            if (includeProfile) row.profile_type = profileType;
-            // Strip undefined values
-            Object.keys(row).forEach(key => {
-              if (row[key] === undefined) delete row[key];
-            });
-            return row;
-          });
-          const { error } = await supabase.from(table).upsert(toUpsert, { onConflict: 'id' });
-          if (error) console.error(`Supabase upsert error [${table}]:`, error);
-        };
-
-        await Promise.all([
-          upsertDataHelper('panels', state.panels),
-          upsertDataHelper('tabs', state.tabs),
-          upsertDataHelper('dedicated_apps', state.dedicatedApps, false),
-          upsertDataHelper('cities', state.cities, false),
-          upsertDataHelper('news_sources', state.newsSources, false)
-        ]);
-
-        set({ syncStatus: 'idle' });
-      }
-
-      // 3. Also try the local API (for dev server)
       try {
-        await fetch('/api/bookmarks', {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(dataToSave),
-        });
-      } catch { /* ignore on Vercel */ }
+        // 1. ALWAYS save to localStorage FIRST synchronously (never lose data on network fail)
+        const dataToSave = {
+          bookmarks: currentState.bookmarks,
+          folders: currentState.folders,
+          panels: currentState.panels,
+          tabs: currentState.tabs,
+          dedicatedApps: currentState.dedicatedApps,
+          cities: currentState.cities,
+          newsSources: currentState.newsSources,
+          settings: currentState.settings,
+        };
+        localStorage.setItem(LS_KEY, JSON.stringify(dataToSave));
 
-      set({ lastSaved: Date.now(), isSaving: false });
-    } catch (err) {
-      console.error('Failed to save data to cloud', err);
-      // Even if cloud failed, we already saved to localStorage, so we just show error state
-      set({ isSaving: false, syncStatus: 'error' });
-    }
+        // 2. Save to Supabase if authenticated
+        const { data: { user } } = await supabase.auth.getUser();
+        if (user) {
+          set({ syncStatus: 'syncing' });
+          const bookmarkRows = currentState.bookmarks.map(b => bookmarkToDb(b, user.id, profileType));
+          await supabase.from('bookmarks').upsert(bookmarkRows, { onConflict: 'id' });
+
+          const folderRows = currentState.folders.map(f => folderToDb(f, user.id, profileType));
+          await supabase.from('folders').upsert(folderRows, { onConflict: 'id' });
+
+          const upsertDataHelper = async (table: string, items: any[], includeProfile = true) => {
+            if (!items.length) return;
+            const toUpsert = items.map(item => {
+              const row: any = { ...item, user_id: user.id };
+              if (includeProfile) row.profile_type = profileType;
+              Object.keys(row).forEach(key => { if (row[key] === undefined) delete row[key]; });
+              return row;
+            });
+            await supabase.from(table).upsert(toUpsert, { onConflict: 'id' });
+          };
+
+          await Promise.all([
+            upsertDataHelper('panels', currentState.panels),
+            upsertDataHelper('tabs', currentState.tabs),
+            upsertDataHelper('dedicated_apps', currentState.dedicatedApps, false),
+            upsertDataHelper('cities', currentState.cities, false),
+            upsertDataHelper('news_sources', currentState.newsSources, false)
+          ]);
+
+          set({ syncStatus: 'idle' });
+        }
+
+        // 3. Optional local API
+        try {
+          await fetch('/api/bookmarks', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(dataToSave),
+          });
+        } catch { /* ignore */ }
+
+        set({ lastSaved: Date.now(), isSaving: false });
+      } catch (err) {
+        console.error('Failed to save data', err);
+        set({ isSaving: false, syncStatus: 'error' });
+      }
+    });
+
+    return saveQueue;
   },
 
   syncWithSupabase: async () => {
@@ -744,8 +736,10 @@ export const useStore = create<AppState>((set, get) => ({
               set({ bookmarks: state.bookmarks.map(b => b.id === updatedB.id ? updatedB : b) });
             } else if (payload.eventType === 'DELETE') {
               const deletedId = (payload.old as any).id;
-              console.log('🗑️ Real-time: Removed bookmark', deletedId);
-              set({ bookmarks: state.bookmarks.filter(b => b.id !== deletedId) });
+              if (deletedId) {
+                console.log('🗑️ Real-time: Removed bookmark', deletedId);
+                set({ bookmarks: state.bookmarks.filter(b => b.id !== deletedId) });
+              }
             }
           }
         )
@@ -754,6 +748,9 @@ export const useStore = create<AppState>((set, get) => ({
           { event: '*', schema: 'public', table: 'folders', filter: `user_id=eq.${user.id}` },
           (payload) => {
             const state = get();
+            const newest = payload.new as any;
+            if (newest && newest.profile_type && newest.profile_type !== state.profileType) return;
+
             if (payload.eventType === 'INSERT') {
               const newF = dbToFolder(payload.new);
               if (!state.folders.find(f => f.id === newF.id)) {
@@ -763,7 +760,8 @@ export const useStore = create<AppState>((set, get) => ({
               const updatedF = dbToFolder(payload.new);
               set({ folders: state.folders.map(f => f.id === updatedF.id ? updatedF : f) });
             } else if (payload.eventType === 'DELETE') {
-              set({ folders: state.folders.filter(f => f.id !== (payload.old as any).id) });
+              const deletedId = (payload.old as any).id;
+              if (deletedId) set({ folders: state.folders.filter(f => f.id !== deletedId) });
             }
           }
         )

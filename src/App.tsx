@@ -42,50 +42,17 @@ export default function App() {
       }
     });
 
-    return () => subscription.unsubscribe();
-  }, [loadData]);
-
-  // Manual Test: Add 2 bookmarks to verify sync
-  React.useEffect(() => {
-    if (isAuthenticated && isLoaded) {
-      const state = useStore.getState();
-      const testUrl1 = 'https://google.com/test1';
-      const testUrl2 = 'https://google.com/test2';
-
-      if (!state.bookmarks.some(b => b.url === testUrl1)) {
-        console.log('🧪 Adding manual test bookmark 1...');
-        state.addBookmark({
-          id: crypto.randomUUID(),
-          title: 'Manual Test Bookmark 1',
-          url: testUrl1,
-          description: 'Added by Antigravity for sync testing',
-          tags: ['test', 'manual'],
-          folder: null,
-          favorite: false,
-          createdAt: Date.now(),
-          updatedAt: Date.now(),
-        });
-      }
-      if (!state.bookmarks.some(b => b.url === testUrl2)) {
-        console.log('🧪 Adding manual test bookmark 2...');
-        state.addBookmark({
-          id: crypto.randomUUID(),
-          title: 'Manual Test Bookmark 2',
-          url: testUrl2,
-          description: 'Added by Antigravity for sync testing',
-          tags: ['test', 'manual'],
-          folder: null,
-          favorite: false,
-          createdAt: Date.now(),
-          updatedAt: Date.now(),
-        });
-      }
+    // Handle real-time subscription lifecycle
+    let unsubscribeRealtime: (() => void) | undefined;
+    if (isAuthenticated) {
+      unsubscribeRealtime = useStore.getState().subscribeToRealtime();
     }
-  }, [isAuthenticated, isLoaded]);
 
-  React.useEffect(() => {
-    return useStore.getState().subscribeToRealtime();
-  }, []);
+    return () => {
+      subscription.unsubscribe();
+      if (unsubscribeRealtime) unsubscribeRealtime();
+    };
+  }, [loadData, isAuthenticated]);
 
   if (!sessionChecked || (isAuthenticated && !isLoaded)) {
     return (
