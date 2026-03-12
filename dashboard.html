@@ -771,8 +771,8 @@ function save() {
   LS.set('mh_apps',     S.apps);
   LS.set('mh_weather',  S.weather);
   LS.set('mh_settings', S.settings);
-  // Trigger auto-sync after any data change (safe: CLOUD may not be defined yet on first call)
-  try { scheduleAutoSync(); } catch(e) {}
+  // Trigger auto-sync after any data change (suppressed during pull operations)
+  if (!_suppressAutoSync) { try { scheduleAutoSync(); } catch(e) {} }
 }
 
 // ─── UTILS ────────────────────────────────────────────────────────────────────
@@ -1131,6 +1131,7 @@ const GIST_FILE = 'myhub-data.json';
 
 // ─── AUTO-SYNC ENGINE ─────────────────────────────────────────────────────────
 let _autoSyncTimer = null;
+let _suppressAutoSync = false; // prevents pull → save → push loop
 
 function setSyncDot(status) {
   const dot = document.getElementById('sync-status-dot');
@@ -1184,7 +1185,11 @@ function applyPayload(data) {
   } else {
     S.bookmarks = data.bookmarks.map(b=>({id:b.id||uid(),name:b.name||b.title||'',url:b.url||'',category:b.category||b.folder||'Uncategorized',description:b.description||'',createdAt:b.createdAt||Date.now()}));
   }
-  save(); renderSidebar(); renderBookmarks(); renderTasks();
+  // Suppress auto-sync during pull — we just got data FROM the cloud, no need to push it back
+  _suppressAutoSync = true;
+  save();
+  _suppressAutoSync = false;
+  renderSidebar(); renderBookmarks(); renderTasks();
   renderNotes();
   if(S.settings.tab==='apps') { try{ renderCustomApps(); renderWeather(); }catch(e){} }
 }
@@ -1465,7 +1470,9 @@ function init() {
           const gist = await res.json();
           const raw = gist.files[GIST_FILE]?.content;
           if(raw){
+            _suppressAutoSync = true;
             applyPayload(JSON.parse(raw));
+            _suppressAutoSync = false;
             CLOUD.lastSync = new Date().toLocaleString();
             renderCloudPanel();
             toast('☁️ Synced from cloud','ok');
