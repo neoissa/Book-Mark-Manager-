@@ -364,6 +364,15 @@
     }
     .prompt-search { width: 100%; box-sizing: border-box; }
 
+    /* ===== SYNC STATS ===== */
+    .sync-stats { display: flex; gap: 10px; flex-wrap: wrap; }
+    .stat-box {
+      flex: 1; min-width: 72px; background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px 12px; text-align: center;
+    }
+    .stat-num { font-size: 20px; font-weight: 800; color: var(--accent-light); }
+    .stat-lbl { font-size: 11px; color: var(--text-3); margin-top: 2px; }
+
     /* ===== WIDGET SYSTEM ===== */
     /* Unified widget grid */
     .widgets-grid {
@@ -415,6 +424,35 @@
       font-family: inherit; transition: border-color 0.2s;
     }
     .wth-in:focus { border-color: var(--accent); }
+
+    /* Widget body containers */
+    .pt-body { padding: 2px 0; }
+    .bkl-body { padding: 2px 0; }
+    .wth-widget-body { padding: 2px 0; }
+
+    /* Widget config modal field styles */
+    .field-label {
+      display: block; font-size: 12px; font-weight: 600; color: var(--text-2);
+      margin-bottom: 4px;
+    }
+    .field-input {
+      width: 100%; box-sizing: border-box;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 7px; color: var(--text); font-size: 13px;
+      padding: 7px 10px; outline: none;
+    }
+    .field-input:focus { border-color: var(--accent); }
+    .field-input option { background: var(--surface); }
+
+    /* Widget gear / settings button */
+    .widget-gear-btn {
+      background: none; border: 1px solid var(--border); border-radius: 5px;
+      color: var(--text-3); cursor: pointer; font-size: 13px;
+      width: 22px; height: 22px; padding: 0; display: inline-flex;
+      align-items: center; justify-content: center; line-height: 1;
+    }
+    .widget-gear-btn:hover { color: var(--text); background: var(--surface-2); }
+
     /* Webapp widget */
     .webapp-widget-body {
       display: flex; flex-direction: column; align-items: center; gap: 8px;
@@ -425,6 +463,42 @@
     .webapp-widget-icon img { width: 28px; height: 28px; }
     .webapp-widget-name { font-size: 13px; font-weight: 700; color: var(--text); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
     .webapp-widget-domain { font-size: 11px; color: var(--text-3); }
+
+    /* New widget types */
+    .pt-setup { padding: 4px 0; }
+    .pt-loc { font-size: 11px; color: var(--text-3); margin-bottom: 6px; }
+    .pt-grid { display: flex; flex-direction: column; gap: 2px; }
+    .pt-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 8px; border-radius: 6px; font-size: 12.5px; transition: background 0.12s; }
+    .pt-row:hover { background: var(--surface-2); }
+    .pt-next { background: var(--accent-dim) !important; border: 1px solid rgba(99,102,241,0.3); }
+    .pt-next .pt-name, .pt-next .pt-time { color: var(--accent-light); }
+    .pt-name { color: var(--text-2); display: flex; align-items: center; gap: 5px; }
+    .pt-time { font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+    .bkl-list { display: flex; flex-direction: column; gap: 1px; margin-bottom: 8px; max-height: 190px; overflow-y: auto; }
+    .bkl-item { display: flex; align-items: center; gap: 7px; padding: 5px 6px; border-radius: 6px; transition: background 0.12s; }
+    .bkl-item:hover { background: var(--surface-2); }
+    .bkl-fav { width: 14px; height: 14px; flex-shrink: 0; border-radius: 3px; }
+    .bkl-link { flex: 1; font-size: 13px; color: var(--text); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color 0.12s; }
+    .bkl-link:hover { color: var(--accent-light); }
+    .bkl-del { opacity: 0; background: none; border: none; color: var(--text-3); cursor: pointer; padding: 2px 5px; border-radius: 3px; font-size: 11px; transition: all 0.12s; flex-shrink: 0; }
+    .bkl-item:hover .bkl-del { opacity: 1; }
+    .bkl-del:hover { color: var(--danger); }
+    .bkl-add-row { display: flex; gap: 4px; margin-top: 2px; }
+    .qn-ta { width: 100%; box-sizing: border-box; min-height: 80px; resize: vertical; background: transparent; border: none; color: var(--text); font-size: 13px; outline: none; font-family: inherit; line-height: 1.6; padding: 0; }
+    .qn-ta::placeholder { color: var(--text-3); }
+    .cd-body { text-align: center; padding: 4px 0; }
+    .cd-event { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cd-countdown { display: flex; justify-content: center; gap: 14px; margin-bottom: 8px; }
+    .cd-unit { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+    .cd-num { font-size: 30px; font-weight: 800; color: var(--accent-light); font-variant-numeric: tabular-nums; line-height: 1; }
+    .cd-lbl { font-size: 10px; text-transform: uppercase; color: var(--text-3); letter-spacing: 0.06em; }
+    .pom-body { text-align: center; padding: 2px 0; }
+    .pom-time { font-size: 38px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; letter-spacing: -2px; line-height: 1; }
+    .pom-label { font-size: 11px; color: var(--text-3); margin: 4px 0 8px; }
+    .pom-btns { display: flex; gap: 6px; justify-content: center; }
+    .pom-progress { height: 3px; background: var(--border); border-radius: 99px; margin: 8px 0 2px; overflow: hidden; }
+    .pom-progress-bar { height: 100%; background: var(--accent); border-radius: 99px; transition: width 1s linear; }
+
     /* Add widget placeholder card */
     .add-widget-card {
       background: transparent; border: 2px dashed var(--border); border-radius: 10px;
@@ -933,6 +1007,22 @@
   </div>
 </div>
 
+<!-- Widget Config Modal (clock / prayer-times / bookmarks-list / countdown) -->
+<div class="overlay hidden" id="widget-config-modal">
+  <div class="modal" style="max-width:400px;">
+    <div class="modal-title">
+      <span id="wcm-icon" style="font-size:16px;line-height:1;margin-right:2px;"></span>
+      <span id="wcm-title">Configure Widget</span>
+      <button class="btn-icon modal-close" id="wcm-close"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div id="wcm-fields" style="margin-top:4px;"></div>
+    <div class="modal-footer">
+      <button class="btn" id="wcm-cancel">Cancel</button>
+      <button class="btn btn-primary" id="wcm-save">Add Widget</button>
+    </div>
+  </div>
+</div>
+
 <!-- Toast container -->
 <div class="toasts" id="toasts"></div>
 
@@ -964,9 +1054,14 @@ const S = {
 
 // ─── WIDGET TYPES REGISTRY ────────────────────────────────────────────────────
 const WIDGET_TYPES = [
-  { type: 'clock',   label: 'Clock',   icon: '🕐', desc: 'Live date & time',           defaultSize: 1 },
-  { type: 'weather', label: 'Weather', icon: '⛅', desc: 'Current weather for a city',  defaultSize: 2 },
-  { type: 'webapp',  label: 'Web App', icon: '🌐', desc: 'Quick-launch any web app',    defaultSize: 1 },
+  { type: 'clock',          label: 'Clock',           icon: '🕐', desc: 'Live time — set any timezone',         defaultSize: 1, needsConfig: true },
+  { type: 'weather',        label: 'Weather',         icon: '⛅', desc: 'Current weather for any city',         defaultSize: 2 },
+  { type: 'webapp',         label: 'Web App',         icon: '🌐', desc: 'Quick-launch any web app or AI tool',  defaultSize: 1, needsConfig: true },
+  { type: 'prayer-times',   label: 'Prayer Times',    icon: '🕌', desc: 'Daily Islamic prayer schedule',        defaultSize: 2, needsConfig: true },
+  { type: 'bookmarks-list', label: 'Bookmarks List',  icon: '🔖', desc: 'Editable custom link collection',     defaultSize: 2, needsConfig: true },
+  { type: 'quick-note',     label: 'Quick Note',      icon: '📝', desc: 'Sticky note on your dashboard',       defaultSize: 2 },
+  { type: 'countdown',      label: 'Countdown',       icon: '⏳', desc: 'Count down to any date or event',      defaultSize: 2, needsConfig: true },
+  { type: 'pomodoro',       label: 'Pomodoro',        icon: '🍅', desc: 'Focus timer — 25 min work + 5 break', defaultSize: 1 },
 ];
 
 // ─── WIDGET MIGRATION ─────────────────────────────────────────────────────────
@@ -979,6 +1074,33 @@ function migrateWidgets() {
   return ws;
 }
 if (S.widgets === null) { S.widgets = migrateWidgets(); }
+
+// Top 10 AI platforms — added as default webapp widgets
+const AI_DEFAULTS = [
+  { name: 'Claude',       url: 'https://claude.ai' },
+  { name: 'ChatGPT',      url: 'https://chat.openai.com' },
+  { name: 'Gemini',       url: 'https://gemini.google.com' },
+  { name: 'Perplexity',   url: 'https://www.perplexity.ai' },
+  { name: 'Grok',         url: 'https://grok.com' },
+  { name: 'Copilot',      url: 'https://copilot.microsoft.com' },
+  { name: 'Mistral',      url: 'https://chat.mistral.ai' },
+  { name: 'HuggingChat',  url: 'https://huggingface.co/chat' },
+  { name: 'DeepSeek',     url: 'https://chat.deepseek.com' },
+  { name: 'Poe',          url: 'https://poe.com' },
+];
+
+// Ensure AI platforms are present for existing users
+(function ensureDefaultAIPlatforms() {
+  const hosts = new Set(
+    S.widgets.filter(w => w.type==='webapp' && w.config?.url)
+             .map(w => { try { return new URL(w.config.url).hostname; } catch { return ''; } })
+  );
+  let added = 0;
+  AI_DEFAULTS.forEach(a => {
+    try { const h = new URL(a.url).hostname; if (!hosts.has(h)) { S.widgets.push({ id:uid(), type:'webapp', size:1, config:a }); added++; } } catch {}
+  });
+  if (added > 0) save();
+})();
 
 let _suppressAutoSync = false; // declared here — before first save() call — to avoid TDZ error
 
@@ -1030,16 +1152,22 @@ applyTheme(S.settings.theme);
 // ─── CLOCK ────────────────────────────────────────────────────────────────────
 function tickClock() {
   const n = new Date();
-  const hh   = n.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',hour12:true});
-  const hf   = n.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
-  const wd   = n.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
-  const full = n.toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
-  // Update header clock
+  const hh = n.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',hour12:true});
+  const wd = n.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
   const htEl = document.getElementById('hdr-time'); if(htEl) htEl.textContent = hh;
   const hdEl = document.getElementById('hdr-date'); if(hdEl) hdEl.textContent = ' · ' + wd;
-  // Update all clock widget instances
-  document.querySelectorAll('.wt-time-inst').forEach(el => { el.textContent = hf; });
-  document.querySelectorAll('.wt-date-inst').forEach(el => { el.textContent = full; });
+  document.querySelectorAll('.wt-time-inst').forEach(el => {
+    const tz = el.dataset.tz;
+    const opts = { hour:'2-digit', minute:'2-digit', second:'2-digit', hour12: false };
+    if (tz) opts.timeZone = tz;
+    el.textContent = n.toLocaleTimeString('en-US', opts);
+  });
+  document.querySelectorAll('.wt-date-inst').forEach(el => {
+    const tz = el.dataset.tz;
+    const opts = { weekday:'long', year:'numeric', month:'long', day:'numeric' };
+    if (tz) opts.timeZone = tz;
+    el.textContent = n.toLocaleDateString('en-US', opts);
+  });
 }
 tickClock(); setInterval(tickClock, 1000);
 
@@ -1277,7 +1405,7 @@ function addTask() {
 }
 document.getElementById('add-task-btn').onclick=addTask;
 document.getElementById('task-input').addEventListener('keydown',e=>{ if(e.key==='Enter') addTask(); });
-document.querySelectorAll('.pill').forEach(btn=>btn.addEventListener('click',()=>{ tf=btn.dataset.f; document.querySelectorAll('.pill').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); renderTasks(); }));
+document.querySelectorAll('#panel-tasks .pill').forEach(btn=>btn.addEventListener('click',()=>{ tf=btn.dataset.f; document.querySelectorAll('#panel-tasks .pill').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); renderTasks(); }));
 
 // ─── WIDGET SYSTEM ────────────────────────────────────────────────────────────
 const XSVG = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>`;
@@ -1292,14 +1420,19 @@ function widgetControls(w) {
 }
 
 function renderClockWidget(w) {
+  const label = w.config.label || 'Clock';
+  const tz    = w.config.timezone || '';
   return `<div class="widget-instance" data-size="${w.size}" data-id="${w.id}" data-type="clock">
     <div class="widget-header">
-      <span class="widget-title"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> Clock</span>
-      ${widgetControls(w)}
+      <span class="widget-title"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> ${esc(label)}</span>
+      <div style="display:flex;align-items:center;gap:3px;">
+        <button class="widget-gear-btn clock-cfg-btn" title="Set timezone / label">⚙</button>
+        ${widgetControls(w)}
+      </div>
     </div>
     <div class="widget-clock-body">
-      <div class="wt-time wt-time-inst">00:00:00</div>
-      <div class="wt-date wt-date-inst">Loading…</div>
+      <div class="wt-time wt-time-inst" data-tz="${esc(tz)}">00:00:00</div>
+      <div class="wt-date wt-date-inst" data-tz="${esc(tz)}">Loading…</div>
     </div>
   </div>`;
 }
@@ -1318,7 +1451,7 @@ function renderWeatherWidget(w) {
     <div class="widget-header">
       <span class="widget-title"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg> Weather</span>
       <div style="display:flex;align-items:center;gap:3px;">
-        <button class="widget-del-btn wth-refresh-btn" title="Refresh">${RESVG}</button>
+        <button class="widget-gear-btn wth-refresh-btn" title="Refresh">${RESVG}</button>
         ${widgetControls(w)}
       </div>
     </div>
@@ -1330,7 +1463,10 @@ function renderWebAppWidget(w) {
   return `<div class="widget-instance" data-size="${w.size}" data-id="${w.id}" data-type="webapp">
     <div class="widget-header">
       <span class="widget-title"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg> App</span>
-      ${widgetControls(w)}
+      <div style="display:flex;align-items:center;gap:3px;">
+        <button class="widget-gear-btn webapp-cfg-btn" title="Edit app">⚙</button>
+        ${widgetControls(w)}
+      </div>
     </div>
     <div class="webapp-widget-body">
       <div class="webapp-widget-icon">
@@ -1346,9 +1482,14 @@ function renderWidgets() {
   const g = document.getElementById('widgets-grid');
   if (!g) return;
   let html = (S.widgets||[]).map(w => {
-    if (w.type === 'clock')   return renderClockWidget(w);
-    if (w.type === 'weather') return renderWeatherWidget(w);
-    if (w.type === 'webapp')  return renderWebAppWidget(w);
+    if (w.type === 'clock')          return renderClockWidget(w);
+    if (w.type === 'weather')        return renderWeatherWidget(w);
+    if (w.type === 'webapp')         return renderWebAppWidget(w);
+    if (w.type === 'prayer-times')   return renderPrayerTimesWidget(w);
+    if (w.type === 'bookmarks-list') return renderBookmarksListWidget(w);
+    if (w.type === 'quick-note')     return renderQuickNoteWidget(w);
+    if (w.type === 'countdown')      return renderCountdownWidget(w);
+    if (w.type === 'pomodoro')       return renderPomodoroWidget(w);
     return '';
   }).join('');
   // Add Widget placeholder card
@@ -1378,8 +1519,17 @@ function renderWidgets() {
         save(); renderWidgets();
       });
     });
-    // Webapp: click body to open viewer
+    // Clock: gear button → open config modal
+    if (el.dataset.type === 'clock') {
+      el.querySelector('.clock-cfg-btn')?.addEventListener('click', e => {
+        e.stopPropagation(); openWidgetConfigModal('clock', wid);
+      });
+    }
+    // Webapp: gear → edit config; click body → open viewer
     if (el.dataset.type === 'webapp') {
+      el.querySelector('.webapp-cfg-btn')?.addEventListener('click', e => {
+        e.stopPropagation(); openWidgetConfigModal('webapp', wid);
+      });
       el.querySelector('.webapp-widget-body')?.addEventListener('click', () => {
         const widget = w(); if (!widget) return;
         openAppViewer({ name: widget.config.name, url: widget.config.url });
@@ -1390,19 +1540,68 @@ function renderWidgets() {
       const cityIn = el.querySelector('.wth-city-in');
       const goBtn  = el.querySelector('.wth-go-btn');
       const refBtn = el.querySelector('.wth-refresh-btn');
-      const doFetch = () => {
-        const city = cityIn?.value.trim();
-        if (city) fetchWeatherForWidget(wid, city);
-        else toast('Enter a city first.', 'inf');
-      };
+      const doFetch = () => { const city = cityIn?.value.trim(); if (city) fetchWeatherForWidget(wid, city); else toast('Enter a city first.','inf'); };
       goBtn?.addEventListener('click', doFetch);
-      cityIn?.addEventListener('keydown', e => { if (e.key === 'Enter') doFetch(); });
-      refBtn?.addEventListener('click', e => {
-        e.stopPropagation();
-        const widget = w(); if (widget?.config.city) fetchWeatherForWidget(wid, widget.config.city);
-        else toast('Enter a city first.', 'inf');
+      cityIn?.addEventListener('keydown', e => { if (e.key==='Enter') doFetch(); });
+      refBtn?.addEventListener('click', e => { e.stopPropagation(); const widget=w(); if(widget?.config.city) fetchWeatherForWidget(wid,widget.config.city); else toast('Enter a city first.','inf'); });
+    }
+    // Prayer times: gear → edit config; fetch/refresh button
+    if (el.dataset.type === 'prayer-times') {
+      el.querySelector('.prayer-cfg-btn')?.addEventListener('click', e => {
+        e.stopPropagation(); openWidgetConfigModal('prayer-times', wid);
+      });
+      el.querySelectorAll('.pt-fetch-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const widget = w(); if (!widget) return;
+          const city    = el.querySelector('.pt-city-in')?.value.trim()    || widget.config.city    || '';
+          const country = el.querySelector('.pt-country-in')?.value.trim() || widget.config.country || '';
+          if (!city || !country) { toast('Enter city and country.','inf'); return; }
+          widget.config.city = city; widget.config.country = country;
+          fetchPrayerTimesForWidget(wid, city, country, widget.config.method||2);
+        });
       });
     }
+    // Bookmarks list: gear → rename; add link + delete link
+    if (el.dataset.type === 'bookmarks-list') {
+      el.querySelector('.bkl-cfg-btn')?.addEventListener('click', e => {
+        e.stopPropagation(); openWidgetConfigModal('bookmarks-list', wid);
+      });
+      const nameIn = el.querySelector('.bkl-name-in');
+      const urlIn  = el.querySelector('.bkl-url-in');
+      const doAdd  = () => {
+        const name = nameIn?.value.trim(), url = urlIn?.value.trim();
+        if (!name || !url) { toast('Name and URL required.','err'); return; }
+        const widget = w(); if (!widget) return;
+        if (!widget.config.items) widget.config.items = [];
+        widget.config.items.push({ id:uid(), name, url });
+        if (nameIn) nameIn.value = '';
+        if (urlIn)  urlIn.value  = '';
+        save(); renderWidgets();
+      };
+      el.querySelector('.bkl-add-btn')?.addEventListener('click', doAdd);
+      urlIn?.addEventListener('keydown', e => { if(e.key==='Enter') doAdd(); });
+      el.querySelectorAll('.bkl-del').forEach(btn => btn.addEventListener('click', e => {
+        e.stopPropagation();
+        const iid = btn.closest('.bkl-item')?.dataset.iid;
+        const widget = w(); if (!widget||!iid) return;
+        widget.config.items = (widget.config.items||[]).filter(i => i.id !== iid);
+        save(); renderWidgets();
+      }));
+    }
+    // Quick note: autosave
+    if (el.dataset.type === 'quick-note') {
+      const ta = el.querySelector('.qn-ta');
+      if (ta) {
+        let qnT = null;
+        ta.addEventListener('input', () => { clearTimeout(qnT); qnT = setTimeout(() => { const widget=w(); if(widget){ widget.config.text=ta.value; save(); } }, 800); });
+      }
+    }
+    // Countdown: set/edit event
+    if (el.dataset.type === 'countdown') {
+      el.querySelectorAll('.cd-set-btn').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); openWidgetConfigModal('countdown', wid); }));
+    }
+    // Pomodoro: bind start/pause + reset
+    if (el.dataset.type === 'pomodoro') { bindPomodoroWidget(wid, el); }
   });
 
   // Add widget inline card
@@ -1410,6 +1609,217 @@ function renderWidgets() {
 
   // Tick clock now to fill in time immediately
   tickClock();
+}
+
+// ─── PRAYER TIMES WIDGET ──────────────────────────────────────────────────────
+const PRAYER_NAMES = ['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'];
+const PRAYER_ICONS = { Fajr:'🌙', Sunrise:'🌅', Dhuhr:'☀️', Asr:'🌤️', Maghrib:'🌇', Isha:'⭐' };
+
+function fmtPrayerTime(t) {
+  if (!t) return '';
+  const parts = t.split(':');
+  const d = new Date(); d.setHours(+parts[0], +parts[1], 0);
+  return d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',hour12:true});
+}
+function findNextPrayer(timings) {
+  const n = new Date(); const nowMin = n.getHours()*60 + n.getMinutes();
+  for (const name of ['Fajr','Dhuhr','Asr','Maghrib','Isha']) {
+    const t = timings[name]; if (!t) continue;
+    const p = t.split(':'); const pMin = +p[0]*60 + +p[1];
+    if (pMin > nowMin) return name;
+  }
+  return 'Fajr';
+}
+function renderPrayerTimesWidget(w) {
+  let body = '';
+  if (!w.config.city) {
+    body = `<div class="pt-setup"><div class="wth-input-row" style="flex-wrap:wrap;gap:5px;">
+      <input class="wth-in pt-city-in" placeholder="City…" style="min-width:80px;flex:1;">
+      <input class="wth-in pt-country-in" placeholder="Country…" style="max-width:100px;">
+      <button class="btn btn-primary pt-fetch-btn">Go</button>
+    </div></div>`;
+  } else if (!w.config.data) {
+    body = `<div style="text-align:center;padding:10px;color:var(--text-3);font-size:12.5px;">
+      📍 ${esc(w.config.city)}${w.config.country?', '+esc(w.config.country):''}
+      <br><button class="btn btn-primary pt-fetch-btn" style="margin-top:6px;font-size:12px;">Fetch Prayer Times</button></div>`;
+  } else {
+    const next = findNextPrayer(w.config.data.timings);
+    body = `<div class="pt-loc">📍 ${esc(w.config.city)}${w.config.country?', '+esc(w.config.country):''} · ${w.config.data.date}</div>
+      <div class="pt-grid">${PRAYER_NAMES.map(p => {
+        const t = w.config.data.timings[p];
+        return `<div class="pt-row${p===next?' pt-next':''}">
+          <span class="pt-name">${PRAYER_ICONS[p]||'🕌'} ${p}</span>
+          <span class="pt-time">${fmtPrayerTime(t)}</span></div>`;
+      }).join('')}</div>
+      <button class="btn pt-fetch-btn" style="font-size:11px;width:100%;margin-top:8px;">↺ Refresh</button>`;
+  }
+  return `<div class="widget-instance" data-size="${w.size}" data-id="${w.id}" data-type="prayer-times">
+    <div class="widget-header">
+      <span class="widget-title">🕌 Prayer Times</span>
+      <div style="display:flex;align-items:center;gap:3px;">
+        <button class="widget-gear-btn prayer-cfg-btn" title="Edit city / method">⚙</button>
+        ${widgetControls(w)}
+      </div>
+    </div>
+    <div class="pt-body">${body}</div></div>`;
+}
+async function fetchPrayerTimesForWidget(wid, city, country, method) {
+  try {
+    toast('Fetching prayer times…','inf');
+    const r = await fetch(`https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(city)}&country=${encodeURIComponent(country||'')}&method=${method||2}`);
+    const d = await r.json();
+    if (d.code!==200) { toast('Prayer times not found. Try another city/country.','err'); return; }
+    const widget = S.widgets.find(x => x.id===wid); if (!widget) return;
+    widget.config.data = { timings: d.data.timings, date: d.data.date?.readable || new Date().toLocaleDateString() };
+    save(); renderWidgets();
+  } catch(e) { toast('Could not fetch prayer times.','err'); }
+}
+
+// ─── BOOKMARKS LIST WIDGET ─────────────────────────────────────────────────────
+function renderBookmarksListWidget(w) {
+  const items = w.config.items || [];
+  const title = w.config.title || 'Bookmarks';
+  const listHtml = items.length
+    ? items.map(item => `<div class="bkl-item" data-iid="${esc(item.id)}">
+        <img class="bkl-fav" src="${favicon(item.url)}" width="14" height="14" onerror="this.style.display='none'">
+        <a href="${esc(item.url)}" target="_blank" class="bkl-link">${esc(item.name)}</a>
+        <button class="bkl-del" title="Remove">✕</button></div>`).join('')
+    : `<div style="font-size:12px;color:var(--text-3);padding:6px 4px;">No links yet — add one below.</div>`;
+  return `<div class="widget-instance" data-size="${w.size}" data-id="${w.id}" data-type="bookmarks-list">
+    <div class="widget-header">
+      <span class="widget-title">🔖 ${esc(title)}</span>
+      <div style="display:flex;align-items:center;gap:3px;">
+        <button class="widget-gear-btn bkl-cfg-btn" title="Rename list">⚙</button>
+        ${widgetControls(w)}
+      </div>
+    </div>
+    <div class="bkl-body">
+      <div class="bkl-list">${listHtml}</div>
+      <div class="bkl-add-row">
+        <input class="wth-in bkl-name-in" placeholder="Name" style="flex:1;min-width:0;font-size:12px;padding:5px 7px;">
+        <input class="wth-in bkl-url-in" placeholder="https://…" style="flex:2;min-width:0;font-size:12px;padding:5px 7px;">
+        <button class="btn btn-primary bkl-add-btn" style="font-size:11px;padding:5px 8px;flex-shrink:0;">+</button>
+      </div></div></div>`;
+}
+
+// ─── QUICK NOTE WIDGET ─────────────────────────────────────────────────────────
+function renderQuickNoteWidget(w) {
+  return `<div class="widget-instance" data-size="${w.size}" data-id="${w.id}" data-type="quick-note">
+    <div class="widget-header"><span class="widget-title">📝 Quick Note</span>${widgetControls(w)}</div>
+    <textarea class="qn-ta" placeholder="Type a note… auto-saved.">${esc(w.config.text||'')}</textarea></div>`;
+}
+
+// ─── COUNTDOWN WIDGET ─────────────────────────────────────────────────────────
+function renderCountdownWidget(w) {
+  let body = '';
+  const cdLabel = w.config.label || w.config.event || '';
+  if (!cdLabel || !w.config.date) {
+    body = `<div style="text-align:center;padding:12px 8px;color:var(--text-3);">
+      <div style="font-size:28px;margin-bottom:6px;">⏳</div>
+      <div style="font-size:12.5px;margin-bottom:8px;">No event set yet.</div>
+      <button class="btn cd-set-btn" style="font-size:12px;">Set Event</button></div>`;
+  } else {
+    const target = new Date(w.config.date + 'T00:00');
+    const diff = target - new Date();
+    if (diff <= 0) {
+      body = `<div style="text-align:center;padding:8px;">
+        <div style="font-size:28px;">🎉</div>
+        <div style="font-size:13px;font-weight:700;">${esc(cdLabel)}</div>
+        <div style="font-size:12px;color:var(--text-3);margin-top:4px;">The date has passed!</div>
+        <button class="btn cd-set-btn" style="font-size:11px;margin-top:8px;">Edit</button></div>`;
+    } else {
+      const days=Math.floor(diff/86400000), hrs=Math.floor((diff%86400000)/3600000), mins=Math.floor((diff%3600000)/60000);
+      body = `<div class="cd-body">
+        <div class="cd-event">${esc(cdLabel)}</div>
+        <div class="cd-countdown">
+          <div class="cd-unit"><span class="cd-num">${days}</span><span class="cd-lbl">days</span></div>
+          <div class="cd-unit"><span class="cd-num">${hrs}</span><span class="cd-lbl">hrs</span></div>
+          <div class="cd-unit"><span class="cd-num">${mins}</span><span class="cd-lbl">min</span></div>
+        </div>
+        <div style="font-size:11px;color:var(--text-3);text-align:center;">${target.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'})}</div>
+        <button class="btn cd-set-btn" style="font-size:11px;width:100%;margin-top:8px;">✏ Edit</button>
+      </div>`;
+    }
+  }
+  return `<div class="widget-instance" data-size="${w.size}" data-id="${w.id}" data-type="countdown">
+    <div class="widget-header"><span class="widget-title">⏳ Countdown</span>${widgetControls(w)}</div>${body}</div>`;
+}
+// Auto-refresh countdown widgets every minute
+setInterval(() => {
+  if (document.querySelectorAll('.widget-instance[data-type="countdown"]').length) renderWidgets();
+}, 60000);
+
+// ─── POMODORO WIDGET ──────────────────────────────────────────────────────────
+const _pom = new Map();
+function pomState(wid, w) {
+  if (!_pom.has(wid)) {
+    const wm = w?.config?.workMin||25, bm = w?.config?.breakMin||5;
+    _pom.set(wid, { mode:'work', left:wm*60, running:false, timer:null, workMin:wm, breakMin:bm });
+  }
+  return _pom.get(wid);
+}
+function renderPomodoroWidget(w) {
+  const s = pomState(w.id, w);
+  const mm = String(Math.floor(s.left/60)).padStart(2,'0');
+  const ss = String(s.left%60).padStart(2,'0');
+  const total = s.mode==='work' ? s.workMin*60 : s.breakMin*60;
+  const pct = Math.round((1 - s.left/total)*100);
+  return `<div class="widget-instance" data-size="${w.size}" data-id="${w.id}" data-type="pomodoro">
+    <div class="widget-header">
+      <span class="widget-title">🍅 ${s.mode==='work'?'Focus':'Break'}</span>${widgetControls(w)}
+    </div>
+    <div class="pom-body">
+      <div class="pom-time">${mm}:${ss}</div>
+      <div class="pom-label">${s.mode==='work'?s.workMin+' min focus':s.breakMin+' min break'}</div>
+      <div class="pom-progress"><div class="pom-progress-bar" style="width:${pct}%"></div></div>
+      <div class="pom-btns">
+        <button class="btn btn-primary pom-toggle" style="flex:1;">${s.running?'⏸ Pause':'▶ Start'}</button>
+        <button class="btn pom-reset" title="Reset">↺</button>
+      </div>
+    </div></div>`;
+}
+function bindPomodoroWidget(wid, el) {
+  if (!el) return;
+  const s = pomState(wid);
+  el.querySelector('.pom-toggle')?.addEventListener('click', () => {
+    if (s.running) {
+      clearInterval(s.timer); s.running = false;
+      const tb = el.querySelector('.pom-toggle'); if(tb) tb.textContent = '▶ Start';
+    } else {
+      s.running = true;
+      const tb = el.querySelector('.pom-toggle'); if(tb) tb.textContent = '⏸ Pause';
+      s.timer = setInterval(() => {
+        s.left--;
+        const inst = document.querySelector(`.widget-instance[data-id="${wid}"]`);
+        if (inst) {
+          const mm2 = String(Math.floor(s.left/60)).padStart(2,'0'), ss2 = String(s.left%60).padStart(2,'0');
+          const te = inst.querySelector('.pom-time'); if(te) te.textContent = `${mm2}:${ss2}`;
+          const total = s.mode==='work' ? s.workMin*60 : s.breakMin*60;
+          const pb = inst.querySelector('.pom-progress-bar'); if(pb) pb.style.width = Math.round((1-s.left/total)*100)+'%';
+        }
+        if (s.left <= 0) {
+          clearInterval(s.timer); s.running = false;
+          s.mode = s.mode==='work' ? 'break' : 'work';
+          s.left = s.mode==='work' ? s.workMin*60 : s.breakMin*60;
+          toast(s.mode==='break' ? '🎉 Break time!' : '💪 Focus time!', 'ok');
+          const inst2 = document.querySelector(`.widget-instance[data-id="${wid}"]`);
+          const widget = S.widgets.find(x => x.id===wid);
+          if (inst2 && widget) { inst2.outerHTML = renderPomodoroWidget(widget); bindPomodoroWidget(wid, document.querySelector(`.widget-instance[data-id="${wid}"]`)); }
+        }
+      }, 1000);
+    }
+  });
+  el.querySelector('.pom-reset')?.addEventListener('click', () => {
+    clearInterval(s.timer); s.running = false;
+    s.left = s.mode==='work' ? s.workMin*60 : s.breakMin*60;
+    const inst = document.querySelector(`.widget-instance[data-id="${wid}"]`);
+    if (inst) {
+      const mm2 = String(Math.floor(s.left/60)).padStart(2,'0'), ss2 = String(s.left%60).padStart(2,'0');
+      const te = inst.querySelector('.pom-time'); if(te) te.textContent = `${mm2}:${ss2}`;
+      const pb = inst.querySelector('.pom-progress-bar'); if(pb) pb.style.width='0%';
+      const tb = inst.querySelector('.pom-toggle'); if(tb) tb.textContent='▶ Start';
+    }
+  });
 }
 
 // ─── WEATHER (per-instance) ────────────────────────────────────────────────────
@@ -1445,15 +1855,13 @@ function openWidgetGallery() {
     card.addEventListener('click', () => {
       document.getElementById('widget-gallery-modal').classList.add('hidden');
       const type = card.dataset.wtype;
-      if (type === 'webapp') {
-        document.getElementById('wac-name').value = '';
-        document.getElementById('wac-url').value = '';
-        document.getElementById('webapp-config-modal').classList.remove('hidden');
-        setTimeout(() => document.getElementById('wac-name').focus(), 50);
+      const wt = WIDGET_TYPES.find(x => x.type === type);
+      if (wt?.needsConfig) {
+        openWidgetConfigModal(type, null);
       } else {
-        // Clock, weather and future non-config widgets — add immediately
-        const wt = WIDGET_TYPES.find(x => x.type === type);
-        S.widgets.push({ id: uid(), type, size: wt?.defaultSize || 1, config: type === 'weather' ? { city: '', data: null } : {} });
+        let cfg = {};
+        if (type === 'weather') cfg = { city: '', data: null };
+        S.widgets.push({ id: uid(), type, size: wt?.defaultSize || 1, config: cfg });
         save(); renderWidgets();
         toast(`${wt?.label || type} widget added!`, 'ok');
       }
@@ -1474,10 +1882,152 @@ document.getElementById('wac-save').addEventListener('click', () => {
   const url  = document.getElementById('wac-url').value.trim();
   if (!name || !url) { toast('Name and URL required.', 'err'); return; }
   if (!url.match(/^https?:\/\//i)) { toast('URL must start with https://', 'err'); return; }
-  S.widgets.push({ id: uid(), type: 'webapp', size: 1, config: { name, url } });
+  const editId = document.getElementById('webapp-config-modal').dataset.editId;
+  if (editId) {
+    const w = S.widgets.find(x => x.id === editId);
+    if (w) { w.config.name = name; w.config.url = url; }
+    delete document.getElementById('webapp-config-modal').dataset.editId;
+  } else {
+    S.widgets.push({ id: uid(), type: 'webapp', size: 1, config: { name, url } });
+  }
   save(); renderWidgets();
   document.getElementById('webapp-config-modal').classList.add('hidden');
-  toast('Web App widget added!', 'ok');
+  toast('Web App widget saved!', 'ok');
+});
+
+// ─── WIDGET CONFIG MODAL (clock / prayer-times / bookmarks-list / countdown) ────
+const WCM_CONFIG = {
+  clock: {
+    icon: '🕐', title: 'Clock Settings',
+    btnLabel: (isEdit) => isEdit ? 'Save Changes' : 'Add Clock',
+    fields: () => `
+      <label class="field-label">Label</label>
+      <input class="field-input" id="wcm-clock-label" placeholder="e.g. Dubai, London, Home…" maxlength="30">
+      <label class="field-label" style="margin-top:10px;">Timezone</label>
+      <select class="field-input" id="wcm-clock-tz">
+        <option value="">— Local (device time) —</option>
+        ${[
+          ['Africa/Cairo','Cairo (EET)'],['America/Chicago','Chicago (CT)'],['America/Los_Angeles','Los Angeles (PT)'],
+          ['America/New_York','New York (ET)'],['America/Sao_Paulo','São Paulo (BRT)'],['Asia/Baghdad','Baghdad (AST)'],
+          ['Asia/Dubai','Dubai (GST)'],['Asia/Karachi','Karachi (PKT)'],['Asia/Kolkata','Kolkata (IST)'],
+          ['Asia/Riyadh','Riyadh (AST)'],['Asia/Seoul','Seoul (KST)'],['Asia/Shanghai','Shanghai (CST)'],
+          ['Asia/Singapore','Singapore (SGT)'],['Asia/Tokyo','Tokyo (JST)'],['Australia/Sydney','Sydney (AEDT)'],
+          ['Europe/Berlin','Berlin (CET)'],['Europe/Istanbul','Istanbul (TRT)'],['Europe/London','London (GMT/BST)'],
+          ['Europe/Moscow','Moscow (MSK)'],['Europe/Paris','Paris (CET)'],['Pacific/Auckland','Auckland (NZST)'],
+          ['Pacific/Honolulu','Honolulu (HST)'],['UTC','UTC'],
+        ].map(([v,l]) => `<option value="${v}">${l}</option>`).join('')}
+      </select>`,
+    populate: (w) => { document.getElementById('wcm-clock-label').value = w.config.label||''; document.getElementById('wcm-clock-tz').value = w.config.timezone||''; },
+    getConfig: () => ({ label: document.getElementById('wcm-clock-label').value.trim()||'Clock', timezone: document.getElementById('wcm-clock-tz').value }),
+    validate: () => true, defaultSize: 1,
+  },
+  webapp: {
+    icon: '🌐', title: 'Web App Settings',
+    btnLabel: (isEdit) => isEdit ? 'Save Changes' : 'Add Web App',
+    fields: () => `
+      <label class="field-label">Name</label>
+      <input class="field-input" id="wcm-wa-name" placeholder="e.g. Claude, Notion…" maxlength="40">
+      <label class="field-label" style="margin-top:10px;">URL</label>
+      <input class="field-input" id="wcm-wa-url" placeholder="https://…" type="url">`,
+    populate: (w) => { document.getElementById('wcm-wa-name').value = w.config.name||''; document.getElementById('wcm-wa-url').value = w.config.url||''; },
+    getConfig: () => ({ name: document.getElementById('wcm-wa-name').value.trim(), url: document.getElementById('wcm-wa-url').value.trim() }),
+    validate: () => {
+      const name = document.getElementById('wcm-wa-name').value.trim();
+      const url  = document.getElementById('wcm-wa-url').value.trim();
+      if (!name || !url) { toast('Name and URL are required.', 'err'); return false; }
+      if (!url.match(/^https?:\/\//i)) { toast('URL must start with https://', 'err'); return false; }
+      return true;
+    },
+    defaultSize: 1,
+  },
+  'prayer-times': {
+    icon: '🕌', title: 'Prayer Times Settings',
+    btnLabel: (isEdit) => isEdit ? 'Save Changes' : 'Add Prayer Times',
+    fields: () => `
+      <label class="field-label">City</label>
+      <input class="field-input" id="wcm-pt-city" placeholder="e.g. Dubai, Cairo, London…" maxlength="60">
+      <label class="field-label" style="margin-top:10px;">Country (optional)</label>
+      <input class="field-input" id="wcm-pt-country" placeholder="e.g. UAE, Egypt…" maxlength="60">
+      <label class="field-label" style="margin-top:10px;">Calculation Method</label>
+      <select class="field-input" id="wcm-pt-method">
+        <option value="2">ISNA (North America)</option><option value="1">Karachi / HEF</option>
+        <option value="3">MWL</option><option value="4">Mecca / UQM</option>
+        <option value="5">Egyptian</option><option value="8">Gulf Region</option>
+        <option value="9">Kuwait</option><option value="10">Qatar</option>
+        <option value="11">Singapore</option><option value="13">Turkey</option>
+      </select>`,
+    populate: (w) => { document.getElementById('wcm-pt-city').value=w.config.city||''; document.getElementById('wcm-pt-country').value=w.config.country||''; document.getElementById('wcm-pt-method').value=w.config.method||'2'; },
+    getConfig: (existing) => ({ city: document.getElementById('wcm-pt-city').value.trim(), country: document.getElementById('wcm-pt-country').value.trim(), method: document.getElementById('wcm-pt-method').value, data: existing?.config?.data||null }),
+    validate: () => { if (!document.getElementById('wcm-pt-city').value.trim()) { toast('City is required.','err'); return false; } return true; },
+    defaultSize: 2,
+  },
+  'bookmarks-list': {
+    icon: '🔖', title: 'Bookmarks List Settings',
+    btnLabel: (isEdit) => isEdit ? 'Save Changes' : 'Add Bookmarks List',
+    fields: () => `<label class="field-label">List Title</label><input class="field-input" id="wcm-bl-title" placeholder="e.g. Work Links, Google, Personal…" maxlength="40">`,
+    populate: (w) => { document.getElementById('wcm-bl-title').value = w.config.title||''; },
+    getConfig: (existing) => ({ title: document.getElementById('wcm-bl-title').value.trim()||'Bookmarks', items: existing?.config?.items||[] }),
+    validate: () => true, defaultSize: 2,
+  },
+  countdown: {
+    icon: '⏳', title: 'Countdown Settings',
+    btnLabel: (isEdit) => isEdit ? 'Save Changes' : 'Add Countdown',
+    fields: () => `
+      <label class="field-label">Event Name</label>
+      <input class="field-input" id="wcm-cd-label" placeholder="e.g. Ramadan, Birthday, Holiday…" maxlength="50">
+      <label class="field-label" style="margin-top:10px;">Target Date</label>
+      <input class="field-input" id="wcm-cd-date" type="date">`,
+    populate: (w) => { document.getElementById('wcm-cd-label').value=w.config.label||w.config.event||''; document.getElementById('wcm-cd-date').value=w.config.date||''; },
+    getConfig: () => ({ label: document.getElementById('wcm-cd-label').value.trim()||'Countdown', date: document.getElementById('wcm-cd-date').value }),
+    validate: () => { if (!document.getElementById('wcm-cd-date').value) { toast('Target date is required.','err'); return false; } return true; },
+    defaultSize: 2,
+  },
+};
+
+let _wcmType = null;
+let _wcmEditId = null;
+
+function openWidgetConfigModal(type, editWidgetId) {
+  const cfg = WCM_CONFIG[type]; if (!cfg) return;
+  _wcmType = type; _wcmEditId = editWidgetId;
+  const modal = document.getElementById('widget-config-modal');
+  document.getElementById('wcm-icon').textContent  = cfg.icon;
+  document.getElementById('wcm-title').textContent = cfg.title;
+  document.getElementById('wcm-fields').innerHTML  = cfg.fields();
+  document.getElementById('wcm-save').textContent  = cfg.btnLabel(!!editWidgetId);
+  if (editWidgetId) { const w = S.widgets.find(x => x.id===editWidgetId); if (w && cfg.populate) cfg.populate(w); }
+  modal.classList.remove('hidden');
+  setTimeout(() => { const fi = modal.querySelector('input,select'); if(fi) fi.focus(); }, 60);
+}
+
+function closeWidgetConfigModal() {
+  document.getElementById('widget-config-modal').classList.add('hidden');
+  _wcmType = null; _wcmEditId = null;
+}
+
+document.getElementById('wcm-close').addEventListener('click', closeWidgetConfigModal);
+document.getElementById('wcm-cancel').addEventListener('click', closeWidgetConfigModal);
+document.getElementById('widget-config-modal').addEventListener('click', e => { if(e.target===e.currentTarget) closeWidgetConfigModal(); });
+
+document.getElementById('wcm-save').addEventListener('click', () => {
+  if (!_wcmType) return;
+  const cfg = WCM_CONFIG[_wcmType]; if (!cfg) return;
+  if (!cfg.validate()) return;
+  if (_wcmEditId) {
+    const w = S.widgets.find(x => x.id===_wcmEditId);
+    if (w) {
+      w.config = cfg.getConfig(w);
+      if (_wcmType==='prayer-times') fetchPrayerTimesForWidget(w.id, w.config.city, w.config.country, w.config.method);
+    }
+  } else {
+    const newW = { id:uid(), type:_wcmType, size:cfg.defaultSize||1, config:cfg.getConfig(null) };
+    S.widgets.push(newW);
+    if (_wcmType==='prayer-times') fetchPrayerTimesForWidget(newW.id, newW.config.city, newW.config.country, newW.config.method);
+  }
+  save(); renderWidgets();
+  const wt = WIDGET_TYPES.find(x => x.type===_wcmType);
+  toast(`${wt?.label||_wcmType} widget ${_wcmEditId?'updated':'added'}!`, 'ok');
+  closeWidgetConfigModal();
 });
 
 function openAppViewer(app) {
@@ -2075,8 +2625,7 @@ document.getElementById('sync-btn').onclick=openSync;
 document.getElementById('sync-modal-close').onclick=()=>document.getElementById('sync-modal').classList.add('hidden');
 document.getElementById('sync-modal').onclick=e=>{ if(e.target===e.currentTarget) document.getElementById('sync-modal').classList.add('hidden'); };
 document.getElementById('exp-btn').onclick=exportAll;
-document.getElementById('exp-apps').onclick=exportAll;
-[document.getElementById('imp-btn'),document.getElementById('imp-apps')].forEach(b=>b.onclick=()=>document.getElementById('imp-file').click());
+document.getElementById('imp-btn').onclick=()=>document.getElementById('imp-file').click();
 document.getElementById('imp-file').onchange=e=>{ if(e.target.files[0]){ importAll(e.target.files[0]); e.target.value=''; } };
 document.getElementById('load-orig-btn').onclick=async()=>{
   try {
