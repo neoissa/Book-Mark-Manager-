@@ -764,6 +764,8 @@ const S = {
   })
 };
 
+let _suppressAutoSync = false; // declared here — before first save() call — to avoid TDZ error
+
 function save() {
   LS.set('mh_bm',       S.bookmarks);
   LS.set('mh_notes',    S.notes);
@@ -1131,7 +1133,6 @@ const GIST_FILE = 'myhub-data.json';
 
 // ─── AUTO-SYNC ENGINE ─────────────────────────────────────────────────────────
 let _autoSyncTimer = null;
-let _suppressAutoSync = false; // prevents pull → save → push loop
 
 function setSyncDot(status) {
   const dot = document.getElementById('sync-status-dot');
