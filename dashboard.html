@@ -300,6 +300,70 @@
     .task-txt.done { text-decoration: line-through; color: var(--text-3); }
     .tdel { opacity: 0; transition: opacity 0.13s; }
 
+    /* ===== AI PROMPTS ===== */
+    .prompts-top { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .prompt-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 14px; overflow-y: auto; padding-bottom: 16px; align-items: start;
+    }
+    .prompt-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px; display: flex; flex-direction: column; gap: 10px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .prompt-card:hover { border-color: var(--accent); box-shadow: 0 4px 18px rgba(0,0,0,0.15); }
+    .prompt-card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .prompt-card-title { font-size: 14px; font-weight: 700; color: var(--text); line-height: 1.3; flex: 1; }
+    .platform-badge {
+      font-size: 10px; font-weight: 700; padding: 3px 9px; border-radius: 99px;
+      white-space: nowrap; flex-shrink: 0; letter-spacing: 0.03em;
+    }
+    .plat-claude      { background: rgba(212,136,74,0.18); color: #d4884a; }
+    .plat-chatgpt     { background: rgba(16,163,127,0.18); color: #10a37f; }
+    .plat-gemini      { background: rgba(66,133,244,0.18); color: #4285f4; }
+    .plat-perplexity  { background: rgba(32,201,151,0.18); color: #14b896; }
+    .plat-copilot     { background: rgba(0,120,212,0.18);  color: #0078d4; }
+    .plat-grok        { background: rgba(180,180,180,0.18); color: #aaa; }
+    .plat-other       { background: rgba(150,150,150,0.18); color: var(--text-3); }
+    .prompt-desc {
+      font-size: 12.5px; color: var(--text-2); line-height: 1.5;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .prompt-preview {
+      font-size: 11.5px; color: var(--text-3); line-height: 1.55;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 7px;
+      padding: 9px 11px; display: -webkit-box; -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical; overflow: hidden; font-family: monospace; white-space: pre-wrap;
+    }
+    .prompt-actions { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+    .prompt-copy-btn {
+      flex: 1; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text-2); font-size: 12px; cursor: pointer;
+      display: flex; align-items: center; gap: 5px; justify-content: center;
+      transition: all 0.13s; font-family: inherit;
+    }
+    .prompt-copy-btn:hover { border-color: var(--accent); color: var(--accent-light); background: var(--accent-dim); }
+    .prompt-act-btn {
+      width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text-3); cursor: pointer;
+      display: flex; align-items: center; justify-content: center; transition: all 0.13s; flex-shrink: 0;
+    }
+    .prompt-act-btn:hover { border-color: var(--accent); color: var(--accent-light); }
+    .prompt-act-btn.del:hover { border-color: var(--danger); color: var(--danger); background: rgba(255,90,101,0.1); }
+    /* Prompt modal textarea */
+    .prompt-ta {
+      width: 100%; box-sizing: border-box; min-height: 160px; resize: vertical;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px 12px; color: var(--text); font-size: 13px; outline: none;
+      font-family: monospace; line-height: 1.55; transition: border-color 0.2s;
+    }
+    .prompt-ta:focus { border-color: var(--accent); }
+    .prompt-ta::placeholder { color: var(--text-3); }
+    .prompt-search-wrap {
+      position: relative; flex: 1; max-width: 240px;
+    }
+    .prompt-search { width: 100%; box-sizing: border-box; }
+
     /* ===== WIDGET SYSTEM ===== */
     /* Unified widget grid */
     .widgets-grid {
@@ -556,6 +620,11 @@
           <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
           Apps & Widgets
         </div>
+        <div class="nav-item" data-tab="prompts">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 10h8M8 14h5"/></svg>
+          AI Prompts
+          <span class="badge" id="prompts-badge"></span>
+        </div>
       </div>
 
       <div class="divider"></div>
@@ -685,6 +754,28 @@
 
       </div>
 
+      <!-- AI PROMPTS PANEL -->
+      <div id="panel-prompts" class="panel hidden" style="display:flex;flex-direction:column;height:100%;">
+        <div class="toolbar" style="flex-shrink:0;flex-wrap:wrap;gap:8px;">
+          <span class="toolbar-title">AI Prompts</span>
+          <span class="toolbar-count" id="prompts-count">0 items</span>
+          <div class="spacer"></div>
+          <!-- Platform filter pills -->
+          <button class="pill active" data-pf="all">All</button>
+          <button class="pill" data-pf="claude">Claude</button>
+          <button class="pill" data-pf="chatgpt">ChatGPT</button>
+          <button class="pill" data-pf="gemini">Gemini</button>
+          <button class="pill" data-pf="perplexity">Perplexity</button>
+          <button class="pill" data-pf="other">Other</button>
+          <input class="fin prompt-search" id="prompts-search" type="text" placeholder="Search prompts…" autocomplete="off" style="max-width:200px;padding:5px 10px;font-size:12.5px;">
+          <button class="btn btn-primary" id="add-prompt-btn">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+            Add Prompt
+          </button>
+        </div>
+        <div class="prompt-grid" id="prompts-container"></div>
+      </div>
+
     </div><!-- /main -->
   </div><!-- /body-layout -->
 </div><!-- /app -->
@@ -801,6 +892,47 @@
   </div>
 </div>
 
+<!-- AI Prompt Add/Edit Modal -->
+<div class="overlay hidden" id="prompt-modal">
+  <div class="modal" style="max-width:560px;">
+    <div class="modal-title">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span id="pm-modal-title">Add Prompt</span>
+      <button class="btn-icon modal-close" id="pm-close"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="fgrp">
+      <label class="flbl">Title *</label>
+      <input class="fin" id="pm-title" type="text" placeholder="e.g. Summarise a document, Code reviewer…">
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <div class="fgrp">
+        <label class="flbl">Platform</label>
+        <select class="fin" id="pm-platform" style="appearance:none;cursor:pointer;">
+          <option value="claude">🟠 Claude (Anthropic)</option>
+          <option value="chatgpt">🟢 ChatGPT (OpenAI)</option>
+          <option value="gemini">🔵 Gemini (Google)</option>
+          <option value="perplexity">🩵 Perplexity</option>
+          <option value="copilot">🔷 Copilot (Microsoft)</option>
+          <option value="grok">⚪ Grok (xAI)</option>
+          <option value="other">🔘 Other / Universal</option>
+        </select>
+      </div>
+      <div class="fgrp">
+        <label class="flbl">Description</label>
+        <input class="fin" id="pm-desc" type="text" placeholder="Short summary of what it does…">
+      </div>
+    </div>
+    <div class="fgrp">
+      <label class="flbl">Prompt *</label>
+      <textarea class="prompt-ta" id="pm-prompt" placeholder="Paste or write your prompt here…"></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" id="pm-cancel">Cancel</button>
+      <button class="btn btn-primary" id="pm-save">Save Prompt</button>
+    </div>
+  </div>
+</div>
+
 <!-- Toast container -->
 <div class="toasts" id="toasts"></div>
 
@@ -822,6 +954,7 @@ const S = {
   apps:       LS.get('mh_apps', []),        // legacy — kept for migration & sync compat
   weather:    LS.get('mh_weather', { city: '', data: null }), // legacy
   widgets:    LS.get('mh_widgets', null),   // null = needs migration on first run
+  prompts:    LS.get('mh_prompts', []),     // AI Prompts: { id, title, desc, prompt, platform, createdAt }
   settings:   LS.get('mh_settings', {
     theme: 'dark', layout: 'grid',
     cat: 'all', tab: 'bookmarks',
@@ -854,6 +987,7 @@ function save() {
   LS.set('mh_notes',    S.notes);
   LS.set('mh_tasks',    S.tasks);
   LS.set('mh_widgets',  S.widgets);
+  LS.set('mh_prompts',  S.prompts);
   // Keep legacy keys in sync for cloud-compat with older versions
   LS.set('mh_apps',     S.apps);
   LS.set('mh_weather',  S.weather);
@@ -912,7 +1046,7 @@ tickClock(); setInterval(tickClock, 1000);
 // ─── TAB SWITCHING ────────────────────────────────────────────────────────────
 function switchTab(tab) {
   S.settings.tab = tab; save();
-  ['bookmarks','notes','tasks','apps'].forEach(t => {
+  ['bookmarks','notes','tasks','apps','prompts'].forEach(t => {
     const p = document.getElementById(`panel-${t}`);
     if (p) p.classList.toggle('hidden', t!==tab);
   });
@@ -920,7 +1054,8 @@ function switchTab(tab) {
   document.getElementById('cat-section').style.display = tab==='bookmarks' ? '' : 'none';
   if (tab==='notes') renderNotes();
   if (tab==='tasks') renderTasks();
-  if (tab==='apps')  { renderWidgets(); }
+  if (tab==='apps')    { renderWidgets(); }
+  if (tab==='prompts') { renderPrompts(); }
 }
 document.querySelectorAll('[data-tab]').forEach(el => el.addEventListener('click', ()=>switchTab(el.dataset.tab)));
 
@@ -1407,6 +1542,178 @@ document.getElementById('app-viewer-reload').onclick = () => {
   if (src && src !== window.location.href) { iframe.src = ''; iframe.src = src; }
 };
 
+// ─── AI PROMPTS ───────────────────────────────────────────────────────────────
+const PLATFORM_META = {
+  claude:      { label: 'Claude',      cls: 'plat-claude'     },
+  chatgpt:     { label: 'ChatGPT',     cls: 'plat-chatgpt'    },
+  gemini:      { label: 'Gemini',      cls: 'plat-gemini'     },
+  perplexity:  { label: 'Perplexity',  cls: 'plat-perplexity' },
+  copilot:     { label: 'Copilot',     cls: 'plat-copilot'    },
+  grok:        { label: 'Grok',        cls: 'plat-grok'       },
+  other:       { label: 'Universal',   cls: 'plat-other'      },
+};
+
+let _promptFilter = 'all';  // current platform filter
+let _promptSearch  = '';    // current search query
+let _editingPromptId = null; // id being edited, null = new
+
+function platBadge(platform) {
+  const m = PLATFORM_META[platform] || PLATFORM_META.other;
+  return `<span class="platform-badge ${m.cls}">${m.label}</span>`;
+}
+
+function renderPrompts() {
+  const container = document.getElementById('prompts-container');
+  if (!container) return;
+
+  // Build filtered list
+  let list = (S.prompts || []).slice().sort((a, b) => b.createdAt - a.createdAt);
+  if (_promptFilter !== 'all') list = list.filter(p => p.platform === _promptFilter);
+  if (_promptSearch) {
+    const q = _promptSearch.toLowerCase();
+    list = list.filter(p =>
+      (p.title||'').toLowerCase().includes(q) ||
+      (p.desc||'').toLowerCase().includes(q)  ||
+      (p.prompt||'').toLowerCase().includes(q)
+    );
+  }
+
+  // Update count badge
+  const total = (S.prompts||[]).length;
+  const el = document.getElementById('prompts-count');
+  if (el) el.textContent = total + ' item' + (total !== 1 ? 's' : '');
+  const badge = document.getElementById('prompts-badge');
+  if (badge) badge.textContent = total || '';
+
+  if (list.length === 0) {
+    container.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--text-3);">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.3;margin-bottom:10px;display:block;margin-inline:auto;"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <p style="font-size:14px;font-weight:600;margin:0 0 4px;">${_promptFilter !== 'all' || _promptSearch ? 'No matching prompts' : 'No prompts yet'}</p>
+      <p style="font-size:12.5px;margin:0;">${_promptSearch ? 'Try a different search.' : 'Click <strong>Add Prompt</strong> to save your first one.'}</p>
+    </div>`;
+    return;
+  }
+
+  container.innerHTML = list.map(p => {
+    const preview = (p.prompt || '').slice(0, 260) + (p.prompt?.length > 260 ? '…' : '');
+    return `
+    <div class="prompt-card" data-id="${p.id}">
+      <div class="prompt-card-header">
+        <div class="prompt-card-title">${esc(p.title)}</div>
+        ${platBadge(p.platform || 'other')}
+      </div>
+      ${p.desc ? `<div class="prompt-desc">${esc(p.desc)}</div>` : ''}
+      <div class="prompt-preview">${esc(preview)}</div>
+      <div class="prompt-actions">
+        <button class="prompt-copy-btn" data-pid="${p.id}">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+          Copy Prompt
+        </button>
+        <button class="prompt-act-btn edit-prompt" data-pid="${p.id}" title="Edit">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        </button>
+        <button class="prompt-act-btn del del-prompt" data-pid="${p.id}" title="Delete">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+        </button>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Bind events
+  container.querySelectorAll('.prompt-copy-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const p = S.prompts.find(x => x.id === btn.dataset.pid);
+      if (!p) return;
+      navigator.clipboard.writeText(p.prompt || '').then(() => {
+        btn.textContent = '✓ Copied!';
+        setTimeout(() => { btn.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg> Copy Prompt`; }, 2000);
+      }).catch(() => toast('Could not copy to clipboard.', 'err'));
+    });
+  });
+  container.querySelectorAll('.edit-prompt').forEach(btn => {
+    btn.addEventListener('click', () => openEditPromptModal(btn.dataset.pid));
+  });
+  container.querySelectorAll('.del-prompt').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (!confirm('Delete this prompt?')) return;
+      S.prompts = S.prompts.filter(x => x.id !== btn.dataset.pid);
+      save(); renderPrompts();
+      toast('Prompt deleted.', 'ok');
+    });
+  });
+}
+
+function openAddPromptModal() {
+  _editingPromptId = null;
+  document.getElementById('pm-modal-title').textContent = 'Add Prompt';
+  document.getElementById('pm-title').value    = '';
+  document.getElementById('pm-desc').value     = '';
+  document.getElementById('pm-prompt').value   = '';
+  document.getElementById('pm-platform').value = 'claude';
+  document.getElementById('pm-save').textContent = 'Save Prompt';
+  document.getElementById('prompt-modal').classList.remove('hidden');
+  setTimeout(() => document.getElementById('pm-title').focus(), 50);
+}
+
+function openEditPromptModal(id) {
+  const p = S.prompts.find(x => x.id === id);
+  if (!p) return;
+  _editingPromptId = id;
+  document.getElementById('pm-modal-title').textContent = 'Edit Prompt';
+  document.getElementById('pm-title').value    = p.title    || '';
+  document.getElementById('pm-desc').value     = p.desc     || '';
+  document.getElementById('pm-prompt').value   = p.prompt   || '';
+  document.getElementById('pm-platform').value = p.platform || 'claude';
+  document.getElementById('pm-save').textContent = 'Update Prompt';
+  document.getElementById('prompt-modal').classList.remove('hidden');
+  setTimeout(() => document.getElementById('pm-title').focus(), 50);
+}
+
+function closePromptModal() {
+  document.getElementById('prompt-modal').classList.add('hidden');
+  _editingPromptId = null;
+}
+
+// ── Prompt modal events
+document.getElementById('pm-close').addEventListener('click',  closePromptModal);
+document.getElementById('pm-cancel').addEventListener('click', closePromptModal);
+document.getElementById('prompt-modal').addEventListener('click', e => { if (e.target === e.currentTarget) closePromptModal(); });
+document.getElementById('pm-save').addEventListener('click', () => {
+  const title    = document.getElementById('pm-title').value.trim();
+  const desc     = document.getElementById('pm-desc').value.trim();
+  const prompt   = document.getElementById('pm-prompt').value.trim();
+  const platform = document.getElementById('pm-platform').value;
+  if (!title)  { toast('Title is required.', 'err');  return; }
+  if (!prompt) { toast('Prompt text is required.', 'err'); return; }
+  if (_editingPromptId) {
+    const p = S.prompts.find(x => x.id === _editingPromptId);
+    if (p) Object.assign(p, { title, desc, prompt, platform });
+    toast('Prompt updated!', 'ok');
+  } else {
+    S.prompts.unshift({ id: uid(), title, desc, prompt, platform, createdAt: Date.now() });
+    toast('Prompt saved!', 'ok');
+  }
+  save(); renderPrompts(); closePromptModal();
+});
+
+// ── Add Prompt button
+document.getElementById('add-prompt-btn').addEventListener('click', openAddPromptModal);
+
+// ── Platform filter pills
+document.querySelectorAll('[data-pf]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    _promptFilter = btn.dataset.pf;
+    document.querySelectorAll('[data-pf]').forEach(b => b.classList.toggle('active', b.dataset.pf === _promptFilter));
+    renderPrompts();
+  });
+});
+
+// ── Search
+document.getElementById('prompts-search').addEventListener('input', e => {
+  _promptSearch = e.target.value.trim();
+  renderPrompts();
+});
+
 // ─── SYNC ─────────────────────────────────────────────────────────────────────
 // Cloud sync via GitHub Gist (free, handles large data — no size limit issues)
 const CLOUD = {
@@ -1509,18 +1816,19 @@ async function pollCloud() {
 setInterval(pollCloud, 10000); // poll every 10 seconds
 
 function buildPayload() {
-  return { version:'2.1', syncedAt:new Date().toISOString(), bookmarks:S.bookmarks, notes:S.notes, tasks:S.tasks, apps:S.apps, widgets:S.widgets, settings:{theme:S.settings.theme} };
+  return { version:'2.2', syncedAt:new Date().toISOString(), bookmarks:S.bookmarks, notes:S.notes, tasks:S.tasks, apps:S.apps, widgets:S.widgets, prompts:S.prompts, settings:{theme:S.settings.theme} };
 }
 
 function applyPayload(data) {
   if(!data.bookmarks||!Array.isArray(data.bookmarks)) throw new Error('Invalid data format');
-  if(data.version==='2.1' || data.version==='2.0') {
+  if(data.version==='2.2'||data.version==='2.1'||data.version==='2.0') {
     if(data.bookmarks) S.bookmarks = data.bookmarks;
     if(data.notes)     S.notes     = data.notes;
     if(data.tasks)     S.tasks     = data.tasks;
     if(data.apps)      S.apps      = data.apps;
     if(data.widgets)   S.widgets   = data.widgets;
     else if (data.apps && !data.widgets) S.widgets = migrateWidgets(); // upgrade old sync
+    if(data.prompts)   S.prompts   = data.prompts;
   } else {
     S.bookmarks = data.bookmarks.map(b=>({id:b.id||uid(),name:b.name||b.title||'',url:b.url||'',category:b.category||b.folder||'Uncategorized',description:b.description||'',createdAt:b.createdAt||Date.now()}));
   }
@@ -1530,7 +1838,8 @@ function applyPayload(data) {
   _suppressAutoSync = false;
   renderSidebar(); renderBookmarks(); renderTasks();
   renderNotes();
-  if(S.settings.tab==='apps') { try{ renderWidgets(); }catch(e){} }
+  if(S.settings.tab==='apps')    { try{ renderWidgets(); }catch(e){} }
+  if(S.settings.tab==='prompts') { try{ renderPrompts(); }catch(e){} }
 }
 
 // Create a new private gist (first-time setup)
