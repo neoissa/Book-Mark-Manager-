@@ -1119,13 +1119,15 @@ document.getElementById('wth-refresh').onclick=()=>{ if(S.weather.city) fetchWea
 // ─── SYNC ─────────────────────────────────────────────────────────────────────
 // Cloud sync via GitHub Gist (free, handles large data — no size limit issues)
 const CLOUD = {
-  get token()    { return localStorage.getItem('mh_gh_token')||''; },
-  get gistId()   { return localStorage.getItem('mh_gh_gist')||''; },
-  get lastSync() { return localStorage.getItem('mh_cloud_last')||''; },
-  set token(v)   { localStorage.setItem('mh_gh_token',v); },
-  set gistId(v)  { localStorage.setItem('mh_gh_gist',v); },
-  set lastSync(v){ localStorage.setItem('mh_cloud_last',v); },
-  isConfigured() { return !!(this.token && this.gistId); }
+  get token()         { return localStorage.getItem('mh_gh_token')||''; },
+  get gistId()        { return localStorage.getItem('mh_gh_gist')||''; },
+  get lastSync()      { return localStorage.getItem('mh_cloud_last')||''; },
+  get lastSyncedAt()  { return localStorage.getItem('mh_cloud_synced_at')||''; }, // ISO timestamp of last applied cloud snapshot
+  set token(v)        { localStorage.setItem('mh_gh_token',v); },
+  set gistId(v)       { localStorage.setItem('mh_gh_gist',v); },
+  set lastSync(v)     { localStorage.setItem('mh_cloud_last',v); },
+  set lastSyncedAt(v) { localStorage.setItem('mh_cloud_synced_at',v); },
+  isConfigured()      { return !!(this.token && this.gistId); }
 };
 
 const GH_API = 'https://api.github.com';
@@ -1162,7 +1164,8 @@ async function doAutoSync() {
       body: JSON.stringify({ files:{ [GIST_FILE]:{ content: JSON.stringify(buildPayload(),null,2) } } })
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    CLOUD.lastSync = new Date().toLocaleString();
+    CLOUD.lastSync     = new Date().toLocaleString();
+    CLOUD.lastSyncedAt = buildPayload().syncedAt; // record what we just pushed
     setSyncDot('ok');
     renderCloudPanel();
     setTimeout(()=>setSyncDot('idle'), 3000);
@@ -1171,6 +1174,37 @@ async function doAutoSync() {
     setTimeout(()=>setSyncDot('idle'), 5000);
   }
 }
+
+// Background poll: every 30s check if cloud has newer data and auto-apply it
+async function pollCloud() {
+  if (!CLOUD.isConfigured() || location.protocol === 'file:') return;
+  if (_autoSyncTimer) return; // skip — we have local unsaved changes, don't overwrite
+  try {
+    const res = await fetch(`${GH_API}/gists/${CLOUD.gistId}`, {
+      headers: { 'Authorization':`token ${CLOUD.token}`, 'Accept':'application/vnd.github+json' }
+    });
+    if (!res.ok) return;
+    const gist = await res.json();
+    const raw = gist.files[GIST_FILE]?.content;
+    if (!raw) return;
+    const cloudData = JSON.parse(raw);
+    // Only apply if cloud snapshot is newer than the last one we applied
+    const cloudTs  = cloudData.syncedAt || '';
+    const localTs  = CLOUD.lastSyncedAt || '';
+    if (!cloudTs || cloudTs === localTs) return; // already up to date
+    // Cloud has newer data — apply it silently
+    _suppressAutoSync = true;
+    applyPayload(cloudData);
+    _suppressAutoSync = false;
+    CLOUD.lastSync     = new Date().toLocaleString();
+    CLOUD.lastSyncedAt = cloudTs;
+    renderCloudPanel();
+    toast('☁️ Synced latest from cloud','ok');
+    setSyncDot('ok');
+    setTimeout(()=>setSyncDot('idle'), 3000);
+  } catch(e) { /* silent fail — background poll */ }
+}
+setInterval(pollCloud, 30000); // poll every 30 seconds
 
 function buildPayload() {
   return { version:'2.0', syncedAt:new Date().toISOString(), bookmarks:S.bookmarks, notes:S.notes, tasks:S.tasks, apps:S.apps, settings:{theme:S.settings.theme} };
@@ -1471,10 +1505,12 @@ function init() {
           const gist = await res.json();
           const raw = gist.files[GIST_FILE]?.content;
           if(raw){
+            const cloudData = JSON.parse(raw);
             _suppressAutoSync = true;
-            applyPayload(JSON.parse(raw));
+            applyPayload(cloudData);
             _suppressAutoSync = false;
-            CLOUD.lastSync = new Date().toLocaleString();
+            CLOUD.lastSync     = new Date().toLocaleString();
+            CLOUD.lastSyncedAt = cloudData.syncedAt || '';
             renderCloudPanel();
             toast('☁️ Synced from cloud','ok');
           }
