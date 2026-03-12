@@ -1276,11 +1276,13 @@ const CLOUD = {
   get token()         { return localStorage.getItem('mh_gh_token')||''; },
   get gistId()        { return localStorage.getItem('mh_gh_gist')||''; },
   get lastSync()      { return localStorage.getItem('mh_cloud_last')||''; },
-  get lastSyncedAt()  { return localStorage.getItem('mh_cloud_synced_at')||''; }, // ISO timestamp of last applied cloud snapshot
+  get lastSyncedAt()  { return localStorage.getItem('mh_cloud_synced_at')||''; },
+  get etag()          { return localStorage.getItem('mh_cloud_etag')||''; }, // ETag for 304 Not Modified — avoids re-downloading unchanged data
   set token(v)        { localStorage.setItem('mh_gh_token',v); },
   set gistId(v)       { localStorage.setItem('mh_gh_gist',v); },
   set lastSync(v)     { localStorage.setItem('mh_cloud_last',v); },
   set lastSyncedAt(v) { localStorage.setItem('mh_cloud_synced_at',v); },
+  set etag(v)         { localStorage.setItem('mh_cloud_etag',v); },
   isConfigured()      { return !!(this.token && this.gistId); }
 };
 
@@ -1305,21 +1307,24 @@ function scheduleAutoSync() {
   if (location.protocol === 'file:') return;
   setSyncDot('pending');
   clearTimeout(_autoSyncTimer);
-  _autoSyncTimer = setTimeout(doAutoSync, 8000);
+  _autoSyncTimer = setTimeout(doAutoSync, 3000); // push 3s after last change
 }
 
 async function doAutoSync() {
   if (!CLOUD.token || !CLOUD.gistId) return;
   setSyncDot('syncing');
+  const payload = buildPayload();
   try {
     const res = await fetch(`${GH_API}/gists/${CLOUD.gistId}`, {
       method: 'PATCH',
       headers: { 'Authorization':`token ${CLOUD.token}`, 'Content-Type':'application/json', 'Accept':'application/vnd.github+json' },
-      body: JSON.stringify({ files:{ [GIST_FILE]:{ content: JSON.stringify(buildPayload(),null,2) } } })
+      body: JSON.stringify({ files:{ [GIST_FILE]:{ content: JSON.stringify(payload,null,2) } } })
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const etag = res.headers.get('ETag');
+    if (etag) CLOUD.etag = etag;           // store ETag so next poll detects change immediately
     CLOUD.lastSync     = new Date().toLocaleString();
-    CLOUD.lastSyncedAt = buildPayload().syncedAt; // record what we just pushed
+    CLOUD.lastSyncedAt = payload.syncedAt;
     setSyncDot('ok');
     renderCloudPanel();
     setTimeout(()=>setSyncDot('idle'), 3000);
@@ -1329,36 +1334,42 @@ async function doAutoSync() {
   }
 }
 
-// Background poll: every 30s check if cloud has newer data and auto-apply it
+// Background poll every 10s — ETag means no-change polls return 304 instantly (no data downloaded)
+let _polling = false;
 async function pollCloud() {
   if (!CLOUD.isConfigured() || location.protocol === 'file:') return;
-  if (_autoSyncTimer) return; // skip — we have local unsaved changes, don't overwrite
+  if (_autoSyncTimer) return; // skip — local changes pending, don't overwrite mid-edit
+  if (_polling) return;       // skip — previous poll still in flight
+  _polling = true;
   try {
-    const res = await fetch(`${GH_API}/gists/${CLOUD.gistId}`, {
-      headers: { 'Authorization':`token ${CLOUD.token}`, 'Accept':'application/vnd.github+json' }
-    });
-    if (!res.ok) return;
+    const headers = { 'Authorization':`token ${CLOUD.token}`, 'Accept':'application/vnd.github+json' };
+    if (CLOUD.etag) headers['If-None-Match'] = CLOUD.etag; // ask server: changed since last fetch?
+    const res = await fetch(`${GH_API}/gists/${CLOUD.gistId}`, { headers });
+    if (res.status === 304) { _polling = false; return; } // not modified — done instantly
+    if (!res.ok)            { _polling = false; return; }
+    const newEtag = res.headers.get('ETag');
+    if (newEtag) CLOUD.etag = newEtag;
     const gist = await res.json();
     const raw = gist.files[GIST_FILE]?.content;
-    if (!raw) return;
+    if (!raw) { _polling = false; return; }
     const cloudData = JSON.parse(raw);
-    // Only apply if cloud snapshot is newer than the last one we applied
-    const cloudTs  = cloudData.syncedAt || '';
-    const localTs  = CLOUD.lastSyncedAt || '';
-    if (!cloudTs || cloudTs === localTs) return; // already up to date
-    // Cloud has newer data — apply it silently
+    const cloudTs = cloudData.syncedAt || '';
+    const localTs = CLOUD.lastSyncedAt || '';
+    if (cloudTs && cloudTs === localTs) { _polling = false; return; } // same snapshot
+    // Cloud has newer data — apply silently
     _suppressAutoSync = true;
     applyPayload(cloudData);
     _suppressAutoSync = false;
     CLOUD.lastSync     = new Date().toLocaleString();
     CLOUD.lastSyncedAt = cloudTs;
     renderCloudPanel();
-    toast('☁️ Synced latest from cloud','ok');
+    toast('☁️ Updated from cloud','ok');
     setSyncDot('ok');
     setTimeout(()=>setSyncDot('idle'), 3000);
-  } catch(e) { /* silent fail — background poll */ }
+  } catch(e) { /* silent fail */ }
+  _polling = false;
 }
-setInterval(pollCloud, 30000); // poll every 30 seconds
+setInterval(pollCloud, 10000); // poll every 10 seconds
 
 function buildPayload() {
   return { version:'2.0', syncedAt:new Date().toISOString(), bookmarks:S.bookmarks, notes:S.notes, tasks:S.tasks, apps:S.apps, settings:{theme:S.settings.theme} };
@@ -1656,6 +1667,8 @@ function init() {
           headers:{ 'Authorization':`token ${CLOUD.token}`, 'Accept':'application/vnd.github+json' }
         });
         if(res.ok){
+          const etag = res.headers.get('ETag');
+          if(etag) CLOUD.etag = etag; // seed ETag so first poll is instant
           const gist = await res.json();
           const raw = gist.files[GIST_FILE]?.content;
           if(raw){
