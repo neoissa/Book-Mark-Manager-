@@ -300,62 +300,86 @@
     .task-txt.done { text-decoration: line-through; color: var(--text-3); }
     .tdel { opacity: 0; transition: opacity 0.13s; }
 
-    /* ===== APPS ===== */
-    /* Widgets bar (clock + weather) */
-    .widgets-bar { display: flex; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
-    .widget-card {
+    /* ===== WIDGET SYSTEM ===== */
+    /* Unified widget grid */
+    .widgets-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 12px; align-items: start; overflow-y: auto; padding-bottom: 16px;
+    }
+    /* Widget size — grid column spans */
+    .widget-instance[data-size="1"] { grid-column: span 1; }
+    .widget-instance[data-size="2"] { grid-column: span 2; }
+    .widget-instance[data-size="3"] { grid-column: span 3; }
+    .widget-instance[data-size="4"] { grid-column: span 4; }
+    /* Widget card */
+    .widget-instance {
       background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
-      padding: 12px 16px; flex: 1; min-width: 200px;
+      padding: 11px 14px; position: relative; transition: border-color 0.15s; min-width: 0;
     }
-    .widget-card-title {
+    .widget-instance:hover { border-color: var(--accent); }
+    .widget-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .widget-title {
       font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em;
-      color: var(--text-3); margin-bottom: 8px; display: flex; align-items: center; gap: 5px;
+      color: var(--text-3); display: flex; align-items: center; gap: 5px;
     }
+    .widget-controls { display: flex; align-items: center; gap: 3px; opacity: 0; transition: opacity 0.15s; }
+    .widget-instance:hover .widget-controls { opacity: 1; }
+    .widget-size-btn {
+      font-size: 9px; font-weight: 800; padding: 2px 5px; border-radius: 4px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text-3);
+      cursor: pointer; transition: all 0.12s; line-height: 1.5; font-family: inherit;
+    }
+    .widget-size-btn:hover, .widget-size-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .widget-del-btn {
+      width: 20px; height: 20px; border-radius: 4px; border: none; background: transparent;
+      color: var(--text-3); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.12s;
+    }
+    .widget-del-btn:hover { background: rgba(255,90,101,0.15); color: var(--danger); }
+    /* Clock widget */
+    .widget-clock-body { text-align: center; padding: 4px 0; }
     .wt-time { font-size: 28px; font-weight: 800; color: var(--text); letter-spacing: -1px; font-variant-numeric: tabular-nums; }
     .wt-date { font-size: 12px; color: var(--text-2); margin-top: 2px; }
+    /* Weather widget */
     .weather-main { display: flex; align-items: center; gap: 10px; }
     .wth-temp { font-size: 28px; font-weight: 800; color: var(--text); }
     .wth-meta { font-size: 12px; color: var(--text-2); }
     .wth-extra { font-size: 11px; color: var(--text-3); margin-top: 4px; display: flex; gap: 10px; }
-    .wth-input-row { display: flex; gap: 6px; }
+    .wth-input-row { display: flex; gap: 6px; margin-top: 8px; }
     .wth-in {
       flex: 1; background: var(--surface-2); border: 1px solid var(--border);
       border-radius: 6px; padding: 6px 10px; color: var(--text); font-size: 12.5px; outline: none;
       font-family: inherit; transition: border-color 0.2s;
     }
     .wth-in:focus { border-color: var(--accent); }
-
-    /* App launcher grid */
-    .app-launcher-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px;
-      overflow-y: auto; padding-bottom: 16px;
-    }
-    .app-launch-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-      padding: 20px 14px 16px; cursor: pointer; transition: all 0.18s;
-      display: flex; flex-direction: column; align-items: center; gap: 10px;
-      position: relative; text-align: center;
-    }
-    .app-launch-card:hover { border-color: var(--accent); background: var(--surface-2); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.2); }
-    .app-launch-card:active { transform: translateY(0); }
-    .app-launch-icon { width: 44px; height: 44px; border-radius: 10px; background: var(--surface-2); display: flex; align-items: center; justify-content: center; overflow: hidden; }
-    .app-launch-icon img { width: 28px; height: 28px; }
-    .app-launch-name { font-size: 13px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
-    .app-launch-domain { font-size: 11px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
-    .app-launch-del {
-      position: absolute; top: 7px; right: 7px; width: 22px; height: 22px;
-      border-radius: 5px; border: none; background: transparent; color: var(--text-3);
-      cursor: pointer; opacity: 0; transition: all 0.13s; display: flex; align-items: center; justify-content: center;
-    }
-    .app-launch-card:hover .app-launch-del { opacity: 1; }
-    .app-launch-del:hover { background: rgba(255,90,101,0.15); color: var(--danger); }
-    .add-app-launch-card {
-      background: transparent; border: 2px dashed var(--border); border-radius: 12px;
-      padding: 20px 14px 16px; cursor: pointer; transition: all 0.15s;
+    /* Webapp widget */
+    .webapp-widget-body {
       display: flex; flex-direction: column; align-items: center; gap: 8px;
-      color: var(--text-3); justify-content: center; min-height: 120px;
+      cursor: pointer; padding: 6px 0; transition: opacity 0.15s;
     }
-    .add-app-launch-card:hover { border-color: var(--accent); color: var(--accent-light); background: var(--accent-dim); }
+    .webapp-widget-body:hover { opacity: 0.8; }
+    .webapp-widget-icon { width: 44px; height: 44px; border-radius: 10px; background: var(--surface-2); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .webapp-widget-icon img { width: 28px; height: 28px; }
+    .webapp-widget-name { font-size: 13px; font-weight: 700; color: var(--text); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
+    .webapp-widget-domain { font-size: 11px; color: var(--text-3); }
+    /* Add widget placeholder card */
+    .add-widget-card {
+      background: transparent; border: 2px dashed var(--border); border-radius: 10px;
+      padding: 20px 14px; cursor: pointer; transition: all 0.15s;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      color: var(--text-3); justify-content: center; min-height: 90px;
+    }
+    .add-widget-card:hover { border-color: var(--accent); color: var(--accent-light); background: var(--accent-dim); }
+    /* Widget gallery modal */
+    .widget-gallery { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-top: 14px; }
+    .widget-type-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 16px 10px; text-align: center; cursor: pointer; transition: all 0.15s;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+    }
+    .widget-type-card:hover { border-color: var(--accent); background: var(--surface-2); transform: translateY(-2px); }
+    .widget-type-icon { font-size: 26px; line-height: 1; }
+    .widget-type-label { font-size: 13px; font-weight: 700; color: var(--text); }
+    .widget-type-desc { font-size: 11px; color: var(--text-3); line-height: 1.4; }
 
     /* App viewer (full panel iframe) */
     .app-viewer-wrap { display: flex; flex-direction: column; height: 100%; }
@@ -611,48 +635,16 @@
         <!-- ── LAUNCHER VIEW ── -->
         <div id="apps-launcher-view" style="display:flex;flex-direction:column;flex:1;min-height:0;">
           <div class="toolbar" style="flex-shrink:0;">
-            <span class="toolbar-title">Web Apps</span>
-            <span style="font-size:12px;color:var(--text-3);">Click any app to open it full panel</span>
+            <span class="toolbar-title">Apps &amp; Widgets</span>
             <div class="spacer"></div>
-            <button class="btn btn-primary" id="add-app-btn">
+            <button class="btn btn-primary" id="add-widget-btn">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
-              Add App
+              Add Widget
             </button>
           </div>
 
-          <!-- Widgets bar -->
-          <div class="widgets-bar" style="flex-shrink:0;">
-            <div class="widget-card">
-              <div class="widget-card-title">
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-                Clock
-              </div>
-              <div class="widget-clock-big">
-                <div class="wt-time" id="wt-time">00:00:00</div>
-                <div class="wt-date" id="wt-date">Loading…</div>
-              </div>
-            </div>
-            <div class="widget-card" style="min-width:220px;">
-              <div class="widget-card-title" style="display:flex;justify-content:space-between;align-items:center;">
-                <span style="display:flex;align-items:center;gap:5px;">
-                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
-                  Weather
-                </span>
-                <button class="btn-icon" id="wth-refresh" title="Refresh" style="width:18px;height:18px;">
-                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-                </button>
-              </div>
-              <div id="wth-body">
-                <div class="wth-input-row">
-                  <input class="wth-in" id="wth-city" type="text" placeholder="Enter city…" autocomplete="off">
-                  <button class="btn btn-primary" id="wth-go">Go</button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- App launcher grid -->
-          <div class="app-launcher-grid" id="apps-launcher-grid"></div>
+          <!-- Unified dynamic widget grid -->
+          <div class="widgets-grid" id="widgets-grid"></div>
         </div>
 
         <!-- ── VIEWER VIEW ── -->
@@ -775,23 +767,36 @@
   </div>
 </div>
 
-<!-- Add App modal -->
-<div class="overlay hidden" id="app-modal">
-  <div class="modal">
+<!-- Widget Gallery Modal -->
+<div class="overlay hidden" id="widget-gallery-modal">
+  <div class="modal" style="max-width:420px;">
     <div class="modal-title">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
-      Add App / Widget
-      <button class="btn-icon modal-close" id="app-modal-close"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      Add Widget
+      <button class="btn-icon modal-close" id="wg-close"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
     </div>
-    <div class="fgrp"><label class="flbl">Name</label><input class="fin" id="app-name" type="text" placeholder="e.g. My Dashboard, ESPN, Mail…"></div>
+    <p style="font-size:12.5px;color:var(--text-3);margin-top:6px;">Pick a widget to add. You can add multiple of the same kind.</p>
+    <div class="widget-gallery" id="widget-gallery-grid"></div>
+  </div>
+</div>
+
+<!-- Web App widget config modal -->
+<div class="overlay hidden" id="webapp-config-modal">
+  <div class="modal">
+    <div class="modal-title">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      Add Web App
+      <button class="btn-icon modal-close" id="wac-close"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="fgrp"><label class="flbl">Name</label><input class="fin" id="wac-name" type="text" placeholder="e.g. Gmail, Notion, ESPN…"></div>
     <div class="fgrp">
-      <label class="flbl">URL to Embed</label>
-      <input class="fin" id="app-url" type="url" placeholder="https://…">
+      <label class="flbl">URL</label>
+      <input class="fin" id="wac-url" type="url" placeholder="https://…">
       <p class="form-hint">Note: Some sites block embedding. It will still appear as a quick-launch button.</p>
     </div>
     <div class="modal-footer">
-      <button class="btn" id="app-cancel">Cancel</button>
-      <button class="btn btn-primary" id="app-save">Add App</button>
+      <button class="btn" id="wac-cancel">Cancel</button>
+      <button class="btn btn-primary" id="wac-save">Add Widget</button>
     </div>
   </div>
 </div>
@@ -814,8 +819,9 @@ const S = {
   bookmarks:  LS.get('mh_bm', []),
   notes:      LS.get('mh_notes', {}),
   tasks:      LS.get('mh_tasks', []),
-  apps:       LS.get('mh_apps', []),
-  weather:    LS.get('mh_weather', { city: '', data: null }),
+  apps:       LS.get('mh_apps', []),        // legacy — kept for migration & sync compat
+  weather:    LS.get('mh_weather', { city: '', data: null }), // legacy
+  widgets:    LS.get('mh_widgets', null),   // null = needs migration on first run
   settings:   LS.get('mh_settings', {
     theme: 'dark', layout: 'grid',
     cat: 'all', tab: 'bookmarks',
@@ -823,12 +829,32 @@ const S = {
   })
 };
 
+// ─── WIDGET TYPES REGISTRY ────────────────────────────────────────────────────
+const WIDGET_TYPES = [
+  { type: 'clock',   label: 'Clock',   icon: '🕐', desc: 'Live date & time',           defaultSize: 1 },
+  { type: 'weather', label: 'Weather', icon: '⛅', desc: 'Current weather for a city',  defaultSize: 2 },
+  { type: 'webapp',  label: 'Web App', icon: '🌐', desc: 'Quick-launch any web app',    defaultSize: 1 },
+];
+
+// ─── WIDGET MIGRATION ─────────────────────────────────────────────────────────
+// Run once when mh_widgets is not present — converts old clock/weather/apps to widget instances
+function migrateWidgets() {
+  const ws = [];
+  ws.push({ id: uid(), type: 'clock',   size: 1, config: {} });
+  ws.push({ id: uid(), type: 'weather', size: 2, config: { city: S.weather.city || '', data: S.weather.data || null } });
+  (S.apps || []).forEach(a => ws.push({ id: uid(), type: 'webapp', size: 1, config: { name: a.name, url: a.url } }));
+  return ws;
+}
+if (S.widgets === null) { S.widgets = migrateWidgets(); }
+
 let _suppressAutoSync = false; // declared here — before first save() call — to avoid TDZ error
 
 function save() {
   LS.set('mh_bm',       S.bookmarks);
   LS.set('mh_notes',    S.notes);
   LS.set('mh_tasks',    S.tasks);
+  LS.set('mh_widgets',  S.widgets);
+  // Keep legacy keys in sync for cloud-compat with older versions
   LS.set('mh_apps',     S.apps);
   LS.set('mh_weather',  S.weather);
   LS.set('mh_settings', S.settings);
@@ -870,14 +896,16 @@ applyTheme(S.settings.theme);
 // ─── CLOCK ────────────────────────────────────────────────────────────────────
 function tickClock() {
   const n = new Date();
-  const hh = n.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',hour12:true});
-  const hf = n.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
-  const wd = n.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+  const hh   = n.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',hour12:true});
+  const hf   = n.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+  const wd   = n.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
   const full = n.toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
-  document.getElementById('hdr-time').textContent = hh;
-  document.getElementById('hdr-date').textContent = ' · ' + wd;
-  document.getElementById('wt-time').textContent = hf;
-  document.getElementById('wt-date').textContent = full;
+  // Update header clock
+  const htEl = document.getElementById('hdr-time'); if(htEl) htEl.textContent = hh;
+  const hdEl = document.getElementById('hdr-date'); if(hdEl) hdEl.textContent = ' · ' + wd;
+  // Update all clock widget instances
+  document.querySelectorAll('.wt-time-inst').forEach(el => { el.textContent = hf; });
+  document.querySelectorAll('.wt-date-inst').forEach(el => { el.textContent = full; });
 }
 tickClock(); setInterval(tickClock, 1000);
 
@@ -892,7 +920,7 @@ function switchTab(tab) {
   document.getElementById('cat-section').style.display = tab==='bookmarks' ? '' : 'none';
   if (tab==='notes') renderNotes();
   if (tab==='tasks') renderTasks();
-  if (tab==='apps')  { renderCustomApps(); renderWeather(); }
+  if (tab==='apps')  { renderWidgets(); }
 }
 document.querySelectorAll('[data-tab]').forEach(el => el.addEventListener('click', ()=>switchTab(el.dataset.tab)));
 
@@ -1116,52 +1144,206 @@ document.getElementById('add-task-btn').onclick=addTask;
 document.getElementById('task-input').addEventListener('keydown',e=>{ if(e.key==='Enter') addTask(); });
 document.querySelectorAll('.pill').forEach(btn=>btn.addEventListener('click',()=>{ tf=btn.dataset.f; document.querySelectorAll('.pill').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); renderTasks(); }));
 
-// ─── WEB APPS LAUNCHER ────────────────────────────────────────────────────────
-function renderCustomApps() {
-  const g = document.getElementById('apps-launcher-grid');
-  if (!g) return;
-  let html = S.apps.map(a => `
-    <div class="app-launch-card" data-id="${a.id}" data-url="${esc(a.url)}">
-      <div class="app-launch-icon">
-        <img src="${favicon(a.url)}" width="28" height="28" onerror="this.src='';this.style.display='none'">
+// ─── WIDGET SYSTEM ────────────────────────────────────────────────────────────
+const XSVG = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>`;
+const RESVG = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>`;
+
+function widgetControls(w) {
+  const sizes = [{v:1,l:'S'},{v:2,l:'M'},{v:3,l:'L'},{v:4,l:'XL'}];
+  return `<div class="widget-controls">
+    ${sizes.map(s=>`<button class="widget-size-btn${w.size===s.v?' active':''}" data-size="${s.v}">${s.l}</button>`).join('')}
+    <button class="widget-del-btn" title="Remove">${XSVG}</button>
+  </div>`;
+}
+
+function renderClockWidget(w) {
+  return `<div class="widget-instance" data-size="${w.size}" data-id="${w.id}" data-type="clock">
+    <div class="widget-header">
+      <span class="widget-title"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> Clock</span>
+      ${widgetControls(w)}
+    </div>
+    <div class="widget-clock-body">
+      <div class="wt-time wt-time-inst">00:00:00</div>
+      <div class="wt-date wt-date-inst">Loading…</div>
+    </div>
+  </div>`;
+}
+
+function renderWeatherWidget(w) {
+  const d = w.config.data;
+  let body = '';
+  if (!d) {
+    body = `<div class="wth-input-row"><input class="wth-in wth-city-in" type="text" placeholder="Enter city…" autocomplete="off" value="${esc(w.config.city||'')}"><button class="btn btn-primary wth-go-btn">Go</button></div>`;
+  } else {
+    body = `<div class="weather-main"><div style="font-size:34px;line-height:1">${d.icon}</div><div><div class="wth-temp">${d.temp}°C</div><div class="wth-meta">${esc(d.desc)}</div><div style="font-size:11px;color:var(--text-3);">${esc(w.config.city)}</div></div></div>
+    <div class="wth-extra"><span>💧 ${d.hum}%</span><span>💨 ${d.wind} km/h</span></div>
+    <div class="wth-input-row"><input class="wth-in wth-city-in" type="text" placeholder="Change city…" autocomplete="off"><button class="btn btn-primary wth-go-btn">Go</button></div>`;
+  }
+  return `<div class="widget-instance" data-size="${w.size}" data-id="${w.id}" data-type="weather">
+    <div class="widget-header">
+      <span class="widget-title"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg> Weather</span>
+      <div style="display:flex;align-items:center;gap:3px;">
+        <button class="widget-del-btn wth-refresh-btn" title="Refresh">${RESVG}</button>
+        ${widgetControls(w)}
       </div>
-      <div class="app-launch-name">${esc(a.name)}</div>
-      <div class="app-launch-domain">${esc(domain(a.url))}</div>
-      <button class="app-launch-del del-app" data-id="${a.id}" title="Remove">
-        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
-      </button>
-    </div>`).join('');
-  // Add app button as last card
-  html += `
-    <div class="add-app-launch-card" id="add-app-card-btn">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
-      <span style="font-size:12.5px;font-weight:700;">Add App</span>
-    </div>`;
+    </div>
+    <div class="wth-widget-body">${body}</div>
+  </div>`;
+}
+
+function renderWebAppWidget(w) {
+  return `<div class="widget-instance" data-size="${w.size}" data-id="${w.id}" data-type="webapp">
+    <div class="widget-header">
+      <span class="widget-title"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg> App</span>
+      ${widgetControls(w)}
+    </div>
+    <div class="webapp-widget-body">
+      <div class="webapp-widget-icon">
+        <img src="${favicon(w.config.url)}" width="28" height="28" onerror="this.src='';this.style.display='none'">
+      </div>
+      <div class="webapp-widget-name">${esc(w.config.name)}</div>
+      <div class="webapp-widget-domain">${esc(domain(w.config.url))}</div>
+    </div>
+  </div>`;
+}
+
+function renderWidgets() {
+  const g = document.getElementById('widgets-grid');
+  if (!g) return;
+  let html = (S.widgets||[]).map(w => {
+    if (w.type === 'clock')   return renderClockWidget(w);
+    if (w.type === 'weather') return renderWeatherWidget(w);
+    if (w.type === 'webapp')  return renderWebAppWidget(w);
+    return '';
+  }).join('');
+  // Add Widget placeholder card
+  html += `<div class="add-widget-card" id="add-widget-card-inline">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+    <span style="font-size:12px;font-weight:700;">Add Widget</span>
+  </div>`;
   g.innerHTML = html;
 
-  // Launch on card click (not delete button)
-  g.querySelectorAll('.app-launch-card').forEach(card => {
-    card.addEventListener('click', e => {
-      if (e.target.closest('.del-app')) return;
-      const app = S.apps.find(a => a.id === card.dataset.id);
-      if (app) openAppViewer(app);
+  // Bind events for each widget instance
+  g.querySelectorAll('.widget-instance[data-id]').forEach(el => {
+    const wid = el.dataset.id;
+    const w = () => S.widgets.find(x => x.id === wid);
+
+    // Delete button
+    el.querySelector('.widget-del-btn')?.addEventListener('click', e => {
+      e.stopPropagation();
+      S.widgets = S.widgets.filter(x => x.id !== wid);
+      save(); renderWidgets();
     });
+    // Size buttons
+    el.querySelectorAll('.widget-size-btn').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        const widget = w(); if (!widget) return;
+        widget.size = parseInt(btn.dataset.size);
+        save(); renderWidgets();
+      });
+    });
+    // Webapp: click body to open viewer
+    if (el.dataset.type === 'webapp') {
+      el.querySelector('.webapp-widget-body')?.addEventListener('click', () => {
+        const widget = w(); if (!widget) return;
+        openAppViewer({ name: widget.config.name, url: widget.config.url });
+      });
+    }
+    // Weather: bind city search + refresh
+    if (el.dataset.type === 'weather') {
+      const cityIn = el.querySelector('.wth-city-in');
+      const goBtn  = el.querySelector('.wth-go-btn');
+      const refBtn = el.querySelector('.wth-refresh-btn');
+      const doFetch = () => {
+        const city = cityIn?.value.trim();
+        if (city) fetchWeatherForWidget(wid, city);
+        else toast('Enter a city first.', 'inf');
+      };
+      goBtn?.addEventListener('click', doFetch);
+      cityIn?.addEventListener('keydown', e => { if (e.key === 'Enter') doFetch(); });
+      refBtn?.addEventListener('click', e => {
+        e.stopPropagation();
+        const widget = w(); if (widget?.config.city) fetchWeatherForWidget(wid, widget.config.city);
+        else toast('Enter a city first.', 'inf');
+      });
+    }
   });
-  g.querySelectorAll('.del-app').forEach(btn => btn.addEventListener('click', e => {
-    e.stopPropagation();
-    S.apps = S.apps.filter(a => a.id !== btn.dataset.id);
-    save(); renderCustomApps();
-  }));
-  const addCard = document.getElementById('add-app-card-btn');
-  if (addCard) addCard.onclick = openAddAppModal;
+
+  // Add widget inline card
+  document.getElementById('add-widget-card-inline')?.addEventListener('click', openWidgetGallery);
+
+  // Tick clock now to fill in time immediately
+  tickClock();
 }
 
-function openAddAppModal() {
-  document.getElementById('app-modal').classList.remove('hidden');
-  document.getElementById('app-name').value = '';
-  document.getElementById('app-url').value = '';
-  setTimeout(() => document.getElementById('app-name').focus(), 50);
+// ─── WEATHER (per-instance) ────────────────────────────────────────────────────
+const WMO_DESC = {0:'Clear sky',1:'Mainly clear',2:'Partly cloudy',3:'Overcast',45:'Foggy',48:'Icy fog',51:'Light drizzle',53:'Drizzle',55:'Dense drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',71:'Light snow',73:'Snow',75:'Heavy snow',80:'Rain showers',81:'Rain showers',82:'Violent showers',95:'Thunderstorm',96:'Thunderstorm + hail',99:'Heavy thunderstorm'};
+const WMO_ICON = c=>{if(c<=1)return'☀️';if(c<=3)return'⛅';if(c<=48)return'🌫️';if(c<=67)return'🌧️';if(c<=77)return'❄️';if(c<=82)return'🌦️';return'⛈️';};
+
+async function fetchWeatherForWidget(wid, city) {
+  try {
+    const gr = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1`);
+    const gd = await gr.json();
+    if(!gd.results?.length){ toast('City not found.','err'); return; }
+    const {latitude:lat,longitude:lon,name,country} = gd.results[0];
+    const wr = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,wind_speed_10m,relative_humidity_2m`);
+    const wd = await wr.json(); const cu=wd.current;
+    const widget = S.widgets.find(x => x.id === wid);
+    if (!widget) return;
+    widget.config.city = `${name}, ${country}`;
+    widget.config.data = { temp:Math.round(cu.temperature_2m), desc:WMO_DESC[cu.weather_code]||'Unknown', icon:WMO_ICON(cu.weather_code), hum:cu.relative_humidity_2m, wind:Math.round(cu.wind_speed_10m) };
+    save(); renderWidgets();
+  } catch(err){ toast('Weather unavailable.','err'); }
 }
+
+// ─── WIDGET GALLERY ────────────────────────────────────────────────────────────
+function openWidgetGallery() {
+  const grid = document.getElementById('widget-gallery-grid');
+  grid.innerHTML = WIDGET_TYPES.map(t => `
+    <div class="widget-type-card" data-wtype="${t.type}">
+      <div class="widget-type-icon">${t.icon}</div>
+      <div class="widget-type-label">${t.label}</div>
+      <div class="widget-type-desc">${t.desc}</div>
+    </div>`).join('');
+  grid.querySelectorAll('.widget-type-card').forEach(card => {
+    card.addEventListener('click', () => {
+      document.getElementById('widget-gallery-modal').classList.add('hidden');
+      const type = card.dataset.wtype;
+      if (type === 'webapp') {
+        document.getElementById('wac-name').value = '';
+        document.getElementById('wac-url').value = '';
+        document.getElementById('webapp-config-modal').classList.remove('hidden');
+        setTimeout(() => document.getElementById('wac-name').focus(), 50);
+      } else {
+        // Clock, weather and future non-config widgets — add immediately
+        const wt = WIDGET_TYPES.find(x => x.type === type);
+        S.widgets.push({ id: uid(), type, size: wt?.defaultSize || 1, config: type === 'weather' ? { city: '', data: null } : {} });
+        save(); renderWidgets();
+        toast(`${wt?.label || type} widget added!`, 'ok');
+      }
+    });
+  });
+  document.getElementById('widget-gallery-modal').classList.remove('hidden');
+}
+
+document.getElementById('add-widget-btn').addEventListener('click', openWidgetGallery);
+document.getElementById('wg-close').addEventListener('click', () => document.getElementById('widget-gallery-modal').classList.add('hidden'));
+document.getElementById('widget-gallery-modal').addEventListener('click', e => { if(e.target===e.currentTarget) e.currentTarget.classList.add('hidden'); });
+
+document.getElementById('wac-close').addEventListener('click', () => document.getElementById('webapp-config-modal').classList.add('hidden'));
+document.getElementById('wac-cancel').addEventListener('click', () => document.getElementById('webapp-config-modal').classList.add('hidden'));
+document.getElementById('webapp-config-modal').addEventListener('click', e => { if(e.target===e.currentTarget) e.currentTarget.classList.add('hidden'); });
+document.getElementById('wac-save').addEventListener('click', () => {
+  const name = document.getElementById('wac-name').value.trim();
+  const url  = document.getElementById('wac-url').value.trim();
+  if (!name || !url) { toast('Name and URL required.', 'err'); return; }
+  if (!url.match(/^https?:\/\//i)) { toast('URL must start with https://', 'err'); return; }
+  S.widgets.push({ id: uid(), type: 'webapp', size: 1, config: { name, url } });
+  save(); renderWidgets();
+  document.getElementById('webapp-config-modal').classList.add('hidden');
+  toast('Web App widget added!', 'ok');
+});
 
 function openAppViewer(app) {
   // Switch views
@@ -1218,57 +1400,12 @@ function closeAppViewer() {
   document.getElementById('apps-launcher-view').classList.remove('hidden');
 }
 
-document.getElementById('add-app-btn').onclick = openAddAppModal;
 document.getElementById('app-back-btn').onclick = closeAppViewer;
 document.getElementById('app-viewer-reload').onclick = () => {
   const iframe = document.getElementById('app-viewer-iframe');
   const src = iframe.src;
   if (src && src !== window.location.href) { iframe.src = ''; iframe.src = src; }
 };
-document.getElementById('app-modal-close').onclick = () => document.getElementById('app-modal').classList.add('hidden');
-document.getElementById('app-cancel').onclick = () => document.getElementById('app-modal').classList.add('hidden');
-document.getElementById('app-modal').onclick = e => { if (e.target === e.currentTarget) document.getElementById('app-modal').classList.add('hidden'); };
-document.getElementById('app-save').onclick = () => {
-  const name = document.getElementById('app-name').value.trim();
-  const url  = document.getElementById('app-url').value.trim();
-  if (!name || !url) { toast('Name and URL required.','err'); return; }
-  if (!url.match(/^https?:\/\//i)) { toast('URL must start with https://','err'); return; }
-  S.apps.push({ id:uid(), name, url });
-  save(); renderCustomApps();
-  document.getElementById('app-modal').classList.add('hidden');
-  toast('App added! Click it to launch.','ok');
-};
-
-// ─── WEATHER ──────────────────────────────────────────────────────────────────
-const WMO_DESC = {0:'Clear sky',1:'Mainly clear',2:'Partly cloudy',3:'Overcast',45:'Foggy',48:'Icy fog',51:'Light drizzle',53:'Drizzle',55:'Dense drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',71:'Light snow',73:'Snow',75:'Heavy snow',80:'Rain showers',81:'Rain showers',82:'Violent showers',95:'Thunderstorm',96:'Thunderstorm + hail',99:'Heavy thunderstorm'};
-const WMO_ICON = c=>{if(c<=1)return'☀️';if(c<=3)return'⛅';if(c<=48)return'🌫️';if(c<=67)return'🌧️';if(c<=77)return'❄️';if(c<=82)return'🌦️';return'⛈️';};
-
-async function fetchWeather(city) {
-  try {
-    const gr = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1`);
-    const gd = await gr.json();
-    if(!gd.results?.length){ toast('City not found.','err'); return; }
-    const {latitude:lat,longitude:lon,name,country} = gd.results[0];
-    const wr = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,wind_speed_10m,relative_humidity_2m`);
-    const wd = await wr.json(); const cu=wd.current;
-    S.weather = { city:`${name}, ${country}`, data:{temp:Math.round(cu.temperature_2m), desc:WMO_DESC[cu.weather_code]||'Unknown', icon:WMO_ICON(cu.weather_code), hum:cu.relative_humidity_2m, wind:Math.round(cu.wind_speed_10m)} };
-    save(); renderWeather();
-  } catch(err){ toast('Weather unavailable.','err'); }
-}
-
-function renderWeather() {
-  const el = document.getElementById('wth-body');
-  if(!S.weather.data) {
-    el.innerHTML=`<div class="wth-input-row"><input class="wth-in" id="wth-city" type="text" placeholder="Enter city…" autocomplete="off" value="${esc(S.weather.city||'')}"><button class="btn btn-primary" id="wth-go">Go</button></div>`;
-  } else {
-    const {temp,desc,icon,hum,wind}=S.weather.data;
-    el.innerHTML=`<div class="weather-main"><div style="font-size:34px;line-height:1">${icon}</div><div><div class="wth-temp">${temp}°C</div><div class="wth-meta">${desc}</div><div style="font-size:11px;color:var(--text-3);">${esc(S.weather.city)}</div></div></div><div class="wth-extra"><span>💧 ${hum}%</span><span>💨 ${wind} km/h</span></div><div class="wth-input-row"><input class="wth-in" id="wth-city" type="text" placeholder="Change city…" autocomplete="off"><button class="btn btn-primary" id="wth-go">Go</button></div>`;
-  }
-  const ci=document.getElementById('wth-city'), go=document.getElementById('wth-go');
-  if(go) go.onclick=()=>{ const c=ci.value.trim(); if(c) fetchWeather(c); };
-  if(ci) ci.addEventListener('keydown',e=>{ if(e.key==='Enter'&&ci.value.trim()) fetchWeather(ci.value.trim()); });
-}
-document.getElementById('wth-refresh').onclick=()=>{ if(S.weather.city) fetchWeather(S.weather.city); else toast('Enter a city first.','inf'); };
 
 // ─── SYNC ─────────────────────────────────────────────────────────────────────
 // Cloud sync via GitHub Gist (free, handles large data — no size limit issues)
@@ -1372,16 +1509,18 @@ async function pollCloud() {
 setInterval(pollCloud, 10000); // poll every 10 seconds
 
 function buildPayload() {
-  return { version:'2.0', syncedAt:new Date().toISOString(), bookmarks:S.bookmarks, notes:S.notes, tasks:S.tasks, apps:S.apps, settings:{theme:S.settings.theme} };
+  return { version:'2.1', syncedAt:new Date().toISOString(), bookmarks:S.bookmarks, notes:S.notes, tasks:S.tasks, apps:S.apps, widgets:S.widgets, settings:{theme:S.settings.theme} };
 }
 
 function applyPayload(data) {
   if(!data.bookmarks||!Array.isArray(data.bookmarks)) throw new Error('Invalid data format');
-  if(data.version==='2.0') {
+  if(data.version==='2.1' || data.version==='2.0') {
     if(data.bookmarks) S.bookmarks = data.bookmarks;
     if(data.notes)     S.notes     = data.notes;
     if(data.tasks)     S.tasks     = data.tasks;
     if(data.apps)      S.apps      = data.apps;
+    if(data.widgets)   S.widgets   = data.widgets;
+    else if (data.apps && !data.widgets) S.widgets = migrateWidgets(); // upgrade old sync
   } else {
     S.bookmarks = data.bookmarks.map(b=>({id:b.id||uid(),name:b.name||b.title||'',url:b.url||'',category:b.category||b.folder||'Uncategorized',description:b.description||'',createdAt:b.createdAt||Date.now()}));
   }
@@ -1391,7 +1530,7 @@ function applyPayload(data) {
   _suppressAutoSync = false;
   renderSidebar(); renderBookmarks(); renderTasks();
   renderNotes();
-  if(S.settings.tab==='apps') { try{ renderCustomApps(); renderWeather(); }catch(e){} }
+  if(S.settings.tab==='apps') { try{ renderWidgets(); }catch(e){} }
 }
 
 // Create a new private gist (first-time setup)
@@ -1644,7 +1783,6 @@ document.getElementById('load-orig-btn').onclick=async()=>{
 function init() {
   renderSidebar();
   renderBookmarks();
-  renderWeather();
   renderTasks();
   switchTab(S.settings.tab||'bookmarks');
 
