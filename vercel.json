@@ -5,8 +5,12 @@
             "destination": "/api/$1"
         },
         {
-            "source": "/(.*)",
+            "source": "/app(.*)",
             "destination": "/index.html"
+        },
+        {
+            "source": "/(.*)",
+            "destination": "/dashboard.html"
         }
     ]
 }
