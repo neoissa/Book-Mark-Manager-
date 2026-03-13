@@ -212,6 +212,33 @@
       transition: all 0.13s;
     }
     .act-btn:hover { background: var(--surface-3); color: var(--text); }
+
+    /* ===== HOME PANEL ===== */
+    .home-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; padding-bottom: 16px; }
+    .home-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .home-card-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-3); margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+    .home-stat { font-size: 32px; font-weight: 800; color: var(--text); line-height: 1; }
+    .home-stat-sub { font-size: 12px; color: var(--text-3); margin-top: 4px; }
+    .home-list-item { font-size: 12.5px; color: var(--text-2); padding: 5px 0; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    .home-list-item:last-child { border-bottom: none; }
+    .home-list-item:hover { color: var(--text); }
+
+    /* ===== GLOBAL SEARCH ===== */
+    .search-group { padding: 4px 16px 2px; font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-3); margin-top: 6px; }
+    .search-item { display: flex; align-items: center; gap: 10px; padding: 8px 16px; cursor: pointer; transition: background 0.1s; }
+    .search-item:hover, .search-item.selected { background: var(--surface-2); }
+    .search-item-icon { font-size: 14px; flex-shrink: 0; width: 20px; text-align: center; }
+    .search-item-text { flex: 1; overflow: hidden; }
+    .search-item-title { font-size: 13px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .search-item-sub { font-size: 11px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .search-empty { padding: 32px 16px; text-align: center; color: var(--text-3); font-size: 13px; }
+
+    /* ===== RECURRING TASKS ===== */
+    .task-repeat-badge { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 10px; background: rgba(99,102,241,0.15); color: #818cf8; margin-left: 4px; }
+
+    /* ===== TAGS ===== */
+    .tag-chip { display: inline-flex; align-items: center; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px; background: rgba(99,102,241,0.15); color: #818cf8; margin-right: 3px; margin-bottom: 2px; cursor: pointer; }
+    .tag-chip:hover { background: rgba(99,102,241,0.25); }
     .act-btn.del:hover { background: rgba(255,90,101,0.15); color: var(--danger); }
 
     /* Bookmark row — list */
@@ -762,12 +789,19 @@
         <span class="sync-dot" id="sync-status-dot"></span>
       </button>
 
+      <button class="btn" id="global-search-btn" title="Search (Ctrl+K)" style="font-size:12px;gap:5px;">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        Search
+      </button>
+
       <button class="btn btn-primary" id="add-bm-btn">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
           <path d="M5 12h14"/><path d="M12 5v14"/>
         </svg>
         Add Bookmark
       </button>
+
+      <button class="btn-icon" id="shortcuts-btn" title="Keyboard shortcuts (?)" style="font-size:13px;">?</button>
 
       <button class="btn-icon" id="theme-btn" title="Toggle theme">
         <svg id="theme-ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -785,6 +819,10 @@
     <aside class="sidebar">
       <div class="nav-section">
         <span class="nav-label">Workspace</span>
+        <div class="nav-item" data-tab="home">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          Home
+        </div>
         <div class="nav-item active" data-tab="bookmarks">
           <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
           Bookmarks
@@ -825,6 +863,15 @@
 
     <!-- ===== MAIN ===== -->
     <div class="main">
+
+      <!-- HOME PANEL -->
+      <div id="panel-home" class="panel hidden">
+        <div class="toolbar" style="flex-shrink:0;">
+          <span class="toolbar-title">Dashboard</span>
+          <span class="toolbar-count" id="home-greeting"></span>
+        </div>
+        <div class="home-grid" id="home-grid"></div>
+      </div>
 
       <!-- BOOKMARKS PANEL -->
       <div id="panel-bookmarks" class="panel" style="display:flex; flex-direction:column;">
@@ -881,6 +928,12 @@
             <option value="low">🟢 Low</option>
           </select>
           <input class="task-in" id="task-input" type="text" placeholder="Add new task… press Enter">
+          <select id="task-repeat" class="fin" style="font-size:12px;padding:5px 8px;width:auto;flex-shrink:0;">
+            <option value="none">No repeat</option>
+            <option value="daily">Daily</option>
+            <option value="weekly">Weekly</option>
+            <option value="monthly">Monthly</option>
+          </select>
           <button class="btn btn-primary" id="add-task-btn">Add</button>
         </div>
         <div id="tasks-container"></div>
@@ -1041,6 +1094,10 @@
       <datalist id="cat-dl"></datalist>
     </div>
     <div class="fgrp"><label class="flbl">Description</label><input class="fin" id="bm-desc" type="text" placeholder="Optional short description"></div>
+    <div class="fgrp">
+      <label class="flbl">Tags</label>
+      <input class="fin" id="bm-tags" type="text" placeholder="comma-separated: work, ai, tool">
+    </div>
     <input type="hidden" id="bm-edit-id">
     <div class="modal-footer">
       <button class="btn" id="bm-cancel">Cancel</button>
@@ -1069,6 +1126,9 @@
       <button class="sync-tab-btn" id="st-local" style="flex:1; padding:6px; border-radius:6px; border:none; cursor:pointer; font-size:12.5px; font-weight:600; transition:all 0.15s; background:transparent; color:var(--text-3);">
         💾 Local Files
       </button>
+      <button class="sync-tab-btn" id="st-import" style="flex:1; padding:6px; border-radius:6px; border:none; cursor:pointer; font-size:12.5px; font-weight:600; transition:all 0.15s; background:transparent; color:var(--text-3);">
+        📥 Import
+      </button>
     </div>
 
     <!-- CLOUD SYNC PANEL -->
@@ -1094,6 +1154,24 @@
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
           Load bookmarks_data.json
         </button>
+      </div>
+    </div>
+
+    <!-- IMPORT PANEL -->
+    <div id="sync-import-panel" class="hidden">
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div>
+          <div style="font-size:13px;font-weight:700;margin-bottom:6px;">📥 Import Dashboard Data (JSON)</div>
+          <div style="font-size:12px;color:var(--text-3);margin-bottom:8px;">Import a previously exported dashboard JSON file. This will merge with your existing data.</div>
+          <input type="file" id="import-json-file" accept=".json" style="font-size:12px;color:var(--text);">
+          <button class="btn btn-primary" id="import-json-btn" style="margin-top:8px;font-size:12px;width:100%;justify-content:center;">Import JSON</button>
+        </div>
+        <div style="border-top:1px solid var(--border);padding-top:12px;">
+          <div style="font-size:13px;font-weight:700;margin-bottom:6px;">🌐 Import Chrome Bookmarks (HTML)</div>
+          <div style="font-size:12px;color:var(--text-3);margin-bottom:8px;">Export from Chrome: Bookmarks → Bookmark manager → ⋮ → Export bookmarks</div>
+          <input type="file" id="import-chrome-file" accept=".html,.htm" style="font-size:12px;color:var(--text);">
+          <button class="btn btn-primary" id="import-chrome-btn" style="margin-top:8px;font-size:12px;width:100%;justify-content:center;">Import Chrome Bookmarks</button>
+        </div>
       </div>
     </div>
 
@@ -1192,6 +1270,42 @@
   </div>
 </div>
 
+<!-- Global Search Modal -->
+<div class="overlay hidden" id="search-modal">
+  <div class="modal" style="max-width:580px;padding:0;overflow:hidden;">
+    <div style="display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--border);">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input class="fin" id="search-input-modal" placeholder="Search everything…" autocomplete="off" style="flex:1;border:none;background:transparent;font-size:15px;padding:0;outline:none;">
+      <kbd style="font-size:11px;color:var(--text-3);background:var(--surface-2);border:1px solid var(--border);border-radius:4px;padding:2px 6px;">ESC</kbd>
+    </div>
+    <div id="search-results" style="max-height:420px;overflow-y:auto;padding:8px 0;"></div>
+  </div>
+</div>
+
+<!-- Keyboard Shortcuts Modal -->
+<div class="overlay hidden" id="shortcuts-modal">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-title">
+      ⌨️ Keyboard Shortcuts
+      <button class="btn-icon modal-close" id="shortcuts-close"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:6px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);">
+        <span style="font-size:13px;color:var(--text-2);">Open global search</span>
+        <kbd style="font-size:11px;background:var(--surface-2);border:1px solid var(--border);border-radius:4px;padding:2px 8px;color:var(--text-3);">Ctrl/⌘ + K</kbd>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);">
+        <span style="font-size:13px;color:var(--text-2);">Close any modal</span>
+        <kbd style="font-size:11px;background:var(--surface-2);border:1px solid var(--border);border-radius:4px;padding:2px 8px;color:var(--text-3);">Escape</kbd>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;">
+        <span style="font-size:13px;color:var(--text-2);">Show this shortcuts panel</span>
+        <kbd style="font-size:11px;background:var(--surface-2);border:1px solid var(--border);border-radius:4px;padding:2px 8px;color:var(--text-3);">?</kbd>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- Toast container -->
 <div class="toasts" id="toasts"></div>
 
@@ -1217,7 +1331,7 @@ const S = {
   videos:     LS.get('mh_videos',  []),     // Videos: { id, title, url, videoId, addedAt }
   settings:   LS.get('mh_settings', {
     theme: 'dark', layout: 'grid',
-    cat: 'all', tab: 'bookmarks',
+    cat: 'all', tab: 'home',
     noteDate: today()
   })
 };
@@ -1236,6 +1350,7 @@ const WIDGET_TYPES = [
   { type: 'habit-tracker',  label: 'Habit Tracker',   icon: '✅', desc: 'Track daily habits with streaks',       defaultSize: 2 },
   { type: 'mini-calendar',  label: 'Mini Calendar',   icon: '📅', desc: 'Month view calendar at a glance',       defaultSize: 2 },
   { type: 'currency',       label: 'Currency',        icon: '💱', desc: 'Convert between currencies live',       defaultSize: 2 },
+  { type: 'keep-note',      label: 'Google Keep',     icon: '📌', desc: 'Write a note and save it to Google Keep', defaultSize: 2 },
 ];
 
 // ─── WIDGET MIGRATION ─────────────────────────────────────────────────────────
@@ -1389,12 +1504,13 @@ tickClock(); setInterval(tickClock, 1000);
 // ─── TAB SWITCHING ────────────────────────────────────────────────────────────
 function switchTab(tab) {
   S.settings.tab = tab; save();
-  ['bookmarks','notes','tasks','apps','prompts','videos'].forEach(t => {
+  ['home','bookmarks','notes','tasks','apps','prompts','videos'].forEach(t => {
     const p = document.getElementById(`panel-${t}`);
     if (p) p.classList.toggle('hidden', t!==tab);
   });
   document.querySelectorAll('[data-tab]').forEach(el => el.classList.toggle('active', el.dataset.tab===tab));
   document.getElementById('cat-section').style.display = tab==='bookmarks' ? '' : 'none';
+  if (tab==='home')    renderHome();
   if (tab==='notes')   renderNotes();
   if (tab==='tasks')   renderTasks();
   if (tab==='apps')    renderWidgets();
@@ -1447,6 +1563,77 @@ function filteredBMs(q='') {
   return bms;
 }
 
+// ─── HOME PANEL ───────────────────────────────────────────────────────────────
+function renderHome() {
+  const grid = document.getElementById('home-grid');
+  const greeting = document.getElementById('home-greeting');
+  if (!grid) return;
+  const hour = new Date().getHours();
+  if (greeting) greeting.textContent = hour < 12 ? 'Good morning ☀️' : hour < 17 ? 'Good afternoon 🌤️' : 'Good evening 🌙';
+
+  const pendingTasks = (S.tasks||[]).filter(t => t.status !== 'done');
+  const doneTasks    = (S.tasks||[]).filter(t => t.status === 'done');
+  const today        = new Date().toISOString().slice(0,10);
+  const habitWidgets = (S.widgets||[]).filter(w => w.type==='habit-tracker');
+  const totalHabits  = habitWidgets.reduce((a,w) => a + (w.config.habits||[]).length, 0);
+  const doneHabits   = habitWidgets.reduce((a,w) => {
+    const checks = w.config.checks?.[today] || {};
+    return a + (w.config.habits||[]).filter(h => checks[h.id]).length;
+  }, 0);
+  const unwatchedVids = (S.videos||[]).filter(v => !v.status || v.status==='unwatched').length;
+  const countdowns   = (S.widgets||[]).filter(w => w.type==='countdown' && w.config?.date);
+  const nextCountdown = countdowns.sort((a,b) => new Date(a.config.date)-new Date(b.config.date))[0];
+  const recentBM     = [...(S.bookmarks||[])].sort((a,b) => b.createdAt - a.createdAt).slice(0,5);
+  const recentNotes  = Object.entries(S.notes||{}).sort((a,b) => b[0].localeCompare(a[0])).slice(0,4);
+
+  let cdHtml = '<div style="font-size:12px;color:var(--text-3);">No countdowns set</div>';
+  if (nextCountdown) {
+    const diff = new Date(nextCountdown.config.date + 'T00:00') - new Date();
+    const days = Math.max(0, Math.ceil(diff / 86400000));
+    cdHtml = `<div class="home-stat">${days}</div><div class="home-stat-sub">days until ${nextCountdown.config.label||nextCountdown.config.date}</div>`;
+  }
+
+  grid.innerHTML = `
+    <div class="home-card" style="cursor:pointer;" onclick="switchTab('tasks')">
+      <div class="home-card-title">✅ Tasks</div>
+      <div class="home-stat">${pendingTasks.length}</div>
+      <div class="home-stat-sub">pending · ${doneTasks.length} done</div>
+    </div>
+    <div class="home-card" style="cursor:pointer;" onclick="switchTab('apps')">
+      <div class="home-card-title">✅ Habits Today</div>
+      <div class="home-stat">${doneHabits}<span style="font-size:18px;color:var(--text-3);">/${totalHabits}</span></div>
+      <div class="home-stat-sub">${totalHabits ? Math.round(doneHabits/totalHabits*100)+'% complete' : 'No habits set'}</div>
+    </div>
+    <div class="home-card" style="cursor:pointer;" onclick="switchTab('videos')">
+      <div class="home-card-title">▶️ Videos</div>
+      <div class="home-stat">${unwatchedVids}</div>
+      <div class="home-stat-sub">unwatched · ${(S.videos||[]).length} total</div>
+    </div>
+    <div class="home-card">
+      <div class="home-card-title">⏳ Next Countdown</div>
+      ${cdHtml}
+    </div>
+    <div class="home-card" style="cursor:pointer;" onclick="switchTab('bookmarks')">
+      <div class="home-card-title">🔖 Recent Bookmarks</div>
+      ${recentBM.length ? recentBM.map(b => `<div class="home-list-item"><span style="font-size:13px;">🔗</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(b.name)}</span></div>`).join('') : '<div style="font-size:12px;color:var(--text-3);">No bookmarks yet</div>'}
+    </div>
+    <div class="home-card" style="cursor:pointer;" onclick="switchTab('notes')">
+      <div class="home-card-title">📝 Recent Notes</div>
+      ${recentNotes.length ? recentNotes.map(([d]) => `<div class="home-list-item"><span style="font-size:13px;">📅</span><span>${d}</span></div>`).join('') : '<div style="font-size:12px;color:var(--text-3);">No notes yet</div>'}
+    </div>
+    <div class="home-card" style="cursor:pointer;" onclick="switchTab('prompts')">
+      <div class="home-card-title">💬 AI Prompts</div>
+      <div class="home-stat">${(S.prompts||[]).length}</div>
+      <div class="home-stat-sub">saved prompts</div>
+    </div>
+    <div class="home-card" style="cursor:pointer;" onclick="switchTab('bookmarks')">
+      <div class="home-card-title">📚 Bookmarks</div>
+      <div class="home-stat">${(S.bookmarks||[]).length}</div>
+      <div class="home-stat-sub">${[...new Set((S.bookmarks||[]).map(b=>b.category))].length} categories</div>
+    </div>
+  `;
+}
+
 function renderBookmarks(q='') {
   const bms = filteredBMs(q);
   const cat = S.settings.cat;
@@ -1476,7 +1663,10 @@ function renderBookmarks(q='') {
         </div>
         <div class="bm-domain">${esc(domain(b.url))}</div>
         ${b.description?`<div class="bm-desc">${esc(b.description)}</div>`:''}
-        <span class="bm-tag">${esc(b.category||'Uncategorized')}</span>
+        <div>
+          <span class="bm-tag">${esc(b.category||'Uncategorized')}</span>
+          ${(b.tags||[]).map(t=>`<span class="tag-chip">${esc(t)}</span>`).join('')}
+        </div>
       </div>`).join('');
   } else {
     c.innerHTML = bms.map(b=>`
@@ -1516,6 +1706,7 @@ function openAddBM() {
   document.getElementById('bm-url').value='';
   document.getElementById('bm-cat').value = S.settings.cat!=='all'?S.settings.cat:'';
   document.getElementById('bm-desc').value='';
+  document.getElementById('bm-tags').value='';
   document.getElementById('bm-edit-id').value='';
   document.getElementById('bm-modal').classList.remove('hidden');
   setTimeout(()=>document.getElementById('bm-name').focus(),50);
@@ -1527,6 +1718,7 @@ function openEditBM(id) {
   document.getElementById('bm-url').value=b.url||'';
   document.getElementById('bm-cat').value=b.category||'';
   document.getElementById('bm-desc').value=b.description||'';
+  document.getElementById('bm-tags').value=(b.tags||[]).join(', ');
   document.getElementById('bm-edit-id').value=id;
   document.getElementById('bm-modal').classList.remove('hidden');
 }
@@ -1536,11 +1728,12 @@ function saveBM() {
   const url=document.getElementById('bm-url').value.trim();
   const cat=document.getElementById('bm-cat').value.trim()||'Uncategorized';
   const desc=document.getElementById('bm-desc').value.trim();
+  const tags=document.getElementById('bm-tags').value.split(',').map(t=>t.trim()).filter(Boolean);
   const eid=document.getElementById('bm-edit-id').value;
   if(!name||!url){ toast('Name and URL are required.','err'); return; }
   if(!url.match(/^https?:\/\//i)){ toast('URL must start with http:// or https://','err'); return; }
-  if(eid){ const i=S.bookmarks.findIndex(x=>x.id===eid); if(i!==-1){ S.bookmarks[i]={...S.bookmarks[i],name,url,category:cat,description:desc}; toast('Updated!','ok'); } }
-  else { S.bookmarks.unshift({id:uid(),name,url,category:cat,description:desc,createdAt:Date.now()}); toast('Bookmark added!','ok'); }
+  if(eid){ const i=S.bookmarks.findIndex(x=>x.id===eid); if(i!==-1){ S.bookmarks[i]={...S.bookmarks[i],name,url,category:cat,description:desc,tags}; toast('Updated!','ok'); } }
+  else { S.bookmarks.unshift({id:uid(),name,url,category:cat,description:desc,tags,createdAt:Date.now()}); toast('Bookmark added!','ok'); }
   save(); renderSidebar(); renderBookmarks(document.getElementById('search-input').value); closeBMModal();
 }
 function deleteBM(id) {
@@ -1596,7 +1789,7 @@ function renderTasks() {
     <div class="task-item" data-id="${t.id}">
       <div class="chk ${t.done?'on':''} tgl" data-id="${t.id}">${t.done?'<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>':''}</div>
       <div class="task-dot ${pri(t.priority)}"></div>
-      <div class="task-txt ${t.done?'done':''}">${esc(t.text)}</div>
+      <div class="task-txt ${t.done?'done':''}">${esc(t.text)}${t.repeat && t.repeat!=='none' ? `<span class="task-repeat-badge">🔁 ${t.repeat}</span>` : ''}</div>
       <button class="act-btn del tdel del-task" data-id="${t.id}" title="Delete"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
     </div>`;
 
@@ -1610,13 +1803,26 @@ function renderTasks() {
     c.innerHTML = '<div class="task-grp-title">✅ Completed</div>'+filtered.filter(t=>t.done).map(row).join('');
   }
 
-  c.querySelectorAll('.tgl').forEach(el=>el.addEventListener('click',()=>{ const t=S.tasks.find(x=>x.id===el.dataset.id); if(t){t.done=!t.done; save(); renderTasks();} }));
+  c.querySelectorAll('.tgl').forEach(el=>el.addEventListener('click',()=>{
+    const tid = el.dataset.id;
+    const t = S.tasks.find(x=>x.id===tid);
+    if(t) {
+      // If recurring and being marked done, create next instance
+      if(t.repeat && t.repeat !== 'none' && t.done !== true) {
+        S.tasks = S.tasks.filter(x => x.id !== tid);
+        S.tasks.push({id:uid(), text:t.text, priority:t.priority, status:'pending', repeat:t.repeat, createdAt:Date.now()});
+        save(); renderTasks(); return;
+      }
+      t.done=!t.done; save(); renderTasks();
+    }
+  }));
   c.querySelectorAll('.del-task').forEach(el=>el.addEventListener('click',e=>{ e.stopPropagation(); S.tasks=S.tasks.filter(t=>t.id!==el.dataset.id); save(); renderTasks(); }));
 }
 function addTask() {
   const txt=document.getElementById('task-input').value.trim(); if(!txt) return;
   const pri=document.getElementById('task-pri').value;
-  S.tasks.unshift({id:uid(),text:txt,priority:pri,done:false,createdAt:Date.now()});
+  const repeat=document.getElementById('task-repeat')?.value || 'none';
+  S.tasks.unshift({id:uid(),text:txt,priority:pri,status:'pending',repeat:repeat,createdAt:Date.now()});
   document.getElementById('task-input').value=''; save(); renderTasks(); toast('Task added!','ok');
 }
 document.getElementById('add-task-btn').onclick=addTask;
@@ -1716,6 +1922,7 @@ function renderWidgets() {
     if (w.type === 'habit-tracker')  return renderHabitTrackerWidget(w);
     if (w.type === 'mini-calendar')  return renderMiniCalendarWidget(w);
     if (w.type === 'currency')       return renderCurrencyWidget(w);
+    if (w.type === 'keep-note')      return renderKeepNoteWidget(w);
     return '';
   }).join('');
   // Add Widget placeholder card
@@ -1865,6 +2072,8 @@ function renderWidgets() {
     }
     // Pomodoro: bind start/pause + reset
     if (el.dataset.type === 'pomodoro') { bindPomodoroWidget(wid, el); }
+    // Google Keep: bind autosave + save button
+    if (el.dataset.type === 'keep-note') { bindKeepNoteWidget(wid, el); }
     // Habit tracker: check/uncheck + add/delete habits
     if (el.dataset.type === 'habit-tracker') { bindHabitTrackerWidget(wid, el); }
     // Currency: input change → convert
@@ -2231,6 +2440,57 @@ function renderPomodoroWidget(w) {
       </div>
     </div></div>`;
 }
+
+// ─── GOOGLE KEEP WIDGET ───────────────────────────────────────────────────────
+function renderKeepNoteWidget(w) {
+  const text  = w.config.text  || '';
+  const title = w.config.title || '';
+  const pinned = w.config.pinned || false;
+  return `<div class="widget-instance" data-size="${w.size}" data-id="${w.id}" data-type="keep-note">
+    <div class="widget-header">
+      <span class="widget-title">📌 Google Keep</span>
+      ${widgetControls(w)}
+    </div>
+    <div style="display:flex;flex-direction:column;gap:6px;">
+      <input class="wth-in keep-title-in" placeholder="Title…" value="${esc(title)}" style="font-size:13px;font-weight:600;padding:5px 8px;">
+      <textarea class="wth-in keep-body-in" placeholder="Write a note…" style="font-size:12.5px;padding:6px 8px;min-height:70px;resize:vertical;">${esc(text)}</textarea>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <label style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text-2);cursor:pointer;">
+          <input type="checkbox" class="keep-pin-in" ${pinned?'checked':''} style="cursor:pointer;"> 📌 Pin note
+        </label>
+        <button class="btn btn-primary keep-save-btn" style="margin-left:auto;font-size:12px;">Save to Keep</button>
+      </div>
+    </div>
+  </div>`;
+}
+function bindKeepNoteWidget(wid, el) {
+  const w = () => S.widgets.find(x => x.id === wid);
+  // Autosave text
+  let kTimer = null;
+  const titleIn = el.querySelector('.keep-title-in');
+  const bodyIn  = el.querySelector('.keep-body-in');
+  const pinIn   = el.querySelector('.keep-pin-in');
+  const autoSave = () => { clearTimeout(kTimer); kTimer = setTimeout(() => { const widget=w(); if(widget){ widget.config.title=titleIn?.value||''; widget.config.text=bodyIn?.value||''; widget.config.pinned=pinIn?.checked||false; save(); } }, 800); };
+  titleIn?.addEventListener('input', autoSave);
+  bodyIn?.addEventListener('input', autoSave);
+  pinIn?.addEventListener('change', autoSave);
+  // Save to Keep button
+  el.querySelector('.keep-save-btn')?.addEventListener('click', () => {
+    const widget = w(); if (!widget) return;
+    const noteTitle = titleIn?.value.trim() || '';
+    const noteBody  = bodyIn?.value.trim()  || '';
+    const isPinned  = pinIn?.checked || false;
+    if (!noteBody && !noteTitle) { toast('Write something first.', 'inf'); return; }
+    // Copy to clipboard
+    const fullText = noteTitle ? `${noteTitle}\n\n${noteBody}` : noteBody;
+    navigator.clipboard?.writeText(fullText).catch(()=>{});
+    // Open Google Keep — note is copied to clipboard, user pastes it
+    const keepUrl = 'https://keep.google.com/';
+    window.open(keepUrl, '_blank', 'noopener,noreferrer');
+    toast(`Note copied! Paste it in Keep${isPinned ? ' and pin it 📌' : ''}.`, 'ok');
+  });
+}
+
 function bindPomodoroWidget(wid, el) {
   if (!el) return;
   const s = pomState(wid);
@@ -2254,7 +2514,9 @@ function bindPomodoroWidget(wid, el) {
           clearInterval(s.timer); s.timer = null; s.running = false;
           s.mode = s.mode==='work' ? 'break' : 'work';
           s.left = s.mode==='work' ? s.workMin*60 : s.breakMin*60;
-          toast(s.mode==='break' ? '🎉 Break time!' : '💪 Focus time!', 'ok');
+          const msg = s.mode==='break' ? '🎉 Break time!' : '💪 Focus time!';
+          toast(msg, 'ok');
+          sendNotif(s.mode==='break' ? '🍅 Break Time!' : '💪 Focus Time!', s.mode==='break' ? 'Great work! Take a break.' : 'Break over — time to focus!');
           const inst2 = document.querySelector(`.widget-instance[data-id="${wid}"]`);
           const widget = S.widgets.find(x => x.id===wid);
           if (inst2 && widget) {
@@ -3234,8 +3496,18 @@ document.getElementById('st-cloud').onclick = () => {
 document.getElementById('st-local').onclick = () => {
   document.getElementById('sync-local-panel').classList.remove('hidden');
   document.getElementById('sync-cloud-panel').classList.add('hidden');
+  document.getElementById('sync-import-panel').classList.add('hidden');
   document.getElementById('st-local').style.cssText  = 'flex:1;padding:6px;border-radius:6px;border:none;cursor:pointer;font-size:12.5px;font-weight:600;transition:all 0.15s;background:var(--accent);color:#fff;';
   document.getElementById('st-cloud').style.cssText  = 'flex:1;padding:6px;border-radius:6px;border:none;cursor:pointer;font-size:12.5px;font-weight:600;transition:all 0.15s;background:transparent;color:var(--text-3);';
+  document.getElementById('st-import').style.cssText = 'flex:1;padding:6px;border-radius:6px;border:none;cursor:pointer;font-size:12.5px;font-weight:600;transition:all 0.15s;background:transparent;color:var(--text-3);';
+};
+document.getElementById('st-import').onclick = () => {
+  document.getElementById('sync-import-panel').classList.remove('hidden');
+  document.getElementById('sync-local-panel').classList.add('hidden');
+  document.getElementById('sync-cloud-panel').classList.add('hidden');
+  document.getElementById('st-import').style.cssText = 'flex:1;padding:6px;border-radius:6px;border:none;cursor:pointer;font-size:12.5px;font-weight:600;transition:all 0.15s;background:var(--accent);color:#fff;';
+  document.getElementById('st-cloud').style.cssText  = 'flex:1;padding:6px;border-radius:6px;border:none;cursor:pointer;font-size:12.5px;font-weight:600;transition:all 0.15s;background:transparent;color:var(--text-3);';
+  document.getElementById('st-local').style.cssText  = 'flex:1;padding:6px;border-radius:6px;border:none;cursor:pointer;font-size:12.5px;font-weight:600;transition:all 0.15s;background:transparent;color:var(--text-3);';
 };
 
 function openSync() {
@@ -3282,6 +3554,132 @@ document.getElementById('load-orig-btn').onclick=async()=>{
     toast(`Loaded ${S.bookmarks.length} bookmarks!`,'ok');
   } catch(e){ toast('Could not load bookmarks_data.json automatically. Use Import instead.','err'); }
 };
+
+// ─── IMPORT ───────────────────────────────────────────────────────────────────
+document.getElementById('import-json-btn')?.addEventListener('click', () => {
+  const file = document.getElementById('import-json-file').files[0];
+  if (!file) { toast('Select a JSON file first.', 'err'); return; }
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (data.bookmarks) S.bookmarks = [...S.bookmarks, ...data.bookmarks.filter(b => !S.bookmarks.find(x=>x.id===b.id))];
+      if (data.tasks)     S.tasks     = [...S.tasks,     ...data.tasks.filter(t     => !S.tasks.find(x=>x.id===t.id))];
+      if (data.prompts)   S.prompts   = [...S.prompts,   ...data.prompts.filter(p   => !S.prompts.find(x=>x.id===p.id))];
+      if (data.videos)    S.videos    = [...S.videos,    ...data.videos.filter(v    => !S.videos.find(x=>x.id===v.id))];
+      save(); renderSidebar(); renderBookmarks();
+      toast(`Imported successfully!`, 'ok');
+    } catch(err) { toast('Invalid JSON file.', 'err'); }
+  };
+  reader.readAsText(file);
+});
+document.getElementById('import-chrome-btn')?.addEventListener('click', () => {
+  const file = document.getElementById('import-chrome-file').files[0];
+  if (!file) { toast('Select an HTML file first.', 'err'); return; }
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(e.target.result, 'text/html');
+      const links = doc.querySelectorAll('a[href]');
+      let added = 0;
+      links.forEach(a => {
+        const url = a.href; const name = a.textContent.trim();
+        if (!url || !name || url.startsWith('javascript:')) return;
+        if (S.bookmarks.find(b => b.url === url)) return;
+        S.bookmarks.push({ id: uid(), name, url, category: 'Imported', description: '', tags: [], createdAt: Date.now() });
+        added++;
+      });
+      save(); renderSidebar(); renderBookmarks();
+      toast(`Imported ${added} bookmarks!`, 'ok');
+    } catch(err) { toast('Could not parse bookmarks file.', 'err'); }
+  };
+  reader.readAsText(file);
+});
+
+// ─── GLOBAL SEARCH ────────────────────────────────────────────────────────────
+function openSearch() {
+  document.getElementById('search-modal').classList.remove('hidden');
+  const inp = document.getElementById('search-input-modal');
+  inp.value = '';
+  inp.focus();
+  renderSearchResults('');
+}
+function closeSearch() {
+  document.getElementById('search-modal').classList.add('hidden');
+}
+function renderSearchResults(q) {
+  const el = document.getElementById('search-results');
+  if (!el) return;
+  const query = q.toLowerCase().trim();
+  if (!query) { el.innerHTML = '<div class="search-empty">Start typing to search bookmarks, notes, tasks, prompts and videos…</div>'; return; }
+  const results = [];
+  // Bookmarks
+  (S.bookmarks||[]).filter(b => b.name.toLowerCase().includes(query) || (b.url||'').toLowerCase().includes(query) || (b.description||'').toLowerCase().includes(query))
+    .slice(0,5).forEach(b => results.push({ type:'bookmark', icon:'🔖', title:b.name, sub:b.url, tab:'bookmarks' }));
+  // Tasks
+  (S.tasks||[]).filter(t => t.text.toLowerCase().includes(query))
+    .slice(0,5).forEach(t => results.push({ type:'task', icon:'✅', title:t.text, sub: t.status==='done'?'Done':'Pending', tab:'tasks' }));
+  // Notes
+  Object.entries(S.notes||{}).filter(([d,n]) => d.includes(query) || (n.text||'').toLowerCase().includes(query))
+    .slice(0,4).forEach(([d,n]) => results.push({ type:'note', icon:'📝', title:d, sub:(n.text||'').slice(0,60), tab:'notes' }));
+  // Prompts
+  (S.prompts||[]).filter(p => p.title.toLowerCase().includes(query) || (p.prompt||'').toLowerCase().includes(query))
+    .slice(0,5).forEach(p => results.push({ type:'prompt', icon:'💬', title:p.title, sub:p.platform||'', tab:'prompts' }));
+  // Videos
+  (S.videos||[]).filter(v => v.title.toLowerCase().includes(query))
+    .slice(0,5).forEach(v => results.push({ type:'video', icon:'▶️', title:v.title, sub:v.status||'unwatched', tab:'videos' }));
+  if (!results.length) { el.innerHTML = '<div class="search-empty">No results found.</div>'; return; }
+  const grouped = {};
+  results.forEach(r => { if (!grouped[r.type]) grouped[r.type] = []; grouped[r.type].push(r); });
+  const typeLabels = { bookmark:'Bookmarks', task:'Tasks', note:'Notes', prompt:'AI Prompts', video:'Videos' };
+  el.innerHTML = Object.entries(grouped).map(([type, items]) => `
+    <div class="search-group">${typeLabels[type]}</div>
+    ${items.map((r,i) => `<div class="search-item" data-tab="${r.tab}" data-idx="${i}" data-type="${r.type}">
+      <span class="search-item-icon">${r.icon}</span>
+      <div class="search-item-text">
+        <div class="search-item-title">${esc(r.title)}</div>
+        ${r.sub ? `<div class="search-item-sub">${esc(r.sub)}</div>` : ''}
+      </div>
+    </div>`).join('')}
+  `).join('');
+  el.querySelectorAll('.search-item').forEach(item => {
+    item.addEventListener('click', () => { switchTab(item.dataset.tab); closeSearch(); });
+  });
+}
+document.getElementById('search-input-modal')?.addEventListener('input', e => renderSearchResults(e.target.value));
+document.getElementById('search-modal')?.addEventListener('click', e => { if (e.target === e.currentTarget) closeSearch(); });
+document.getElementById('global-search-btn')?.addEventListener('click', openSearch);
+document.getElementById('shortcuts-btn')?.addEventListener('click', () => document.getElementById('shortcuts-modal').classList.remove('hidden'));
+document.getElementById('shortcuts-close')?.addEventListener('click', () => document.getElementById('shortcuts-modal').classList.add('hidden'));
+// Keyboard shortcuts
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'k') { e.preventDefault(); openSearch(); }
+  if (e.key === 'Escape') {
+    closeSearch();
+    document.getElementById('shortcuts-modal')?.classList.add('hidden');
+    document.querySelectorAll('.overlay:not(.hidden)').forEach(o => o.classList.add('hidden'));
+  }
+  if (e.key === '?' && !e.ctrlKey && !e.metaKey && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+    document.getElementById('shortcuts-modal').classList.remove('hidden');
+  }
+});
+
+// ─── NOTIFICATIONS ────────────────────────────────────────────────────────────
+function requestNotifPermission() {
+  if ('Notification' in window && Notification.permission === 'default') {
+    Notification.requestPermission();
+  }
+}
+function sendNotif(title, body, icon='') {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  try { new Notification(title, { body, icon: icon || '/favicon.ico', silent: false }); } catch(e) {}
+}
+// Request permission on first interaction
+document.addEventListener('click', function reqNotif() {
+  requestNotifPermission();
+  document.removeEventListener('click', reqNotif);
+}, { once: true });
 
 // ─── INIT ─────────────────────────────────────────────────────────────────────
 function init() {
