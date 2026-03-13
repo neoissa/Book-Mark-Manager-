@@ -404,7 +404,7 @@
     /* Unified widget grid */
     .widgets-grid {
       display: grid; grid-template-columns: repeat(4, 1fr);
-      gap: 12px; align-items: start; overflow-y: auto; padding-bottom: 16px;
+      gap: 14px; align-items: start; overflow-y: auto; padding-bottom: 20px;
     }
     /* Widget size — grid column spans */
     .widget-instance[data-size="1"] { grid-column: span 1; }
@@ -413,28 +413,25 @@
     .widget-instance[data-size="4"] { grid-column: span 4; }
     /* Widget card */
     .widget-instance {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
-      padding: 11px 14px; position: relative; transition: border-color 0.15s; min-width: 0;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 14px 16px; position: relative; transition: all 0.22s ease; min-width: 0;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.07);
     }
-    .widget-instance:hover { border-color: var(--accent); }
-    .widget-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .widget-instance:hover { border-color: var(--accent); box-shadow: 0 8px 32px rgba(99,102,241,0.15), 0 2px 10px rgba(0,0,0,0.06); transform: translateY(-2px); }
+    .widget-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 11px; padding-bottom: 9px; border-bottom: 1px solid var(--border); }
     .widget-title {
-      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em;
-      color: var(--text-3); display: flex; align-items: center; gap: 5px;
+      font-size: 13px; font-weight: 700; color: var(--text);
+      display: flex; align-items: center; gap: 6px; letter-spacing: 0;
     }
-    .widget-controls { display: flex; align-items: center; gap: 3px; opacity: 0; transition: opacity 0.15s; }
+    .widget-controls { display: flex; align-items: center; gap: 4px; opacity: 0; transition: opacity 0.15s; }
     .widget-instance:hover .widget-controls { opacity: 1; }
-    .widget-size-btn {
-      font-size: 9px; font-weight: 800; padding: 2px 5px; border-radius: 4px;
-      border: 1px solid var(--border); background: var(--surface-2); color: var(--text-3);
-      cursor: pointer; transition: all 0.12s; line-height: 1.5; font-family: inherit;
-    }
-    .widget-size-btn:hover, .widget-size-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .widget-del-btn {
-      width: 20px; height: 20px; border-radius: 4px; border: none; background: transparent;
-      color: var(--text-3); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.12s;
-    }
-    .widget-del-btn:hover { background: rgba(255,90,101,0.15); color: var(--danger); }
+    .widget-resize-ctrl { display: flex; align-items: center; background: var(--surface-2); border: 1px solid var(--border); border-radius: 7px; padding: 1px 2px; }
+    .widget-sz-btn { background: none; border: none; color: var(--text-3); cursor: pointer; font-size: 9px; padding: 2px 6px; border-radius: 5px; transition: all 0.12s; line-height: 1.4; }
+    .widget-sz-btn:hover:not(:disabled) { background: var(--accent); color: #fff; }
+    .widget-sz-btn:disabled { opacity: 0.25; cursor: default; }
+    .widget-sz-lbl { font-size: 10px; font-weight: 800; color: var(--accent-light); min-width: 22px; text-align: center; }
+    .widget-del-btn { width: 22px; height: 22px; border-radius: 6px; border: 1px solid var(--border); background: transparent; color: var(--text-3); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.12s; }
+    .widget-del-btn:hover { background: rgba(255,90,101,0.15); color: var(--danger); border-color: rgba(255,90,101,0.4); }
     /* Clock widget */
     .widget-clock-body { text-align: center; padding: 4px 0; }
     .wt-time { font-size: 28px; font-weight: 800; color: var(--text); letter-spacing: -1px; font-variant-numeric: tabular-nums; }
@@ -587,6 +584,27 @@
     .pom-btns { display: flex; gap: 6px; justify-content: center; }
     .pom-progress { height: 3px; background: var(--border); border-radius: 99px; margin: 8px 0 2px; overflow: hidden; }
     .pom-progress-bar { height: 100%; background: var(--accent); border-radius: 99px; transition: width 1s linear; }
+
+
+    /* Quote of Day widget */
+    .quote-body { padding: 4px 0; }
+    .quote-text { font-size: 14px; font-style: italic; color: var(--text); line-height: 1.65; margin-bottom: 8px; }
+    .quote-text::before { content: '\201C'; font-size: 20px; color: var(--accent); line-height: 0; vertical-align: -5px; margin-right: 2px; }
+    .quote-text::after  { content: '\201D'; font-size: 20px; color: var(--accent); line-height: 0; vertical-align: -5px; margin-left: 2px; }
+    .quote-author { font-size: 11.5px; font-weight: 700; color: var(--text-3); text-align: right; }
+    /* Quran Verse widget */
+    .quran-body { padding: 4px 0; }
+    .quran-arabic { font-size: 18px; text-align: right; direction: rtl; color: var(--text); line-height: 1.8; margin-bottom: 8px; font-family: 'Segoe UI', Arial, sans-serif; }
+    .quran-trans { font-size: 12px; color: var(--text-2); line-height: 1.6; margin-bottom: 6px; font-style: italic; }
+    .quran-ref { font-size: 11px; color: var(--accent-light); font-weight: 700; }
+    /* RSS Feed widget */
+    .rss-list { display: flex; flex-direction: column; gap: 2px; }
+    .rss-item { display: flex; gap: 8px; padding: 5px 4px; border-radius: 6px; cursor: pointer; transition: background 0.12s; text-decoration: none; align-items: flex-start; }
+    .rss-item:hover { background: var(--surface-2); }
+    .rss-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex-shrink: 0; margin-top: 5px; }
+    .rss-title { font-size: 12.5px; color: var(--text); line-height: 1.4; }
+    .rss-meta { font-size: 10.5px; color: var(--text-3); margin-top: 1px; }
+    .rss-empty { font-size: 12px; color: var(--text-3); padding: 8px 4px; text-align: center; }
 
     /* Add widget placeholder card */
     .add-widget-card {
@@ -1360,6 +1378,9 @@ const WIDGET_TYPES = [
   { type: 'mini-calendar',  label: 'Mini Calendar',   icon: '📅', desc: 'Month view calendar at a glance',       defaultSize: 2 },
   { type: 'currency',       label: 'Currency',        icon: '💱', desc: 'Convert between currencies live',       defaultSize: 2 },
   { type: 'keep-note',      label: 'Google Keep',     icon: '📌', desc: 'Write a note and save it to Google Keep', defaultSize: 2 },
+  { type: 'quote-of-day',   label: 'Quote of Day',    icon: '💬', desc: 'Daily inspirational quote, refreshes on click', defaultSize: 2 },
+  { type: 'quran-verse',    label: 'Quran Verse',     icon: '🕌', desc: 'Random Quran ayah with Arabic + English',    defaultSize: 2 },
+  { type: 'rss-feed',       label: 'RSS Feed',        icon: '📡', desc: 'Latest headlines from any RSS feed URL',     defaultSize: 2, needsConfig: true },
 ];
 
 // ─── WIDGET MIGRATION ─────────────────────────────────────────────────────────
@@ -1919,9 +1940,16 @@ const XSVG = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke
 const RESVG = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>`;
 
 function widgetControls(w) {
-  const sizes = [{v:1,l:'S'},{v:2,l:'M'},{v:3,l:'L'},{v:4,l:'XL'}];
+  const sizeLabels = ['','S','M','L','XL'];
+  const label = sizeLabels[w.size] || w.size;
+  const canShrink = w.size > 1;
+  const canGrow   = w.size < 4;
   return `<div class="widget-controls">
-    ${sizes.map(s=>`<button class="widget-size-btn${w.size===s.v?' active':''}" data-size="${s.v}">${s.l}</button>`).join('')}
+    <div class="widget-resize-ctrl">
+      <button class="widget-sz-btn widget-sz-dec" title="Shrink" ${canShrink ? '' : 'disabled'}>◀</button>
+      <span class="widget-sz-lbl">${label}</span>
+      <button class="widget-sz-btn widget-sz-inc" title="Expand" ${canGrow ? '' : 'disabled'}>▶</button>
+    </div>
     <button class="widget-del-btn" title="Remove">${XSVG}</button>
   </div>`;
 }
@@ -2008,6 +2036,9 @@ function renderWidgets() {
     if (w.type === 'mini-calendar')  return renderMiniCalendarWidget(w);
     if (w.type === 'currency')       return renderCurrencyWidget(w);
     if (w.type === 'keep-note')      return renderKeepNoteWidget(w);
+    if (w.type === 'quote-of-day')   return renderQuoteWidget(w);
+    if (w.type === 'quran-verse')    return renderQuranWidget(w);
+    if (w.type === 'rss-feed')       return renderRSSWidget(w);
     return '';
   }).join('');
   // Add Widget placeholder card
@@ -2065,14 +2096,18 @@ function renderWidgets() {
       S.widgets = S.widgets.filter(x => x.id !== wid);
       save(); renderWidgets();
     });
-    // Size buttons
-    el.querySelectorAll('.widget-size-btn').forEach(btn => {
-      btn.addEventListener('click', e => {
-        e.stopPropagation();
-        const widget = w(); if (!widget) return;
-        widget.size = parseInt(btn.dataset.size);
-        save(); renderWidgets();
-      });
+    // Resize buttons (◀ / ▶)
+    el.querySelector('.widget-sz-dec')?.addEventListener('click', e => {
+      e.stopPropagation();
+      const widget = w(); if (!widget) return;
+      widget.size = Math.max(1, widget.size - 1);
+      save(); renderWidgets();
+    });
+    el.querySelector('.widget-sz-inc')?.addEventListener('click', e => {
+      e.stopPropagation();
+      const widget = w(); if (!widget) return;
+      widget.size = Math.min(4, widget.size + 1);
+      save(); renderWidgets();
     });
     // Clock: gear button → open config modal
     if (el.dataset.type === 'clock') {
@@ -2195,6 +2230,29 @@ function renderWidgets() {
     if (el.dataset.type === 'currency') { bindCurrencyWidget(wid, el); }
     // Mini calendar: prev/next month nav
     if (el.dataset.type === 'mini-calendar') { bindMiniCalendarWidget(wid, el); }
+    // Quote of the Day: refresh button
+    if (el.dataset.type === 'quote-of-day') {
+      el.querySelector('.quote-refresh-btn')?.addEventListener('click', e => { e.stopPropagation(); fetchQuote(wid); });
+      const widget = w();
+      if (widget && !widget.config.quote && !widget.config._loading) fetchQuote(wid);
+    }
+    // Quran Verse: next verse button
+    if (el.dataset.type === 'quran-verse') {
+      el.querySelector('.quran-next-btn')?.addEventListener('click', e => { e.stopPropagation(); fetchQuranVerse(wid); });
+      const widget = w();
+      if (widget && !widget.config.arabic && !widget.config._loading) fetchQuranVerse(wid);
+    }
+    // RSS Feed: load button + auto-load if source set
+    if (el.dataset.type === 'rss-feed') {
+      const urlIn = el.querySelector('.rss-url-in');
+      const doLoad = () => {
+        const url = urlIn?.value.trim(); if (!url) { toast('Enter a feed URL.', 'inf'); return; }
+        fetchRSSFeed(wid, url);
+      };
+      el.querySelector('.rss-load-btn')?.addEventListener('click', e => { e.stopPropagation(); doLoad(); });
+      el.querySelector('.rss-refresh-btn')?.addEventListener('click', e => { e.stopPropagation(); const widget = w(); if (widget?.config.source) fetchRSSFeed(wid, widget.config.source); });
+      urlIn?.addEventListener('keydown', e => { if (e.key === 'Enter') doLoad(); });
+    }
   });
 
   // Add widget inline card
@@ -2665,6 +2723,146 @@ function bindKeepNoteWidget(wid, el) {
   });
 }
 
+
+// ─── QUOTE OF THE DAY WIDGET ──────────────────────────────────────────────────
+const FALLBACK_QUOTES = [
+  { text: 'The best of people are those who bring most benefit to others.', author: 'Prophet Muhammad ﷺ' },
+  { text: 'Do not lose hope, nor be sad.', author: 'Quran 3:139' },
+  { text: 'Speak a good word or remain silent.', author: 'Prophet Muhammad ﷺ' },
+  { text: 'Verily, with hardship comes ease.', author: 'Quran 94:6' },
+  { text: 'The strong person is not the one who can wrestle someone else down. The strong person is the one who can control himself when he is angry.', author: 'Prophet Muhammad ﷺ' },
+  { text: 'Take benefit of five before five: youth before old age, health before sickness, wealth before poverty, free time before preoccupation, and life before death.', author: 'Prophet Muhammad ﷺ' },
+  { text: 'Indeed, Allah does not change the condition of a people until they change what is in themselves.', author: 'Quran 13:11' },
+];
+function renderQuoteWidget(w) {
+  const q = w.config.quote || '';
+  const a = w.config.author || '';
+  const loading = w.config._loading;
+  return `<div class="widget-instance" data-size="${w.size}" data-id="${w.id}" data-type="quote-of-day">
+    <div class="widget-header">
+      <span class="widget-title">💬 Quote of the Day</span>
+      <div style="display:flex;align-items:center;gap:3px;">
+        <button class="widget-gear-btn quote-refresh-btn" title="New quote" style="font-size:14px;">↻</button>
+        ${widgetControls(w)}
+      </div>
+    </div>
+    <div class="quote-body">
+      ${loading ? '<div style="color:var(--text-3);font-size:12px;text-align:center;padding:12px;">Loading…</div>'
+        : q ? `<div class="quote-text">${esc(q)}</div><div class="quote-author">— ${esc(a)}</div>`
+        : '<div class="quote-text" style="font-style:normal;color:var(--text-3);font-size:12px;">Click ↻ for a quote</div>'}
+    </div>
+  </div>`;
+}
+function fetchQuote(wid) {
+  const widget = S.widgets.find(x => x.id === wid); if (!widget) return;
+  widget.config._loading = true; renderWidgets();
+  fetch('https://api.quotable.io/random?maxLength=220&tags=inspirational|wisdom')
+    .then(r => r.json())
+    .then(d => { widget.config.quote = d.content; widget.config.author = d.author; })
+    .catch(() => {
+      const fb = FALLBACK_QUOTES[Math.floor(Math.random() * FALLBACK_QUOTES.length)];
+      widget.config.quote = fb.text; widget.config.author = fb.author;
+    })
+    .finally(() => { widget.config._loading = false; save(); renderWidgets(); });
+}
+
+// ─── QURAN VERSE WIDGET ────────────────────────────────────────────────────────
+function renderQuranWidget(w) {
+  const arabic = w.config.arabic || '';
+  const trans  = w.config.trans  || '';
+  const ref    = w.config.ref    || '';
+  const loading = w.config._loading;
+  return `<div class="widget-instance" data-size="${w.size}" data-id="${w.id}" data-type="quran-verse">
+    <div class="widget-header">
+      <span class="widget-title">🕌 Quran Verse</span>
+      <div style="display:flex;align-items:center;gap:3px;">
+        <button class="widget-gear-btn quran-next-btn" title="Next verse" style="font-size:14px;">↻</button>
+        ${widgetControls(w)}
+      </div>
+    </div>
+    <div class="quran-body">
+      ${loading ? '<div style="color:var(--text-3);font-size:12px;text-align:center;padding:12px;">Loading…</div>'
+        : arabic ? `<div class="quran-arabic">${esc(arabic)}</div>
+                    <div class="quran-trans">${esc(trans)}</div>
+                    <div class="quran-ref">${esc(ref)}</div>`
+        : '<div style="color:var(--text-3);font-size:12px;text-align:center;padding:8px;">Click ↻ to load a verse</div>'}
+    </div>
+  </div>`;
+}
+function fetchQuranVerse(wid) {
+  const widget = S.widgets.find(x => x.id === wid); if (!widget) return;
+  widget.config._loading = true; renderWidgets();
+  const ayahNum = Math.floor(Math.random() * 6236) + 1;
+  fetch(`https://api.alquran.cloud/v1/ayah/${ayahNum}/editions/quran-simple,en.asad`)
+    .then(r => r.json())
+    .then(d => {
+      if (d.data && d.data[0]) {
+        const ar = d.data[0]; const en = d.data[1];
+        widget.config.arabic = ar.text;
+        widget.config.trans  = en ? en.text : '';
+        widget.config.ref    = `Surah ${ar.surah?.englishName || ''} (${ar.surah?.number || ''}:${ar.numberInSurah || ''})`;
+      }
+    })
+    .catch(() => {
+      widget.config.arabic = 'إِنَّ مَعَ الْعُسْرِ يُسْرًا';
+      widget.config.trans  = 'Indeed, with hardship will be ease.';
+      widget.config.ref    = 'Surah Ash-Sharh (94:6)';
+    })
+    .finally(() => { widget.config._loading = false; save(); renderWidgets(); });
+}
+
+// ─── RSS FEED WIDGET ───────────────────────────────────────────────────────────
+function renderRSSWidget(w) {
+  const items  = w.config.items  || [];
+  const source = w.config.source || '';
+  const loading = w.config._loading;
+  const listHtml = items.length
+    ? items.slice(0, 6).map(it =>
+        `<a href="${esc(it.url)}" target="_blank" rel="noopener noreferrer" class="rss-item">
+          <div class="rss-dot"></div>
+          <div><div class="rss-title">${esc(it.title)}</div>
+          ${it.date ? `<div class="rss-meta">${esc(it.date)}</div>` : ''}</div>
+        </a>`).join('')
+    : `<div class="rss-empty">${source ? 'Click ↻ to load' : 'Enter a feed URL below'}</div>`;
+  return `<div class="widget-instance" data-size="${w.size}" data-id="${w.id}" data-type="rss-feed">
+    <div class="widget-header">
+      <span class="widget-title">📡 ${esc(w.config.title || 'RSS Feed')}</span>
+      <div style="display:flex;align-items:center;gap:3px;">
+        <button class="widget-gear-btn rss-refresh-btn" title="Refresh feed" style="font-size:14px;">↻</button>
+        ${widgetControls(w)}
+      </div>
+    </div>
+    ${loading ? '<div style="color:var(--text-3);font-size:12px;text-align:center;padding:12px;">Loading…</div>' : `<div class="rss-list">${listHtml}</div>`}
+    <div style="display:flex;gap:4px;margin-top:8px;">
+      <input class="wth-in rss-url-in" placeholder="Feed URL (e.g. https://feeds.bbci.co.uk/news/rss.xml)" value="${esc(source)}" style="flex:1;min-width:0;font-size:11.5px;padding:4px 8px;">
+      <button class="btn btn-primary rss-load-btn" style="font-size:11px;padding:4px 8px;flex-shrink:0;">Load</button>
+    </div>
+  </div>`;
+}
+function fetchRSSFeed(wid, url) {
+  if (!url) return;
+  const widget = S.widgets.find(x => x.id === wid); if (!widget) return;
+  widget.config._loading = true; widget.config.source = url; renderWidgets();
+  const proxy = `https://api.allorigins.win/get?url=${encodeURIComponent(url)}`;
+  fetch(proxy)
+    .then(r => r.json())
+    .then(d => {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(d.contents, 'text/xml');
+      const items = [...doc.querySelectorAll('item')].slice(0, 6).map(el => ({
+        title: el.querySelector('title')?.textContent?.trim() || 'No title',
+        url:   el.querySelector('link')?.textContent?.trim()  || '#',
+        date:  el.querySelector('pubDate')?.textContent?.trim()?.slice(0, 16) || '',
+      }));
+      // Try to get feed title
+      const feedTitle = doc.querySelector('channel > title')?.textContent?.trim() || 'RSS Feed';
+      widget.config.title = feedTitle;
+      widget.config.items = items;
+    })
+    .catch(() => toast('Could not load RSS feed. Check the URL.', 'err'))
+    .finally(() => { widget.config._loading = false; save(); renderWidgets(); });
+}
+
 function bindPomodoroWidget(wid, el) {
   if (!el) return;
   const s = pomState(wid);
@@ -2861,6 +3059,16 @@ const WCM_CONFIG = {
     populate: (w) => { document.getElementById('wcm-bl-title').value = w.config.title||''; },
     getConfig: (existing) => ({ title: document.getElementById('wcm-bl-title').value.trim()||'Bookmarks', items: existing?.config?.items||[] }),
     validate: () => true, defaultSize: 2,
+  },
+  'rss-feed': {
+    icon: '📡', title: 'RSS Feed Settings',
+    btnLabel: (isEdit) => isEdit ? 'Save' : 'Add RSS Feed',
+    fields: () => `<label class="field-label">Feed URL</label><input class="field-input" id="wcm-rss-url" placeholder="https://feeds.bbci.co.uk/news/rss.xml">`,
+    populate: (w) => { document.getElementById('wcm-rss-url').value = w.config.source||''; },
+    getConfig: (existing) => ({ source: document.getElementById('wcm-rss-url').value.trim(), items: existing?.config?.items||[], title: existing?.config?.title||'RSS Feed' }),
+    validate: () => { if (!document.getElementById('wcm-rss-url').value.trim()) { toast('Feed URL required.','err'); return false; } return true; },
+    defaultSize: 2,
+    onSave: (wid) => { const w = S.widgets.find(x=>x.id===wid); if(w?.config.source) setTimeout(()=>fetchRSSFeed(wid, w.config.source), 200); }
   },
   countdown: {
     icon: '⏳', title: 'Countdown Settings',
