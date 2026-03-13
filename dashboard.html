@@ -430,6 +430,59 @@
     .bkl-body { padding: 2px 0; }
     .wth-widget-body { padding: 2px 0; }
 
+    /* AI Launchpad widget */
+    .ai-lp-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(54px, 1fr));
+      gap: 5px;
+      padding: 2px 0;
+    }
+    .ai-lp-card {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      aspect-ratio: 1 / 1; border-radius: 12px; text-decoration: none;
+      background: var(--surface-2); border: 1px solid var(--border);
+      transition: all 0.15s; cursor: pointer; overflow: hidden;
+    }
+    .ai-lp-card:hover { border-color: var(--accent); background: var(--surface); transform: scale(1.05); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+    .ai-lp-card img { width: 24px; height: 24px; border-radius: 6px; flex-shrink: 0; }
+    .ai-lp-name { font-size: 9.5px; font-weight: 700; color: var(--text-2); text-align: center; line-height: 1.1; padding: 0 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+
+    /* Drag-and-drop reordering */
+    .widget-instance[draggable="true"] { cursor: grab; }
+    .widget-instance.drag-over { border: 2px dashed var(--accent); opacity: 0.7; }
+    .widget-instance.dragging { opacity: 0.35; cursor: grabbing; }
+    .widget-drag-handle {
+      display: inline-flex; align-items: center; padding: 2px 3px; margin-right: 3px;
+      color: var(--text-3); cursor: grab; border-radius: 4px; opacity: 0; transition: opacity 0.15s;
+    }
+    .widget-instance:hover .widget-drag-handle { opacity: 1; }
+
+    /* Habit Tracker widget */
+    .ht-list { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+    .ht-row { display: flex; align-items: center; gap: 6px; padding: 3px 2px; }
+    .ht-check { background: none; border: none; cursor: pointer; font-size: 16px; padding: 0; line-height: 1; flex-shrink: 0; }
+    .ht-label { flex: 1; font-size: 13px; color: var(--text); }
+    .ht-done-lbl { text-decoration: line-through; color: var(--text-3); }
+    .ht-del { background: none; border: none; cursor: pointer; font-size: 11px; color: var(--text-3); padding: 2px 4px; border-radius: 4px; opacity: 0; transition: opacity 0.15s; }
+    .ht-row:hover .ht-del { opacity: 1; }
+    .ht-del:hover { color: var(--danger); }
+    .ht-add-row { display: flex; gap: 6px; margin-top: 4px; }
+
+    /* Mini Calendar widget */
+    .mcal-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .mcal-month { font-size: 13px; font-weight: 700; color: var(--text); }
+    .mcal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+    .mcal-hd { font-size: 10px; font-weight: 700; color: var(--text-3); text-align: center; padding: 2px 0; }
+    .mcal-cell { font-size: 11.5px; text-align: center; padding: 4px 2px; border-radius: 5px; color: var(--text-2); }
+    .mcal-cell:not(.mcal-empty):hover { background: var(--surface-2); color: var(--text); }
+    .mcal-today { background: var(--accent) !important; color: #fff !important; font-weight: 800; border-radius: 6px; }
+    .mcal-empty { visibility: hidden; }
+
+    /* Currency Converter widget */
+    .cur-body { display: flex; flex-direction: column; gap: 2px; }
+    .cur-row { display: flex; align-items: center; gap: 8px; }
+    .cur-result { font-size: 20px; font-weight: 800; color: var(--text); }
+
     /* Widget config modal field styles */
     .field-label {
       display: block; font-size: 12px; font-weight: 600; color: var(--text-2);
@@ -518,6 +571,47 @@
     .widget-type-icon { font-size: 26px; line-height: 1; }
     .widget-type-label { font-size: 13px; font-weight: 700; color: var(--text); }
     .widget-type-desc { font-size: 11px; color: var(--text-3); line-height: 1.4; }
+
+    /* ===== VIDEOS PANEL ===== */
+    .yt-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 14px;
+      overflow-y: auto;
+      padding-bottom: 16px;
+      align-items: start;
+    }
+    .yt-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      overflow: hidden; cursor: pointer; transition: all 0.15s; position: relative;
+    }
+    .yt-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.2); }
+    .yt-thumb-wrap { position: relative; aspect-ratio: 16/9; background: #000; overflow: hidden; }
+    .yt-thumb { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .yt-play-overlay {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      background: rgba(0,0,0,0.35); opacity: 0; transition: opacity 0.15s;
+    }
+    .yt-card:hover .yt-play-overlay { opacity: 1; }
+    .yt-play-btn {
+      width: 44px; height: 44px; background: rgba(255,0,0,0.9); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .yt-card-body { padding: 8px 10px 10px; }
+    .yt-card-title { font-size: 12.5px; font-weight: 600; color: var(--text); line-height: 1.4; margin-bottom: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .yt-card-meta { font-size: 11px; color: var(--text-3); display: flex; justify-content: space-between; align-items: center; }
+    .yt-del-btn { background: none; border: none; cursor: pointer; color: var(--text-3); padding: 2px 4px; border-radius: 4px; opacity: 0; transition: opacity 0.15s; font-size: 12px; }
+    .yt-card:hover .yt-del-btn { opacity: 1; }
+    .yt-del-btn:hover { color: var(--danger); background: rgba(255,90,101,0.12); }
+    /* YouTube inline player */
+    .yt-player-bar {
+      display: flex; align-items: center; gap: 10px; padding: 8px 0 10px;
+      flex-shrink: 0; flex-wrap: wrap;
+    }
+    .yt-player-title { font-size: 13.5px; font-weight: 700; color: var(--text); flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .yt-iframe { flex: 1; width: 100%; min-height: 0; border: 1px solid var(--border); border-radius: 10px; }
+    .yt-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: var(--text-3); padding: 60px 20px; text-align: center; }
+    .yt-empty svg { opacity: 0.3; }
 
     /* App viewer (full panel iframe) */
     .app-viewer-wrap { display: flex; flex-direction: column; height: 100%; }
@@ -699,6 +793,11 @@
           AI Prompts
           <span class="badge" id="prompts-badge"></span>
         </div>
+        <div class="nav-item" data-tab="videos">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46A2.78 2.78 0 0 0 1.46 6.42 29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58a2.78 2.78 0 0 0 1.95 1.96C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.96A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02"/></svg>
+          Videos
+          <span class="badge" id="videos-badge"></span>
+        </div>
       </div>
 
       <div class="divider"></div>
@@ -848,6 +947,56 @@
           </button>
         </div>
         <div class="prompt-grid" id="prompts-container"></div>
+      </div>
+
+      <!-- VIDEOS PANEL -->
+      <div id="panel-videos" class="panel hidden" style="display:flex;flex-direction:column;height:100%;">
+        <!-- Inline player (hidden until video selected) -->
+        <div id="yt-player-wrap" class="hidden" style="display:flex;flex-direction:column;flex:1;min-height:0;">
+          <div class="yt-player-bar">
+            <button class="btn yt-back-btn" id="yt-back-btn">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+              All Videos
+            </button>
+            <span class="yt-player-title" id="yt-player-title"></span>
+            <a class="btn" id="yt-open-tab" href="#" target="_blank" rel="noopener noreferrer" style="font-size:12px;text-decoration:none;margin-left:auto;">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              Open in YouTube
+            </a>
+          </div>
+          <iframe id="yt-iframe" class="yt-iframe" src="" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+        </div>
+        <!-- Library view -->
+        <div id="yt-library-wrap" style="display:flex;flex-direction:column;flex:1;min-height:0;">
+          <div class="toolbar" style="flex-shrink:0;flex-wrap:wrap;gap:8px;">
+            <span class="toolbar-title">Watch Later</span>
+            <span class="toolbar-count" id="videos-count">0 videos</span>
+            <div class="spacer"></div>
+            <input class="fin" id="videos-search" type="text" placeholder="Search videos…" autocomplete="off" style="max-width:180px;padding:5px 10px;font-size:12.5px;">
+            <button class="btn btn-primary" id="add-video-btn">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+              Add Video
+            </button>
+          </div>
+          <!-- Add video inline form (hidden by default) -->
+          <div id="yt-add-form" class="hidden" style="padding:0 0 12px 0;flex-shrink:0;">
+            <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;">
+              <div style="flex:1;min-width:220px;">
+                <label class="flbl" style="font-size:11px;font-weight:600;color:var(--text-3);margin-bottom:4px;display:block;">YouTube URL *</label>
+                <input class="fin" id="yt-url-in" type="url" placeholder="https://youtube.com/watch?v=… or youtu.be/…" style="width:100%;">
+              </div>
+              <div style="flex:1;min-width:160px;">
+                <label class="flbl" style="font-size:11px;font-weight:600;color:var(--text-3);margin-bottom:4px;display:block;">Title (optional)</label>
+                <input class="fin" id="yt-title-in" type="text" placeholder="Auto-detected if blank">
+              </div>
+              <div style="display:flex;gap:6px;flex-shrink:0;">
+                <button class="btn btn-primary" id="yt-save-btn" style="font-size:12px;">Save</button>
+                <button class="btn" id="yt-cancel-btn" style="font-size:12px;">Cancel</button>
+              </div>
+            </div>
+          </div>
+          <div class="yt-grid" id="yt-grid"></div>
+        </div>
       </div>
 
     </div><!-- /main -->
@@ -1045,6 +1194,7 @@ const S = {
   weather:    LS.get('mh_weather', { city: '', data: null }), // legacy
   widgets:    LS.get('mh_widgets', null),   // null = needs migration on first run
   prompts:    LS.get('mh_prompts', []),     // AI Prompts: { id, title, desc, prompt, platform, createdAt }
+  videos:     LS.get('mh_videos',  []),     // Videos: { id, title, url, videoId, addedAt }
   settings:   LS.get('mh_settings', {
     theme: 'dark', layout: 'grid',
     cat: 'all', tab: 'bookmarks',
@@ -1056,12 +1206,16 @@ const S = {
 const WIDGET_TYPES = [
   { type: 'clock',          label: 'Clock',           icon: '🕐', desc: 'Live time — set any timezone',         defaultSize: 1, needsConfig: true },
   { type: 'weather',        label: 'Weather',         icon: '⛅', desc: 'Current weather for any city',         defaultSize: 2 },
+  { type: 'ai-launchpad',   label: 'AI Launchpad',    icon: '🤖', desc: 'All top AI platforms in one widget',   defaultSize: 2 },
   { type: 'webapp',         label: 'Web App',         icon: '🌐', desc: 'Quick-launch any web app or AI tool',  defaultSize: 1, needsConfig: true },
   { type: 'prayer-times',   label: 'Prayer Times',    icon: '🕌', desc: 'Daily Islamic prayer schedule',        defaultSize: 2, needsConfig: true },
   { type: 'bookmarks-list', label: 'Bookmarks List',  icon: '🔖', desc: 'Editable custom link collection',     defaultSize: 2, needsConfig: true },
   { type: 'quick-note',     label: 'Quick Note',      icon: '📝', desc: 'Sticky note on your dashboard',       defaultSize: 2 },
   { type: 'countdown',      label: 'Countdown',       icon: '⏳', desc: 'Count down to any date or event',      defaultSize: 2, needsConfig: true },
   { type: 'pomodoro',       label: 'Pomodoro',        icon: '🍅', desc: 'Focus timer — 25 min work + 5 break', defaultSize: 1 },
+  { type: 'habit-tracker',  label: 'Habit Tracker',   icon: '✅', desc: 'Track daily habits with streaks',       defaultSize: 2 },
+  { type: 'mini-calendar',  label: 'Mini Calendar',   icon: '📅', desc: 'Month view calendar at a glance',       defaultSize: 2 },
+  { type: 'currency',       label: 'Currency',        icon: '💱', desc: 'Convert between currencies live',       defaultSize: 2 },
 ];
 
 // ─── WIDGET MIGRATION ─────────────────────────────────────────────────────────
@@ -1091,17 +1245,57 @@ const AI_DEFAULTS = [
 
 let _suppressAutoSync = false; // must be declared before any save() call below
 
-// Ensure AI platforms are present for existing users
-(function ensureDefaultAIPlatforms() {
-  const hosts = new Set(
-    S.widgets.filter(w => w.type==='webapp' && w.config?.url)
-             .map(w => { try { return new URL(w.config.url).hostname; } catch { return ''; } })
-  );
-  let added = 0;
-  AI_DEFAULTS.forEach(a => {
-    try { const h = new URL(a.url).hostname; if (!hosts.has(h)) { S.widgets.push({ id:uid(), type:'webapp', size:1, config:a }); added++; } } catch {}
-  });
-  if (added > 0) save();
+// Convert old individual AI webapp widgets → single AI Launchpad widget
+(function consolidateAIWidgets() {
+  const aiHosts = new Set(AI_DEFAULTS.map(a => { try { return new URL(a.url).hostname; } catch { return ''; } }));
+  const aiWebapps = S.widgets.filter(w => w.type === 'webapp' && w.config?.url && (() => { try { return aiHosts.has(new URL(w.config.url).hostname); } catch { return false; } })());
+  const hasLaunchpad = S.widgets.some(w => w.type === 'ai-launchpad');
+  let changed = false;
+  // Remove individual AI webapp widgets
+  if (aiWebapps.length > 0) {
+    const removeIds = new Set(aiWebapps.map(w => w.id));
+    S.widgets = S.widgets.filter(w => !removeIds.has(w.id));
+    changed = true;
+  }
+  // Add launchpad if not present
+  if (!hasLaunchpad) {
+    S.widgets.unshift({ id: uid(), type: 'ai-launchpad', size: 2, config: {} });
+    changed = true;
+  }
+  if (changed) save();
+})();
+
+// Add default bookmark widgets on first install
+(function ensureDefaultBookmarks() {
+  const hasBkl = S.widgets.some(w => w.type === 'bookmarks-list');
+  if (hasBkl) return;
+  const defaults = [
+    { title: 'Google Services', items: [
+      { id: uid(), name: 'Gmail',           url: 'https://mail.google.com' },
+      { id: uid(), name: 'Google Drive',    url: 'https://drive.google.com' },
+      { id: uid(), name: 'Google Calendar', url: 'https://calendar.google.com' },
+      { id: uid(), name: 'Google Maps',     url: 'https://maps.google.com' },
+      { id: uid(), name: 'YouTube',         url: 'https://youtube.com' },
+      { id: uid(), name: 'Google Meet',     url: 'https://meet.google.com' },
+    ]},
+    { title: 'Work & Productivity', items: [
+      { id: uid(), name: 'GitHub',      url: 'https://github.com' },
+      { id: uid(), name: 'Notion',      url: 'https://notion.so' },
+      { id: uid(), name: 'Slack',       url: 'https://slack.com' },
+      { id: uid(), name: 'Trello',      url: 'https://trello.com' },
+      { id: uid(), name: 'Linear',      url: 'https://linear.app' },
+      { id: uid(), name: 'Figma',       url: 'https://figma.com' },
+    ]},
+    { title: 'Social & News', items: [
+      { id: uid(), name: 'X / Twitter', url: 'https://x.com' },
+      { id: uid(), name: 'LinkedIn',    url: 'https://linkedin.com' },
+      { id: uid(), name: 'Reddit',      url: 'https://reddit.com' },
+      { id: uid(), name: 'Hacker News', url: 'https://news.ycombinator.com' },
+      { id: uid(), name: 'Product Hunt',url: 'https://producthunt.com' },
+    ]},
+  ];
+  defaults.forEach(d => S.widgets.push({ id: uid(), type: 'bookmarks-list', size: 2, config: { title: d.title, items: d.items } }));
+  save();
 })();
 
 function save() {
@@ -1110,6 +1304,7 @@ function save() {
   LS.set('mh_tasks',    S.tasks);
   LS.set('mh_widgets',  S.widgets);
   LS.set('mh_prompts',  S.prompts);
+  LS.set('mh_videos',   S.videos);
   // Keep legacy keys in sync for cloud-compat with older versions
   LS.set('mh_apps',     S.apps);
   LS.set('mh_weather',  S.weather);
@@ -1174,16 +1369,17 @@ tickClock(); setInterval(tickClock, 1000);
 // ─── TAB SWITCHING ────────────────────────────────────────────────────────────
 function switchTab(tab) {
   S.settings.tab = tab; save();
-  ['bookmarks','notes','tasks','apps','prompts'].forEach(t => {
+  ['bookmarks','notes','tasks','apps','prompts','videos'].forEach(t => {
     const p = document.getElementById(`panel-${t}`);
     if (p) p.classList.toggle('hidden', t!==tab);
   });
   document.querySelectorAll('[data-tab]').forEach(el => el.classList.toggle('active', el.dataset.tab===tab));
   document.getElementById('cat-section').style.display = tab==='bookmarks' ? '' : 'none';
-  if (tab==='notes') renderNotes();
-  if (tab==='tasks') renderTasks();
-  if (tab==='apps')    { renderWidgets(); }
-  if (tab==='prompts') { renderPrompts(); }
+  if (tab==='notes')   renderNotes();
+  if (tab==='tasks')   renderTasks();
+  if (tab==='apps')    renderWidgets();
+  if (tab==='prompts') renderPrompts();
+  if (tab==='videos')  { closeYTPlayer(); renderVideos(); }
 }
 document.querySelectorAll('[data-tab]').forEach(el => el.addEventListener('click', ()=>switchTab(el.dataset.tab)));
 
@@ -1419,6 +1615,12 @@ function widgetControls(w) {
   </div>`;
 }
 
+function widgetDragHandle() {
+  return `<span class="widget-drag-handle" title="Drag to reorder">
+    <svg width="10" height="14" viewBox="0 0 10 14" fill="currentColor"><circle cx="2.5" cy="2.5" r="1.5"/><circle cx="7.5" cy="2.5" r="1.5"/><circle cx="2.5" cy="7" r="1.5"/><circle cx="7.5" cy="7" r="1.5"/><circle cx="2.5" cy="11.5" r="1.5"/><circle cx="7.5" cy="11.5" r="1.5"/></svg>
+  </span>`;
+}
+
 function renderClockWidget(w) {
   const label = w.config.label || 'Clock';
   const tz    = w.config.timezone || '';
@@ -1484,12 +1686,16 @@ function renderWidgets() {
   let html = (S.widgets||[]).map(w => {
     if (w.type === 'clock')          return renderClockWidget(w);
     if (w.type === 'weather')        return renderWeatherWidget(w);
+    if (w.type === 'ai-launchpad')   return renderAILaunchpadWidget(w);
     if (w.type === 'webapp')         return renderWebAppWidget(w);
     if (w.type === 'prayer-times')   return renderPrayerTimesWidget(w);
     if (w.type === 'bookmarks-list') return renderBookmarksListWidget(w);
     if (w.type === 'quick-note')     return renderQuickNoteWidget(w);
     if (w.type === 'countdown')      return renderCountdownWidget(w);
     if (w.type === 'pomodoro')       return renderPomodoroWidget(w);
+    if (w.type === 'habit-tracker')  return renderHabitTrackerWidget(w);
+    if (w.type === 'mini-calendar')  return renderMiniCalendarWidget(w);
+    if (w.type === 'currency')       return renderCurrencyWidget(w);
     return '';
   }).join('');
   // Add Widget placeholder card
@@ -1498,6 +1704,43 @@ function renderWidgets() {
     <span style="font-size:12px;font-weight:700;">Add Widget</span>
   </div>`;
   g.innerHTML = html;
+
+  // Inject drag handles into every widget title
+  g.querySelectorAll('.widget-instance[data-id] .widget-title').forEach(titleEl => {
+    titleEl.insertAdjacentHTML('afterbegin', widgetDragHandle());
+  });
+
+  // Enable drag-and-drop reordering
+  let _dragSrcId = null;
+  g.querySelectorAll('.widget-instance[data-id]').forEach(el => {
+    el.setAttribute('draggable', 'true');
+    el.addEventListener('dragstart', e => {
+      _dragSrcId = el.dataset.id;
+      el.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+    });
+    el.addEventListener('dragend', () => {
+      el.classList.remove('dragging');
+      g.querySelectorAll('.widget-instance').forEach(x => x.classList.remove('drag-over'));
+    });
+    el.addEventListener('dragover', e => {
+      e.preventDefault(); e.dataTransfer.dropEffect = 'move';
+      if (el.dataset.id !== _dragSrcId) el.classList.add('drag-over');
+    });
+    el.addEventListener('dragleave', () => el.classList.remove('drag-over'));
+    el.addEventListener('drop', e => {
+      e.preventDefault(); e.stopPropagation();
+      el.classList.remove('drag-over');
+      const targetId = el.dataset.id;
+      if (!_dragSrcId || _dragSrcId === targetId) return;
+      const srcIdx = S.widgets.findIndex(x => x.id === _dragSrcId);
+      const tgtIdx = S.widgets.findIndex(x => x.id === targetId);
+      if (srcIdx < 0 || tgtIdx < 0) return;
+      const [moved] = S.widgets.splice(srcIdx, 1);
+      S.widgets.splice(tgtIdx, 0, moved);
+      save(); renderWidgets();
+    });
+  });
 
   // Bind events for each widget instance
   g.querySelectorAll('.widget-instance[data-id]').forEach(el => {
@@ -1532,7 +1775,7 @@ function renderWidgets() {
       });
       el.querySelector('.webapp-widget-body')?.addEventListener('click', () => {
         const widget = w(); if (!widget) return;
-        openAppViewer({ name: widget.config.name, url: widget.config.url });
+        window.open(widget.config.url, '_blank', 'noopener,noreferrer');
       });
     }
     // Weather: bind city search + refresh
@@ -1602,6 +1845,12 @@ function renderWidgets() {
     }
     // Pomodoro: bind start/pause + reset
     if (el.dataset.type === 'pomodoro') { bindPomodoroWidget(wid, el); }
+    // Habit tracker: check/uncheck + add/delete habits
+    if (el.dataset.type === 'habit-tracker') { bindHabitTrackerWidget(wid, el); }
+    // Currency: input change → convert
+    if (el.dataset.type === 'currency') { bindCurrencyWidget(wid, el); }
+    // Mini calendar: prev/next month nav
+    if (el.dataset.type === 'mini-calendar') { bindMiniCalendarWidget(wid, el); }
   });
 
   // Add widget inline card
@@ -1673,6 +1922,22 @@ async function fetchPrayerTimesForWidget(wid, city, country, method) {
     widget.config.data = { timings: d.data.timings, date: d.data.date?.readable || new Date().toLocaleDateString() };
     save(); renderWidgets();
   } catch(e) { toast('Could not fetch prayer times.','err'); }
+}
+
+// ─── AI LAUNCHPAD WIDGET ───────────────────────────────────────────────────────
+function renderAILaunchpadWidget(w) {
+  const cards = AI_DEFAULTS.map(a => `
+    <a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer" class="ai-lp-card" title="${esc(a.name)}">
+      <img src="${favicon(a.url)}" width="22" height="22" onerror="this.src='';this.style.display='none'">
+      <span class="ai-lp-name">${esc(a.name)}</span>
+    </a>`).join('');
+  return `<div class="widget-instance" data-size="${w.size}" data-id="${w.id}" data-type="ai-launchpad">
+    <div class="widget-header">
+      <span class="widget-title">🤖 AI Launchpad</span>
+      ${widgetControls(w)}
+    </div>
+    <div class="ai-lp-grid">${cards}</div>
+  </div>`;
 }
 
 // ─── BOOKMARKS LIST WIDGET ─────────────────────────────────────────────────────
@@ -1748,6 +2013,174 @@ function renderCountdownWidget(w) {
 setInterval(() => {
   if (document.querySelectorAll('.widget-instance[data-type="countdown"]').length) renderWidgets();
 }, 60000);
+
+// ─── HABIT TRACKER WIDGET ─────────────────────────────────────────────────────
+function renderHabitTrackerWidget(w) {
+  const habits = w.config.habits || [];
+  const today  = new Date().toISOString().slice(0,10);
+  const checks = w.config.checks || {};
+  const rows = habits.length
+    ? habits.map(h => {
+        const done = !!(checks[today] && checks[today][h.id]);
+        return `<div class="ht-row" data-hid="${esc(h.id)}">
+          <button class="ht-check ${done?'done':''}" title="${done?'Undo':'Mark done'}">${done?'✅':'⬜'}</button>
+          <span class="ht-label ${done?'ht-done-lbl':''}">${esc(h.name)}</span>
+          <button class="ht-del" title="Delete habit">✕</button>
+        </div>`;
+      }).join('')
+    : `<div style="font-size:12px;color:var(--text-3);padding:6px 2px;">No habits yet — add one below.</div>`;
+  const todayCount = habits.filter(h => checks[today] && checks[today][h.id]).length;
+  return `<div class="widget-instance" data-size="${w.size}" data-id="${w.id}" data-type="habit-tracker">
+    <div class="widget-header">
+      <span class="widget-title">✅ Habits
+        ${habits.length ? `<span style="font-size:10px;font-weight:600;color:var(--accent);margin-left:4px;">${todayCount}/${habits.length}</span>` : ''}
+      </span>
+      ${widgetControls(w)}
+    </div>
+    <div class="ht-list">${rows}</div>
+    <div class="ht-add-row">
+      <input class="wth-in ht-name-in" placeholder="New habit…" style="flex:1;font-size:12px;padding:5px 7px;">
+      <button class="btn btn-primary ht-add-btn" style="font-size:11px;padding:5px 8px;">+</button>
+    </div>
+  </div>`;
+}
+function bindHabitTrackerWidget(wid, el) {
+  const w = () => S.widgets.find(x => x.id === wid);
+  const today = new Date().toISOString().slice(0,10);
+  // Check/uncheck
+  el.querySelectorAll('.ht-check').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      const hid = btn.closest('.ht-row')?.dataset.hid;
+      const widget = w(); if (!widget || !hid) return;
+      if (!widget.config.checks) widget.config.checks = {};
+      if (!widget.config.checks[today]) widget.config.checks[today] = {};
+      widget.config.checks[today][hid] = !widget.config.checks[today][hid];
+      save(); renderWidgets();
+    });
+  });
+  // Delete habit
+  el.querySelectorAll('.ht-del').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      const hid = btn.closest('.ht-row')?.dataset.hid;
+      const widget = w(); if (!widget || !hid) return;
+      widget.config.habits = (widget.config.habits||[]).filter(h => h.id !== hid);
+      save(); renderWidgets();
+    });
+  });
+  // Add habit
+  const nameIn = el.querySelector('.ht-name-in');
+  const doAdd = () => {
+    const name = nameIn?.value.trim(); if (!name) return;
+    const widget = w(); if (!widget) return;
+    if (!widget.config.habits) widget.config.habits = [];
+    widget.config.habits.push({ id: uid(), name });
+    if (nameIn) nameIn.value = '';
+    save(); renderWidgets();
+  };
+  el.querySelector('.ht-add-btn')?.addEventListener('click', doAdd);
+  nameIn?.addEventListener('keydown', e => { if (e.key==='Enter') doAdd(); });
+}
+
+// ─── MINI CALENDAR WIDGET ─────────────────────────────────────────────────────
+function renderMiniCalendarWidget(w) {
+  const today = new Date();
+  const offset = w.config.monthOffset || 0;
+  const d = new Date(today.getFullYear(), today.getMonth() + offset, 1);
+  const year = d.getFullYear(), month = d.getMonth();
+  const monthName = d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const isCurrentMonth = today.getFullYear()===year && today.getMonth()===month;
+  const dayHeaders = ['Su','Mo','Tu','We','Th','Fr','Sa'].map(d => `<div class="mcal-hd">${d}</div>`).join('');
+  let cells = '';
+  for (let i = 0; i < firstDay; i++) cells += `<div class="mcal-cell mcal-empty"></div>`;
+  for (let d2 = 1; d2 <= daysInMonth; d2++) {
+    const isToday = isCurrentMonth && d2 === today.getDate();
+    cells += `<div class="mcal-cell${isToday?' mcal-today':''}">${d2}</div>`;
+  }
+  return `<div class="widget-instance" data-size="${w.size}" data-id="${w.id}" data-type="mini-calendar">
+    <div class="widget-header">
+      <span class="widget-title">📅 Calendar</span>
+      ${widgetControls(w)}
+    </div>
+    <div class="mcal-nav">
+      <button class="btn mcal-prev" style="padding:2px 7px;font-size:13px;">‹</button>
+      <span class="mcal-month">${monthName}</span>
+      <button class="btn mcal-next" style="padding:2px 7px;font-size:13px;">›</button>
+    </div>
+    <div class="mcal-grid">${dayHeaders}${cells}</div>
+  </div>`;
+}
+function bindMiniCalendarWidget(wid, el) {
+  const w = () => S.widgets.find(x => x.id === wid);
+  el.querySelector('.mcal-prev')?.addEventListener('click', e => {
+    e.stopPropagation();
+    const widget = w(); if (!widget) return;
+    widget.config.monthOffset = (widget.config.monthOffset || 0) - 1;
+    save(); renderWidgets();
+  });
+  el.querySelector('.mcal-next')?.addEventListener('click', e => {
+    e.stopPropagation();
+    const widget = w(); if (!widget) return;
+    widget.config.monthOffset = (widget.config.monthOffset || 0) + 1;
+    save(); renderWidgets();
+  });
+}
+
+// ─── CURRENCY CONVERTER WIDGET ────────────────────────────────────────────────
+const CURRENCIES = ['USD','EUR','GBP','JPY','CAD','AUD','CHF','CNY','INR','SAR','AED','KWD','BHD','QAR','OMR','EGP','TRY','BRL','MXN'];
+function renderCurrencyWidget(w) {
+  const from  = w.config.from  || 'USD';
+  const to    = w.config.to    || 'EUR';
+  const amt   = w.config.amt   != null ? w.config.amt : 1;
+  const rate  = w.config.rate  || null;
+  const result = (rate != null) ? (amt * rate).toLocaleString('en-US',{maximumFractionDigits:4}) : '—';
+  const opts = CURRENCIES.map(c => `<option value="${c}" ${c===from?'selected':''}>${c}</option>`).join('');
+  const opts2 = CURRENCIES.map(c => `<option value="${c}" ${c===to?'selected':''}>${c}</option>`).join('');
+  const updated = w.config.updatedAt ? `<div style="font-size:10px;color:var(--text-3);margin-top:6px;text-align:right;">Updated ${w.config.updatedAt}</div>` : '';
+  return `<div class="widget-instance" data-size="${w.size}" data-id="${w.id}" data-type="currency">
+    <div class="widget-header"><span class="widget-title">💱 Currency</span>${widgetControls(w)}</div>
+    <div class="cur-body">
+      <div class="cur-row">
+        <input class="wth-in cur-amt" type="number" value="${amt}" min="0" step="any" style="width:80px;font-size:13px;padding:5px 7px;">
+        <select class="wth-in cur-from" style="font-size:13px;padding:5px 7px;">${opts}</select>
+      </div>
+      <div style="text-align:center;font-size:18px;color:var(--text-3);margin:4px 0;">⇅</div>
+      <div class="cur-row">
+        <div class="cur-result" style="font-size:20px;font-weight:800;color:var(--text);flex:1;">${result}</div>
+        <select class="wth-in cur-to" style="font-size:13px;padding:5px 7px;">${opts2}</select>
+      </div>
+      <button class="btn btn-primary cur-convert" style="width:100%;margin-top:8px;font-size:12px;">Convert</button>
+      ${updated}
+    </div>
+  </div>`;
+}
+function bindCurrencyWidget(wid, el) {
+  const w = () => S.widgets.find(x => x.id === wid);
+  const doConvert = async () => {
+    const widget = w(); if (!widget) return;
+    const amt  = parseFloat(el.querySelector('.cur-amt')?.value) || 1;
+    const from = el.querySelector('.cur-from')?.value || 'USD';
+    const to   = el.querySelector('.cur-to')?.value   || 'EUR';
+    widget.config.amt = amt; widget.config.from = from; widget.config.to = to;
+    el.querySelector('.cur-convert').textContent = 'Loading…';
+    try {
+      const res  = await fetch(`https://api.frankfurter.app/latest?amount=${amt}&from=${from}&to=${to}`);
+      const data = await res.json();
+      const rate = data.rates[to] / amt;
+      widget.config.rate = rate;
+      widget.config.updatedAt = new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+      save(); renderWidgets();
+    } catch(e) {
+      toast('Could not fetch exchange rate.','err');
+      el.querySelector('.cur-convert').textContent = 'Convert';
+    }
+  };
+  el.querySelector('.cur-convert')?.addEventListener('click', doConvert);
+  el.querySelector('.cur-amt')?.addEventListener('keydown', e => { if(e.key==='Enter') doConvert(); });
+}
 
 // ─── POMODORO WIDGET ──────────────────────────────────────────────────────────
 const _pom = new Map();
@@ -2096,6 +2529,133 @@ document.getElementById('app-viewer-reload').onclick = () => {
   if (src && src !== window.location.href) { iframe.src = ''; iframe.src = src; }
 };
 
+// ─── YOUTUBE VIDEOS ───────────────────────────────────────────────────────────
+function parseYouTubeId(url) {
+  if (!url) return null;
+  try {
+    const u = new URL(url.trim());
+    // youtu.be/ID
+    if (u.hostname === 'youtu.be') return u.pathname.slice(1).split('/')[0];
+    // youtube.com/shorts/ID
+    if (u.pathname.startsWith('/shorts/')) return u.pathname.split('/')[2];
+    // youtube.com/embed/ID
+    if (u.pathname.startsWith('/embed/')) return u.pathname.split('/')[2];
+    // youtube.com/watch?v=ID
+    if (u.searchParams.get('v')) return u.searchParams.get('v');
+  } catch {}
+  // bare ID (11 chars)
+  const bare = url.trim();
+  if (/^[a-zA-Z0-9_-]{11}$/.test(bare)) return bare;
+  return null;
+}
+function ytThumb(videoId) { return `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`; }
+function ytEmbed(videoId)  { return `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0`; }
+function ytUrl(videoId)    { return `https://www.youtube.com/watch?v=${videoId}`; }
+
+let _ytSearch = '';
+function renderVideos() {
+  const grid = document.getElementById('yt-grid');
+  if (!grid) return;
+  const q = _ytSearch.toLowerCase();
+  const list = (S.videos || []).filter(v => !q || v.title.toLowerCase().includes(q));
+  // Badge
+  const badge = document.getElementById('videos-badge');
+  if (badge) badge.textContent = S.videos.length || '';
+  const count = document.getElementById('videos-count');
+  if (count) count.textContent = `${S.videos.length} video${S.videos.length !== 1 ? 's' : ''}`;
+  if (!list.length) {
+    grid.innerHTML = `<div class="yt-empty" style="grid-column:1/-1;">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46A2.78 2.78 0 0 0 1.46 6.42 29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58a2.78 2.78 0 0 0 1.95 1.96C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.96A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02"/></svg>
+      <div style="font-size:14px;font-weight:700;">No videos yet</div>
+      <div style="font-size:12.5px;">Paste a YouTube URL to add one</div>
+    </div>`;
+    return;
+  }
+  grid.innerHTML = list.map(v => `
+    <div class="yt-card" data-vid="${esc(v.id)}">
+      <div class="yt-thumb-wrap">
+        <img class="yt-thumb" src="${ytThumb(v.videoId)}" alt="${esc(v.title)}" loading="lazy" onerror="this.src='';this.parentElement.style.background='#222'">
+        <div class="yt-play-overlay">
+          <div class="yt-play-btn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          </div>
+        </div>
+      </div>
+      <div class="yt-card-body">
+        <div class="yt-card-title">${esc(v.title)}</div>
+        <div class="yt-card-meta">
+          <span>${new Date(v.addedAt).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span>
+          <button class="yt-del-btn" data-vid="${esc(v.id)}" title="Remove">✕</button>
+        </div>
+      </div>
+    </div>`).join('');
+  // Bind clicks
+  grid.querySelectorAll('.yt-card').forEach(card => {
+    const vid = card.dataset.vid;
+    const video = S.videos.find(v => v.id === vid);
+    if (!video) return;
+    card.addEventListener('click', e => {
+      if (e.target.closest('.yt-del-btn')) return;
+      openYTPlayer(video);
+    });
+    card.querySelector('.yt-del-btn')?.addEventListener('click', e => {
+      e.stopPropagation();
+      S.videos = S.videos.filter(v => v.id !== vid);
+      save(); renderVideos();
+    });
+  });
+}
+
+function openYTPlayer(video) {
+  document.getElementById('yt-library-wrap').style.display = 'none';
+  const pw = document.getElementById('yt-player-wrap');
+  pw.classList.remove('hidden'); pw.style.display = 'flex';
+  document.getElementById('yt-player-title').textContent = video.title;
+  document.getElementById('yt-open-tab').href = ytUrl(video.videoId);
+  document.getElementById('yt-iframe').src = ytEmbed(video.videoId);
+}
+function closeYTPlayer() {
+  document.getElementById('yt-iframe').src = '';
+  document.getElementById('yt-player-wrap').classList.add('hidden');
+  document.getElementById('yt-player-wrap').style.display = 'none';
+  document.getElementById('yt-library-wrap').style.display = 'flex';
+  document.getElementById('yt-library-wrap').style.flexDirection = 'column';
+}
+document.getElementById('yt-back-btn').addEventListener('click', closeYTPlayer);
+
+// Add video form
+document.getElementById('add-video-btn').addEventListener('click', () => {
+  const form = document.getElementById('yt-add-form');
+  form.classList.remove('hidden');
+  document.getElementById('yt-url-in').focus();
+});
+document.getElementById('yt-cancel-btn').addEventListener('click', () => {
+  document.getElementById('yt-add-form').classList.add('hidden');
+  document.getElementById('yt-url-in').value = '';
+  document.getElementById('yt-title-in').value = '';
+});
+document.getElementById('yt-save-btn').addEventListener('click', () => {
+  const urlVal   = document.getElementById('yt-url-in').value.trim();
+  const titleVal = document.getElementById('yt-title-in').value.trim();
+  const videoId  = parseYouTubeId(urlVal);
+  if (!videoId) { toast('Invalid YouTube URL — please check and try again.', 'err'); return; }
+  if (S.videos.some(v => v.videoId === videoId)) { toast('This video is already in your list.', 'inf'); return; }
+  const title = titleVal || `YouTube Video (${videoId})`;
+  S.videos.push({ id: uid(), title, url: urlVal, videoId, addedAt: Date.now() });
+  save(); renderVideos();
+  document.getElementById('yt-add-form').classList.add('hidden');
+  document.getElementById('yt-url-in').value = '';
+  document.getElementById('yt-title-in').value = '';
+  toast('Video added!', 'ok');
+});
+document.getElementById('yt-url-in').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('yt-save-btn').click(); });
+
+// Search
+document.getElementById('videos-search').addEventListener('input', e => {
+  _ytSearch = e.target.value;
+  renderVideos();
+});
+
 // ─── AI PROMPTS ───────────────────────────────────────────────────────────────
 const PLATFORM_META = {
   claude:      { label: 'Claude',      cls: 'plat-claude'     },
@@ -2370,7 +2930,7 @@ async function pollCloud() {
 setInterval(pollCloud, 10000); // poll every 10 seconds
 
 function buildPayload() {
-  return { version:'2.2', syncedAt:new Date().toISOString(), bookmarks:S.bookmarks, notes:S.notes, tasks:S.tasks, apps:S.apps, widgets:S.widgets, prompts:S.prompts, settings:S.settings };
+  return { version:'2.2', syncedAt:new Date().toISOString(), bookmarks:S.bookmarks, notes:S.notes, tasks:S.tasks, apps:S.apps, widgets:S.widgets, prompts:S.prompts, videos:S.videos, settings:S.settings };
 }
 
 function applyPayload(data) {
@@ -2383,6 +2943,7 @@ function applyPayload(data) {
     if(data.widgets)   S.widgets   = data.widgets;
     else if (data.apps && !data.widgets) S.widgets = migrateWidgets(); // upgrade old sync
     if(data.prompts)   S.prompts   = data.prompts;
+    if(data.videos)    S.videos    = data.videos;
   } else {
     S.bookmarks = data.bookmarks.map(b=>({id:b.id||uid(),name:b.name||b.title||'',url:b.url||'',category:b.category||b.folder||'Uncategorized',description:b.description||'',createdAt:b.createdAt||Date.now()}));
   }
