@@ -1415,27 +1415,35 @@ let _suppressAutoSync = false; // must be declared before any save() call below
 
   // Always ensure Google Services widget exists with full suite
   const googleItems = [
-    { id: uid(), name: 'Gmail',           url: 'https://mail.google.com' },
-    { id: uid(), name: 'Calendar',        url: 'https://calendar.google.com' },
-    { id: uid(), name: 'Drive',           url: 'https://drive.google.com' },
-    { id: uid(), name: 'Docs',            url: 'https://docs.google.com' },
-    { id: uid(), name: 'Sheets',          url: 'https://sheets.google.com' },
-    { id: uid(), name: 'Slides',          url: 'https://slides.google.com' },
-    { id: uid(), name: 'Maps',            url: 'https://maps.google.com' },
-    { id: uid(), name: 'YouTube',         url: 'https://youtube.com' },
-    { id: uid(), name: 'Meet',            url: 'https://meet.google.com' },
-    { id: uid(), name: 'Photos',          url: 'https://photos.google.com' },
-    { id: uid(), name: 'Translate',       url: 'https://translate.google.com' },
-    { id: uid(), name: 'Keep',            url: 'https://keep.google.com' },
-    { id: uid(), name: 'NotebookLM',      url: 'https://notebooklm.google.com' },
-    { id: uid(), name: 'AI Studio',       url: 'https://aistudio.google.com' },
-    { id: uid(), name: 'Search',          url: 'https://www.google.com' },
-    { id: uid(), name: 'News',            url: 'https://news.google.com' },
+    { name: 'Gmail',        url: 'https://mail.google.com' },
+    { name: 'Calendar',     url: 'https://calendar.google.com' },
+    { name: 'Drive',        url: 'https://drive.google.com' },
+    { name: 'Docs',         url: 'https://docs.google.com' },
+    { name: 'Sheets',       url: 'https://sheets.google.com' },
+    { name: 'Slides',       url: 'https://slides.google.com' },
+    { name: 'Maps',         url: 'https://maps.google.com' },
+    { name: 'YouTube',      url: 'https://youtube.com' },
+    { name: 'Meet',         url: 'https://meet.google.com' },
+    { name: 'Photos',       url: 'https://photos.google.com' },
+    { name: 'Translate',    url: 'https://translate.google.com' },
+    { name: 'Keep',         url: 'https://keep.google.com' },
+    { name: 'NotebookLM',   url: 'https://notebooklm.google.com' },
+    { name: 'AI Studio',    url: 'https://aistudio.google.com' },
+    { name: 'Search',       url: 'https://www.google.com' },
+    { name: 'News',         url: 'https://news.google.com' },
   ];
-  const hasGoogle = S.widgets.some(w => w.type === 'bookmarks-list' && (w.config?.title||'').toLowerCase().includes('google'));
-  if (!hasGoogle) {
-    S.widgets.push({ id: uid(), type: 'bookmarks-list', size: 2, config: { title: 'Google Services', items: googleItems } });
+  const googleWidget = S.widgets.find(w => w.type === 'bookmarks-list' && (w.config?.title||'').toLowerCase().includes('google'));
+  if (!googleWidget) {
+    // Create fresh Google Services widget
+    S.widgets.unshift({ id: uid(), type: 'bookmarks-list', size: 2,
+      config: { title: 'Google Services', items: googleItems.map(g => ({ id: uid(), ...g })) } });
     changed = true;
+  } else {
+    // Update existing widget: add any missing Google services
+    const existingUrls = new Set((googleWidget.config.items||[]).map(i => i.url));
+    let added = false;
+    googleItems.forEach(g => { if (!existingUrls.has(g.url)) { googleWidget.config.items.push({ id: uid(), ...g }); added = true; } });
+    if (added) changed = true;
   }
 
   // Add other default lists only if truly no bookmarks-list widgets exist (first run)
