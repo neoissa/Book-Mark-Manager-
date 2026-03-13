@@ -214,12 +214,58 @@
     .act-btn:hover { background: var(--surface-3); color: var(--text); }
 
     /* ===== HOME PANEL ===== */
-    .home-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; padding-bottom: 16px; }
-    .home-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
-    .home-card-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-3); margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
-    .home-stat { font-size: 32px; font-weight: 800; color: var(--text); line-height: 1; }
-    .home-stat-sub { font-size: 12px; color: var(--text-3); margin-top: 4px; }
-    .home-list-item { font-size: 12.5px; color: var(--text-2); padding: 5px 0; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    .home-container { display: flex; flex-direction: column; gap: 18px; padding-bottom: 20px; }
+    .home-hero { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .home-hero-greeting { font-size: 22px; font-weight: 800; color: var(--text); }
+    .home-hero-date { font-size: 13px; color: var(--text-3); margin-top: 3px; }
+    .home-section-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.09em; color: var(--text-3); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+    .home-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+    .home-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 16px; transition: all 0.2s; cursor: default;
+    }
+    .home-card:hover { border-color: var(--accent); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(99,102,241,0.12); }
+    .home-card-icon { font-size: 22px; margin-bottom: 10px; }
+    .home-card-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-3); margin-bottom: 8px; }
+    .home-stat { font-size: 34px; font-weight: 800; color: var(--text); line-height: 1; }
+    .home-stat-sub { font-size: 12px; color: var(--text-3); margin-top: 5px; }
+    .home-list-item { font-size: 12.5px; color: var(--text-2); padding: 5px 0; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; cursor: pointer; transition: color 0.12s; }
+    .home-list-item:last-child { border-bottom: none; }
+    .home-list-item:hover { color: var(--accent-light); }
+    /* Stats bar */
+    .home-stats-bar { display: flex; gap: 10px; flex-wrap: wrap; }
+    .home-stat-chip { display: flex; align-items: center; gap: 7px; background: var(--surface); border: 1px solid var(--border); border-radius: 99px; padding: 6px 14px; font-size: 12.5px; color: var(--text-2); transition: all 0.15s; cursor: pointer; }
+    .home-stat-chip:hover { border-color: var(--accent); color: var(--text); }
+    .home-stat-chip-num { font-weight: 800; color: var(--text); }
+    /* Pinned links */
+    .home-pinned-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 8px; }
+    .home-pin-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; aspect-ratio: 1/1; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); cursor: pointer; text-decoration: none; transition: all 0.15s; padding: 6px; position: relative; }
+    .home-pin-card:hover { border-color: var(--accent); transform: scale(1.04); box-shadow: 0 4px 12px rgba(99,102,241,0.15); }
+    .home-pin-name { font-size: 9.5px; font-weight: 700; color: var(--text-2); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .home-pin-del { position: absolute; top: 2px; right: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--danger); border: none; color: #fff; font-size: 8px; cursor: pointer; display: none; align-items: center; justify-content: center; padding: 0; }
+    .home-editing .home-pin-del { display: flex; }
+    .home-pin-add { border: 2px dashed var(--border); background: transparent; color: var(--text-3); font-size: 20px; }
+    .home-pin-add:hover { border-color: var(--accent); color: var(--accent); }
+    /* Today's tasks on home */
+    .home-task-item { display: flex; align-items: flex-start; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--border); }
+    .home-task-item:last-child { border-bottom: none; }
+    .home-task-check { flex-shrink: 0; width: 16px; height: 16px; border-radius: 4px; border: 2px solid var(--border); cursor: pointer; appearance: none; -webkit-appearance: none; background: transparent; transition: all 0.12s; }
+    .home-task-check:checked { background: var(--accent); border-color: var(--accent); }
+    .home-task-text { font-size: 12.5px; color: var(--text-2); flex: 1; line-height: 1.4; }
+    .home-task-done .home-task-text { text-decoration: line-through; color: var(--text-3); }
+    /* Quick add bar */
+    .home-quick-add { display: flex; gap: 6px; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; transition: border-color 0.2s; }
+    .home-quick-add:focus-within { border-color: var(--accent); }
+    .home-quick-in { flex: 1; background: none; border: none; color: var(--text); font-size: 13px; outline: none; font-family: inherit; }
+    .home-quick-in::placeholder { color: var(--text-3); }
+    .home-quick-type { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 99px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text-3); cursor: pointer; transition: all 0.12s; }
+    .home-quick-type.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    /* Home edit toggle */
+    .home-edit-btn { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 99px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text-3); cursor: pointer; transition: all 0.15s; }
+    .home-edit-btn:hover, .home-edit-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .home-toggle-row { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+    .home-toggle-chip { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 99px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text-3); cursor: pointer; user-select: none; transition: all 0.12s; }
+    .home-toggle-chip.on { background: var(--accent-dim); color: var(--accent-light); border-color: var(--accent); }
     .home-list-item:last-child { border-bottom: none; }
     .home-list-item:hover { color: var(--text); }
 
@@ -892,12 +938,14 @@
     <div class="main">
 
       <!-- HOME PANEL -->
-      <div id="panel-home" class="panel hidden">
+      <div id="panel-home" class="panel hidden" style="display:flex;flex-direction:column;">
         <div class="toolbar" style="flex-shrink:0;">
-          <span class="toolbar-title">Dashboard</span>
-          <span class="toolbar-count" id="home-greeting"></span>
+          <span class="toolbar-title">Home</span>
+          <div style="display:flex;align-items:center;gap:8px;margin-left:auto;">
+            <button class="home-edit-btn" id="home-edit-btn">⚙ Customize</button>
+          </div>
         </div>
-        <div class="home-grid" id="home-grid"></div>
+        <div id="home-container" class="home-container" style="overflow-y:auto;flex:1;min-height:0;"></div>
       </div>
 
       <!-- BOOKMARKS PANEL -->
@@ -1359,7 +1407,9 @@ const S = {
   settings:   LS.get('mh_settings', {
     theme: 'dark', layout: 'grid',
     cat: 'all', tab: 'home',
-    noteDate: today()
+    noteDate: today(),
+    homeCards: ['tasks','habits','videos','countdown','pinned','today-tasks','recent-bm','recent-notes','prompts','stats'],
+    pinnedLinks: []
   })
 };
 
@@ -1671,74 +1721,296 @@ function filteredBMs(q='') {
 
 // ─── HOME PANEL ───────────────────────────────────────────────────────────────
 function renderHome() {
-  const grid = document.getElementById('home-grid');
-  const greeting = document.getElementById('home-greeting');
-  if (!grid) return;
+  const container = document.getElementById('home-container');
+  if (!container) return;
+  const cards = S.settings.homeCards || ['tasks','habits','videos','countdown','pinned','today-tasks','recent-bm','recent-notes','prompts','stats'];
+  const pins  = S.settings.pinnedLinks || [];
+  const editing = S.settings._homeEditing || false;
+
   const hour = new Date().getHours();
-  if (greeting) greeting.textContent = hour < 12 ? 'Good morning ☀️' : hour < 17 ? 'Good afternoon 🌤️' : 'Good evening 🌙';
+  const greeting = hour < 5 ? 'Good night 🌙' : hour < 12 ? 'Good morning ☀️' : hour < 17 ? 'Good afternoon 🌤️' : 'Good evening 🌙';
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('en-US', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
 
   const pendingTasks = (S.tasks||[]).filter(t => t.status !== 'done');
   const doneTasks    = (S.tasks||[]).filter(t => t.status === 'done');
-  const today        = new Date().toISOString().slice(0,10);
+  const todayStr     = now.toISOString().slice(0,10);
   const habitWidgets = (S.widgets||[]).filter(w => w.type==='habit-tracker');
   const totalHabits  = habitWidgets.reduce((a,w) => a + (w.config.habits||[]).length, 0);
   const doneHabits   = habitWidgets.reduce((a,w) => {
-    const checks = w.config.checks?.[today] || {};
+    const checks = w.config.checks?.[todayStr] || {};
     return a + (w.config.habits||[]).filter(h => checks[h.id]).length;
   }, 0);
   const unwatchedVids = (S.videos||[]).filter(v => !v.status || v.status==='unwatched').length;
-  const countdowns   = (S.widgets||[]).filter(w => w.type==='countdown' && w.config?.date);
-  const nextCountdown = countdowns.sort((a,b) => new Date(a.config.date)-new Date(b.config.date))[0];
-  const recentBM     = [...(S.bookmarks||[])].sort((a,b) => b.createdAt - a.createdAt).slice(0,5);
-  const recentNotes  = Object.entries(S.notes||{}).sort((a,b) => b[0].localeCompare(a[0])).slice(0,4);
+  const countdowns    = (S.widgets||[]).filter(w => w.type==='countdown' && w.config?.date).sort((a,b) => new Date(a.config.date)-new Date(b.config.date));
+  const recentBM      = [...(S.bookmarks||[])].sort((a,b) => b.createdAt - a.createdAt).slice(0,6);
+  const recentNotes   = Object.entries(S.notes||{}).sort((a,b) => b[0].localeCompare(a[0])).slice(0,5);
+  const todayTasks    = (S.tasks||[]).filter(t => t.status !== 'done').slice(0, 8);
 
-  let cdHtml = '<div style="font-size:12px;color:var(--text-3);">No countdowns set</div>';
-  if (nextCountdown) {
-    const diff = new Date(nextCountdown.config.date + 'T00:00') - new Date();
+  const show = (id) => cards.includes(id);
+
+  // ── TOGGLE ROW (customize mode) ──────────────────────────────────────────────
+  const ALL_CARDS = [
+    {id:'stats',       label:'📊 Stats Bar'},
+    {id:'pinned',      label:'📌 Pinned Links'},
+    {id:'today-tasks', label:'✅ Today\'s Tasks'},
+    {id:'tasks',       label:'🗂 Task Count'},
+    {id:'habits',      label:'🔥 Habits'},
+    {id:'videos',      label:'▶️ Videos'},
+    {id:'countdown',   label:'⏳ Countdowns'},
+    {id:'recent-bm',   label:'🔖 Recent Bookmarks'},
+    {id:'recent-notes',label:'📝 Recent Notes'},
+    {id:'prompts',     label:'💬 Prompts'},
+  ];
+  const toggleRow = editing ? `
+    <div class="home-toggle-row">
+      ${ALL_CARDS.map(c=>`<span class="home-toggle-chip${cards.includes(c.id)?' on':''}" data-card="${c.id}">${c.label}</span>`).join('')}
+    </div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;">
+      <div class="home-section-title">📌 Pinned Links <span style="font-weight:400;text-transform:none;font-size:11px;color:var(--text-3);">&nbsp;— click ✕ to remove</span></div>
+      <div class="home-pinned-grid home-editing" id="home-pin-edit-grid">
+        ${pins.map((p,i)=>`<div class="home-pin-card" style="position:relative;">
+          <img src="https://www.google.com/s2/favicons?sz=32&domain_url=${encodeURIComponent(p.url)}" width="24" height="24" onerror="this.style.display='none'">
+          <span class="home-pin-name">${esc(p.name)}</span>
+          <button class="home-pin-del" data-idx="${i}" title="Remove">✕</button>
+        </div>`).join('')}
+        <div class="home-pin-card home-pin-add" id="home-pin-add-btn" title="Add link">＋</div>
+      </div>
+      <div id="home-pin-add-form" style="display:none;margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
+        <input class="wth-in" id="home-pin-name" placeholder="Name" style="flex:1;min-width:100px;font-size:12px;padding:5px 8px;">
+        <input class="wth-in" id="home-pin-url"  placeholder="https://…" style="flex:2;min-width:140px;font-size:12px;padding:5px 8px;">
+        <button class="btn btn-primary" id="home-pin-save" style="font-size:11px;padding:5px 10px;">Add</button>
+      </div>
+    </div>` : '';
+
+  // ── QUICK ADD BAR ─────────────────────────────────────────────────────────────
+  const quickAdd = `
+    <div class="home-quick-add">
+      <span style="font-size:16px;">⚡</span>
+      <input class="home-quick-in" id="home-quick-in" placeholder="Quick add a task… (press Enter)">
+      <button class="home-quick-type active" id="home-quick-task-btn" title="Add as task">Task</button>
+      <button class="home-quick-type" id="home-quick-bm-btn" title="Add as bookmark">Link</button>
+    </div>`;
+
+  // ── STATS BAR ─────────────────────────────────────────────────────────────────
+  const statsBar = show('stats') ? `
+    <div>
+      <div class="home-section-title">📊 Overview</div>
+      <div class="home-stats-bar">
+        <div class="home-stat-chip" onclick="switchTab('bookmarks')"><span>🔖</span><span class="home-stat-chip-num">${(S.bookmarks||[]).length}</span> Bookmarks</div>
+        <div class="home-stat-chip" onclick="switchTab('tasks')"><span>✅</span><span class="home-stat-chip-num">${pendingTasks.length}</span> Tasks</div>
+        <div class="home-stat-chip" onclick="switchTab('videos')"><span>▶️</span><span class="home-stat-chip-num">${(S.videos||[]).length}</span> Videos</div>
+        <div class="home-stat-chip" onclick="switchTab('prompts')"><span>💬</span><span class="home-stat-chip-num">${(S.prompts||[]).length}</span> Prompts</div>
+        <div class="home-stat-chip"><span>🔥</span><span class="home-stat-chip-num">${doneHabits}/${totalHabits}</span> Habits</div>
+        <div class="home-stat-chip"><span>📝</span><span class="home-stat-chip-num">${Object.keys(S.notes||{}).length}</span> Notes</div>
+      </div>
+    </div>` : '';
+
+  // ── PINNED LINKS ──────────────────────────────────────────────────────────────
+  const pinnedSection = show('pinned') ? `
+    <div>
+      <div class="home-section-title">📌 Quick Links</div>
+      <div class="home-pinned-grid">
+        ${pins.length ? pins.map((p,i)=>`
+          <a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer" class="home-pin-card" title="${esc(p.name)}">
+            <img src="https://www.google.com/s2/favicons?sz=32&domain_url=${encodeURIComponent(p.url)}" width="24" height="24" onerror="this.style.display='none'">
+            <span class="home-pin-name">${esc(p.name)}</span>
+          </a>`).join('')
+        : '<div style="grid-column:1/-1;font-size:12px;color:var(--text-3);">No pinned links yet — click ⚙ Customize to add some</div>'}
+      </div>
+    </div>` : '';
+
+  // ── TODAY'S TASKS ─────────────────────────────────────────────────────────────
+  const todayTasksSection = show('today-tasks') ? `
+    <div>
+      <div class="home-section-title">✅ Today's Tasks <span style="font-weight:400;text-transform:none;font-size:11px;color:var(--text-3);">(${pendingTasks.length} pending)</span></div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 14px;">
+        ${todayTasks.length ? todayTasks.map(t=>`
+          <div class="home-task-item${t.status==='done'?' home-task-done':''}" data-tid="${t.id}">
+            <input type="checkbox" class="home-task-check" ${t.status==='done'?'checked':''} data-tid="${t.id}">
+            <span class="home-task-text">${esc(t.text)}</span>
+            ${t.tags?.length?`<span style="font-size:10px;color:var(--accent-light);">${t.tags.slice(0,2).map(tg=>`#${esc(tg)}`).join(' ')}</span>`:''}
+          </div>`).join('')
+        : '<div style="font-size:12px;color:var(--text-3);padding:4px;">🎉 All tasks done!</div>'}
+        <div style="margin-top:8px;display:flex;gap:6px;">
+          <input class="wth-in home-task-quick-in" placeholder="Add a task…" style="flex:1;font-size:12px;padding:5px 8px;">
+          <button class="btn btn-primary home-task-quick-add" style="font-size:11px;padding:5px 9px;">+</button>
+        </div>
+      </div>
+    </div>` : '';
+
+  // ── STAT CARDS GRID ───────────────────────────────────────────────────────────
+  let cdHtml = '<div style="font-size:12px;color:var(--text-3);">No countdowns</div>';
+  if (countdowns.length) {
+    const diff = new Date(countdowns[0].config.date + 'T00:00') - new Date();
     const days = Math.max(0, Math.ceil(diff / 86400000));
-    cdHtml = `<div class="home-stat">${days}</div><div class="home-stat-sub">days until ${nextCountdown.config.label||nextCountdown.config.date}</div>`;
+    cdHtml = `<div class="home-stat">${days}</div><div class="home-stat-sub">days until ${esc(countdowns[0].config.label||countdowns[0].config.date)}</div>`;
+    if (countdowns.length > 1) cdHtml += `<div style="font-size:11px;color:var(--text-3);margin-top:4px;">+${countdowns.length-1} more</div>`;
   }
 
-  grid.innerHTML = `
-    <div class="home-card" style="cursor:pointer;" onclick="switchTab('tasks')">
-      <div class="home-card-title">✅ Tasks</div>
-      <div class="home-stat">${pendingTasks.length}</div>
-      <div class="home-stat-sub">pending · ${doneTasks.length} done</div>
-    </div>
-    <div class="home-card" style="cursor:pointer;" onclick="switchTab('apps')">
-      <div class="home-card-title">✅ Habits Today</div>
-      <div class="home-stat">${doneHabits}<span style="font-size:18px;color:var(--text-3);">/${totalHabits}</span></div>
-      <div class="home-stat-sub">${totalHabits ? Math.round(doneHabits/totalHabits*100)+'% complete' : 'No habits set'}</div>
-    </div>
-    <div class="home-card" style="cursor:pointer;" onclick="switchTab('videos')">
-      <div class="home-card-title">▶️ Videos</div>
-      <div class="home-stat">${unwatchedVids}</div>
-      <div class="home-stat-sub">unwatched · ${(S.videos||[]).length} total</div>
-    </div>
-    <div class="home-card">
-      <div class="home-card-title">⏳ Next Countdown</div>
-      ${cdHtml}
-    </div>
-    <div class="home-card" style="cursor:pointer;" onclick="switchTab('bookmarks')">
-      <div class="home-card-title">🔖 Recent Bookmarks</div>
-      ${recentBM.length ? recentBM.map(b => `<div class="home-list-item"><span style="font-size:13px;">🔗</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(b.name)}</span></div>`).join('') : '<div style="font-size:12px;color:var(--text-3);">No bookmarks yet</div>'}
-    </div>
-    <div class="home-card" style="cursor:pointer;" onclick="switchTab('notes')">
-      <div class="home-card-title">📝 Recent Notes</div>
-      ${recentNotes.length ? recentNotes.map(([d]) => `<div class="home-list-item"><span style="font-size:13px;">📅</span><span>${d}</span></div>`).join('') : '<div style="font-size:12px;color:var(--text-3);">No notes yet</div>'}
-    </div>
-    <div class="home-card" style="cursor:pointer;" onclick="switchTab('prompts')">
-      <div class="home-card-title">💬 AI Prompts</div>
-      <div class="home-stat">${(S.prompts||[]).length}</div>
-      <div class="home-stat-sub">saved prompts</div>
-    </div>
-    <div class="home-card" style="cursor:pointer;" onclick="switchTab('bookmarks')">
-      <div class="home-card-title">📚 Bookmarks</div>
-      <div class="home-stat">${(S.bookmarks||[]).length}</div>
-      <div class="home-stat-sub">${[...new Set((S.bookmarks||[]).map(b=>b.category))].length} categories</div>
-    </div>
-  `;
+  const statCards = `
+    <div class="home-grid">
+      ${show('tasks') ? `<div class="home-card" onclick="switchTab('tasks')" style="cursor:pointer;">
+        <div class="home-card-icon">📋</div>
+        <div class="home-card-title">Tasks</div>
+        <div class="home-stat">${pendingTasks.length}</div>
+        <div class="home-stat-sub">pending · ${doneTasks.length} done</div>
+      </div>` : ''}
+      ${show('habits') ? `<div class="home-card">
+        <div class="home-card-icon">🔥</div>
+        <div class="home-card-title">Habits Today</div>
+        <div class="home-stat">${doneHabits}<span style="font-size:18px;color:var(--text-3);">/${totalHabits}</span></div>
+        <div class="home-stat-sub">${totalHabits ? Math.round(doneHabits/totalHabits*100)+'% done' : 'No habits set'}</div>
+      </div>` : ''}
+      ${show('videos') ? `<div class="home-card" onclick="switchTab('videos')" style="cursor:pointer;">
+        <div class="home-card-icon">🎬</div>
+        <div class="home-card-title">Videos</div>
+        <div class="home-stat">${unwatchedVids}</div>
+        <div class="home-stat-sub">unwatched · ${(S.videos||[]).length} total</div>
+      </div>` : ''}
+      ${show('countdown') ? `<div class="home-card">
+        <div class="home-card-icon">⏳</div>
+        <div class="home-card-title">Next Countdown</div>
+        ${cdHtml}
+      </div>` : ''}
+      ${show('prompts') ? `<div class="home-card" onclick="switchTab('prompts')" style="cursor:pointer;">
+        <div class="home-card-icon">💬</div>
+        <div class="home-card-title">AI Prompts</div>
+        <div class="home-stat">${(S.prompts||[]).length}</div>
+        <div class="home-stat-sub">saved prompts</div>
+      </div>` : ''}
+    </div>`;
+
+  // ── LISTS ROW ─────────────────────────────────────────────────────────────────
+  const listsRow = (show('recent-bm') || show('recent-notes')) ? `
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;">
+      ${show('recent-bm') ? `<div class="home-card" onclick="switchTab('bookmarks')" style="cursor:pointer;">
+        <div class="home-card-title">🔖 Recent Bookmarks</div>
+        ${recentBM.length ? recentBM.map(b=>`<div class="home-list-item">
+          <img src="https://www.google.com/s2/favicons?sz=16&domain_url=${encodeURIComponent(b.url)}" width="14" height="14" style="border-radius:3px;flex-shrink:0;" onerror="this.style.display='none'">
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(b.name)}</span>
+        </div>`).join('') : '<div style="font-size:12px;color:var(--text-3);">No bookmarks yet</div>'}
+      </div>` : ''}
+      ${show('recent-notes') ? `<div class="home-card" onclick="switchTab('notes')" style="cursor:pointer;">
+        <div class="home-card-title">📝 Recent Notes</div>
+        ${recentNotes.length ? recentNotes.map(([d,n])=>`<div class="home-list-item">
+          <span style="font-size:13px;flex-shrink:0;">📅</span>
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;">${d}</span>
+          <span style="font-size:11px;color:var(--text-3);white-space:nowrap;">${(n.text||'').slice(0,20)}</span>
+        </div>`).join('') : '<div style="font-size:12px;color:var(--text-3);">No notes yet</div>'}
+      </div>` : ''}
+    </div>` : '';
+
+  container.innerHTML = `
+    <div class="${editing ? 'home-editing' : ''}" id="home-inner">
+      <!-- Hero -->
+      <div class="home-hero" style="margin-bottom:18px;">
+        <div>
+          <div class="home-hero-greeting">${greeting}, Hassan 👋</div>
+          <div class="home-hero-date">${dateStr}</div>
+        </div>
+      </div>
+      ${editing ? toggleRow : ''}
+      ${quickAdd}
+      ${statsBar}
+      ${pinnedSection}
+      ${todayTasksSection}
+      ${statCards}
+      ${listsRow}
+    </div>`;
+
+  bindHomeEvents();
+  const btn = document.getElementById('home-edit-btn');
+  if (btn) { btn.textContent = editing ? '✓ Done' : '⚙ Customize'; btn.classList.toggle('active', editing); }
 }
+
+function bindHomeEvents() {
+  // Customize toggle
+  document.getElementById('home-edit-btn')?.addEventListener('click', () => {
+    S.settings._homeEditing = !S.settings._homeEditing;
+    save(); renderHome();
+  });
+
+  // Toggle chips
+  document.querySelectorAll('.home-toggle-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      const id = chip.dataset.card;
+      const cards = S.settings.homeCards || [];
+      const idx = cards.indexOf(id);
+      if (idx === -1) cards.push(id); else cards.splice(idx, 1);
+      S.settings.homeCards = cards; save(); renderHome();
+    });
+  });
+
+  // Quick add input
+  let quickMode = 'task';
+  const quickIn = document.getElementById('home-quick-in');
+  document.getElementById('home-quick-task-btn')?.addEventListener('click', () => {
+    quickMode = 'task';
+    document.getElementById('home-quick-task-btn').classList.add('active');
+    document.getElementById('home-quick-bm-btn').classList.remove('active');
+  });
+  document.getElementById('home-quick-bm-btn')?.addEventListener('click', () => {
+    quickMode = 'link';
+    document.getElementById('home-quick-bm-btn').classList.add('active');
+    document.getElementById('home-quick-task-btn').classList.remove('active');
+  });
+  quickIn?.addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    const val = quickIn.value.trim(); if (!val) return;
+    if (quickMode === 'task') {
+      S.tasks.unshift({ id: uid(), text: val, status: 'pending', createdAt: Date.now(), tags: [] });
+      toast('Task added!', 'ok');
+    } else {
+      const name = val.replace(/^https?:\/\//, '').split('/')[0] || val;
+      S.bookmarks.unshift({ id: uid(), name, url: val.startsWith('http') ? val : 'https://'+val, category: 'Quick Add', description: '', createdAt: Date.now() });
+      toast('Bookmark added!', 'ok');
+    }
+    quickIn.value = ''; save(); renderHome();
+  });
+
+  // Today's tasks checkboxes
+  document.querySelectorAll('.home-task-check').forEach(cb => {
+    cb.addEventListener('change', () => {
+      const tid = cb.dataset.tid;
+      const task = S.tasks.find(t => t.id === tid);
+      if (task) { task.status = cb.checked ? 'done' : 'pending'; save(); renderHome(); }
+    });
+  });
+
+  // Today's tasks quick add
+  const taskQuickIn = document.querySelector('.home-task-quick-in');
+  document.querySelector('.home-task-quick-add')?.addEventListener('click', () => {
+    const val = taskQuickIn?.value.trim(); if (!val) return;
+    S.tasks.unshift({ id: uid(), text: val, status: 'pending', createdAt: Date.now(), tags: [] });
+    if (taskQuickIn) taskQuickIn.value = '';
+    save(); renderHome();
+  });
+  taskQuickIn?.addEventListener('keydown', e => { if (e.key === 'Enter') document.querySelector('.home-task-quick-add')?.click(); });
+
+  // Pinned links — add form toggle
+  document.getElementById('home-pin-add-btn')?.addEventListener('click', () => {
+    const form = document.getElementById('home-pin-add-form');
+    if (form) { form.style.display = form.style.display === 'flex' ? 'none' : 'flex'; }
+  });
+  document.getElementById('home-pin-save')?.addEventListener('click', () => {
+    const name = document.getElementById('home-pin-name')?.value.trim();
+    const url  = document.getElementById('home-pin-url')?.value.trim();
+    if (!name || !url) { toast('Name and URL required.', 'err'); return; }
+    if (!S.settings.pinnedLinks) S.settings.pinnedLinks = [];
+    S.settings.pinnedLinks.push({ name, url: url.startsWith('http') ? url : 'https://'+url });
+    save(); renderHome();
+  });
+  document.querySelectorAll('.home-pin-del').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.preventDefault(); e.stopPropagation();
+      const idx = parseInt(btn.dataset.idx);
+      S.settings.pinnedLinks.splice(idx, 1);
+      save(); renderHome();
+    });
+  });
+}
+
 
 function renderBookmarks(q='') {
   const bms = filteredBMs(q);
