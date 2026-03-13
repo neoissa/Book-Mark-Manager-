@@ -473,6 +473,15 @@
     .ai-lp-card:hover { border-color: var(--accent); background: var(--surface); transform: scale(1.05); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
     .ai-lp-card img { width: 24px; height: 24px; border-radius: 6px; flex-shrink: 0; }
     .ai-lp-name { font-size: 9.5px; font-weight: 700; color: var(--text-2); text-align: center; line-height: 1.1; padding: 0 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .ai-lp-add-row { display: flex; gap: 4px; margin-top: 6px; }
+    .ai-lp-edit-card { position: relative; }
+    .ai-lp-remove { position: absolute; top: 2px; right: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--danger); border: none; color: #fff; font-size: 9px; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; line-height: 1; opacity: 0.85; transition: opacity 0.12s, transform 0.12s; z-index: 1; }
+    .ai-lp-remove:hover { opacity: 1; transform: scale(1.15); }
+    /* Bookmarks launchpad card delete button */
+    .bkl-lp-card { position: relative; }
+    .bkl-lp-card .bkl-del { position: absolute; top: 2px; right: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--danger); border: none; color: #fff; font-size: 9px; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; line-height: 1; opacity: 0; transition: opacity 0.12s, transform 0.12s; z-index: 1; }
+    .bkl-lp-card:hover .bkl-del { opacity: 0.85; }
+    .bkl-lp-card .bkl-del:hover { opacity: 1 !important; transform: scale(1.15); }
 
     /* Drag-and-drop reordering */
     .widget-instance[draggable="true"] { cursor: grab; }
@@ -2031,6 +2040,36 @@ function renderWidgets() {
         });
       });
     }
+    // AI Launchpad: gear → toggle edit mode; remove card; add card
+    if (el.dataset.type === 'ai-launchpad') {
+      el.querySelector('.ai-lp-edit-btn')?.addEventListener('click', e => {
+        e.stopPropagation();
+        const widget = w(); if (!widget) return;
+        widget.config._editing = !widget.config._editing;
+        renderWidgets(); // don't save _editing flag
+      });
+      el.querySelectorAll('.ai-lp-remove').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          const idx = parseInt(btn.dataset.idx);
+          const widget = w(); if (!widget) return;
+          widget.config.links.splice(idx, 1);
+          save(); renderWidgets();
+        });
+      });
+      const addName = el.querySelector('.ai-lp-add-name');
+      const addUrl  = el.querySelector('.ai-lp-add-url');
+      const doAddAI = () => {
+        const name = addName?.value.trim(), url = addUrl?.value.trim();
+        if (!name || !url) { toast('Name and URL required.', 'err'); return; }
+        const widget = w(); if (!widget) return;
+        if (!widget.config.links) widget.config.links = [];
+        widget.config.links.push({ name, url });
+        save(); renderWidgets();
+      };
+      el.querySelector('.ai-lp-add-btn')?.addEventListener('click', doAddAI);
+      addUrl?.addEventListener('keydown', e => { if (e.key === 'Enter') doAddAI(); });
+    }
     // Bookmarks list: gear → rename; add link + delete link
     if (el.dataset.type === 'bookmarks-list') {
       el.querySelector('.bkl-cfg-btn')?.addEventListener('click', e => {
@@ -2052,7 +2091,7 @@ function renderWidgets() {
       urlIn?.addEventListener('keydown', e => { if(e.key==='Enter') doAdd(); });
       el.querySelectorAll('.bkl-del').forEach(btn => btn.addEventListener('click', e => {
         e.stopPropagation();
-        const iid = btn.closest('.bkl-item')?.dataset.iid;
+        const iid = btn.dataset.iid || btn.closest('[data-iid]')?.dataset.iid;
         const widget = w(); if (!widget||!iid) return;
         widget.config.items = (widget.config.items||[]).filter(i => i.id !== iid);
         save(); renderWidgets();
@@ -2155,30 +2194,62 @@ async function fetchPrayerTimesForWidget(wid, city, country, method) {
 
 // ─── AI LAUNCHPAD WIDGET ───────────────────────────────────────────────────────
 function renderAILaunchpadWidget(w) {
-  const cards = AI_DEFAULTS.map(a => `
-    <a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer" class="ai-lp-card" title="${esc(a.name)}">
-      <img src="${favicon(a.url)}" width="22" height="22" onerror="this.src='';this.style.display='none'">
-      <span class="ai-lp-name">${esc(a.name)}</span>
-    </a>`).join('');
+  // Use per-widget custom links, falling back to AI_DEFAULTS on first render
+  if (!w.config.links) { w.config.links = AI_DEFAULTS.map(a => ({...a})); save(); }
+  const links   = w.config.links || [];
+  const editing = w.config._editing || false;
+
+  const cards = links.map((a, i) => editing
+    ? `<div class="ai-lp-card ai-lp-edit-card" data-idx="${i}" title="${esc(a.name)}">
+        <img src="${favicon(a.url)}" width="22" height="22" onerror="this.src='';this.style.display='none'">
+        <span class="ai-lp-name">${esc(a.name)}</span>
+        <button class="ai-lp-remove" data-idx="${i}" title="Remove">✕</button>
+       </div>`
+    : `<a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer" class="ai-lp-card" title="${esc(a.name)}">
+        <img src="${favicon(a.url)}" width="22" height="22" onerror="this.src='';this.style.display='none'">
+        <span class="ai-lp-name">${esc(a.name)}</span>
+       </a>`
+  ).join('');
+
+  const addForm = editing ? `
+    <div class="ai-lp-add-row">
+      <input class="wth-in ai-lp-add-name" placeholder="Name" style="flex:1;min-width:0;font-size:12px;padding:5px 7px;">
+      <input class="wth-in ai-lp-add-url"  placeholder="https://…" style="flex:2;min-width:0;font-size:12px;padding:5px 7px;">
+      <button class="btn btn-primary ai-lp-add-btn" style="font-size:11px;padding:5px 8px;flex-shrink:0;">+</button>
+    </div>` : '';
+
   return `<div class="widget-instance" data-size="${w.size}" data-id="${w.id}" data-type="ai-launchpad">
     <div class="widget-header">
       <span class="widget-title">🤖 AI Launchpad</span>
-      ${widgetControls(w)}
+      <div style="display:flex;align-items:center;gap:3px;">
+        <button class="widget-gear-btn ai-lp-edit-btn" title="${editing ? 'Done editing' : 'Edit platforms'}" style="${editing ? 'color:var(--accent);' : ''}">⚙</button>
+        ${widgetControls(w)}
+      </div>
     </div>
     <div class="ai-lp-grid">${cards}</div>
+    ${addForm}
   </div>`;
 }
 
-// ─── BOOKMARKS LIST WIDGET ─────────────────────────────────────────────────────
+// ─── BOOKMARKS LIST WIDGET (Launchpad-style icon grid) ─────────────────────────
 function renderBookmarksListWidget(w) {
   const items = w.config.items || [];
   const title = w.config.title || 'Bookmarks';
-  const listHtml = items.length
-    ? items.map(item => `<div class="bkl-item" data-iid="${esc(item.id)}">
-        <img class="bkl-fav" src="${favicon(item.url)}" width="14" height="14" onerror="this.style.display='none'">
-        <a href="${esc(item.url)}" target="_blank" class="bkl-link">${esc(item.name)}</a>
-        <button class="bkl-del" title="Remove">✕</button></div>`).join('')
-    : `<div style="font-size:12px;color:var(--text-3);padding:6px 4px;">No links yet — add one below.</div>`;
+
+  const cards = items.length
+    ? items.map(item => `
+        <div class="ai-lp-card bkl-lp-card" title="${esc(item.name)}">
+          <a href="${esc(item.url)}" target="_blank" rel="noopener noreferrer"
+             style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-decoration:none;width:100%;height:100%;">
+            <img src="${favicon(item.url)}" width="22" height="22"
+                 onerror="this.src='';this.style.display='none'"
+                 style="border-radius:6px;flex-shrink:0;">
+            <span class="ai-lp-name">${esc(item.name)}</span>
+          </a>
+          <button class="bkl-del" data-iid="${esc(item.id)}" title="Remove">✕</button>
+        </div>`).join('')
+    : `<div style="font-size:12px;color:var(--text-3);padding:6px 4px;grid-column:1/-1;">No links yet — add one below.</div>`;
+
   return `<div class="widget-instance" data-size="${w.size}" data-id="${w.id}" data-type="bookmarks-list">
     <div class="widget-header">
       <span class="widget-title">🔖 ${esc(title)}</span>
@@ -2187,13 +2258,13 @@ function renderBookmarksListWidget(w) {
         ${widgetControls(w)}
       </div>
     </div>
-    <div class="bkl-body">
-      <div class="bkl-list">${listHtml}</div>
-      <div class="bkl-add-row">
-        <input class="wth-in bkl-name-in" placeholder="Name" style="flex:1;min-width:0;font-size:12px;padding:5px 7px;">
-        <input class="wth-in bkl-url-in" placeholder="https://…" style="flex:2;min-width:0;font-size:12px;padding:5px 7px;">
-        <button class="btn btn-primary bkl-add-btn" style="font-size:11px;padding:5px 8px;flex-shrink:0;">+</button>
-      </div></div></div>`;
+    <div class="ai-lp-grid">${cards}</div>
+    <div class="ai-lp-add-row">
+      <input class="wth-in bkl-name-in" placeholder="Name" style="flex:1;min-width:0;font-size:12px;padding:5px 7px;">
+      <input class="wth-in bkl-url-in"  placeholder="https://…" style="flex:2;min-width:0;font-size:12px;padding:5px 7px;">
+      <button class="btn btn-primary bkl-add-btn" style="font-size:11px;padding:5px 8px;flex-shrink:0;">+</button>
+    </div>
+  </div>`;
 }
 
 // ─── QUICK NOTE WIDGET ─────────────────────────────────────────────────────────
