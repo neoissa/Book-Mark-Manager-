@@ -450,7 +450,7 @@
     /* Unified widget grid */
     .widgets-grid {
       display: grid; grid-template-columns: repeat(4, 1fr);
-      gap: 14px; align-items: start; overflow-y: auto; padding-bottom: 20px;
+      gap: 14px; align-items: stretch; overflow-y: auto; padding-bottom: 20px;
     }
     /* Widget size — grid column spans */
     .widget-instance[data-size="1"] { grid-column: span 1; }
@@ -462,12 +462,14 @@
       background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
       padding: 14px 16px; position: relative; transition: all 0.22s ease; min-width: 0;
       box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+      display: flex; flex-direction: column; min-height: 110px;
     }
     .widget-instance:hover { border-color: var(--accent); box-shadow: 0 8px 32px rgba(99,102,241,0.15), 0 2px 10px rgba(0,0,0,0.06); transform: translateY(-2px); }
-    .widget-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 11px; padding-bottom: 9px; border-bottom: 1px solid var(--border); }
+    .widget-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 11px; padding-bottom: 9px; border-bottom: 2px solid var(--accent); }
     .widget-title {
-      font-size: 13px; font-weight: 700; color: var(--text);
+      font-size: 14px; font-weight: 800; color: var(--text);
       display: flex; align-items: center; gap: 6px; letter-spacing: 0;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.08);
     }
     .widget-controls { display: flex; align-items: center; gap: 4px; opacity: 0; transition: opacity 0.15s; }
     .widget-instance:hover .widget-controls { opacity: 1; }
@@ -478,7 +480,29 @@
     .widget-sz-lbl { font-size: 10px; font-weight: 800; color: var(--accent-light); min-width: 22px; text-align: center; }
     .widget-del-btn { width: 22px; height: 22px; border-radius: 6px; border: 1px solid var(--border); background: transparent; color: var(--text-3); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.12s; }
     .widget-del-btn:hover { background: rgba(255,90,101,0.15); color: var(--danger); border-color: rgba(255,90,101,0.4); }
+    /* Home new cards */
+    .home-cards-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+    .home-info-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 14px 16px; display: flex; flex-direction: column; gap: 6px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.07); transition: all 0.2s ease;
+    }
+    .home-info-card:hover { border-color: var(--accent); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(99,102,241,0.12); }
+    .home-info-card-title { font-size: 11px; font-weight: 700; color: var(--text-2); text-transform: uppercase; letter-spacing: 0.5px; display: flex; align-items: center; gap: 5px; }
+    .home-info-card-main { font-size: 22px; font-weight: 800; color: var(--text); }
+    .home-info-card-sub { font-size: 12px; color: var(--text-3); }
+    .home-info-card-arabic { font-size: 15px; color: var(--text); direction: rtl; text-align: right; line-height: 1.6; }
+    .home-info-card-trans { font-size: 11px; color: var(--text-2); font-style: italic; line-height: 1.5; }
+    .home-info-card-ref { font-size: 10px; color: var(--accent-light); font-weight: 600; }
+    .home-focus-btns { display: flex; gap: 6px; margin-top: 4px; }
+    .home-focus-btn { flex: 1; padding: 7px 0; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+    .home-focus-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .home-focus-btn.running { background: var(--danger); color: #fff; border-color: var(--danger); }
+    .home-focus-display { font-size: 28px; font-weight: 800; color: var(--text); text-align: center; font-variant-numeric: tabular-nums; letter-spacing: -1px; }
+    .home-ramadan-prog { height: 6px; background: var(--surface-2); border-radius: 99px; overflow: hidden; margin-top: 4px; }
+    .home-ramadan-prog-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-light)); border-radius: 99px; transition: width 0.5s; }
     /* Clock widget */
+
     .widget-clock-body { text-align: center; padding: 4px 0; }
     .wt-time { font-size: 28px; font-weight: 800; color: var(--text); letter-spacing: -1px; font-variant-numeric: tabular-nums; }
     .wt-date { font-size: 12px; color: var(--text-2); margin-top: 2px; }
@@ -1408,7 +1432,7 @@ const S = {
     theme: 'dark', layout: 'grid',
     cat: 'all', tab: 'home',
     noteDate: today(),
-    homeCards: ['tasks','habits','videos','countdown','pinned','today-tasks','recent-bm','recent-notes','prompts','stats'],
+    homeCards: ['tasks','habits','videos','countdown','pinned','today-tasks','recent-bm','recent-notes','prompts','stats','prayer-mini','quran-mini','weather-mini','ramadan','focus-timer'],
     pinnedLinks: []
   })
 };
@@ -1761,6 +1785,11 @@ function renderHome() {
     {id:'recent-bm',   label:'🔖 Recent Bookmarks'},
     {id:'recent-notes',label:'📝 Recent Notes'},
     {id:'prompts',     label:'💬 Prompts'},
+    {id:'prayer-mini', label:'🕌 Prayer Times'},
+    {id:'quran-mini',  label:'📖 Quran Verse'},
+    {id:'weather-mini',label:'🌤 Weather'},
+    {id:'ramadan',     label:'🌙 Ramadan'},
+    {id:'focus-timer', label:'⏱ Focus Timer'},
   ];
   const toggleRow = editing ? `
     <div class="home-toggle-row">
@@ -1901,6 +1930,141 @@ function renderHome() {
       </div>` : ''}
     </div>` : '';
 
+
+  // ── PRAYER TIMES MINI ──────────────────────────────────────────────────────
+  let prayerMiniHtml = '';
+  if (show('prayer-mini')) {
+    const pWidget = (S.widgets||[]).find(w => w.type === 'prayer-times' && w.config?.data?.timings);
+    if (pWidget) {
+      const timings = pWidget.config.data.timings;
+      const prayerOrder = ['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'];
+      const nowMs = Date.now();
+      const todayBase = new Date(); todayBase.setHours(0,0,0,0);
+      const toMs = (t) => { const [h,m] = (t||'00:00').split(':').map(Number); return todayBase.getTime() + h*3600000 + m*60000; };
+      let nextPrayer = null, nextMs = 0;
+      for (const p of prayerOrder) {
+        if (!timings[p]) continue;
+        const ms = toMs(timings[p]);
+        if (ms > nowMs) { nextPrayer = p; nextMs = ms; break; }
+      }
+      if (!nextPrayer) { nextPrayer = 'Fajr'; nextMs = toMs(timings['Fajr']) + 86400000; }
+      const diffMs  = nextMs - nowMs;
+      const diffH   = Math.floor(diffMs / 3600000);
+      const diffMin = Math.floor((diffMs % 3600000) / 60000);
+      const countdown = diffH > 0 ? `${diffH}h ${diffMin}m` : `${diffMin}m`;
+      const city = pWidget.config.city || '';
+      prayerMiniHtml = `
+        <div class="home-info-card">
+          <div class="home-info-card-title">🕌 Next Prayer${city ? ' · ' + esc(city) : ''}</div>
+          <div class="home-info-card-main">${esc(nextPrayer)}</div>
+          <div class="home-info-card-sub">in ${countdown} · ${esc(timings[nextPrayer]||'')}</div>
+          <div style="margin-top:4px;font-size:11px;color:var(--text-3);">
+            ${prayerOrder.filter(p=>timings[p]).map(p=>`<span style="margin-right:8px;${p===nextPrayer?'color:var(--accent);font-weight:700;':''}">${p} ${esc(timings[p]||'')}</span>`).join('')}
+          </div>
+        </div>`;
+    } else {
+      prayerMiniHtml = `<div class="home-info-card"><div class="home-info-card-title">🕌 Prayer Times</div><div class="home-info-card-sub" style="margin-top:6px;">Add a Prayer Times widget to see times here.</div></div>`;
+    }
+  }
+
+  // ── QURAN MINI ─────────────────────────────────────────────────────────────
+  let quranMiniHtml = '';
+  if (show('quran-mini')) {
+    const qWidget = (S.widgets||[]).find(w => w.type === 'quran-verse' && w.config?.arabic);
+    if (qWidget) {
+      quranMiniHtml = `
+        <div class="home-info-card" style="cursor:pointer;" onclick="switchTab('widgets')">
+          <div class="home-info-card-title">📖 Quran Verse</div>
+          <div class="home-info-card-arabic">${esc(qWidget.config.arabic)}</div>
+          <div class="home-info-card-trans">${esc(qWidget.config.trans)}</div>
+          <div class="home-info-card-ref">${esc(qWidget.config.ref)}</div>
+        </div>`;
+    } else {
+      quranMiniHtml = `<div class="home-info-card"><div class="home-info-card-title">📖 Quran Verse</div><div class="home-info-card-sub" style="margin-top:6px;">Add a Quran Verse widget to see ayah here.</div></div>`;
+    }
+  }
+
+  // ── WEATHER MINI ───────────────────────────────────────────────────────────
+  let weatherMiniHtml = '';
+  if (show('weather-mini')) {
+    const wWidget = (S.widgets||[]).find(w => w.type === 'weather' && w.config?.data);
+    if (wWidget) {
+      const wd = wWidget.config.data;
+      weatherMiniHtml = `
+        <div class="home-info-card">
+          <div class="home-info-card-title">🌤 Weather · ${esc(wWidget.config.city||'')}</div>
+          <div style="display:flex;align-items:center;gap:8px;margin-top:2px;">
+            <span style="font-size:30px;line-height:1;">${wd.icon}</span>
+            <div>
+              <div class="home-info-card-main" style="font-size:26px;">${wd.temp}°C</div>
+              <div class="home-info-card-sub">${esc(wd.desc)}</div>
+            </div>
+          </div>
+          <div style="font-size:11px;color:var(--text-3);margin-top:2px;">💧 ${wd.hum}% &nbsp;💨 ${wd.wind} km/h</div>
+        </div>`;
+    } else {
+      weatherMiniHtml = `<div class="home-info-card"><div class="home-info-card-title">🌤 Weather</div><div class="home-info-card-sub" style="margin-top:6px;">Add a Weather widget to see conditions here.</div></div>`;
+    }
+  }
+
+  // ── RAMADAN COUNTDOWN ──────────────────────────────────────────────────────
+  let ramadanHtml = '';
+  if (show('ramadan')) {
+    // Ramadan 1446 started ~Mar 1 2025. Ramadan 1447 starts ~Feb 18 2026 (estimated).
+    // We'll compute dynamically based on known lunar cycle reference
+    // Ramadan 1447: starts approx Feb 18, 2026 (29 days to Mar 18, 2026)
+    const RAM_START = new Date('2026-02-28T00:00:00'); // approximate
+    const RAM_END   = new Date('2026-03-30T00:00:00'); // approx 30 days
+    const todayD = new Date(); todayD.setHours(0,0,0,0);
+    let ramHtml;
+    if (todayD >= RAM_START && todayD < RAM_END) {
+      const dayNum = Math.floor((todayD - RAM_START) / 86400000) + 1;
+      const daysLeft = Math.ceil((RAM_END - todayD) / 86400000);
+      const pct = Math.round((dayNum / 30) * 100);
+      ramHtml = `
+        <div class="home-info-card-title">🌙 Ramadan 1447</div>
+        <div class="home-info-card-main">Day ${dayNum}</div>
+        <div class="home-info-card-sub">${daysLeft} days remaining in Ramadan</div>
+        <div class="home-ramadan-prog"><div class="home-ramadan-prog-fill" style="width:${pct}%;"></div></div>`;
+    } else if (todayD < RAM_START) {
+      const daysUntil = Math.ceil((RAM_START - todayD) / 86400000);
+      ramHtml = `
+        <div class="home-info-card-title">🌙 Ramadan 1447</div>
+        <div class="home-info-card-main">${daysUntil} days</div>
+        <div class="home-info-card-sub">until Ramadan begins (~${RAM_START.toLocaleDateString('en-US',{month:'long',day:'numeric'})})</div>`;
+    } else {
+      const NEXT_START = new Date('2027-02-17T00:00:00');
+      const daysUntil = Math.ceil((NEXT_START - todayD) / 86400000);
+      ramHtml = `
+        <div class="home-info-card-title">🌙 Ramadan 1448</div>
+        <div class="home-info-card-main">${daysUntil} days</div>
+        <div class="home-info-card-sub">until next Ramadan (~${NEXT_START.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})})</div>`;
+    }
+    ramadanHtml = `<div class="home-info-card">${ramHtml}</div>`;
+  }
+
+  // ── FOCUS TIMER ────────────────────────────────────────────────────────────
+  let focusTimerHtml = '';
+  if (show('focus-timer')) {
+    const ft = S.settings._focusTimer || { running: false, seconds: 25*60, mode: 'work' };
+    const mins = String(Math.floor(ft.seconds / 60)).padStart(2,'0');
+    const secs = String(ft.seconds % 60).padStart(2,'0');
+    focusTimerHtml = `
+      <div class="home-info-card" id="home-focus-card">
+        <div class="home-info-card-title">⏱ Focus Timer · <span id="home-focus-mode" style="color:var(--accent);">${ft.mode==='work'?'Work 🧠':'Break ☕'}</span></div>
+        <div class="home-focus-display" id="home-focus-display">${mins}:${secs}</div>
+        <div class="home-focus-btns">
+          <button class="home-focus-btn${ft.running?' running':''}" id="home-focus-start">${ft.running?'⏸ Pause':'▶ Start'}</button>
+          <button class="home-focus-btn" id="home-focus-reset">↺ Reset</button>
+          <button class="home-focus-btn" id="home-focus-swap">${ft.mode==='work'?'Break':'Work'}</button>
+        </div>
+      </div>`;
+  }
+
+  // ── ASSEMBLE INFO CARDS ROW ─────────────────────────────────────────────────
+  const infoCards = [prayerMiniHtml, quranMiniHtml, weatherMiniHtml, ramadanHtml, focusTimerHtml].filter(Boolean).join('');
+  const infoCardsRow = infoCards ? `<div class="home-cards-row">${infoCards}</div>` : '';
+
   container.innerHTML = `
     <div class="${editing ? 'home-editing' : ''}" id="home-inner">
       <!-- Hero -->
@@ -1915,6 +2079,7 @@ function renderHome() {
       ${statsBar}
       ${pinnedSection}
       ${todayTasksSection}
+      ${infoCardsRow}
       ${statCards}
       ${listsRow}
     </div>`;
@@ -2009,6 +2174,85 @@ function bindHomeEvents() {
       save(); renderHome();
     });
   });
+
+  // ── FOCUS TIMER LOGIC ────────────────────────────────────────────────────────
+  (function initFocusTimer() {
+    const startBtn = document.getElementById('home-focus-start');
+    const resetBtn = document.getElementById('home-focus-reset');
+    const swapBtn  = document.getElementById('home-focus-swap');
+    if (!startBtn) return;
+
+    // Restore or init timer state
+    if (!S.settings._focusTimer) S.settings._focusTimer = { running: false, seconds: 25*60, mode: 'work' };
+    const ft = S.settings._focusTimer;
+
+    function updateDisplay() {
+      const d = document.getElementById('home-focus-display');
+      if (!d) return;
+      d.textContent = String(Math.floor(ft.seconds/60)).padStart(2,'0') + ':' + String(ft.seconds%60).padStart(2,'0');
+    }
+
+    // Clear any previous timer interval
+    if (window._focusTimerInterval) clearInterval(window._focusTimerInterval);
+    if (ft.running) {
+      window._focusTimerInterval = setInterval(() => {
+        ft.seconds--;
+        if (ft.seconds <= 0) {
+          clearInterval(window._focusTimerInterval);
+          ft.running = false;
+          ft.mode = ft.mode === 'work' ? 'break' : 'work';
+          ft.seconds = ft.mode === 'work' ? 25*60 : 5*60;
+          save(); renderHome();
+          toast(ft.mode === 'work' ? '☕ Break over — back to work!' : '🧠 Session done — take a break!', 'ok');
+          return;
+        }
+        updateDisplay();
+        document.getElementById('home-focus-start').textContent = '⏸ Pause';
+        document.getElementById('home-focus-mode').textContent = ft.mode === 'work' ? 'Work 🧠' : 'Break ☕';
+      }, 1000);
+    }
+
+    startBtn.addEventListener('click', () => {
+      ft.running = !ft.running;
+      if (ft.running) {
+        startBtn.textContent = '⏸ Pause';
+        startBtn.classList.add('running');
+        window._focusTimerInterval = setInterval(() => {
+          ft.seconds--;
+          if (ft.seconds <= 0) {
+            clearInterval(window._focusTimerInterval);
+            ft.running = false;
+            ft.mode = ft.mode === 'work' ? 'break' : 'work';
+            ft.seconds = ft.mode === 'work' ? 25*60 : 5*60;
+            save(); renderHome();
+            toast(ft.mode === 'break' ? '🧠 Session done — take a break!' : '☕ Break over — back to work!', 'ok');
+            return;
+          }
+          updateDisplay();
+        }, 1000);
+      } else {
+        if (window._focusTimerInterval) clearInterval(window._focusTimerInterval);
+        startBtn.textContent = '▶ Start';
+        startBtn.classList.remove('running');
+      }
+      save();
+    });
+
+    resetBtn.addEventListener('click', () => {
+      if (window._focusTimerInterval) clearInterval(window._focusTimerInterval);
+      ft.running = false;
+      ft.seconds = ft.mode === 'work' ? 25*60 : 5*60;
+      save(); renderHome();
+    });
+
+    swapBtn.addEventListener('click', () => {
+      if (window._focusTimerInterval) clearInterval(window._focusTimerInterval);
+      ft.running = false;
+      ft.mode = ft.mode === 'work' ? 'break' : 'work';
+      ft.seconds = ft.mode === 'work' ? 25*60 : 5*60;
+      save(); renderHome();
+    });
+  })();
 }
 
 
@@ -2246,6 +2490,7 @@ function renderClockWidget(w) {
     <div class="widget-clock-body">
       <div class="wt-time wt-time-inst" data-tz="${esc(tz)}">00:00:00</div>
       <div class="wt-date wt-date-inst" data-tz="${esc(tz)}">Loading…</div>
+      ${w.config.city ? `<div style="font-size:11px;color:var(--accent-light);margin-top:3px;font-weight:600;">📍 ${esc(w.config.city)}</div>` : ''}
     </div>
   </div>`;
 }
@@ -3183,6 +3428,52 @@ function bindPomodoroWidget(wid, el) {
       const tb = inst.querySelector('.pom-toggle'); if(tb) tb.textContent='▶ Start';
     }
   });
+}
+
+// ─── GEOLOCATION AUTO-DETECT ──────────────────────────────────────────────────
+// Caches detected city in localStorage to avoid repeated prompts
+async function autoDetectCity() {
+  const cached = LS.get('mh_geo_city', null);
+  if (cached) return cached; // {city, country, lat, lon, display}
+  return new Promise((resolve) => {
+    if (!navigator.geolocation) { resolve(null); return; }
+    navigator.geolocation.getCurrentPosition(async (pos) => {
+      try {
+        const {latitude:lat, longitude:lon} = pos.coords;
+        const r = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json`);
+        const d = await r.json();
+        const city    = d.address?.city || d.address?.town || d.address?.village || d.address?.county || '';
+        const country = d.address?.country_code?.toUpperCase() || d.address?.country || '';
+        const display = d.address?.city || d.address?.town || d.address?.village || d.address?.suburb || city;
+        const result  = { city, country, lat, lon, display };
+        LS.set('mh_geo_city', result);
+        resolve(result);
+      } catch(e) { resolve(null); }
+    }, () => resolve(null), { timeout: 8000 });
+  });
+}
+
+// Auto-apply geolocation to any weather/prayer/clock widgets that have no city
+async function applyGeoToWidgets() {
+  const geo = await autoDetectCity();
+  if (!geo) return;
+  let changed = false;
+  S.widgets.forEach(w => {
+    if (w.type === 'weather' && !w.config.city) {
+      fetchWeatherForWidget(w.id, geo.city);
+      changed = true;
+    }
+    if (w.type === 'prayer-times' && !w.config.city) {
+      w.config.city    = geo.city;
+      w.config.country = geo.country;
+      fetchPrayerTimesForWidget(w.id, geo.city, geo.country, 2);
+      changed = true;
+    }
+    if (w.type === 'clock') {
+      if (!w.config.city && geo.display) { w.config.city = geo.display; changed = true; }
+    }
+  });
+  if (changed) { save(); renderWidgets(); }
 }
 
 // ─── WEATHER (per-instance) ────────────────────────────────────────────────────
@@ -4395,6 +4686,8 @@ function init() {
 }
 
 init();
+// After init, try geolocation auto-detect (async, non-blocking)
+setTimeout(() => applyGeoToWidgets(), 1500);
 </script>
 </body>
 </html>
