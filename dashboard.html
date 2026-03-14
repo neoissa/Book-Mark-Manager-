@@ -138,6 +138,20 @@
     .nav-item:hover { background: var(--surface-2); color: var(--text); }
     .nav-item.active { background: var(--accent-dim); color: var(--accent-light); font-weight: 600; }
     .nav-item .ic { width: 14px; height: 14px; flex-shrink: 0; }
+    /* Nav reorder buttons */
+    .nav-item { position: relative; }
+    .nav-reorder-btns {
+      display: none; position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+      flex-direction: column; gap: 0; background: var(--surface-3); border-radius: 5px;
+      overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+    }
+    .nav-item:hover .nav-reorder-btns { display: flex; }
+    .nav-reorder-btn {
+      background: none; border: none; cursor: pointer; padding: 2px 5px;
+      color: var(--text-3); font-size: 9px; line-height: 1; transition: all 0.12s;
+    }
+    .nav-reorder-btn:hover { background: var(--accent-dim); color: var(--accent-light); }
+    .nav-reorder-btn:disabled { opacity: 0.25; cursor: default; }
     .nav-item .badge {
       margin-left: auto; font-size: 10.5px; background: var(--surface-2);
       color: var(--text-3); padding: 1px 6px; border-radius: 99px; flex-shrink: 0;
@@ -552,7 +566,8 @@
     /* Unified widget grid */
     .widgets-grid {
       display: grid; grid-template-columns: repeat(4, 1fr);
-      gap: 14px; align-items: stretch; overflow-y: auto; padding-bottom: 20px;
+      gap: 14px; align-items: start; overflow-y: auto;
+      padding: 16px 20px 24px; flex: 1; min-height: 0;
     }
     /* Widget size — grid column spans */
     .widget-instance[data-size="1"] { grid-column: span 1; }
@@ -566,7 +581,7 @@
       box-shadow: 0 2px 10px rgba(0,0,0,0.07);
       display: flex; flex-direction: column; min-height: 110px;
     }
-    .widget-instance:hover { border-color: var(--accent); box-shadow: 0 8px 32px rgba(99,102,241,0.15), 0 2px 10px rgba(0,0,0,0.06); transform: translateY(-2px); }
+    .widget-instance:hover { border-color: var(--accent); box-shadow: 0 8px 32px rgba(99,102,241,0.15), 0 2px 10px rgba(0,0,0,0.06); transform: translateY(-2px); z-index: 10; position: relative; }
     .widget-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 11px; padding-bottom: 9px; border-bottom: 2px solid var(--accent); }
     .widget-title {
       font-size: 14px; font-weight: 800; color: var(--text);
@@ -1068,53 +1083,7 @@
     <aside class="sidebar">
       <div class="nav-section">
         <span class="nav-label">Workspace</span>
-        <div class="nav-item" data-tab="home">
-          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-          Home
-        </div>
-        <div class="nav-item active" data-tab="bookmarks">
-          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-          Bookmarks
-          <span class="badge" id="bm-total">0</span>
-        </div>
-        <div class="nav-item" data-tab="notes">
-          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-          Daily Notes
-        </div>
-        <div class="nav-item" data-tab="tasks">
-          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-          Tasks
-          <span class="badge" id="tasks-badge"></span>
-        </div>
-        <div class="nav-item" data-tab="apps">
-          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
-          Apps & Widgets
-        </div>
-        <div class="nav-item" data-tab="prompts">
-          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 10h8M8 14h5"/></svg>
-          AI Prompts
-          <span class="badge" id="prompts-badge"></span>
-        </div>
-        <div class="nav-item" data-tab="videos">
-          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46A2.78 2.78 0 0 0 1.46 6.42 29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58a2.78 2.78 0 0 0 1.95 1.96C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.96A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02"/></svg>
-          YouTube
-          <span class="badge" id="videos-badge"></span>
-        </div>
-        <div class="nav-item" data-tab="latmiyat">
-          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-          Latmiyat
-          <span class="badge" id="latmiyat-badge"></span>
-        </div>
-        <div class="nav-item" data-tab="learning">
-          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-          Learning
-          <span class="badge" id="learning-badge"></span>
-        </div>
-        <div class="nav-item" data-tab="shopping">
-          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-          Shopping
-          <span class="badge" id="shopping-badge"></span>
-        </div>
+        <div id="nav-tabs-list"></div>
       </div>
 
       <div class="divider"></div>
@@ -1203,7 +1172,7 @@
       <div id="panel-apps" class="panel hidden" style="display:flex;flex-direction:column;height:100%;">
 
         <!-- ── LAUNCHER VIEW ── -->
-        <div id="apps-launcher-view" style="display:flex;flex-direction:column;flex:1;min-height:0;">
+        <div id="apps-launcher-view" style="display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden;">
           <div class="toolbar" style="flex-shrink:0;">
             <span class="toolbar-title">Apps &amp; Widgets</span>
             <div class="spacer"></div>
@@ -1702,9 +1671,72 @@ const S = {
     cat: 'all', tab: 'home',
     noteDate: today(),
     homeCards: ['tasks','habits','videos','countdown','pinned','today-tasks','recent-bm','recent-notes','prompts','stats','prayer-mini','quran-mini','weather-mini','ramadan','focus-timer'],
-    pinnedLinks: []
+    pinnedLinks: [],
+    tabOrder: ['home','bookmarks','notes','tasks','apps','prompts','videos','latmiyat','learning','shopping']
   })
 };
+
+// ─── NAV TAB DEFINITIONS ─────────────────────────────────────────────────────
+const NAV_TABS = {
+  home:      { label: 'Home',         badge: null,             icon: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>' },
+  bookmarks: { label: 'Bookmarks',    badge: 'bm-total',       icon: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>' },
+  notes:     { label: 'Daily Notes',  badge: null,             icon: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>' },
+  tasks:     { label: 'Tasks',        badge: 'tasks-badge',    icon: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>' },
+  apps:      { label: 'Apps & Widgets', badge: null,           icon: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>' },
+  prompts:   { label: 'AI Prompts',   badge: 'prompts-badge',  icon: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 10h8M8 14h5"/></svg>' },
+  videos:    { label: 'YouTube',      badge: 'videos-badge',   icon: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46A2.78 2.78 0 0 0 1.46 6.42 29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58a2.78 2.78 0 0 0 1.95 1.96C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.96A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02"/></svg>' },
+  latmiyat:  { label: 'Latmiyat',     badge: 'latmiyat-badge', icon: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>' },
+  learning:  { label: 'Learning',     badge: 'learning-badge', icon: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>' },
+  shopping:  { label: 'Shopping',     badge: 'shopping-badge', icon: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>' },
+};
+const DEFAULT_TAB_ORDER = Object.keys(NAV_TABS);
+
+function renderNav() {
+  const container = document.getElementById('nav-tabs-list');
+  if (!container) return;
+  // Ensure tabOrder has all tabs (add any new ones not yet in saved order)
+  let order = S.settings.tabOrder || DEFAULT_TAB_ORDER;
+  DEFAULT_TAB_ORDER.forEach(t => { if (!order.includes(t)) order.push(t); });
+  S.settings.tabOrder = order;
+
+  const curTab = S.settings.tab;
+  container.innerHTML = order.map((tabId, idx) => {
+    const def = NAV_TABS[tabId]; if (!def) return '';
+    const isActive = tabId === curTab;
+    const badge = def.badge ? `<span class="badge" id="${def.badge}"></span>` : '';
+    const canUp   = idx > 0;
+    const canDown = idx < order.length - 1;
+    return `<div class="nav-item${isActive?' active':''}" data-tab="${tabId}">
+      ${def.icon}
+      ${def.label}
+      ${badge}
+      <div class="nav-reorder-btns" onclick="event.stopPropagation()">
+        <button class="nav-reorder-btn" title="Move up"   onclick="moveTab('${tabId}',-1)" ${canUp?'':'disabled'}>▲</button>
+        <button class="nav-reorder-btn" title="Move down" onclick="moveTab('${tabId}', 1)" ${canDown?'':'disabled'}>▼</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Re-attach click handlers
+  container.querySelectorAll('[data-tab]').forEach(el =>
+    el.addEventListener('click', () => switchTab(el.dataset.tab))
+  );
+}
+
+function moveTab(tabId, dir) {
+  let order = [...(S.settings.tabOrder || DEFAULT_TAB_ORDER)];
+  const idx = order.indexOf(tabId);
+  if (idx < 0) return;
+  const newIdx = idx + dir;
+  if (newIdx < 0 || newIdx >= order.length) return;
+  order.splice(idx, 1);
+  order.splice(newIdx, 0, tabId);
+  S.settings.tabOrder = order;
+  save();
+  renderNav();
+  // Re-sync badge values after re-render
+  renderSidebar();
+}
 
 // ─── WIDGET TYPES REGISTRY ────────────────────────────────────────────────────
 const WIDGET_TYPES = [
@@ -1961,6 +1993,7 @@ function switchTab(tab) {
     if (p) p.classList.toggle('hidden', t!==tab);
   });
   document.querySelectorAll('[data-tab]').forEach(el => el.classList.toggle('active', el.dataset.tab===tab));
+  renderNav();
   document.getElementById('cat-section').style.display = tab==='bookmarks' ? '' : 'none';
   if (tab==='home')     renderHome();
   if (tab==='notes')    renderNotes();
@@ -1972,7 +2005,7 @@ function switchTab(tab) {
   if (tab==='learning') renderLearning();
   if (tab==='shopping') renderShopping();
 }
-document.querySelectorAll('[data-tab]').forEach(el => el.addEventListener('click', ()=>switchTab(el.dataset.tab)));
+// Note: data-tab click handlers are now attached inside renderNav()
 
 // ─── CATEGORIES ───────────────────────────────────────────────────────────────
 function getCats() {
@@ -1982,8 +2015,10 @@ function getCats() {
 }
 
 function renderSidebar() {
+  renderNav();
   const cats = getCats(); const cur = S.settings.cat;
-  document.getElementById('bm-total').textContent = S.bookmarks.length;
+  const bmTotal = document.getElementById('bm-total');
+  if (bmTotal) bmTotal.textContent = S.bookmarks.length;
   const dl = document.getElementById('cat-dl');
   dl.innerHTML = cats.map(([c])=>`<option value="${esc(c)}">`).join('');
   const list = document.getElementById('cat-list');
@@ -5335,6 +5370,7 @@ document.addEventListener('click', function reqNotif() {
 
 // ─── INIT ─────────────────────────────────────────────────────────────────────
 function init() {
+  renderNav();
   renderSidebar();
   renderBookmarks();
   renderTasks();
