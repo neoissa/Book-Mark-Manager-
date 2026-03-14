@@ -4855,18 +4855,24 @@ function buildPayload() {
 
 function applyPayload(data) {
   if(!data.bookmarks||!Array.isArray(data.bookmarks)) throw new Error('Invalid data format');
+  // Safe merge: use cloud value if it has items, otherwise keep local (prevents empty cloud from wiping local data)
+  function mergeArr(cloud, local) {
+    if(!Array.isArray(cloud)) return local||[];
+    if(cloud.length === 0 && local && local.length > 0) return local; // don't overwrite non-empty local with empty cloud
+    return cloud;
+  }
   if(data.version==='2.3'||data.version==='2.2'||data.version==='2.1'||data.version==='2.0') {
-    if(data.bookmarks) S.bookmarks = data.bookmarks;
+    if(data.bookmarks) S.bookmarks = mergeArr(data.bookmarks, S.bookmarks);
     if(data.notes)     S.notes     = data.notes;
-    if(data.tasks)     S.tasks     = data.tasks;
+    if(data.tasks)     S.tasks     = mergeArr(data.tasks,     S.tasks);
     if(data.apps)      S.apps      = data.apps;
     if(data.widgets)   S.widgets   = data.widgets;
     else if (data.apps && !data.widgets) S.widgets = migrateWidgets(); // upgrade old sync
-    if(data.prompts)   S.prompts   = data.prompts;
-    if(data.videos)    S.videos    = data.videos;
-    if(data.latmiyat)  S.latmiyat  = data.latmiyat;
-    if(data.learning)  S.learning  = data.learning;
-    if(data.shopping)  S.shopping  = data.shopping;
+    if(data.prompts)   S.prompts   = mergeArr(data.prompts,   S.prompts);
+    if(data.videos)    S.videos    = mergeArr(data.videos,    S.videos);
+    if(data.latmiyat)  S.latmiyat  = mergeArr(data.latmiyat, S.latmiyat);
+    if(data.learning)  S.learning  = mergeArr(data.learning,  S.learning);
+    if(data.shopping)  S.shopping  = mergeArr(data.shopping,  S.shopping);
   } else {
     S.bookmarks = data.bookmarks.map(b=>({id:b.id||uid(),name:b.name||b.title||'',url:b.url||'',category:b.category||b.folder||'Uncategorized',description:b.description||'',createdAt:b.createdAt||Date.now()}));
   }
@@ -4975,6 +4981,39 @@ function cloudDisconnect() {
   toast('Cloud sync disconnected.','inf');
 }
 
+// ─── LOCAL BACKUP: EXPORT / IMPORT ───────────────────────────────────────────
+function exportBackup() {
+  const payload = buildPayload();
+  const json = JSON.stringify(payload, null, 2);
+  const blob = new Blob([json], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const date = new Date().toISOString().slice(0,10);
+  a.href = url; a.download = `myhub-backup-${date}.json`;
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a); URL.revokeObjectURL(url);
+  toast(`✓ Backup downloaded (${(json.length/1024).toFixed(1)} KB)`, 'ok');
+}
+
+function importBackup(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (!data.bookmarks || !Array.isArray(data.bookmarks)) throw new Error('Not a valid backup file');
+      if (!confirm(`Restore backup from ${file.name}?\n\nThis will replace your current data with the backup.\n\nBookmarks: ${data.bookmarks?.length||0} | Videos: ${data.videos?.length||0} | Tasks: ${data.tasks?.length||0} | Notes: ${Object.keys(data.notes||{}).length}`)) { e.target.value=''; return; }
+      applyPayload(data);
+      toast(`✓ Backup restored! ${data.bookmarks?.length||0} bookmarks, ${data.videos?.length||0} videos`, 'ok');
+    } catch(err) {
+      toast('Error reading backup: ' + err.message, 'err');
+    }
+    e.target.value = '';
+  };
+  reader.readAsText(file);
+}
+
 // Render the cloud panel content
 function renderCloudPanel() {
   const el = document.getElementById('cloud-setup-area');
@@ -5028,10 +5067,21 @@ function renderCloudPanel() {
           ⬆ Push now (manual override)
         </button>
         <button class="btn" id="cloud-disconnect-btn" style="justify-content:center;color:var(--danger);">Disconnect</button>
+        <div style="height:1px;background:var(--border);margin:6px 0;"></div>
+        <div style="font-size:10.5px;font-weight:700;color:var(--text-3);letter-spacing:.06em;margin-bottom:4px;">LOCAL BACKUP</div>
+        <button class="btn btn-primary" id="cloud-export-btn" style="justify-content:center;font-size:11.5px;">
+          💾 Export Backup (download JSON)
+        </button>
+        <label class="btn" style="justify-content:center;font-size:11.5px;cursor:pointer;">
+          📂 Import Backup (restore JSON)
+          <input type="file" id="cloud-import-btn" accept=".json" style="display:none;">
+        </label>
       </div>`;
     document.getElementById('cloud-push-btn').onclick = cloudPush;
     document.getElementById('cloud-pull-btn').onclick = cloudPull;
     document.getElementById('cloud-disconnect-btn').onclick = cloudDisconnect;
+    document.getElementById('cloud-export-btn').onclick = exportBackup;
+    document.getElementById('cloud-import-btn').onchange = importBackup;
 
   } else {
     el.innerHTML = `
@@ -5060,9 +5110,20 @@ function renderCloudPanel() {
       </div>
       <button class="btn" id="cloud-connect-btn" style="width:100%;justify-content:center;">
         Connect to Existing Gist
-      </button>`;
+      </button>
+      <div style="height:1px;background:var(--border);margin:10px 0;"></div>
+      <div style="font-size:10.5px;font-weight:700;color:var(--text-3);letter-spacing:.06em;margin-bottom:4px;">LOCAL BACKUP</div>
+      <button class="btn btn-primary" id="cloud-export-btn2" style="width:100%;justify-content:center;font-size:11.5px;">
+        💾 Export Backup (download JSON)
+      </button>
+      <label class="btn" style="width:100%;justify-content:center;font-size:11.5px;cursor:pointer;margin-top:4px;">
+        📂 Import Backup (restore JSON)
+        <input type="file" id="cloud-import-btn2" accept=".json" style="display:none;">
+      </label>`;
     document.getElementById('cloud-create-btn').onclick = cloudSetup;
     document.getElementById('cloud-connect-btn').onclick = cloudConnect;
+    document.getElementById('cloud-export-btn2').onclick = exportBackup;
+    document.getElementById('cloud-import-btn2').onchange = importBackup;
   }
 }
 
