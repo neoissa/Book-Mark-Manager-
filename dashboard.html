@@ -1721,6 +1721,23 @@ function renderNav() {
   container.querySelectorAll('[data-tab]').forEach(el =>
     el.addEventListener('click', () => switchTab(el.dataset.tab))
   );
+
+  // Populate all badge counts immediately from state
+  updateNavBadges();
+}
+
+function updateNavBadges() {
+  function setBadge(id, val) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = val || '';
+  }
+  setBadge('bm-total',       S.bookmarks.length || '');
+  setBadge('tasks-badge',    (S.tasks||[]).filter(t => !t.done).length || '');
+  setBadge('videos-badge',   (S.videos||[]).length   || '');
+  setBadge('prompts-badge',  (S.prompts||[]).length  || '');
+  setBadge('latmiyat-badge', (S.latmiyat||[]).length || '');
+  setBadge('learning-badge', (S.learning||[]).length || '');
+  setBadge('shopping-badge', (S.shopping||[]).length || '');
 }
 
 function moveTab(tabId, dir) {
@@ -1930,6 +1947,8 @@ function save() {
   LS.set('mh_settings', S.settings);
   // Trigger auto-sync after any data change (suppressed during pull operations)
   if (!_suppressAutoSync) { try { scheduleAutoSync(); } catch(e) {} }
+  // Keep badge counts in sync with state
+  try { updateNavBadges(); } catch(e) {}
 }
 
 // ─── UTILS ────────────────────────────────────────────────────────────────────
