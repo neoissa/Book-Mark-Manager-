@@ -116,7 +116,11 @@
     .btn-icon:hover { background: var(--surface-2); color: var(--text); }
 
     /* ===== LAYOUT ===== */
+<<<<<<< ours
     .body-layout { display: grid; grid-template-columns: 224px 1fr; grid-template-rows: 1fr; overflow: hidden; height: calc(100vh - 54px); }
+=======
+    .body-layout { display: grid; grid-template-columns: 224px 1fr; overflow: hidden; }
+>>>>>>> theirs
 
     /* ===== SIDEBAR ===== */
     .sidebar {
@@ -138,6 +142,7 @@
     .nav-item:hover { background: var(--surface-2); color: var(--text); }
     .nav-item.active { background: var(--accent-dim); color: var(--accent-light); font-weight: 600; }
     .nav-item .ic { width: 14px; height: 14px; flex-shrink: 0; }
+<<<<<<< ours
     /* Nav reorder buttons */
     .nav-item { position: relative; }
     .nav-reorder-btns {
@@ -160,6 +165,8 @@
     }
     .nav-item:hover .cat-del-btn { display: inline-flex; }
     .cat-del-btn:hover { color: var(--danger); background: rgba(255,90,101,0.15); }
+=======
+>>>>>>> theirs
     .nav-item .badge {
       margin-left: auto; font-size: 10.5px; background: var(--surface-2);
       color: var(--text-3); padding: 1px 6px; border-radius: 99px; flex-shrink: 0;
@@ -169,12 +176,19 @@
     .cat-list { flex: 1; }
 
     /* ===== MAIN CONTENT ===== */
+<<<<<<< ours
     .main { display: flex; flex-direction: column; overflow: hidden; height: 100%; }
     .panel { flex: 1; overflow-y: auto; padding: 18px 20px; min-height: 0; }
     .panel::-webkit-scrollbar { width: 5px; }
     .panel::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
     /* Apps panel: no outer padding, no outer scroll — grid handles its own scroll */
     #panel-apps { padding: 0; overflow: hidden; }
+=======
+    .main { display: flex; flex-direction: column; overflow: hidden; }
+    .panel { flex: 1; overflow-y: auto; padding: 18px 20px; }
+    .panel::-webkit-scrollbar { width: 5px; }
+    .panel::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+>>>>>>> theirs
 
     /* ===== TOOLBAR ===== */
     .toolbar {
@@ -197,6 +211,7 @@
 
     /* ===== BOOKMARK GRID ===== */
     .bm-grid {
+<<<<<<< ours
       display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
       gap: 10px; padding: 14px 16px; align-content: start;
     }
@@ -411,6 +426,47 @@
     /* ===== TAGS ===== */
     .tag-chip { display: inline-flex; align-items: center; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px; background: rgba(99,102,241,0.15); color: #818cf8; margin-right: 3px; margin-bottom: 2px; cursor: pointer; }
     .tag-chip:hover { background: rgba(99,102,241,0.25); }
+=======
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px;
+    }
+    .bm-list { display: flex; flex-direction: column; gap: 3px; }
+
+    /* Bookmark card — grid */
+    .bm-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 11px 12px; cursor: pointer; transition: all 0.14s; position: relative; overflow: hidden;
+    }
+    .bm-card:hover {
+      border-color: var(--accent); transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(124,92,252,0.16);
+    }
+    .bm-card:hover .bm-actions { opacity: 1; }
+    .bm-card-top { display: flex; align-items: flex-start; gap: 9px; margin-bottom: 7px; }
+    .bm-fav {
+      width: 26px; height: 26px; border-radius: 5px; flex-shrink: 0;
+      background: var(--surface-2); object-fit: cover;
+    }
+    .bm-name {
+      font-size: 13px; font-weight: 500; color: var(--text); line-height: 1.35;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .bm-domain { font-size: 11px; color: var(--text-3); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bm-desc { font-size: 11px; color: var(--text-3); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bm-tag {
+      display: inline-block; margin-top: 7px; font-size: 10.5px; color: var(--accent-light);
+      background: var(--accent-dim); padding: 2px 7px; border-radius: 99px;
+    }
+    .bm-actions {
+      position: absolute; top: 7px; right: 7px; display: flex; gap: 3px;
+      opacity: 0; transition: opacity 0.13s;
+    }
+    .act-btn {
+      width: 24px; height: 24px; border-radius: 5px; border: none; background: var(--surface-2);
+      color: var(--text-3); cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: all 0.13s;
+    }
+    .act-btn:hover { background: var(--surface-3); color: var(--text); }
+>>>>>>> theirs
     .act-btn.del:hover { background: rgba(255,90,101,0.15); color: var(--danger); }
 
     /* Bookmark row — list */
@@ -563,6 +619,7 @@
     }
     .prompt-search { width: 100%; box-sizing: border-box; }
 
+<<<<<<< ours
     /* ===== SYNC STATS ===== */
     .sync-stats { display: flex; gap: 10px; flex-wrap: wrap; }
     .stat-box {
@@ -589,11 +646,20 @@
     }
     .widgets-grid::-webkit-scrollbar { width: 5px; }
     .widgets-grid::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+=======
+    /* ===== WIDGET SYSTEM ===== */
+    /* Unified widget grid */
+    .widgets-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 12px; align-items: start; overflow-y: auto; padding-bottom: 16px;
+    }
+>>>>>>> theirs
     /* Widget size — grid column spans */
     .widget-instance[data-size="1"] { grid-column: span 1; }
     .widget-instance[data-size="2"] { grid-column: span 2; }
     .widget-instance[data-size="3"] { grid-column: span 3; }
     .widget-instance[data-size="4"] { grid-column: span 4; }
+<<<<<<< ours
     /* Widget card — clean flat design */
     .widget-instance {
       background: var(--surface); border: 1px solid var(--border);
@@ -683,6 +749,39 @@
     .home-ramadan-prog-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-light)); border-radius: 99px; transition: width 0.5s; }
     /* Clock widget */
     .widget-clock-body { text-align: center; }
+=======
+    /* Widget card */
+    .widget-instance {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 11px 14px; position: relative; transition: border-color 0.15s; min-width: 0;
+    }
+    .widget-instance:hover { border-color: var(--accent); }
+    .widget-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .widget-title {
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em;
+      color: var(--text-3); display: flex; align-items: center; gap: 5px;
+    }
+    .widget-controls { display: flex; align-items: center; gap: 3px; opacity: 0; transition: opacity 0.15s; }
+    .widget-instance:hover .widget-controls { opacity: 1; }
+    .widget-size-btn {
+      font-size: 9px; font-weight: 800; padding: 2px 5px; border-radius: 4px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text-3);
+      cursor: pointer; transition: all 0.12s; line-height: 1.5; font-family: inherit;
+    }
+    .widget-size-btn:hover, .widget-size-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .widget-del-btn {
+      width: 20px; height: 20px; border-radius: 4px; border: none; background: transparent;
+      color: var(--text-3); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.12s;
+    }
+    .widget-gear-btn {
+      width: 20px; height: 20px; border-radius: 4px; border: none; background: transparent;
+      color: var(--text-3); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.12s;
+    }
+    .widget-del-btn:hover { background: rgba(255,90,101,0.15); color: var(--danger); }
+    .widget-gear-btn:hover { background: var(--surface-2); color: var(--text); }
+    /* Clock widget */
+    .widget-clock-body { text-align: center; padding: 4px 0; }
+>>>>>>> theirs
     .wt-time { font-size: 28px; font-weight: 800; color: var(--text); letter-spacing: -1px; font-variant-numeric: tabular-nums; }
     .wt-date { font-size: 12px; color: var(--text-2); margin-top: 2px; }
     /* Weather widget */
@@ -697,6 +796,7 @@
       font-family: inherit; transition: border-color 0.2s;
     }
     .wth-in:focus { border-color: var(--accent); }
+<<<<<<< ours
 
     /* Widget body containers — padding comes from the parent .widget-instance > * rule */
     .pt-body { }
@@ -793,12 +893,22 @@
     .webapp-widget-body {
       align-items: center; justify-content: center; gap: 8px;
       cursor: pointer; transition: opacity 0.15s;
+=======
+    .wth-widget-body { display: flex; flex-direction: column; gap: 8px; }
+    .pt-body { display: flex; flex-direction: column; gap: 8px; }
+    .bkl-body { display: flex; flex-direction: column; gap: 8px; }
+    /* Webapp widget */
+    .webapp-widget-body {
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      cursor: pointer; padding: 6px 0; transition: opacity 0.15s;
+>>>>>>> theirs
     }
     .webapp-widget-body:hover { opacity: 0.8; }
     .webapp-widget-icon { width: 44px; height: 44px; border-radius: 10px; background: var(--surface-2); display: flex; align-items: center; justify-content: center; overflow: hidden; }
     .webapp-widget-icon img { width: 28px; height: 28px; }
     .webapp-widget-name { font-size: 13px; font-weight: 700; color: var(--text); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
     .webapp-widget-domain { font-size: 11px; color: var(--text-3); }
+<<<<<<< ours
 
     /* New widget types */
     .pt-setup { padding: 4px 0; }
@@ -860,11 +970,20 @@
     /* Add widget placeholder card */
     .add-widget-card {
       background: var(--surface-2); border: 1px dashed var(--border); border-radius: 12px;
+=======
+    /* Add widget placeholder card */
+    .add-widget-card {
+      background: transparent; border: 2px dashed var(--border); border-radius: 10px;
+>>>>>>> theirs
       padding: 20px 14px; cursor: pointer; transition: all 0.15s;
       display: flex; flex-direction: column; align-items: center; gap: 8px;
       color: var(--text-3); justify-content: center; min-height: 90px;
     }
+<<<<<<< ours
     .add-widget-card:hover { border-color: var(--accent); color: var(--accent-light); background: var(--accent-dim); box-shadow: 0 0 0 3px rgba(124,92,252,0.1); }
+=======
+    .add-widget-card:hover { border-color: var(--accent); color: var(--accent-light); background: var(--accent-dim); }
+>>>>>>> theirs
     /* Widget gallery modal */
     .widget-gallery { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-top: 14px; }
     .widget-type-card {
@@ -872,11 +991,16 @@
       padding: 16px 10px; text-align: center; cursor: pointer; transition: all 0.15s;
       display: flex; flex-direction: column; align-items: center; gap: 6px;
     }
+<<<<<<< ours
     .widget-type-card:hover { border-color: var(--accent); background: var(--surface-2); box-shadow: 0 0 0 3px rgba(124,92,252,0.1); }
+=======
+    .widget-type-card:hover { border-color: var(--accent); background: var(--surface-2); transform: translateY(-2px); }
+>>>>>>> theirs
     .widget-type-icon { font-size: 26px; line-height: 1; }
     .widget-type-label { font-size: 13px; font-weight: 700; color: var(--text); }
     .widget-type-desc { font-size: 11px; color: var(--text-3); line-height: 1.4; }
 
+<<<<<<< ours
     /* ===== VIDEOS PANEL ===== */
     .yt-grid {
       display: grid;
@@ -982,6 +1106,14 @@
     .bm-card { position: relative; }
     .bm-cat-strip { position: absolute; left: 0; top: 0; bottom: 0; width: 3px; border-radius: 14px 0 0 14px; background: var(--accent); opacity: 0.6; }
     .bm-date { font-size: 10px; color: var(--text-3); margin-left: auto; white-space: nowrap; }
+=======
+    .stat-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px 8px; text-align: center; min-width: 0;
+    }
+    .stat-num { font-size: 17px; font-weight: 800; color: var(--text); line-height: 1.1; }
+    .stat-lbl { font-size: 11px; color: var(--text-3); margin-top: 3px; }
+>>>>>>> theirs
 
     /* App viewer (full panel iframe) */
     .app-viewer-wrap { display: flex; flex-direction: column; height: 100%; }
@@ -1117,11 +1249,14 @@
         <span class="sync-dot" id="sync-status-dot"></span>
       </button>
 
+<<<<<<< ours
       <button class="btn" id="global-search-btn" title="Search (Ctrl+K)" style="font-size:12px;gap:5px;">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
         Search
       </button>
 
+=======
+>>>>>>> theirs
       <button class="btn btn-primary" id="add-bm-btn">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
           <path d="M5 12h14"/><path d="M12 5v14"/>
@@ -1129,8 +1264,11 @@
         Add Bookmark
       </button>
 
+<<<<<<< ours
       <button class="btn-icon" id="shortcuts-btn" title="Keyboard shortcuts (?)" style="font-size:13px;">?</button>
 
+=======
+>>>>>>> theirs
       <button class="btn-icon" id="theme-btn" title="Toggle theme">
         <svg id="theme-ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="4"/>
@@ -1147,7 +1285,33 @@
     <aside class="sidebar">
       <div class="nav-section">
         <span class="nav-label">Workspace</span>
+<<<<<<< ours
         <div id="nav-tabs-list"></div>
+=======
+        <div class="nav-item active" data-tab="bookmarks">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          Bookmarks
+          <span class="badge" id="bm-total">0</span>
+        </div>
+        <div class="nav-item" data-tab="notes">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          Daily Notes
+        </div>
+        <div class="nav-item" data-tab="tasks">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          Tasks
+          <span class="badge" id="tasks-badge"></span>
+        </div>
+        <div class="nav-item" data-tab="apps">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+          Apps & Widgets
+        </div>
+        <div class="nav-item" data-tab="prompts">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 10h8M8 14h5"/></svg>
+          AI Prompts
+          <span class="badge" id="prompts-badge"></span>
+        </div>
+>>>>>>> theirs
       </div>
 
       <div class="divider"></div>
@@ -1161,11 +1325,14 @@
     <!-- ===== MAIN ===== -->
     <div class="main">
 
+<<<<<<< ours
       <!-- HOME PANEL -->
       <div id="panel-home" class="panel hidden" style="display:flex;flex-direction:column;">
         <div id="home-container" class="home-container" style="overflow-y:auto;flex:1;min-height:0;padding:18px 20px;"></div>
       </div>
 
+=======
+>>>>>>> theirs
       <!-- BOOKMARKS PANEL -->
       <div id="panel-bookmarks" class="panel" style="display:flex; flex-direction:column;">
         <div class="toolbar">
@@ -1221,19 +1388,26 @@
             <option value="low">🟢 Low</option>
           </select>
           <input class="task-in" id="task-input" type="text" placeholder="Add new task… press Enter">
+<<<<<<< ours
           <select id="task-repeat" class="fin" style="font-size:12px;padding:5px 8px;width:auto;flex-shrink:0;">
             <option value="none">No repeat</option>
             <option value="daily">Daily</option>
             <option value="weekly">Weekly</option>
             <option value="monthly">Monthly</option>
           </select>
+=======
+>>>>>>> theirs
           <button class="btn btn-primary" id="add-task-btn">Add</button>
         </div>
         <div id="tasks-container"></div>
       </div>
 
       <!-- APPS PANEL -->
+<<<<<<< ours
       <div id="panel-apps" class="panel hidden" style="display:flex;flex-direction:column;">
+=======
+      <div id="panel-apps" class="panel hidden" style="display:flex;flex-direction:column;height:100%;">
+>>>>>>> theirs
 
         <!-- ── LAUNCHER VIEW ── -->
         <div id="apps-launcher-view" style="display:flex;flex-direction:column;flex:1;min-height:0;">
@@ -1310,6 +1484,7 @@
         <div class="prompt-grid" id="prompts-container"></div>
       </div>
 
+<<<<<<< ours
       <!-- VIDEOS PANEL -->
       <div id="panel-videos" class="panel hidden" style="display:flex;flex-direction:column;height:100%;">
         <!-- Inline player (hidden until video selected) -->
@@ -1470,6 +1645,8 @@
         <div class="shop-grid" id="shop-grid"></div>
       </div>
 
+=======
+>>>>>>> theirs
     </div><!-- /main -->
   </div><!-- /body-layout -->
 </div><!-- /app -->
@@ -1492,10 +1669,13 @@
       <datalist id="cat-dl"></datalist>
     </div>
     <div class="fgrp"><label class="flbl">Description</label><input class="fin" id="bm-desc" type="text" placeholder="Optional short description"></div>
+<<<<<<< ours
     <div class="fgrp">
       <label class="flbl">Tags</label>
       <input class="fin" id="bm-tags" type="text" placeholder="comma-separated: work, ai, tool">
     </div>
+=======
+>>>>>>> theirs
     <input type="hidden" id="bm-edit-id">
     <div class="modal-footer">
       <button class="btn" id="bm-cancel">Cancel</button>
@@ -1524,9 +1704,12 @@
       <button class="sync-tab-btn" id="st-local" style="flex:1; padding:6px; border-radius:6px; border:none; cursor:pointer; font-size:12.5px; font-weight:600; transition:all 0.15s; background:transparent; color:var(--text-3);">
         💾 Local Files
       </button>
+<<<<<<< ours
       <button class="sync-tab-btn" id="st-import" style="flex:1; padding:6px; border-radius:6px; border:none; cursor:pointer; font-size:12.5px; font-weight:600; transition:all 0.15s; background:transparent; color:var(--text-3);">
         📥 Import
       </button>
+=======
+>>>>>>> theirs
     </div>
 
     <!-- CLOUD SYNC PANEL -->
@@ -1555,6 +1738,7 @@
       </div>
     </div>
 
+<<<<<<< ours
     <!-- IMPORT PANEL -->
     <div id="sync-import-panel" class="hidden">
       <div style="display:flex;flex-direction:column;gap:12px;">
@@ -1573,6 +1757,8 @@
       </div>
     </div>
 
+=======
+>>>>>>> theirs
     <input type="file" id="imp-file" accept=".json" class="hidden">
   </div>
 </div>
@@ -1611,6 +1797,24 @@
   </div>
 </div>
 
+<<<<<<< ours
+=======
+<!-- Widget config modal -->
+<div class="overlay hidden" id="widget-config-modal">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-title">
+      <span id="wcm-title">Configure Widget</span>
+      <button class="btn-icon modal-close" id="wcm-close"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div id="wcm-fields" style="margin-top:6px;"></div>
+    <div class="modal-footer">
+      <button class="btn" id="wcm-cancel">Cancel</button>
+      <button class="btn btn-primary" id="wcm-save">Save</button>
+    </div>
+  </div>
+</div>
+
+>>>>>>> theirs
 <!-- AI Prompt Add/Edit Modal -->
 <div class="overlay hidden" id="prompt-modal">
   <div class="modal" style="max-width:560px;">
@@ -1652,6 +1856,7 @@
   </div>
 </div>
 
+<<<<<<< ours
 <!-- Widget Config Modal (clock / prayer-times / bookmarks-list / countdown) -->
 <div class="overlay hidden" id="widget-config-modal">
   <div class="modal" style="max-width:400px;">
@@ -1704,6 +1909,8 @@
   </div>
 </div>
 
+=======
+>>>>>>> theirs
 <!-- Toast container -->
 <div class="toasts" id="toasts"></div>
 
@@ -1726,6 +1933,7 @@ const S = {
   weather:    LS.get('mh_weather', { city: '', data: null }), // legacy
   widgets:    LS.get('mh_widgets', null),   // null = needs migration on first run
   prompts:    LS.get('mh_prompts', []),     // AI Prompts: { id, title, desc, prompt, platform, createdAt }
+<<<<<<< ours
   videos:     LS.get('mh_videos',  []),     // Videos: { id, title, url, videoId, addedAt }
   latmiyat:   LS.get('mh_latmiyat', []),   // Latmiyat: { id, title, url, videoId, channel, addedAt }
   learning:   LS.get('mh_learning', []),   // Learning: { id, title, url, category, duration, status, notes, addedAt }
@@ -1837,6 +2045,20 @@ const WIDGET_TYPES = [
   { type: 'quote-of-day',   label: 'Quote of Day',    icon: '💬', desc: 'Daily inspirational quote, refreshes on click', defaultSize: 2 },
   { type: 'quran-verse',    label: 'Quran Verse',     icon: '🕌', desc: 'Random Quran ayah with Arabic + English',    defaultSize: 2 },
   { type: 'rss-feed',       label: 'RSS Feed',        icon: '📡', desc: 'Latest headlines from any RSS feed URL',     defaultSize: 2, needsConfig: true },
+=======
+  settings:   LS.get('mh_settings', {
+    theme: 'dark', layout: 'grid',
+    cat: 'all', tab: 'bookmarks',
+    noteDate: today()
+  })
+};
+
+// ─── WIDGET TYPES REGISTRY ────────────────────────────────────────────────────
+const WIDGET_TYPES = [
+  { type: 'clock',   label: 'Clock',   icon: '🕐', desc: 'Live date & time',           defaultSize: 1, needsConfig: true },
+  { type: 'weather', label: 'Weather', icon: '⛅', desc: 'Current weather for a city',  defaultSize: 2 },
+  { type: 'webapp',  label: 'Web App', icon: '🌐', desc: 'Quick-launch any web app',    defaultSize: 1, needsConfig: true },
+>>>>>>> theirs
 ];
 
 // ─── WIDGET MIGRATION ─────────────────────────────────────────────────────────
@@ -1844,12 +2066,17 @@ const WIDGET_TYPES = [
 function migrateWidgets() {
   const ws = [];
   ws.push({ id: uid(), type: 'clock',   size: 1, config: {} });
+<<<<<<< ours
   ws.push({ id: uid(), type: 'weather', size: 2, config: { city: S.weather?.city || '', data: S.weather?.data || null } });
+=======
+  ws.push({ id: uid(), type: 'weather', size: 2, config: { city: S.weather.city || '', data: S.weather.data || null } });
+>>>>>>> theirs
   (S.apps || []).forEach(a => ws.push({ id: uid(), type: 'webapp', size: 1, config: { name: a.name, url: a.url } }));
   return ws;
 }
 if (S.widgets === null) { S.widgets = migrateWidgets(); }
 
+<<<<<<< ours
 // Top 10 AI platforms — added as default webapp widgets
 const AI_DEFAULTS = [
   { name: 'Claude',       url: 'https://claude.ai' },
@@ -1994,6 +2221,9 @@ let _suppressAutoSync = false; // must be declared before any save() call below
   LS.set('mh_bm_defaults_loaded', true);
   save();
 })();
+=======
+let _suppressAutoSync = false; // declared here — before first save() call — to avoid TDZ error
+>>>>>>> theirs
 
 function save() {
   LS.set('mh_bm',       S.bookmarks);
@@ -2001,18 +2231,24 @@ function save() {
   LS.set('mh_tasks',    S.tasks);
   LS.set('mh_widgets',  S.widgets);
   LS.set('mh_prompts',  S.prompts);
+<<<<<<< ours
   LS.set('mh_videos',   S.videos);
   LS.set('mh_latmiyat', S.latmiyat);
   LS.set('mh_learning', S.learning);
   LS.set('mh_shopping', S.shopping);
+=======
+>>>>>>> theirs
   // Keep legacy keys in sync for cloud-compat with older versions
   LS.set('mh_apps',     S.apps);
   LS.set('mh_weather',  S.weather);
   LS.set('mh_settings', S.settings);
   // Trigger auto-sync after any data change (suppressed during pull operations)
   if (!_suppressAutoSync) { try { scheduleAutoSync(); } catch(e) {} }
+<<<<<<< ours
   // Keep badge counts in sync with state
   try { updateNavBadges(); } catch(e) {}
+=======
+>>>>>>> theirs
 }
 
 // ─── UTILS ────────────────────────────────────────────────────────────────────
@@ -2049,6 +2285,7 @@ applyTheme(S.settings.theme);
 // ─── CLOCK ────────────────────────────────────────────────────────────────────
 function tickClock() {
   const n = new Date();
+<<<<<<< ours
   const hh = n.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',hour12:true});
   const wd = n.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
   const htEl = document.getElementById('hdr-time'); if(htEl) htEl.textContent = hh;
@@ -2064,6 +2301,25 @@ function tickClock() {
     const opts = { weekday:'long', year:'numeric', month:'long', day:'numeric' };
     if (tz) opts.timeZone = tz;
     el.textContent = n.toLocaleDateString('en-US', opts);
+=======
+  const hh   = n.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',hour12:true});
+  const wd   = n.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+  // Update header clock
+  const htEl = document.getElementById('hdr-time'); if(htEl) htEl.textContent = hh;
+  const hdEl = document.getElementById('hdr-date'); if(hdEl) hdEl.textContent = ' · ' + wd;
+  // Update all clock widget instances
+  document.querySelectorAll('.wt-time-inst').forEach(el => {
+    const tz = el.dataset.tz;
+    const o = {hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false};
+    if (tz) o.timeZone = tz;
+    el.textContent = n.toLocaleTimeString('en-US', o);
+  });
+  document.querySelectorAll('.wt-date-inst').forEach(el => {
+    const tz = el.dataset.tz;
+    const o = {weekday:'long',year:'numeric',month:'long',day:'numeric'};
+    if (tz) o.timeZone = tz;
+    el.textContent = n.toLocaleDateString('en-US', o);
+>>>>>>> theirs
   });
 }
 tickClock(); setInterval(tickClock, 1000);
@@ -2071,11 +2327,16 @@ tickClock(); setInterval(tickClock, 1000);
 // ─── TAB SWITCHING ────────────────────────────────────────────────────────────
 function switchTab(tab) {
   S.settings.tab = tab; save();
+<<<<<<< ours
   ['home','bookmarks','notes','tasks','apps','prompts','videos','latmiyat','learning','shopping'].forEach(t => {
+=======
+  ['bookmarks','notes','tasks','apps','prompts'].forEach(t => {
+>>>>>>> theirs
     const p = document.getElementById(`panel-${t}`);
     if (p) p.classList.toggle('hidden', t!==tab);
   });
   document.querySelectorAll('[data-tab]').forEach(el => el.classList.toggle('active', el.dataset.tab===tab));
+<<<<<<< ours
   renderNav();
   document.getElementById('cat-section').style.display = tab==='bookmarks' ? '' : 'none';
   if (tab==='home')     renderHome();
@@ -2089,6 +2350,15 @@ function switchTab(tab) {
   if (tab==='shopping') renderShopping();
 }
 // Note: data-tab click handlers are now attached inside renderNav()
+=======
+  document.getElementById('cat-section').style.display = tab==='bookmarks' ? '' : 'none';
+  if (tab==='notes') renderNotes();
+  if (tab==='tasks') renderTasks();
+  if (tab==='apps')    { renderWidgets(); }
+  if (tab==='prompts') { renderPrompts(); }
+}
+document.querySelectorAll('[data-tab]').forEach(el => el.addEventListener('click', ()=>switchTab(el.dataset.tab)));
+>>>>>>> theirs
 
 // ─── CATEGORIES ───────────────────────────────────────────────────────────────
 function getCats() {
@@ -2098,10 +2368,15 @@ function getCats() {
 }
 
 function renderSidebar() {
+<<<<<<< ours
   renderNav();
   const cats = getCats(); const cur = S.settings.cat;
   const bmTotal = document.getElementById('bm-total');
   if (bmTotal) bmTotal.textContent = S.bookmarks.length;
+=======
+  const cats = getCats(); const cur = S.settings.cat;
+  document.getElementById('bm-total').textContent = S.bookmarks.length;
+>>>>>>> theirs
   const dl = document.getElementById('cat-dl');
   dl.innerHTML = cats.map(([c])=>`<option value="${esc(c)}">`).join('');
   const list = document.getElementById('cat-list');
@@ -2112,11 +2387,18 @@ function renderSidebar() {
       <span class="badge">${S.bookmarks.length}</span>
     </div>
     ${cats.map(([c,n])=>`
+<<<<<<< ours
       <div class="nav-item ${cur===c?'active':''}" data-cat="${esc(c)}" style="position:relative;">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.1 3.9A2 2 0 0 0 7.5 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"/></svg>
         ${esc(c)}
         <span class="badge">${n}</span>
         <button class="cat-del-btn" data-cat="${esc(c)}" title="Delete all ${n} bookmarks in this category" onclick="event.stopPropagation();deleteCategory('${esc(c)}',${n})">×</button>
+=======
+      <div class="nav-item ${cur===c?'active':''}" data-cat="${esc(c)}">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.1 3.9A2 2 0 0 0 7.5 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"/></svg>
+        ${esc(c)}
+        <span class="badge">${n}</span>
+>>>>>>> theirs
       </div>
     `).join('')}
   `;
@@ -2137,6 +2419,7 @@ function filteredBMs(q='') {
   return bms;
 }
 
+<<<<<<< ours
 // ─── HOME PANEL ───────────────────────────────────────────────────────────────
 function renderHome() {
   const container = document.getElementById('home-container');
@@ -2638,6 +2921,8 @@ function bindHomeEvents() {
 }
 
 
+=======
+>>>>>>> theirs
 function renderBookmarks(q='') {
   const bms = filteredBMs(q);
   const cat = S.settings.cat;
@@ -2655,6 +2940,7 @@ function renderBookmarks(q='') {
   }
 
   if (isGrid) {
+<<<<<<< ours
     c.innerHTML = bms.map(b=>{
       const ageMs = Date.now() - (b.createdAt||0);
       const isNew = ageMs < 7 * 86400000; // added in last 7 days
@@ -2665,11 +2951,16 @@ function renderBookmarks(q='') {
       const catBorder = catColor + '44';
       return `<div class="bm-card" data-id="${b.id}" data-url="${esc(b.url)}" style="padding-left:17px;">
         <div class="bm-cat-strip" style="background:${catColor};"></div>
+=======
+    c.innerHTML = bms.map(b=>`
+      <div class="bm-card" data-id="${b.id}" data-url="${esc(b.url)}">
+>>>>>>> theirs
         <div class="bm-actions">
           <button class="act-btn edit-bm" data-id="${b.id}" title="Edit"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
           <button class="act-btn del del-bm" data-id="${b.id}" title="Delete"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
         </div>
         <div class="bm-card-top">
+<<<<<<< ours
           <img class="bm-fav" src="${favicon(b.url)}" loading="lazy" onerror="this.style.opacity='0'" alt="" style="width:32px;height:32px;border-radius:8px;flex-shrink:0;background:var(--surface-2);">
           <div style="flex:1;min-width:0;">
             <div class="bm-name">${esc(b.name||b.url)}</div>
@@ -2684,6 +2975,15 @@ function renderBookmarks(q='') {
         </div>
       </div>`;
     }).join('');
+=======
+          <img class="bm-fav" src="${favicon(b.url)}" loading="lazy" onerror="this.style.display='none'" alt="">
+          <div class="bm-name">${esc(b.name||b.url)}</div>
+        </div>
+        <div class="bm-domain">${esc(domain(b.url))}</div>
+        ${b.description?`<div class="bm-desc">${esc(b.description)}</div>`:''}
+        <span class="bm-tag">${esc(b.category||'Uncategorized')}</span>
+      </div>`).join('');
+>>>>>>> theirs
   } else {
     c.innerHTML = bms.map(b=>`
       <div class="bm-row" data-id="${b.id}" data-url="${esc(b.url)}">
@@ -2722,7 +3022,10 @@ function openAddBM() {
   document.getElementById('bm-url').value='';
   document.getElementById('bm-cat').value = S.settings.cat!=='all'?S.settings.cat:'';
   document.getElementById('bm-desc').value='';
+<<<<<<< ours
   document.getElementById('bm-tags').value='';
+=======
+>>>>>>> theirs
   document.getElementById('bm-edit-id').value='';
   document.getElementById('bm-modal').classList.remove('hidden');
   setTimeout(()=>document.getElementById('bm-name').focus(),50);
@@ -2734,7 +3037,10 @@ function openEditBM(id) {
   document.getElementById('bm-url').value=b.url||'';
   document.getElementById('bm-cat').value=b.category||'';
   document.getElementById('bm-desc').value=b.description||'';
+<<<<<<< ours
   document.getElementById('bm-tags').value=(b.tags||[]).join(', ');
+=======
+>>>>>>> theirs
   document.getElementById('bm-edit-id').value=id;
   document.getElementById('bm-modal').classList.remove('hidden');
 }
@@ -2744,12 +3050,20 @@ function saveBM() {
   const url=document.getElementById('bm-url').value.trim();
   const cat=document.getElementById('bm-cat').value.trim()||'Uncategorized';
   const desc=document.getElementById('bm-desc').value.trim();
+<<<<<<< ours
   const tags=document.getElementById('bm-tags').value.split(',').map(t=>t.trim()).filter(Boolean);
   const eid=document.getElementById('bm-edit-id').value;
   if(!name||!url){ toast('Name and URL are required.','err'); return; }
   if(!url.match(/^https?:\/\//i)){ toast('URL must start with http:// or https://','err'); return; }
   if(eid){ const i=S.bookmarks.findIndex(x=>x.id===eid); if(i!==-1){ S.bookmarks[i]={...S.bookmarks[i],name,url,category:cat,description:desc,tags}; toast('Updated!','ok'); } }
   else { S.bookmarks.unshift({id:uid(),name,url,category:cat,description:desc,tags,createdAt:Date.now()}); toast('Bookmark added!','ok'); }
+=======
+  const eid=document.getElementById('bm-edit-id').value;
+  if(!name||!url){ toast('Name and URL are required.','err'); return; }
+  if(!url.match(/^https?:\/\//i)){ toast('URL must start with http:// or https://','err'); return; }
+  if(eid){ const i=S.bookmarks.findIndex(x=>x.id===eid); if(i!==-1){ S.bookmarks[i]={...S.bookmarks[i],name,url,category:cat,description:desc}; toast('Updated!','ok'); } }
+  else { S.bookmarks.unshift({id:uid(),name,url,category:cat,description:desc,createdAt:Date.now()}); toast('Bookmark added!','ok'); }
+>>>>>>> theirs
   save(); renderSidebar(); renderBookmarks(document.getElementById('search-input').value); closeBMModal();
 }
 function deleteBM(id) {
@@ -2757,6 +3071,7 @@ function deleteBM(id) {
   S.bookmarks=S.bookmarks.filter(b=>b.id!==id); save(); renderSidebar(); renderBookmarks(document.getElementById('search-input').value); toast('Deleted.','inf');
 }
 
+<<<<<<< ours
 function deleteCategory(cat, count) {
   if(!confirm(`Delete the "${cat}" category?\n\nThis will permanently delete all ${count} bookmark${count!==1?'s':''} in this category.\n\nThis cannot be undone.`)) return;
   S.bookmarks = S.bookmarks.filter(b => (b.category||'Uncategorized') !== cat);
@@ -2766,6 +3081,8 @@ function deleteCategory(cat, count) {
   toast(`🗑 Deleted "${cat}" — ${count} bookmark${count!==1?'s':''} removed`, 'inf');
 }
 
+=======
+>>>>>>> theirs
 document.getElementById('add-bm-btn').onclick = openAddBM;
 document.getElementById('bm-modal-close').onclick = closeBMModal;
 document.getElementById('bm-cancel').onclick = closeBMModal;
@@ -2814,7 +3131,11 @@ function renderTasks() {
     <div class="task-item" data-id="${t.id}">
       <div class="chk ${t.done?'on':''} tgl" data-id="${t.id}">${t.done?'<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>':''}</div>
       <div class="task-dot ${pri(t.priority)}"></div>
+<<<<<<< ours
       <div class="task-txt ${t.done?'done':''}">${esc(t.text)}${t.repeat && t.repeat!=='none' ? `<span class="task-repeat-badge">🔁 ${t.repeat}</span>` : ''}</div>
+=======
+      <div class="task-txt ${t.done?'done':''}">${esc(t.text)}</div>
+>>>>>>> theirs
       <button class="act-btn del tdel del-task" data-id="${t.id}" title="Delete"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
     </div>`;
 
@@ -2828,6 +3149,7 @@ function renderTasks() {
     c.innerHTML = '<div class="task-grp-title">✅ Completed</div>'+filtered.filter(t=>t.done).map(row).join('');
   }
 
+<<<<<<< ours
   c.querySelectorAll('.tgl').forEach(el=>el.addEventListener('click',()=>{
     const tid = el.dataset.id;
     const t = S.tasks.find(x=>x.id===tid);
@@ -2841,13 +3163,20 @@ function renderTasks() {
       t.done=!t.done; save(); renderTasks();
     }
   }));
+=======
+  c.querySelectorAll('.tgl').forEach(el=>el.addEventListener('click',()=>{ const t=S.tasks.find(x=>x.id===el.dataset.id); if(t){t.done=!t.done; save(); renderTasks();} }));
+>>>>>>> theirs
   c.querySelectorAll('.del-task').forEach(el=>el.addEventListener('click',e=>{ e.stopPropagation(); S.tasks=S.tasks.filter(t=>t.id!==el.dataset.id); save(); renderTasks(); }));
 }
 function addTask() {
   const txt=document.getElementById('task-input').value.trim(); if(!txt) return;
   const pri=document.getElementById('task-pri').value;
+<<<<<<< ours
   const repeat=document.getElementById('task-repeat')?.value || 'none';
   S.tasks.unshift({id:uid(),text:txt,priority:pri,status:'pending',repeat:repeat,createdAt:Date.now()});
+=======
+  S.tasks.unshift({id:uid(),text:txt,priority:pri,done:false,createdAt:Date.now()});
+>>>>>>> theirs
   document.getElementById('task-input').value=''; save(); renderTasks(); toast('Task added!','ok');
 }
 document.getElementById('add-task-btn').onclick=addTask;
@@ -2859,6 +3188,7 @@ const XSVG = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke
 const RESVG = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>`;
 
 function widgetControls(w) {
+<<<<<<< ours
   const sizeLabels = ['','S','M','L','XL'];
   const label = sizeLabels[w.size] || w.size;
   const canShrink = w.size > 1;
@@ -2869,10 +3199,16 @@ function widgetControls(w) {
       <span class="widget-sz-lbl">${label}</span>
       <button class="widget-sz-btn widget-sz-inc" title="Expand" ${canGrow ? '' : 'disabled'}>▶</button>
     </div>
+=======
+  const sizes = [{v:1,l:'S'},{v:2,l:'M'},{v:3,l:'L'},{v:4,l:'XL'}];
+  return `<div class="widget-controls">
+    ${sizes.map(s=>`<button class="widget-size-btn${w.size===s.v?' active':''}" data-size="${s.v}">${s.l}</button>`).join('')}
+>>>>>>> theirs
     <button class="widget-del-btn" title="Remove">${XSVG}</button>
   </div>`;
 }
 
+<<<<<<< ours
 function widgetDragHandle() {
   return `<span class="widget-drag-handle" title="Drag to reorder">
     <svg width="10" height="14" viewBox="0 0 10 14" fill="currentColor"><circle cx="2.5" cy="2.5" r="1.5"/><circle cx="7.5" cy="2.5" r="1.5"/><circle cx="2.5" cy="7" r="1.5"/><circle cx="7.5" cy="7" r="1.5"/><circle cx="2.5" cy="11.5" r="1.5"/><circle cx="7.5" cy="11.5" r="1.5"/></svg>
@@ -2882,6 +3218,11 @@ function widgetDragHandle() {
 function renderClockWidget(w) {
   const label = w.config.label || 'Clock';
   const tz    = w.config.timezone || '';
+=======
+function renderClockWidget(w) {
+  const label = w.config?.label || w.config?.city || 'Clock';
+  const tz = w.config?.timezone || '';
+>>>>>>> theirs
   return `<div class="widget-instance" data-size="${w.size}" data-id="${w.id}" data-type="clock">
     <div class="widget-header">
       <span class="widget-title"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> ${esc(label)}</span>
@@ -2893,7 +3234,10 @@ function renderClockWidget(w) {
     <div class="widget-clock-body">
       <div class="wt-time wt-time-inst" data-tz="${esc(tz)}">00:00:00</div>
       <div class="wt-date wt-date-inst" data-tz="${esc(tz)}">Loading…</div>
+<<<<<<< ours
       ${w.config.city ? `<div style="font-size:11px;color:var(--accent-light);margin-top:3px;font-weight:600;">📍 ${esc(w.config.city)}</div>` : ''}
+=======
+>>>>>>> theirs
     </div>
   </div>`;
 }
@@ -2924,10 +3268,14 @@ function renderWebAppWidget(w) {
   return `<div class="widget-instance" data-size="${w.size}" data-id="${w.id}" data-type="webapp">
     <div class="widget-header">
       <span class="widget-title"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg> App</span>
+<<<<<<< ours
       <div style="display:flex;align-items:center;gap:3px;">
         <button class="widget-gear-btn webapp-cfg-btn" title="Edit app">⚙</button>
         ${widgetControls(w)}
       </div>
+=======
+      ${widgetControls(w)}
+>>>>>>> theirs
     </div>
     <div class="webapp-widget-body">
       <div class="webapp-widget-icon">
@@ -2943,6 +3291,7 @@ function renderWidgets() {
   const g = document.getElementById('widgets-grid');
   if (!g) return;
   let html = (S.widgets||[]).map(w => {
+<<<<<<< ours
     if (w.type === 'clock')          return renderClockWidget(w);
     if (w.type === 'weather')        return renderWeatherWidget(w);
     if (w.type === 'ai-launchpad')   return renderAILaunchpadWidget(w);
@@ -2959,6 +3308,11 @@ function renderWidgets() {
     if (w.type === 'quote-of-day')   return renderQuoteWidget(w);
     if (w.type === 'quran-verse')    return renderQuranWidget(w);
     if (w.type === 'rss-feed')       return renderRSSWidget(w);
+=======
+    if (w.type === 'clock')   return renderClockWidget(w);
+    if (w.type === 'weather') return renderWeatherWidget(w);
+    if (w.type === 'webapp')  return renderWebAppWidget(w);
+>>>>>>> theirs
     return '';
   }).join('');
   // Add Widget placeholder card
@@ -2968,6 +3322,7 @@ function renderWidgets() {
   </div>`;
   g.innerHTML = html;
 
+<<<<<<< ours
   // Inject drag handles into every widget title
   g.querySelectorAll('.widget-instance[data-id] .widget-title').forEach(titleEl => {
     titleEl.insertAdjacentHTML('afterbegin', widgetDragHandle());
@@ -3005,6 +3360,8 @@ function renderWidgets() {
     });
   });
 
+=======
+>>>>>>> theirs
   // Bind events for each widget instance
   g.querySelectorAll('.widget-instance[data-id]').forEach(el => {
     const wid = el.dataset.id;
@@ -3016,6 +3373,7 @@ function renderWidgets() {
       S.widgets = S.widgets.filter(x => x.id !== wid);
       save(); renderWidgets();
     });
+<<<<<<< ours
     // Resize buttons (◀ / ▶)
     el.querySelector('.widget-sz-dec')?.addEventListener('click', e => {
       e.stopPropagation();
@@ -3043,6 +3401,22 @@ function renderWidgets() {
       el.querySelector('.webapp-widget-body')?.addEventListener('click', () => {
         const widget = w(); if (!widget) return;
         window.open(widget.config.url, '_blank', 'noopener,noreferrer');
+=======
+    // Size buttons
+    el.querySelectorAll('.widget-size-btn').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        const widget = w(); if (!widget) return;
+        widget.size = parseInt(btn.dataset.size);
+        save(); renderWidgets();
+      });
+    });
+    // Webapp: click body to open viewer
+    if (el.dataset.type === 'webapp') {
+      el.querySelector('.webapp-widget-body')?.addEventListener('click', () => {
+        const widget = w(); if (!widget) return;
+        openAppViewer({ name: widget.config.name, url: widget.config.url });
+>>>>>>> theirs
       });
     }
     // Weather: bind city search + refresh
@@ -3050,6 +3424,7 @@ function renderWidgets() {
       const cityIn = el.querySelector('.wth-city-in');
       const goBtn  = el.querySelector('.wth-go-btn');
       const refBtn = el.querySelector('.wth-refresh-btn');
+<<<<<<< ours
       const doFetch = () => { const city = cityIn?.value.trim(); if (city) fetchWeatherForWidget(wid, city); else toast('Enter a city first.','inf'); };
       goBtn?.addEventListener('click', doFetch);
       cityIn?.addEventListener('keydown', e => { if (e.key==='Enter') doFetch(); });
@@ -3172,6 +3547,26 @@ function renderWidgets() {
       el.querySelector('.rss-load-btn')?.addEventListener('click', e => { e.stopPropagation(); doLoad(); });
       el.querySelector('.rss-refresh-btn')?.addEventListener('click', e => { e.stopPropagation(); const widget = w(); if (widget?.config.source) fetchRSSFeed(wid, widget.config.source); });
       urlIn?.addEventListener('keydown', e => { if (e.key === 'Enter') doLoad(); });
+=======
+      const doFetch = () => {
+        const city = cityIn?.value.trim();
+        if (city) fetchWeatherForWidget(wid, city);
+        else toast('Enter a city first.', 'inf');
+      };
+      goBtn?.addEventListener('click', doFetch);
+      cityIn?.addEventListener('keydown', e => { if (e.key === 'Enter') doFetch(); });
+      refBtn?.addEventListener('click', e => {
+        e.stopPropagation();
+        const widget = w(); if (widget?.config.city) fetchWeatherForWidget(wid, widget.config.city);
+        else toast('Enter a city first.', 'inf');
+      });
+    }
+    if (el.dataset.type === 'clock') {
+      el.querySelector('.clock-cfg-btn')?.addEventListener('click', e => {
+        e.stopPropagation();
+        openWidgetConfigModal('clock', wid);
+      });
+>>>>>>> theirs
     }
   });
 
@@ -3182,6 +3577,7 @@ function renderWidgets() {
   tickClock();
 }
 
+<<<<<<< ours
 // ─── PRAYER TIMES WIDGET ──────────────────────────────────────────────────────
 const PRAYER_NAMES = ['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'];
 const PRAYER_ICONS = { Fajr:'🌙', Sunrise:'🌅', Dhuhr:'☀️', Asr:'🌤️', Maghrib:'🌇', Isha:'⭐' };
@@ -3889,6 +4285,8 @@ async function applyGeoToWidgets() {
   if (changed) { save(); renderWidgets(); }
 }
 
+=======
+>>>>>>> theirs
 // ─── WEATHER (per-instance) ────────────────────────────────────────────────────
 const WMO_DESC = {0:'Clear sky',1:'Mainly clear',2:'Partly cloudy',3:'Overcast',45:'Foggy',48:'Icy fog',51:'Light drizzle',53:'Drizzle',55:'Dense drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',71:'Light snow',73:'Snow',75:'Heavy snow',80:'Rain showers',81:'Rain showers',82:'Violent showers',95:'Thunderstorm',96:'Thunderstorm + hail',99:'Heavy thunderstorm'};
 const WMO_ICON = c=>{if(c<=1)return'☀️';if(c<=3)return'⛅';if(c<=48)return'🌫️';if(c<=67)return'🌧️';if(c<=77)return'❄️';if(c<=82)return'🌦️';return'⛈️';};
@@ -3910,6 +4308,89 @@ async function fetchWeatherForWidget(wid, city) {
 }
 
 // ─── WIDGET GALLERY ────────────────────────────────────────────────────────────
+<<<<<<< ours
+=======
+async function resolveTimezoneByCity(city) {
+  const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=en&format=json`);
+  const d = await r.json();
+  if (!d?.results?.length) throw new Error('City not found');
+  const c = d.results[0];
+  const label = [c.name, c.admin1, c.country].filter(Boolean).join(', ');
+  return { timezone: c.timezone || '', label };
+}
+
+const WCM = { mode: 'add', type: '', widgetId: null };
+
+function closeWidgetConfigModal() {
+  document.getElementById('widget-config-modal').classList.add('hidden');
+  WCM.mode = 'add'; WCM.type = ''; WCM.widgetId = null;
+}
+
+function openWidgetConfigModal(type, widgetId = null) {
+  WCM.mode = widgetId ? 'edit' : 'add';
+  WCM.type = type;
+  WCM.widgetId = widgetId;
+  const modal = document.getElementById('widget-config-modal');
+  const title = document.getElementById('wcm-title');
+  const fields = document.getElementById('wcm-fields');
+  const saveBtn = document.getElementById('wcm-save');
+
+  if (type !== 'clock') return;
+  const existing = widgetId ? S.widgets.find(w => w.id === widgetId) : null;
+  const label = existing?.config?.label || '';
+  const city = existing?.config?.city || '';
+  const timezone = existing?.config?.timezone || '';
+
+  title.textContent = widgetId ? 'Edit Clock' : 'Add Clock';
+  saveBtn.textContent = widgetId ? 'Save' : 'Add Widget';
+  fields.innerHTML = `
+    <div class="fgrp">
+      <label class="flbl">Label</label>
+      <input class="fin" id="wcm-clock-label" type="text" placeholder="e.g. Dubai" value="${esc(label)}">
+    </div>
+    <div class="fgrp">
+      <label class="flbl">City</label>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <input class="fin" id="wcm-clock-city" type="text" placeholder="e.g. Dubai" value="${esc(city)}" style="flex:1;">
+        <button class="btn" id="wcm-clock-city-lookup" type="button" style="padding:7px 10px;white-space:nowrap;">Use City</button>
+      </div>
+      <p class="form-hint">Find timezone automatically from city.</p>
+    </div>
+    <div class="fgrp">
+      <label class="flbl">Timezone (IANA)</label>
+      <input class="fin" id="wcm-clock-timezone" type="text" placeholder="e.g. Asia/Dubai" value="${esc(timezone)}">
+      <p class="form-hint">Optional if you use city lookup.</p>
+    </div>`;
+
+  const applyCityLookup = async () => {
+    const cityValue = document.getElementById('wcm-clock-city').value.trim();
+    if (!cityValue) { toast('Enter a city name first.', 'inf'); return; }
+    const btn = document.getElementById('wcm-clock-city-lookup');
+    const prev = btn.textContent;
+    btn.disabled = true; btn.textContent = 'Finding…';
+    try {
+      const res = await resolveTimezoneByCity(cityValue);
+      if (!res.timezone) throw new Error('Timezone unavailable');
+      document.getElementById('wcm-clock-timezone').value = res.timezone;
+      if (!document.getElementById('wcm-clock-label').value.trim()) {
+        document.getElementById('wcm-clock-label').value = res.label;
+      }
+      toast(`Timezone set: ${res.timezone}`, 'ok');
+    } catch (e) {
+      toast('Could not find timezone for that city.', 'err');
+    } finally {
+      btn.disabled = false; btn.textContent = prev;
+    }
+  };
+
+  document.getElementById('wcm-clock-city-lookup').addEventListener('click', applyCityLookup);
+  document.getElementById('wcm-clock-city').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); applyCityLookup(); } });
+
+  modal.classList.remove('hidden');
+  setTimeout(() => document.getElementById('wcm-clock-label')?.focus(), 30);
+}
+
+>>>>>>> theirs
 function openWidgetGallery() {
   const grid = document.getElementById('widget-gallery-grid');
   grid.innerHTML = WIDGET_TYPES.map(t => `
@@ -3920,6 +4401,7 @@ function openWidgetGallery() {
     </div>`).join('');
   grid.querySelectorAll('.widget-type-card').forEach(card => {
     card.addEventListener('click', () => {
+<<<<<<< ours
       document.getElementById('widget-gallery-modal').classList.add('hidden');
       const type = card.dataset.wtype;
       const wt = WIDGET_TYPES.find(x => x.type === type);
@@ -3929,6 +4411,20 @@ function openWidgetGallery() {
         let cfg = {};
         if (type === 'weather') cfg = { city: '', data: null };
         S.widgets.push({ id: uid(), type, size: wt?.defaultSize || 1, config: cfg });
+=======
+      const type = card.dataset.wtype;
+      const wt = WIDGET_TYPES.find(x => x.type === type);
+      document.getElementById('widget-gallery-modal').classList.add('hidden');
+      if (type === 'webapp') {
+        document.getElementById('wac-name').value = '';
+        document.getElementById('wac-url').value = '';
+        document.getElementById('webapp-config-modal').classList.remove('hidden');
+        setTimeout(() => document.getElementById('wac-name').focus(), 50);
+      } else if (wt?.needsConfig) {
+        openWidgetConfigModal(type);
+      } else {
+        S.widgets.push({ id: uid(), type, size: wt?.defaultSize || 1, config: type === 'weather' ? { city: '', data: null } : {} });
+>>>>>>> theirs
         save(); renderWidgets();
         toast(`${wt?.label || type} widget added!`, 'ok');
       }
@@ -3941,6 +4437,50 @@ document.getElementById('add-widget-btn').addEventListener('click', openWidgetGa
 document.getElementById('wg-close').addEventListener('click', () => document.getElementById('widget-gallery-modal').classList.add('hidden'));
 document.getElementById('widget-gallery-modal').addEventListener('click', e => { if(e.target===e.currentTarget) e.currentTarget.classList.add('hidden'); });
 
+<<<<<<< ours
+=======
+document.getElementById('wcm-close').addEventListener('click', closeWidgetConfigModal);
+document.getElementById('wcm-cancel').addEventListener('click', closeWidgetConfigModal);
+document.getElementById('widget-config-modal').addEventListener('click', e => { if(e.target===e.currentTarget) closeWidgetConfigModal(); });
+document.getElementById('wcm-save').addEventListener('click', async () => {
+  if (WCM.type !== 'clock') return;
+  let label = document.getElementById('wcm-clock-label').value.trim();
+  const city = document.getElementById('wcm-clock-city')?.value.trim() || '';
+  let timezone = document.getElementById('wcm-clock-timezone').value.trim();
+
+  if (city && !timezone) {
+    try {
+      const res = await resolveTimezoneByCity(city);
+      timezone = res.timezone;
+      if (!label) label = res.label;
+      document.getElementById('wcm-clock-timezone').value = timezone;
+    } catch {
+      toast('Could not resolve timezone from city. Enter timezone manually.', 'err');
+      return;
+    }
+  }
+
+  if (timezone) {
+    try { Intl.DateTimeFormat('en-US', { timeZone: timezone }); }
+    catch { toast('Invalid timezone format.', 'err'); return; }
+  }
+  if (WCM.mode === 'edit') {
+    const w = S.widgets.find(x => x.id === WCM.widgetId);
+    if (!w) return;
+    w.config = { ...(w.config || {}), label, city, timezone };
+    save(); renderWidgets();
+    closeWidgetConfigModal();
+    toast('Clock updated.', 'ok');
+    return;
+  }
+  const wt = WIDGET_TYPES.find(x => x.type === 'clock');
+  S.widgets.push({ id: uid(), type: 'clock', size: wt?.defaultSize || 1, config: { label, city, timezone } });
+  save(); renderWidgets();
+  closeWidgetConfigModal();
+  toast('Clock widget added!', 'ok');
+});
+
+>>>>>>> theirs
 document.getElementById('wac-close').addEventListener('click', () => document.getElementById('webapp-config-modal').classList.add('hidden'));
 document.getElementById('wac-cancel').addEventListener('click', () => document.getElementById('webapp-config-modal').classList.add('hidden'));
 document.getElementById('webapp-config-modal').addEventListener('click', e => { if(e.target===e.currentTarget) e.currentTarget.classList.add('hidden'); });
@@ -3949,6 +4489,7 @@ document.getElementById('wac-save').addEventListener('click', () => {
   const url  = document.getElementById('wac-url').value.trim();
   if (!name || !url) { toast('Name and URL required.', 'err'); return; }
   if (!url.match(/^https?:\/\//i)) { toast('URL must start with https://', 'err'); return; }
+<<<<<<< ours
   const editId = document.getElementById('webapp-config-modal').dataset.editId;
   if (editId) {
     const w = S.widgets.find(x => x.id === editId);
@@ -4105,6 +4646,12 @@ document.getElementById('wcm-save').addEventListener('click', () => {
   const wt = WIDGET_TYPES.find(x => x.type===_wcmType);
   toast(`${wt?.label||_wcmType} widget ${_wcmEditId?'updated':'added'}!`, 'ok');
   closeWidgetConfigModal();
+=======
+  S.widgets.push({ id: uid(), type: 'webapp', size: 1, config: { name, url } });
+  save(); renderWidgets();
+  document.getElementById('webapp-config-modal').classList.add('hidden');
+  toast('Web App widget added!', 'ok');
+>>>>>>> theirs
 });
 
 function openAppViewer(app) {
@@ -4169,6 +4716,7 @@ document.getElementById('app-viewer-reload').onclick = () => {
   if (src && src !== window.location.href) { iframe.src = ''; iframe.src = src; }
 };
 
+<<<<<<< ours
 // ─── YOUTUBE VIDEOS ───────────────────────────────────────────────────────────
 function parseYouTubeId(url) {
   if (!url) return null;
@@ -4714,6 +5262,8 @@ document.querySelectorAll('[data-sf]').forEach(btn => {
   });
 });
 
+=======
+>>>>>>> theirs
 // ─── AI PROMPTS ───────────────────────────────────────────────────────────────
 const PLATFORM_META = {
   claude:      { label: 'Claude',      cls: 'plat-claude'     },
@@ -4946,10 +5496,13 @@ async function doAutoSync() {
     setTimeout(()=>setSyncDot('idle'), 3000);
   } catch(e) {
     setSyncDot('err');
+<<<<<<< ours
     const msg = e.message || '';
     if (msg.includes('401') || msg.includes('403') || msg.toLowerCase().includes('credential') || msg.toLowerCase().includes('unauthorized')) {
       toast('⚠️ Cloud sync: Bad credentials — open Sync settings and reconnect with a new token', 'err');
     }
+=======
+>>>>>>> theirs
     setTimeout(()=>setSyncDot('idle'), 5000);
   }
 }
@@ -4986,6 +5539,7 @@ async function pollCloud() {
     toast('☁️ Updated from cloud','ok');
     setSyncDot('ok');
     setTimeout(()=>setSyncDot('idle'), 3000);
+<<<<<<< ours
   } catch(e) {
     setSyncDot('err');
     setTimeout(()=>setSyncDot('idle'), 5000);
@@ -4993,16 +5547,24 @@ async function pollCloud() {
       toast('⚠️ Cloud sync failed: bad credentials — please reconnect in Sync settings', 'err');
     }
   }
+=======
+  } catch(e) { /* silent fail */ }
+>>>>>>> theirs
   _polling = false;
 }
 setInterval(pollCloud, 10000); // poll every 10 seconds
 
 function buildPayload() {
+<<<<<<< ours
   return { version:'2.3', syncedAt:new Date().toISOString(), bookmarks:S.bookmarks, notes:S.notes, tasks:S.tasks, apps:S.apps, widgets:S.widgets, prompts:S.prompts, videos:S.videos, latmiyat:S.latmiyat, learning:S.learning, shopping:S.shopping, settings:S.settings };
+=======
+  return { version:'2.2', syncedAt:new Date().toISOString(), bookmarks:S.bookmarks, notes:S.notes, tasks:S.tasks, apps:S.apps, widgets:S.widgets, prompts:S.prompts, settings:{theme:S.settings.theme} };
+>>>>>>> theirs
 }
 
 function applyPayload(data) {
   if(!data.bookmarks||!Array.isArray(data.bookmarks)) throw new Error('Invalid data format');
+<<<<<<< ours
   // Safe merge: use cloud value if present; only fall back to local if cloud key is completely absent
   // (This ensures deletions made on one device propagate correctly — an empty [] means "user deleted all")
   function mergeArr(cloud, local) {
@@ -5021,6 +5583,16 @@ function applyPayload(data) {
     if(data.latmiyat)  S.latmiyat  = mergeArr(data.latmiyat, S.latmiyat);
     if(data.learning)  S.learning  = mergeArr(data.learning,  S.learning);
     if(data.shopping)  S.shopping  = mergeArr(data.shopping,  S.shopping);
+=======
+  if(data.version==='2.2'||data.version==='2.1'||data.version==='2.0') {
+    if(data.bookmarks) S.bookmarks = data.bookmarks;
+    if(data.notes)     S.notes     = data.notes;
+    if(data.tasks)     S.tasks     = data.tasks;
+    if(data.apps)      S.apps      = data.apps;
+    if(data.widgets)   S.widgets   = data.widgets;
+    else if (data.apps && !data.widgets) S.widgets = migrateWidgets(); // upgrade old sync
+    if(data.prompts)   S.prompts   = data.prompts;
+>>>>>>> theirs
   } else {
     S.bookmarks = data.bookmarks.map(b=>({id:b.id||uid(),name:b.name||b.title||'',url:b.url||'',category:b.category||b.folder||'Uncategorized',description:b.description||'',createdAt:b.createdAt||Date.now()}));
   }
@@ -5028,6 +5600,7 @@ function applyPayload(data) {
   _suppressAutoSync = true;
   save();
   _suppressAutoSync = false;
+<<<<<<< ours
   // Full re-render after any sync or backup restore
   try { renderSidebar(); } catch(e) {}
   try { renderBookmarks(); } catch(e) {}
@@ -5036,6 +5609,12 @@ function applyPayload(data) {
   // Re-render whichever tab is currently active
   const _activeTab = S.settings.tab || 'home';
   try { switchTab(_activeTab); } catch(e) {}
+=======
+  renderSidebar(); renderBookmarks(); renderTasks();
+  renderNotes();
+  if(S.settings.tab==='apps')    { try{ renderWidgets(); }catch(e){} }
+  if(S.settings.tab==='prompts') { try{ renderPrompts(); }catch(e){} }
+>>>>>>> theirs
 }
 
 // Create a new private gist (first-time setup)
@@ -5133,6 +5712,7 @@ function cloudDisconnect() {
   toast('Cloud sync disconnected.','inf');
 }
 
+<<<<<<< ours
 // ─── LOCAL BACKUP: EXPORT / IMPORT ───────────────────────────────────────────
 function exportBackup() {
   const payload = buildPayload();
@@ -5166,6 +5746,8 @@ function importBackup(e) {
   reader.readAsText(file);
 }
 
+=======
+>>>>>>> theirs
 // Render the cloud panel content
 function renderCloudPanel() {
   const el = document.getElementById('cloud-setup-area');
@@ -5219,6 +5801,7 @@ function renderCloudPanel() {
           ⬆ Push now (manual override)
         </button>
         <button class="btn" id="cloud-disconnect-btn" style="justify-content:center;color:var(--danger);">Disconnect</button>
+<<<<<<< ours
         <div style="height:1px;background:var(--border);margin:6px 0;"></div>
         <div style="font-size:10.5px;font-weight:700;color:var(--text-3);letter-spacing:.06em;margin-bottom:4px;">LOCAL BACKUP</div>
         <button class="btn btn-primary" id="cloud-export-btn" style="justify-content:center;font-size:11.5px;">
@@ -5228,12 +5811,17 @@ function renderCloudPanel() {
           📂 Import Backup (restore JSON)
           <input type="file" id="cloud-import-btn" accept=".json" style="display:none;">
         </label>
+=======
+>>>>>>> theirs
       </div>`;
     document.getElementById('cloud-push-btn').onclick = cloudPush;
     document.getElementById('cloud-pull-btn').onclick = cloudPull;
     document.getElementById('cloud-disconnect-btn').onclick = cloudDisconnect;
+<<<<<<< ours
     document.getElementById('cloud-export-btn').onclick = exportBackup;
     document.getElementById('cloud-import-btn').onchange = importBackup;
+=======
+>>>>>>> theirs
 
   } else {
     el.innerHTML = `
@@ -5262,6 +5850,7 @@ function renderCloudPanel() {
       </div>
       <button class="btn" id="cloud-connect-btn" style="width:100%;justify-content:center;">
         Connect to Existing Gist
+<<<<<<< ours
       </button>
       <div style="height:1px;background:var(--border);margin:10px 0;"></div>
       <div style="font-size:10.5px;font-weight:700;color:var(--text-3);letter-spacing:.06em;margin-bottom:4px;">LOCAL BACKUP</div>
@@ -5276,6 +5865,11 @@ function renderCloudPanel() {
     document.getElementById('cloud-connect-btn').onclick = cloudConnect;
     document.getElementById('cloud-export-btn2').onclick = exportBackup;
     document.getElementById('cloud-import-btn2').onchange = importBackup;
+=======
+      </button>`;
+    document.getElementById('cloud-create-btn').onclick = cloudSetup;
+    document.getElementById('cloud-connect-btn').onclick = cloudConnect;
+>>>>>>> theirs
   }
 }
 
@@ -5289,6 +5883,7 @@ document.getElementById('st-cloud').onclick = () => {
 document.getElementById('st-local').onclick = () => {
   document.getElementById('sync-local-panel').classList.remove('hidden');
   document.getElementById('sync-cloud-panel').classList.add('hidden');
+<<<<<<< ours
   document.getElementById('sync-import-panel').classList.add('hidden');
   document.getElementById('st-local').style.cssText  = 'flex:1;padding:6px;border-radius:6px;border:none;cursor:pointer;font-size:12.5px;font-weight:600;transition:all 0.15s;background:var(--accent);color:#fff;';
   document.getElementById('st-cloud').style.cssText  = 'flex:1;padding:6px;border-radius:6px;border:none;cursor:pointer;font-size:12.5px;font-weight:600;transition:all 0.15s;background:transparent;color:var(--text-3);';
@@ -5301,6 +5896,10 @@ document.getElementById('st-import').onclick = () => {
   document.getElementById('st-import').style.cssText = 'flex:1;padding:6px;border-radius:6px;border:none;cursor:pointer;font-size:12.5px;font-weight:600;transition:all 0.15s;background:var(--accent);color:#fff;';
   document.getElementById('st-cloud').style.cssText  = 'flex:1;padding:6px;border-radius:6px;border:none;cursor:pointer;font-size:12.5px;font-weight:600;transition:all 0.15s;background:transparent;color:var(--text-3);';
   document.getElementById('st-local').style.cssText  = 'flex:1;padding:6px;border-radius:6px;border:none;cursor:pointer;font-size:12.5px;font-weight:600;transition:all 0.15s;background:transparent;color:var(--text-3);';
+=======
+  document.getElementById('st-local').style.cssText  = 'flex:1;padding:6px;border-radius:6px;border:none;cursor:pointer;font-size:12.5px;font-weight:600;transition:all 0.15s;background:var(--accent);color:#fff;';
+  document.getElementById('st-cloud').style.cssText  = 'flex:1;padding:6px;border-radius:6px;border:none;cursor:pointer;font-size:12.5px;font-weight:600;transition:all 0.15s;background:transparent;color:var(--text-3);';
+>>>>>>> theirs
 };
 
 function openSync() {
@@ -5310,11 +5909,15 @@ function openSync() {
     <div class="stat-box"><div class="stat-num">${S.bookmarks.length}</div><div class="stat-lbl">Bookmarks</div></div>
     <div class="stat-box"><div class="stat-num">${noteN}</div><div class="stat-lbl">Note days</div></div>
     <div class="stat-box"><div class="stat-num">${pending}</div><div class="stat-lbl">Pending tasks</div></div>
+<<<<<<< ours
     <div class="stat-box"><div class="stat-num">${(S.videos||[]).length}</div><div class="stat-lbl">Videos</div></div>
     <div class="stat-box"><div class="stat-num">${(S.learning||[]).length}</div><div class="stat-lbl">Learning</div></div>
     <div class="stat-box"><div class="stat-num">${(S.shopping||[]).length}</div><div class="stat-lbl">Shopping</div></div>
     <div class="stat-box"><div class="stat-num">${(S.latmiyat||[]).length}</div><div class="stat-lbl">Latmiyat</div></div>
     <div class="stat-box"><div class="stat-num">${(S.prompts||[]).length}</div><div class="stat-lbl">Prompts</div></div>`;
+=======
+    <div class="stat-box"><div class="stat-num">${S.apps.length}</div><div class="stat-lbl">Custom apps</div></div>`;
+>>>>>>> theirs
   renderCloudPanel();
   document.getElementById('sync-modal').classList.remove('hidden');
 }
@@ -5332,7 +5935,11 @@ function importAll(file) {
       const data=JSON.parse(e.target.result);
       applyPayload(data);
       document.getElementById('sync-modal').classList.add('hidden');
+<<<<<<< ours
       toast(`✓ Restored: ${S.bookmarks.length} bookmarks · ${(S.videos||[]).length} videos · ${(S.tasks||[]).length} tasks`, 'ok');
+=======
+      toast(`Imported ${S.bookmarks.length} bookmarks!`,'ok');
+>>>>>>> theirs
     } catch(err){ toast('Parse error: '+err.message,'err'); }
   }; r.readAsText(file);
 }
@@ -5352,6 +5959,7 @@ document.getElementById('load-orig-btn').onclick=async()=>{
   } catch(e){ toast('Could not load bookmarks_data.json automatically. Use Import instead.','err'); }
 };
 
+<<<<<<< ours
 // ─── IMPORT ───────────────────────────────────────────────────────────────────
 document.getElementById('import-json-btn')?.addEventListener('click', () => {
   const file = document.getElementById('import-json-file').files[0];
@@ -5492,6 +6100,10 @@ document.addEventListener('click', function reqNotif() {
 // ─── INIT ─────────────────────────────────────────────────────────────────────
 function init() {
   renderNav();
+=======
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+function init() {
+>>>>>>> theirs
   renderSidebar();
   renderBookmarks();
   renderTasks();
@@ -5539,8 +6151,11 @@ function init() {
 }
 
 init();
+<<<<<<< ours
 // After init, try geolocation auto-detect (async, non-blocking)
 setTimeout(() => applyGeoToWidgets(), 1500);
+=======
+>>>>>>> theirs
 </script>
 </body>
 </html>
