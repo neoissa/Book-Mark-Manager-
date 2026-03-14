@@ -116,7 +116,7 @@
     .btn-icon:hover { background: var(--surface-2); color: var(--text); }
 
     /* ===== LAYOUT ===== */
-    .body-layout { display: grid; grid-template-columns: 224px 1fr; overflow: hidden; }
+    .body-layout { display: grid; grid-template-columns: 224px 1fr; grid-template-rows: 1fr; overflow: hidden; height: calc(100vh - 54px); }
 
     /* ===== SIDEBAR ===== */
     .sidebar {
@@ -169,10 +169,12 @@
     .cat-list { flex: 1; }
 
     /* ===== MAIN CONTENT ===== */
-    .main { display: flex; flex-direction: column; overflow: hidden; }
-    .panel { flex: 1; overflow-y: auto; padding: 18px 20px; }
+    .main { display: flex; flex-direction: column; overflow: hidden; height: 100%; }
+    .panel { flex: 1; overflow-y: auto; padding: 18px 20px; min-height: 0; }
     .panel::-webkit-scrollbar { width: 5px; }
     .panel::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    /* Apps panel: no outer padding, no outer scroll — grid handles its own scroll */
+    #panel-apps { padding: 0; overflow: hidden; }
 
     /* ===== TOOLBAR ===== */
     .toolbar {
@@ -573,10 +575,20 @@
     /* ===== WIDGET SYSTEM ===== */
     /* Unified widget grid */
     .widgets-grid {
-      display: grid; grid-template-columns: repeat(4, 1fr);
-      gap: 14px; align-items: stretch; overflow-y: auto;
-      padding: 16px 20px 24px; flex: 1; min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-auto-rows: minmax(160px, auto);
+      gap: 16px;
+      align-items: stretch;
+      align-content: start;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 18px 20px 28px;
+      flex: 1;
+      min-height: 0;
     }
+    .widgets-grid::-webkit-scrollbar { width: 5px; }
+    .widgets-grid::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
     /* Widget size — grid column spans */
     .widget-instance[data-size="1"] { grid-column: span 1; }
     .widget-instance[data-size="2"] { grid-column: span 2; }
@@ -587,7 +599,8 @@
       background: var(--surface); border: 1px solid var(--border);
       border-left: 4px solid var(--accent); border-radius: 12px;
       position: relative; transition: border-color 0.15s, box-shadow 0.15s; min-width: 0;
-      display: flex; flex-direction: column; min-height: 110px;
+      display: flex; flex-direction: column; min-height: 160px;
+      overflow: hidden;
     }
     .widget-instance:hover { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(124,92,252,0.12); z-index: 10; }
     /* Per-type accent colors on left border */
@@ -626,8 +639,27 @@
     .widget-sz-lbl { font-size: 9px; font-weight: 800; color: var(--accent-light); min-width: 18px; text-align: center; }
     .widget-del-btn { width: 20px; height: 20px; border-radius: 5px; border: 1px solid var(--border); background: var(--surface-3); color: var(--text-3); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.12s; }
     .widget-del-btn:hover { background: rgba(255,90,101,0.15); color: var(--danger); border-color: rgba(255,90,101,0.4); }
-    /* Widget body area — fills remaining card height, has proper padding */
-    .widget-instance > *:not(.widget-header) { padding: 10px 14px 12px; flex: 1; }
+    /* Widget body area — all non-header direct children fill the card */
+    .widget-instance > *:not(.widget-header) {
+      padding: 12px 14px 14px; flex: 1; min-height: 0;
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    /* Multi-body wrapper divs (already have the flex:1 from the rule above) */
+    .ht-body, .mcal-body, .ai-lp-body { gap: 8px; }
+    /* Clock: center time display */
+    .widget-clock-body { align-items: center; justify-content: center; text-align: center; }
+    /* Webapp: center icon */
+    .webapp-widget-body { align-items: center; justify-content: center; text-align: center; }
+    /* Habit tracker — list fills body, add-row stays small */
+    .ht-list { flex: 1; overflow-y: auto; min-height: 0; }
+    .ht-add-row { flex: 0 0 auto; display: flex; flex-direction: row; }
+    /* Mini calendar — nav fixed, grid fills */
+    .mcal-nav { flex: 0 0 auto; display: flex; }
+    /* AI Launchpad — grid fills, add row fixed */
+    .ai-lp-grid { flex: 1; min-height: 0; overflow-y: auto; align-content: start; }
+    .ai-lp-add-row { flex: 0 0 auto; display: flex; flex-direction: row; }
+    /* Quick note textarea fills full card height */
+    .qn-ta { display: block; flex: 1; resize: none; min-height: 0 !important; }
     /* Home new cards */
     .home-cards-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
     .home-info-card {
@@ -650,8 +682,7 @@
     .home-ramadan-prog { height: 6px; background: var(--surface-2); border-radius: 99px; overflow: hidden; margin-top: 4px; }
     .home-ramadan-prog-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-light)); border-radius: 99px; transition: width 0.5s; }
     /* Clock widget */
-
-    .widget-clock-body { text-align: center; padding: 4px 0; }
+    .widget-clock-body { text-align: center; }
     .wt-time { font-size: 28px; font-weight: 800; color: var(--text); letter-spacing: -1px; font-variant-numeric: tabular-nums; }
     .wt-date { font-size: 12px; color: var(--text-2); margin-top: 2px; }
     /* Weather widget */
@@ -667,17 +698,18 @@
     }
     .wth-in:focus { border-color: var(--accent); }
 
-    /* Widget body containers */
-    .pt-body { padding: 2px 0; }
-    .bkl-body { padding: 2px 0; }
-    .wth-widget-body { padding: 2px 0; }
+    /* Widget body containers — padding comes from the parent .widget-instance > * rule */
+    .pt-body { }
+    .bkl-body { overflow-y: auto; }
+    .wth-widget-body { }
 
     /* AI Launchpad widget */
     .ai-lp-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(54px, 1fr));
       gap: 5px;
-      padding: 2px 0;
+      align-content: start;
+      overflow-y: auto;
     }
     .ai-lp-card {
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
@@ -709,7 +741,7 @@
     .widget-drag-handle:hover { opacity: 1; color: var(--accent-light); }
 
     /* Habit Tracker widget */
-    .ht-list { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+    .ht-list { display: flex; flex-direction: column; gap: 4px; }
     .ht-row { display: flex; align-items: center; gap: 6px; padding: 3px 2px; }
     .ht-check { background: none; border: none; cursor: pointer; font-size: 16px; padding: 0; line-height: 1; flex-shrink: 0; }
     .ht-label { flex: 1; font-size: 13px; color: var(--text); }
@@ -717,10 +749,10 @@
     .ht-del { background: none; border: none; cursor: pointer; font-size: 11px; color: var(--text-3); padding: 2px 4px; border-radius: 4px; opacity: 0.35; transition: opacity 0.15s; }
     .ht-row:hover .ht-del { opacity: 1; }
     .ht-del:hover { color: var(--danger); }
-    .ht-add-row { display: flex; gap: 6px; margin-top: 4px; }
+    .ht-add-row { gap: 6px; }
 
     /* Mini Calendar widget */
-    .mcal-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .mcal-nav { align-items: center; justify-content: space-between; }
     .mcal-month { font-size: 13px; font-weight: 700; color: var(--text); }
     .mcal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
     .mcal-hd { font-size: 10px; font-weight: 700; color: var(--text-3); text-align: center; padding: 2px 0; }
@@ -759,8 +791,8 @@
 
     /* Webapp widget */
     .webapp-widget-body {
-      display: flex; flex-direction: column; align-items: center; gap: 8px;
-      cursor: pointer; padding: 6px 0; transition: opacity 0.15s;
+      align-items: center; justify-content: center; gap: 8px;
+      cursor: pointer; transition: opacity 0.15s;
     }
     .webapp-widget-body:hover { opacity: 0.8; }
     .webapp-widget-icon { width: 44px; height: 44px; border-radius: 10px; background: var(--surface-2); display: flex; align-items: center; justify-content: center; overflow: hidden; }
@@ -778,7 +810,7 @@
     .pt-next .pt-name, .pt-next .pt-time { color: var(--accent-light); }
     .pt-name { color: var(--text-2); display: flex; align-items: center; gap: 5px; }
     .pt-time { font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
-    .bkl-list { display: flex; flex-direction: column; gap: 1px; margin-bottom: 8px; max-height: 190px; overflow-y: auto; }
+    .bkl-list { display: flex; flex-direction: column; gap: 1px; margin-bottom: 8px; flex: 1; overflow-y: auto; min-height: 0; }
     .bkl-item { display: flex; align-items: center; gap: 7px; padding: 5px 6px; border-radius: 6px; transition: background 0.12s; }
     .bkl-item:hover { background: var(--surface-2); }
     .bkl-fav { width: 14px; height: 14px; flex-shrink: 0; border-radius: 3px; }
@@ -788,7 +820,7 @@
     .bkl-item:hover .bkl-del { opacity: 1; }
     .bkl-del:hover { color: var(--danger); }
     .bkl-add-row { display: flex; gap: 4px; margin-top: 2px; }
-    .qn-ta { width: 100%; box-sizing: border-box; min-height: 80px; resize: vertical; background: transparent; border: none; color: var(--text); font-size: 13px; outline: none; font-family: inherit; line-height: 1.6; padding: 0; }
+    .qn-ta { width: 100%; box-sizing: border-box; resize: none; background: transparent; border: none; color: var(--text); font-size: 13px; outline: none; font-family: inherit; line-height: 1.6; padding: 0; }
     .qn-ta::placeholder { color: var(--text-3); }
     .cd-body { text-align: center; padding: 4px 0; }
     .cd-event { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -816,7 +848,8 @@
     .quran-trans { font-size: 12px; color: var(--text-2); line-height: 1.6; margin-bottom: 6px; font-style: italic; }
     .quran-ref { font-size: 11px; color: var(--accent-light); font-weight: 700; }
     /* RSS Feed widget */
-    .rss-list { display: flex; flex-direction: column; gap: 2px; }
+    .rss-body { display: flex; flex-direction: column; }
+    .rss-list { display: flex; flex-direction: column; gap: 2px; flex: 1; overflow-y: auto; min-height: 0; }
     .rss-item { display: flex; gap: 8px; padding: 5px 4px; border-radius: 6px; cursor: pointer; transition: background 0.12s; text-decoration: none; align-items: flex-start; }
     .rss-item:hover { background: var(--surface-2); }
     .rss-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex-shrink: 0; margin-top: 5px; }
@@ -1200,10 +1233,10 @@
       </div>
 
       <!-- APPS PANEL -->
-      <div id="panel-apps" class="panel hidden" style="display:flex;flex-direction:column;height:100%;">
+      <div id="panel-apps" class="panel hidden" style="display:flex;flex-direction:column;">
 
         <!-- ── LAUNCHER VIEW ── -->
-        <div id="apps-launcher-view" style="display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden;">
+        <div id="apps-launcher-view" style="display:flex;flex-direction:column;flex:1;min-height:0;">
           <div class="toolbar" style="flex-shrink:0;">
             <span class="toolbar-title">Apps &amp; Widgets</span>
             <div class="spacer"></div>
@@ -3247,8 +3280,10 @@ function renderAILaunchpadWidget(w) {
         ${widgetControls(w)}
       </div>
     </div>
-    <div class="ai-lp-grid">${cards}</div>
-    ${addForm}
+    <div class="ai-lp-body">
+      <div class="ai-lp-grid">${cards}</div>
+      ${addForm}
+    </div>
   </div>`;
 }
 
@@ -3279,11 +3314,13 @@ function renderBookmarksListWidget(w) {
         ${widgetControls(w)}
       </div>
     </div>
-    <div class="ai-lp-grid">${cards}</div>
-    <div class="ai-lp-add-row">
-      <input class="wth-in bkl-name-in" placeholder="Name" style="flex:1;min-width:0;font-size:12px;padding:5px 7px;">
-      <input class="wth-in bkl-url-in"  placeholder="https://…" style="flex:2;min-width:0;font-size:12px;padding:5px 7px;">
-      <button class="btn btn-primary bkl-add-btn" style="font-size:11px;padding:5px 8px;flex-shrink:0;">+</button>
+    <div class="ai-lp-body">
+      <div class="ai-lp-grid">${cards}</div>
+      <div class="ai-lp-add-row">
+        <input class="wth-in bkl-name-in" placeholder="Name" style="flex:1;min-width:0;font-size:12px;padding:5px 7px;">
+        <input class="wth-in bkl-url-in"  placeholder="https://…" style="flex:2;min-width:0;font-size:12px;padding:5px 7px;">
+        <button class="btn btn-primary bkl-add-btn" style="font-size:11px;padding:5px 8px;flex-shrink:0;">+</button>
+      </div>
     </div>
   </div>`;
 }
@@ -3358,10 +3395,12 @@ function renderHabitTrackerWidget(w) {
       </span>
       ${widgetControls(w)}
     </div>
-    <div class="ht-list">${rows}</div>
-    <div class="ht-add-row">
-      <input class="wth-in ht-name-in" placeholder="New habit…" style="flex:1;font-size:12px;padding:5px 7px;">
-      <button class="btn btn-primary ht-add-btn" style="font-size:11px;padding:5px 8px;">+</button>
+    <div class="ht-body">
+      <div class="ht-list">${rows}</div>
+      <div class="ht-add-row">
+        <input class="wth-in ht-name-in" placeholder="New habit…" style="flex:1;font-size:12px;padding:5px 7px;">
+        <button class="btn btn-primary ht-add-btn" style="font-size:11px;padding:5px 8px;">+</button>
+      </div>
     </div>
   </div>`;
 }
@@ -3426,12 +3465,14 @@ function renderMiniCalendarWidget(w) {
       <span class="widget-title">📅 Calendar</span>
       ${widgetControls(w)}
     </div>
-    <div class="mcal-nav">
-      <button class="btn mcal-prev" style="padding:2px 7px;font-size:13px;">‹</button>
-      <span class="mcal-month">${monthName}</span>
-      <button class="btn mcal-next" style="padding:2px 7px;font-size:13px;">›</button>
+    <div class="mcal-body">
+      <div class="mcal-nav">
+        <button class="btn mcal-prev" style="padding:2px 7px;font-size:13px;">‹</button>
+        <span class="mcal-month">${monthName}</span>
+        <button class="btn mcal-next" style="padding:2px 7px;font-size:13px;">›</button>
+      </div>
+      <div class="mcal-grid">${dayHeaders}${cells}</div>
     </div>
-    <div class="mcal-grid">${dayHeaders}${cells}</div>
   </div>`;
 }
 function bindMiniCalendarWidget(wid, el) {
@@ -3719,10 +3760,12 @@ function renderRSSWidget(w) {
         ${widgetControls(w)}
       </div>
     </div>
-    ${loading ? '<div style="color:var(--text-3);font-size:12px;text-align:center;padding:12px;">Loading…</div>' : `<div class="rss-list">${listHtml}</div>`}
-    <div style="display:flex;gap:4px;margin-top:8px;">
-      <input class="wth-in rss-url-in" placeholder="Feed URL (e.g. https://feeds.bbci.co.uk/news/rss.xml)" value="${esc(source)}" style="flex:1;min-width:0;font-size:11.5px;padding:4px 8px;">
-      <button class="btn btn-primary rss-load-btn" style="font-size:11px;padding:4px 8px;flex-shrink:0;">Load</button>
+    <div class="rss-body">
+      ${loading ? '<div style="color:var(--text-3);font-size:12px;text-align:center;padding:12px;">Loading…</div>' : `<div class="rss-list">${listHtml}</div>`}
+      <div style="display:flex;gap:4px;flex:0 0 auto;margin-top:4px;">
+        <input class="wth-in rss-url-in" placeholder="Feed URL (e.g. https://feeds.bbci.co.uk/news/rss.xml)" value="${esc(source)}" style="flex:1;min-width:0;font-size:11.5px;padding:4px 8px;">
+        <button class="btn btn-primary rss-load-btn" style="font-size:11px;padding:4px 8px;flex-shrink:0;">Load</button>
+      </div>
     </div>
   </div>`;
 }
