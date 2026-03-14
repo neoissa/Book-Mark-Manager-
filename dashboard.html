@@ -2256,7 +2256,7 @@ function renderHome() {
       </div>` : ''}
 
       ${show('quran-mini') ? `
-      <div class="h-card hc-green hb-3" ${qWidget?'style="cursor:pointer;" onclick="switchTab('widgets')"':''}>
+      <div class="h-card hc-green hb-3" ${qWidget?`style="cursor:pointer;" onclick="switchTab('apps')"`:``}>
         <div class="h-card-label">📖 Quran Verse</div>
         ${qWidget ? `
           <div class="h-quran-arabic">${esc(qWidget.config.arabic)}</div>
