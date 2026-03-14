@@ -574,29 +574,52 @@
     .widget-instance[data-size="2"] { grid-column: span 2; }
     .widget-instance[data-size="3"] { grid-column: span 3; }
     .widget-instance[data-size="4"] { grid-column: span 4; }
-    /* Widget card */
+    /* Widget card — clean flat design */
     .widget-instance {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-      padding: 14px 16px; position: relative; transition: all 0.22s ease; min-width: 0;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.07);
-      display: flex; flex-direction: column; min-height: 110px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-left: 4px solid var(--accent); border-radius: 12px;
+      position: relative; transition: border-color 0.15s, box-shadow 0.15s; min-width: 0;
+      display: flex; flex-direction: column; min-height: 110px; overflow: hidden;
     }
-    .widget-instance:hover { border-color: var(--accent); box-shadow: 0 8px 32px rgba(99,102,241,0.15), 0 2px 10px rgba(0,0,0,0.06); transform: translateY(-2px); z-index: 10; position: relative; }
-    .widget-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 11px; padding-bottom: 9px; border-bottom: 2px solid var(--accent); }
+    .widget-instance:hover { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(124,92,252,0.12); z-index: 10; }
+    /* Per-type accent colors on left border */
+    .widget-instance[data-type="clock"]          { border-left-color: #7c5cfc; }
+    .widget-instance[data-type="weather"]        { border-left-color: #3b82f6; }
+    .widget-instance[data-type="prayer-times"]   { border-left-color: #10b981; }
+    .widget-instance[data-type="habit-tracker"]  { border-left-color: #f59e0b; }
+    .widget-instance[data-type="countdown"]      { border-left-color: #ef4444; }
+    .widget-instance[data-type="quick-note"]     { border-left-color: #f97316; }
+    .widget-instance[data-type="quran-verse"]    { border-left-color: #10b981; }
+    .widget-instance[data-type="mini-calendar"]  { border-left-color: #8b5cf6; }
+    .widget-instance[data-type="pomodoro"]       { border-left-color: #ef4444; }
+    .widget-instance[data-type="currency"]       { border-left-color: #22c55e; }
+    .widget-instance[data-type="ai-launchpad"]   { border-left-color: #6366f1; }
+    .widget-instance[data-type="webapp"]         { border-left-color: #64748b; }
+    .widget-instance[data-type="keep-note"]      { border-left-color: #eab308; }
+    .widget-instance[data-type="quote-of-day"]   { border-left-color: #a855f7; }
+    .widget-instance[data-type="rss-feed"]       { border-left-color: #f97316; }
+    .widget-instance[data-type="bookmarks-list"] { border-left-color: #0ea5e9; }
+    /* Widget header — clean separator, no heavy accent bar */
+    .widget-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 9px 10px 8px 12px; border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+    }
     .widget-title {
-      font-size: 14px; font-weight: 800; color: var(--text);
+      font-size: 12.5px; font-weight: 700; color: var(--text);
       display: flex; align-items: center; gap: 6px; letter-spacing: 0;
       text-shadow: 0 1px 2px rgba(0,0,0,0.08);
     }
-    .widget-controls { display: flex; align-items: center; gap: 4px; opacity: 0; transition: opacity 0.15s; }
-    .widget-instance:hover .widget-controls { opacity: 1; }
-    .widget-resize-ctrl { display: flex; align-items: center; background: var(--surface-2); border: 1px solid var(--border); border-radius: 7px; padding: 1px 2px; }
-    .widget-sz-btn { background: none; border: none; color: var(--text-3); cursor: pointer; font-size: 9px; padding: 2px 6px; border-radius: 5px; transition: all 0.12s; line-height: 1.4; }
+    .widget-controls { display: flex; align-items: center; gap: 3px; }
+    .widget-resize-ctrl { display: flex; align-items: center; background: var(--surface-3); border: 1px solid var(--border); border-radius: 6px; padding: 1px 2px; gap: 1px; }
+    .widget-sz-btn { background: none; border: none; color: var(--text-3); cursor: pointer; font-size: 8px; padding: 2px 5px; border-radius: 4px; transition: all 0.12s; line-height: 1.4; }
     .widget-sz-btn:hover:not(:disabled) { background: var(--accent); color: #fff; }
-    .widget-sz-btn:disabled { opacity: 0.25; cursor: default; }
-    .widget-sz-lbl { font-size: 10px; font-weight: 800; color: var(--accent-light); min-width: 22px; text-align: center; }
-    .widget-del-btn { width: 22px; height: 22px; border-radius: 6px; border: 1px solid var(--border); background: transparent; color: var(--text-3); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.12s; }
+    .widget-sz-btn:disabled { opacity: 0.2; cursor: default; }
+    .widget-sz-lbl { font-size: 9px; font-weight: 800; color: var(--accent-light); min-width: 18px; text-align: center; }
+    .widget-del-btn { width: 20px; height: 20px; border-radius: 5px; border: 1px solid var(--border); background: var(--surface-3); color: var(--text-3); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.12s; }
     .widget-del-btn:hover { background: rgba(255,90,101,0.15); color: var(--danger); border-color: rgba(255,90,101,0.4); }
+    /* Widget body area padding — all direct children below the header */
+    .widget-instance > *:not(.widget-header) { padding: 10px 14px 12px; }
     /* Home new cards */
     .home-cards-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
     .home-info-card {
@@ -672,10 +695,10 @@
     .widget-instance.drag-over { border: 2px dashed var(--accent); opacity: 0.7; }
     .widget-instance.dragging { opacity: 0.35; cursor: grabbing; }
     .widget-drag-handle {
-      display: inline-flex; align-items: center; padding: 2px 3px; margin-right: 3px;
-      color: var(--text-3); cursor: grab; border-radius: 4px; opacity: 0; transition: opacity 0.15s;
+      display: inline-flex; align-items: center; padding: 2px 3px; margin-right: 4px;
+      color: var(--text-3); cursor: grab; border-radius: 4px; opacity: 0.4; transition: opacity 0.15s;
     }
-    .widget-instance:hover .widget-drag-handle { opacity: 1; }
+    .widget-drag-handle:hover { opacity: 1; color: var(--accent-light); }
 
     /* Habit Tracker widget */
     .ht-list { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
@@ -719,12 +742,12 @@
 
     /* Widget gear / settings button */
     .widget-gear-btn {
-      background: none; border: 1px solid var(--border); border-radius: 5px;
-      color: var(--text-3); cursor: pointer; font-size: 13px;
-      width: 22px; height: 22px; padding: 0; display: inline-flex;
-      align-items: center; justify-content: center; line-height: 1;
+      background: var(--surface-3); border: 1px solid var(--border); border-radius: 5px;
+      color: var(--text-3); cursor: pointer; font-size: 12px;
+      width: 20px; height: 20px; padding: 0; display: inline-flex;
+      align-items: center; justify-content: center; line-height: 1; transition: all 0.12s;
     }
-    .widget-gear-btn:hover { color: var(--text); background: var(--surface-2); }
+    .widget-gear-btn:hover { color: var(--accent-light); background: var(--accent-dim); border-color: var(--accent); }
 
     /* Webapp widget */
     .webapp-widget-body {
@@ -795,12 +818,12 @@
 
     /* Add widget placeholder card */
     .add-widget-card {
-      background: transparent; border: 2px dashed var(--border); border-radius: 10px;
+      background: var(--surface-2); border: 1px dashed var(--border); border-radius: 12px;
       padding: 20px 14px; cursor: pointer; transition: all 0.15s;
       display: flex; flex-direction: column; align-items: center; gap: 8px;
       color: var(--text-3); justify-content: center; min-height: 90px;
     }
-    .add-widget-card:hover { border-color: var(--accent); color: var(--accent-light); background: var(--accent-dim); }
+    .add-widget-card:hover { border-color: var(--accent); color: var(--accent-light); background: var(--accent-dim); box-shadow: 0 0 0 3px rgba(124,92,252,0.1); }
     /* Widget gallery modal */
     .widget-gallery { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-top: 14px; }
     .widget-type-card {
@@ -808,7 +831,7 @@
       padding: 16px 10px; text-align: center; cursor: pointer; transition: all 0.15s;
       display: flex; flex-direction: column; align-items: center; gap: 6px;
     }
-    .widget-type-card:hover { border-color: var(--accent); background: var(--surface-2); transform: translateY(-2px); }
+    .widget-type-card:hover { border-color: var(--accent); background: var(--surface-2); box-shadow: 0 0 0 3px rgba(124,92,252,0.1); }
     .widget-type-icon { font-size: 26px; line-height: 1; }
     .widget-type-label { font-size: 13px; font-weight: 700; color: var(--text); }
     .widget-type-desc { font-size: 11px; color: var(--text-3); line-height: 1.4; }
