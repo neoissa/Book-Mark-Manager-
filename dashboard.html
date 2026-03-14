@@ -4934,10 +4934,14 @@ function applyPayload(data) {
   _suppressAutoSync = true;
   save();
   _suppressAutoSync = false;
-  renderSidebar(); renderBookmarks(); renderTasks();
-  renderNotes();
-  if(S.settings.tab==='apps')    { try{ renderWidgets(); }catch(e){} }
-  if(S.settings.tab==='prompts') { try{ renderPrompts(); }catch(e){} }
+  // Full re-render after any sync or backup restore
+  try { renderSidebar(); } catch(e) {}
+  try { renderBookmarks(); } catch(e) {}
+  try { renderTasks(); } catch(e) {}
+  try { renderNotes(); } catch(e) {}
+  // Re-render whichever tab is currently active
+  const _activeTab = S.settings.tab || 'home';
+  try { switchTab(_activeTab); } catch(e) {}
 }
 
 // Create a new private gist (first-time setup)
@@ -5212,7 +5216,11 @@ function openSync() {
     <div class="stat-box"><div class="stat-num">${S.bookmarks.length}</div><div class="stat-lbl">Bookmarks</div></div>
     <div class="stat-box"><div class="stat-num">${noteN}</div><div class="stat-lbl">Note days</div></div>
     <div class="stat-box"><div class="stat-num">${pending}</div><div class="stat-lbl">Pending tasks</div></div>
-    <div class="stat-box"><div class="stat-num">${S.apps.length}</div><div class="stat-lbl">Custom apps</div></div>`;
+    <div class="stat-box"><div class="stat-num">${(S.videos||[]).length}</div><div class="stat-lbl">Videos</div></div>
+    <div class="stat-box"><div class="stat-num">${(S.learning||[]).length}</div><div class="stat-lbl">Learning</div></div>
+    <div class="stat-box"><div class="stat-num">${(S.shopping||[]).length}</div><div class="stat-lbl">Shopping</div></div>
+    <div class="stat-box"><div class="stat-num">${(S.latmiyat||[]).length}</div><div class="stat-lbl">Latmiyat</div></div>
+    <div class="stat-box"><div class="stat-num">${(S.prompts||[]).length}</div><div class="stat-lbl">Prompts</div></div>`;
   renderCloudPanel();
   document.getElementById('sync-modal').classList.remove('hidden');
 }
@@ -5230,7 +5238,7 @@ function importAll(file) {
       const data=JSON.parse(e.target.result);
       applyPayload(data);
       document.getElementById('sync-modal').classList.add('hidden');
-      toast(`Imported ${S.bookmarks.length} bookmarks!`,'ok');
+      toast(`✓ Restored: ${S.bookmarks.length} bookmarks · ${(S.videos||[]).length} videos · ${(S.tasks||[]).length} tasks`, 'ok');
     } catch(err){ toast('Parse error: '+err.message,'err'); }
   }; r.readAsText(file);
 }
