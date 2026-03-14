@@ -152,6 +152,14 @@
     }
     .nav-reorder-btn:hover { background: var(--accent-dim); color: var(--accent-light); }
     .nav-reorder-btn:disabled { opacity: 0.25; cursor: default; }
+    /* Category delete button */
+    .cat-del-btn {
+      display: none; margin-left: 4px; background: none; border: none; cursor: pointer;
+      color: var(--text-3); font-size: 14px; line-height: 1; padding: 0 2px;
+      border-radius: 4px; transition: all 0.12s; flex-shrink: 0;
+    }
+    .nav-item:hover .cat-del-btn { display: inline-flex; }
+    .cat-del-btn:hover { color: var(--danger); background: rgba(255,90,101,0.15); }
     .nav-item .badge {
       margin-left: auto; font-size: 10.5px; background: var(--surface-2);
       color: var(--text-3); padding: 1px 6px; border-radius: 99px; flex-shrink: 0;
@@ -566,7 +574,7 @@
     /* Unified widget grid */
     .widgets-grid {
       display: grid; grid-template-columns: repeat(4, 1fr);
-      gap: 14px; align-items: start; overflow-y: auto;
+      gap: 14px; align-items: stretch; overflow-y: auto;
       padding: 16px 20px 24px; flex: 1; min-height: 0;
     }
     /* Widget size — grid column spans */
@@ -618,8 +626,8 @@
     .widget-sz-lbl { font-size: 9px; font-weight: 800; color: var(--accent-light); min-width: 18px; text-align: center; }
     .widget-del-btn { width: 20px; height: 20px; border-radius: 5px; border: 1px solid var(--border); background: var(--surface-3); color: var(--text-3); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.12s; }
     .widget-del-btn:hover { background: rgba(255,90,101,0.15); color: var(--danger); border-color: rgba(255,90,101,0.4); }
-    /* Widget body area padding — all direct children below the header */
-    .widget-instance > *:not(.widget-header) { padding: 10px 14px 12px; }
+    /* Widget body area — fills remaining card height, has proper padding */
+    .widget-instance > *:not(.widget-header) { padding: 10px 14px 12px; flex: 1; }
     /* Home new cards */
     .home-cards-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
     .home-info-card {
@@ -2071,10 +2079,11 @@ function renderSidebar() {
       <span class="badge">${S.bookmarks.length}</span>
     </div>
     ${cats.map(([c,n])=>`
-      <div class="nav-item ${cur===c?'active':''}" data-cat="${esc(c)}">
+      <div class="nav-item ${cur===c?'active':''}" data-cat="${esc(c)}" style="position:relative;">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.1 3.9A2 2 0 0 0 7.5 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"/></svg>
         ${esc(c)}
         <span class="badge">${n}</span>
+        <button class="cat-del-btn" data-cat="${esc(c)}" title="Delete all ${n} bookmarks in this category" onclick="event.stopPropagation();deleteCategory('${esc(c)}',${n})">×</button>
       </div>
     `).join('')}
   `;
@@ -2713,6 +2722,15 @@ function saveBM() {
 function deleteBM(id) {
   if(!confirm('Delete this bookmark?')) return;
   S.bookmarks=S.bookmarks.filter(b=>b.id!==id); save(); renderSidebar(); renderBookmarks(document.getElementById('search-input').value); toast('Deleted.','inf');
+}
+
+function deleteCategory(cat, count) {
+  if(!confirm(`Delete the "${cat}" category?\n\nThis will permanently delete all ${count} bookmark${count!==1?'s':''} in this category.\n\nThis cannot be undone.`)) return;
+  S.bookmarks = S.bookmarks.filter(b => (b.category||'Uncategorized') !== cat);
+  // If we were viewing this category, reset to All
+  if (S.settings.cat === cat) S.settings.cat = 'all';
+  save(); renderSidebar(); renderBookmarks('');
+  toast(`🗑 Deleted "${cat}" — ${count} bookmark${count!==1?'s':''} removed`, 'inf');
 }
 
 document.getElementById('add-bm-btn').onclick = openAddBM;
@@ -4885,6 +4903,10 @@ async function doAutoSync() {
     setTimeout(()=>setSyncDot('idle'), 3000);
   } catch(e) {
     setSyncDot('err');
+    const msg = e.message || '';
+    if (msg.includes('401') || msg.includes('403') || msg.toLowerCase().includes('credential') || msg.toLowerCase().includes('unauthorized')) {
+      toast('⚠️ Cloud sync: Bad credentials — open Sync settings and reconnect with a new token', 'err');
+    }
     setTimeout(()=>setSyncDot('idle'), 5000);
   }
 }
@@ -4921,7 +4943,13 @@ async function pollCloud() {
     toast('☁️ Updated from cloud','ok');
     setSyncDot('ok');
     setTimeout(()=>setSyncDot('idle'), 3000);
-  } catch(e) { /* silent fail */ }
+  } catch(e) {
+    setSyncDot('err');
+    setTimeout(()=>setSyncDot('idle'), 5000);
+    if ((e.message||'').includes('401') || (e.message||'').includes('403')) {
+      toast('⚠️ Cloud sync failed: bad credentials — please reconnect in Sync settings', 'err');
+    }
+  }
   _polling = false;
 }
 setInterval(pollCloud, 10000); // poll every 10 seconds
@@ -4932,11 +4960,11 @@ function buildPayload() {
 
 function applyPayload(data) {
   if(!data.bookmarks||!Array.isArray(data.bookmarks)) throw new Error('Invalid data format');
-  // Safe merge: use cloud value if it has items, otherwise keep local (prevents empty cloud from wiping local data)
+  // Safe merge: use cloud value if present; only fall back to local if cloud key is completely absent
+  // (This ensures deletions made on one device propagate correctly — an empty [] means "user deleted all")
   function mergeArr(cloud, local) {
-    if(!Array.isArray(cloud)) return local||[];
-    if(cloud.length === 0 && local && local.length > 0) return local; // don't overwrite non-empty local with empty cloud
-    return cloud;
+    if(!Array.isArray(cloud)) return local||[]; // key missing from cloud payload entirely — keep local
+    return cloud; // trust cloud (including empty arrays = user deleted everything)
   }
   if(data.version==='2.3'||data.version==='2.2'||data.version==='2.1'||data.version==='2.0') {
     if(data.bookmarks) S.bookmarks = mergeArr(data.bookmarks, S.bookmarks);
