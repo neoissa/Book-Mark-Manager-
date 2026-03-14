@@ -579,7 +579,7 @@
       background: var(--surface); border: 1px solid var(--border);
       border-left: 4px solid var(--accent); border-radius: 12px;
       position: relative; transition: border-color 0.15s, box-shadow 0.15s; min-width: 0;
-      display: flex; flex-direction: column; min-height: 110px; overflow: hidden;
+      display: flex; flex-direction: column; min-height: 110px;
     }
     .widget-instance:hover { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(124,92,252,0.12); z-index: 10; }
     /* Per-type accent colors on left border */
@@ -603,7 +603,7 @@
     .widget-header {
       display: flex; align-items: center; justify-content: space-between;
       padding: 9px 10px 8px 12px; border-bottom: 1px solid var(--border);
-      background: var(--surface-2);
+      background: var(--surface-2); border-radius: 8px 8px 0 0; flex-shrink: 0;
     }
     .widget-title {
       font-size: 12.5px; font-weight: 700; color: var(--text);
@@ -706,7 +706,7 @@
     .ht-check { background: none; border: none; cursor: pointer; font-size: 16px; padding: 0; line-height: 1; flex-shrink: 0; }
     .ht-label { flex: 1; font-size: 13px; color: var(--text); }
     .ht-done-lbl { text-decoration: line-through; color: var(--text-3); }
-    .ht-del { background: none; border: none; cursor: pointer; font-size: 11px; color: var(--text-3); padding: 2px 4px; border-radius: 4px; opacity: 0; transition: opacity 0.15s; }
+    .ht-del { background: none; border: none; cursor: pointer; font-size: 11px; color: var(--text-3); padding: 2px 4px; border-radius: 4px; opacity: 0.35; transition: opacity 0.15s; }
     .ht-row:hover .ht-del { opacity: 1; }
     .ht-del:hover { color: var(--danger); }
     .ht-add-row { display: flex; gap: 6px; margin-top: 4px; }
