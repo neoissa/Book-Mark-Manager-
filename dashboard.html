@@ -398,7 +398,12 @@
       width: 20px; height: 20px; border-radius: 4px; border: none; background: transparent;
       color: var(--text-3); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.12s;
     }
+    .widget-gear-btn {
+      width: 20px; height: 20px; border-radius: 4px; border: none; background: transparent;
+      color: var(--text-3); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.12s;
+    }
     .widget-del-btn:hover { background: rgba(255,90,101,0.15); color: var(--danger); }
+    .widget-gear-btn:hover { background: var(--surface-2); color: var(--text); }
     /* Clock widget */
     .widget-clock-body { text-align: center; padding: 4px 0; }
     .wt-time { font-size: 28px; font-weight: 800; color: var(--text); letter-spacing: -1px; font-variant-numeric: tabular-nums; }
@@ -415,6 +420,9 @@
       font-family: inherit; transition: border-color 0.2s;
     }
     .wth-in:focus { border-color: var(--accent); }
+    .wth-widget-body { display: flex; flex-direction: column; gap: 8px; }
+    .pt-body { display: flex; flex-direction: column; gap: 8px; }
+    .bkl-body { display: flex; flex-direction: column; gap: 8px; }
     /* Webapp widget */
     .webapp-widget-body {
       display: flex; flex-direction: column; align-items: center; gap: 8px;
@@ -444,6 +452,13 @@
     .widget-type-icon { font-size: 26px; line-height: 1; }
     .widget-type-label { font-size: 13px; font-weight: 700; color: var(--text); }
     .widget-type-desc { font-size: 11px; color: var(--text-3); line-height: 1.4; }
+
+    .stat-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px 8px; text-align: center; min-width: 0;
+    }
+    .stat-num { font-size: 17px; font-weight: 800; color: var(--text); line-height: 1.1; }
+    .stat-lbl { font-size: 11px; color: var(--text-3); margin-top: 3px; }
 
     /* App viewer (full panel iframe) */
     .app-viewer-wrap { display: flex; flex-direction: column; height: 100%; }
@@ -892,6 +907,21 @@
   </div>
 </div>
 
+<!-- Widget config modal -->
+<div class="overlay hidden" id="widget-config-modal">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-title">
+      <span id="wcm-title">Configure Widget</span>
+      <button class="btn-icon modal-close" id="wcm-close"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div id="wcm-fields" style="margin-top:6px;"></div>
+    <div class="modal-footer">
+      <button class="btn" id="wcm-cancel">Cancel</button>
+      <button class="btn btn-primary" id="wcm-save">Save</button>
+    </div>
+  </div>
+</div>
+
 <!-- AI Prompt Add/Edit Modal -->
 <div class="overlay hidden" id="prompt-modal">
   <div class="modal" style="max-width:560px;">
@@ -964,9 +994,9 @@ const S = {
 
 // ─── WIDGET TYPES REGISTRY ────────────────────────────────────────────────────
 const WIDGET_TYPES = [
-  { type: 'clock',   label: 'Clock',   icon: '🕐', desc: 'Live date & time',           defaultSize: 1 },
+  { type: 'clock',   label: 'Clock',   icon: '🕐', desc: 'Live date & time',           defaultSize: 1, needsConfig: true },
   { type: 'weather', label: 'Weather', icon: '⛅', desc: 'Current weather for a city',  defaultSize: 2 },
-  { type: 'webapp',  label: 'Web App', icon: '🌐', desc: 'Quick-launch any web app',    defaultSize: 1 },
+  { type: 'webapp',  label: 'Web App', icon: '🌐', desc: 'Quick-launch any web app',    defaultSize: 1, needsConfig: true },
 ];
 
 // ─── WIDGET MIGRATION ─────────────────────────────────────────────────────────
@@ -1031,15 +1061,23 @@ applyTheme(S.settings.theme);
 function tickClock() {
   const n = new Date();
   const hh   = n.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',hour12:true});
-  const hf   = n.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
   const wd   = n.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
-  const full = n.toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
   // Update header clock
   const htEl = document.getElementById('hdr-time'); if(htEl) htEl.textContent = hh;
   const hdEl = document.getElementById('hdr-date'); if(hdEl) hdEl.textContent = ' · ' + wd;
   // Update all clock widget instances
-  document.querySelectorAll('.wt-time-inst').forEach(el => { el.textContent = hf; });
-  document.querySelectorAll('.wt-date-inst').forEach(el => { el.textContent = full; });
+  document.querySelectorAll('.wt-time-inst').forEach(el => {
+    const tz = el.dataset.tz;
+    const o = {hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false};
+    if (tz) o.timeZone = tz;
+    el.textContent = n.toLocaleTimeString('en-US', o);
+  });
+  document.querySelectorAll('.wt-date-inst').forEach(el => {
+    const tz = el.dataset.tz;
+    const o = {weekday:'long',year:'numeric',month:'long',day:'numeric'};
+    if (tz) o.timeZone = tz;
+    el.textContent = n.toLocaleDateString('en-US', o);
+  });
 }
 tickClock(); setInterval(tickClock, 1000);
 
@@ -1277,7 +1315,7 @@ function addTask() {
 }
 document.getElementById('add-task-btn').onclick=addTask;
 document.getElementById('task-input').addEventListener('keydown',e=>{ if(e.key==='Enter') addTask(); });
-document.querySelectorAll('.pill').forEach(btn=>btn.addEventListener('click',()=>{ tf=btn.dataset.f; document.querySelectorAll('.pill').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); renderTasks(); }));
+document.querySelectorAll('#panel-tasks .pill').forEach(btn=>btn.addEventListener('click',()=>{ tf=btn.dataset.f; document.querySelectorAll('#panel-tasks .pill').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); renderTasks(); }));
 
 // ─── WIDGET SYSTEM ────────────────────────────────────────────────────────────
 const XSVG = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>`;
@@ -1292,14 +1330,19 @@ function widgetControls(w) {
 }
 
 function renderClockWidget(w) {
+  const label = w.config?.label || w.config?.city || 'Clock';
+  const tz = w.config?.timezone || '';
   return `<div class="widget-instance" data-size="${w.size}" data-id="${w.id}" data-type="clock">
     <div class="widget-header">
-      <span class="widget-title"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> Clock</span>
-      ${widgetControls(w)}
+      <span class="widget-title"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> ${esc(label)}</span>
+      <div style="display:flex;align-items:center;gap:3px;">
+        <button class="widget-gear-btn clock-cfg-btn" title="Set timezone / label">⚙</button>
+        ${widgetControls(w)}
+      </div>
     </div>
     <div class="widget-clock-body">
-      <div class="wt-time wt-time-inst">00:00:00</div>
-      <div class="wt-date wt-date-inst">Loading…</div>
+      <div class="wt-time wt-time-inst" data-tz="${esc(tz)}">00:00:00</div>
+      <div class="wt-date wt-date-inst" data-tz="${esc(tz)}">Loading…</div>
     </div>
   </div>`;
 }
@@ -1318,7 +1361,7 @@ function renderWeatherWidget(w) {
     <div class="widget-header">
       <span class="widget-title"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg> Weather</span>
       <div style="display:flex;align-items:center;gap:3px;">
-        <button class="widget-del-btn wth-refresh-btn" title="Refresh">${RESVG}</button>
+        <button class="widget-gear-btn wth-refresh-btn" title="Refresh">${RESVG}</button>
         ${widgetControls(w)}
       </div>
     </div>
@@ -1403,6 +1446,12 @@ function renderWidgets() {
         else toast('Enter a city first.', 'inf');
       });
     }
+    if (el.dataset.type === 'clock') {
+      el.querySelector('.clock-cfg-btn')?.addEventListener('click', e => {
+        e.stopPropagation();
+        openWidgetConfigModal('clock', wid);
+      });
+    }
   });
 
   // Add widget inline card
@@ -1433,6 +1482,86 @@ async function fetchWeatherForWidget(wid, city) {
 }
 
 // ─── WIDGET GALLERY ────────────────────────────────────────────────────────────
+async function resolveTimezoneByCity(city) {
+  const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=en&format=json`);
+  const d = await r.json();
+  if (!d?.results?.length) throw new Error('City not found');
+  const c = d.results[0];
+  const label = [c.name, c.admin1, c.country].filter(Boolean).join(', ');
+  return { timezone: c.timezone || '', label };
+}
+
+const WCM = { mode: 'add', type: '', widgetId: null };
+
+function closeWidgetConfigModal() {
+  document.getElementById('widget-config-modal').classList.add('hidden');
+  WCM.mode = 'add'; WCM.type = ''; WCM.widgetId = null;
+}
+
+function openWidgetConfigModal(type, widgetId = null) {
+  WCM.mode = widgetId ? 'edit' : 'add';
+  WCM.type = type;
+  WCM.widgetId = widgetId;
+  const modal = document.getElementById('widget-config-modal');
+  const title = document.getElementById('wcm-title');
+  const fields = document.getElementById('wcm-fields');
+  const saveBtn = document.getElementById('wcm-save');
+
+  if (type !== 'clock') return;
+  const existing = widgetId ? S.widgets.find(w => w.id === widgetId) : null;
+  const label = existing?.config?.label || '';
+  const city = existing?.config?.city || '';
+  const timezone = existing?.config?.timezone || '';
+
+  title.textContent = widgetId ? 'Edit Clock' : 'Add Clock';
+  saveBtn.textContent = widgetId ? 'Save' : 'Add Widget';
+  fields.innerHTML = `
+    <div class="fgrp">
+      <label class="flbl">Label</label>
+      <input class="fin" id="wcm-clock-label" type="text" placeholder="e.g. Dubai" value="${esc(label)}">
+    </div>
+    <div class="fgrp">
+      <label class="flbl">City</label>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <input class="fin" id="wcm-clock-city" type="text" placeholder="e.g. Dubai" value="${esc(city)}" style="flex:1;">
+        <button class="btn" id="wcm-clock-city-lookup" type="button" style="padding:7px 10px;white-space:nowrap;">Use City</button>
+      </div>
+      <p class="form-hint">Find timezone automatically from city.</p>
+    </div>
+    <div class="fgrp">
+      <label class="flbl">Timezone (IANA)</label>
+      <input class="fin" id="wcm-clock-timezone" type="text" placeholder="e.g. Asia/Dubai" value="${esc(timezone)}">
+      <p class="form-hint">Optional if you use city lookup.</p>
+    </div>`;
+
+  const applyCityLookup = async () => {
+    const cityValue = document.getElementById('wcm-clock-city').value.trim();
+    if (!cityValue) { toast('Enter a city name first.', 'inf'); return; }
+    const btn = document.getElementById('wcm-clock-city-lookup');
+    const prev = btn.textContent;
+    btn.disabled = true; btn.textContent = 'Finding…';
+    try {
+      const res = await resolveTimezoneByCity(cityValue);
+      if (!res.timezone) throw new Error('Timezone unavailable');
+      document.getElementById('wcm-clock-timezone').value = res.timezone;
+      if (!document.getElementById('wcm-clock-label').value.trim()) {
+        document.getElementById('wcm-clock-label').value = res.label;
+      }
+      toast(`Timezone set: ${res.timezone}`, 'ok');
+    } catch (e) {
+      toast('Could not find timezone for that city.', 'err');
+    } finally {
+      btn.disabled = false; btn.textContent = prev;
+    }
+  };
+
+  document.getElementById('wcm-clock-city-lookup').addEventListener('click', applyCityLookup);
+  document.getElementById('wcm-clock-city').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); applyCityLookup(); } });
+
+  modal.classList.remove('hidden');
+  setTimeout(() => document.getElementById('wcm-clock-label')?.focus(), 30);
+}
+
 function openWidgetGallery() {
   const grid = document.getElementById('widget-gallery-grid');
   grid.innerHTML = WIDGET_TYPES.map(t => `
@@ -1443,16 +1572,17 @@ function openWidgetGallery() {
     </div>`).join('');
   grid.querySelectorAll('.widget-type-card').forEach(card => {
     card.addEventListener('click', () => {
-      document.getElementById('widget-gallery-modal').classList.add('hidden');
       const type = card.dataset.wtype;
+      const wt = WIDGET_TYPES.find(x => x.type === type);
+      document.getElementById('widget-gallery-modal').classList.add('hidden');
       if (type === 'webapp') {
         document.getElementById('wac-name').value = '';
         document.getElementById('wac-url').value = '';
         document.getElementById('webapp-config-modal').classList.remove('hidden');
         setTimeout(() => document.getElementById('wac-name').focus(), 50);
+      } else if (wt?.needsConfig) {
+        openWidgetConfigModal(type);
       } else {
-        // Clock, weather and future non-config widgets — add immediately
-        const wt = WIDGET_TYPES.find(x => x.type === type);
         S.widgets.push({ id: uid(), type, size: wt?.defaultSize || 1, config: type === 'weather' ? { city: '', data: null } : {} });
         save(); renderWidgets();
         toast(`${wt?.label || type} widget added!`, 'ok');
@@ -1465,6 +1595,47 @@ function openWidgetGallery() {
 document.getElementById('add-widget-btn').addEventListener('click', openWidgetGallery);
 document.getElementById('wg-close').addEventListener('click', () => document.getElementById('widget-gallery-modal').classList.add('hidden'));
 document.getElementById('widget-gallery-modal').addEventListener('click', e => { if(e.target===e.currentTarget) e.currentTarget.classList.add('hidden'); });
+
+document.getElementById('wcm-close').addEventListener('click', closeWidgetConfigModal);
+document.getElementById('wcm-cancel').addEventListener('click', closeWidgetConfigModal);
+document.getElementById('widget-config-modal').addEventListener('click', e => { if(e.target===e.currentTarget) closeWidgetConfigModal(); });
+document.getElementById('wcm-save').addEventListener('click', async () => {
+  if (WCM.type !== 'clock') return;
+  let label = document.getElementById('wcm-clock-label').value.trim();
+  const city = document.getElementById('wcm-clock-city')?.value.trim() || '';
+  let timezone = document.getElementById('wcm-clock-timezone').value.trim();
+
+  if (city && !timezone) {
+    try {
+      const res = await resolveTimezoneByCity(city);
+      timezone = res.timezone;
+      if (!label) label = res.label;
+      document.getElementById('wcm-clock-timezone').value = timezone;
+    } catch {
+      toast('Could not resolve timezone from city. Enter timezone manually.', 'err');
+      return;
+    }
+  }
+
+  if (timezone) {
+    try { Intl.DateTimeFormat('en-US', { timeZone: timezone }); }
+    catch { toast('Invalid timezone format.', 'err'); return; }
+  }
+  if (WCM.mode === 'edit') {
+    const w = S.widgets.find(x => x.id === WCM.widgetId);
+    if (!w) return;
+    w.config = { ...(w.config || {}), label, city, timezone };
+    save(); renderWidgets();
+    closeWidgetConfigModal();
+    toast('Clock updated.', 'ok');
+    return;
+  }
+  const wt = WIDGET_TYPES.find(x => x.type === 'clock');
+  S.widgets.push({ id: uid(), type: 'clock', size: wt?.defaultSize || 1, config: { label, city, timezone } });
+  save(); renderWidgets();
+  closeWidgetConfigModal();
+  toast('Clock widget added!', 'ok');
+});
 
 document.getElementById('wac-close').addEventListener('click', () => document.getElementById('webapp-config-modal').classList.add('hidden'));
 document.getElementById('wac-cancel').addEventListener('click', () => document.getElementById('webapp-config-modal').classList.add('hidden'));
@@ -2075,8 +2246,7 @@ document.getElementById('sync-btn').onclick=openSync;
 document.getElementById('sync-modal-close').onclick=()=>document.getElementById('sync-modal').classList.add('hidden');
 document.getElementById('sync-modal').onclick=e=>{ if(e.target===e.currentTarget) document.getElementById('sync-modal').classList.add('hidden'); };
 document.getElementById('exp-btn').onclick=exportAll;
-document.getElementById('exp-apps').onclick=exportAll;
-[document.getElementById('imp-btn'),document.getElementById('imp-apps')].forEach(b=>b.onclick=()=>document.getElementById('imp-file').click());
+document.getElementById('imp-btn').onclick=()=>document.getElementById('imp-file').click();
 document.getElementById('imp-file').onchange=e=>{ if(e.target.files[0]){ importAll(e.target.files[0]); e.target.value=''; } };
 document.getElementById('load-orig-btn').onclick=async()=>{
   try {
