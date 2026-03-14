@@ -2540,7 +2540,10 @@ function renderBookmarks(q='') {
       const ageMs = Date.now() - (b.createdAt||0);
       const isNew = ageMs < 7 * 86400000; // added in last 7 days
       const catColors = {'AI':'#8b5cf6','Work':'#3b82f6','Personal':'#ec4899','Daily':'#10b981','News':'#f59e0b','Shopping':'#f97316','Video':'#ef4444','Learning':'#14b8a6'};
-      const catColor = catColors[b.category] || 'var(--accent)';
+      const catHex = catColors[b.category];
+      const catColor = catHex || '#7c5cfc';
+      const catBg = catColor + '22';
+      const catBorder = catColor + '44';
       return `<div class="bm-card" data-id="${b.id}" data-url="${esc(b.url)}" style="padding-left:17px;">
         <div class="bm-cat-strip" style="background:${catColor};"></div>
         <div class="bm-actions">
@@ -2556,7 +2559,7 @@ function renderBookmarks(q='') {
         </div>
         ${b.description?`<div class="bm-desc">${esc(b.description)}</div>`:''}
         <div class="bm-footer">
-          <span class="bm-tag" style="background:${catColor}22;color:${catColor};border:1px solid ${catColor}44;">${esc(b.category||'Uncategorized')}</span>
+          <span class="bm-tag" style="background:${catBg};color:${catColor};border:1px solid ${catBorder};">${esc(b.category||'Uncategorized')}</span>
           ${(b.tags||[]).slice(0,2).map(t=>`<span style="font-size:10px;color:var(--text-3);background:var(--surface-2);padding:2px 6px;border-radius:99px;">#${esc(t)}</span>`).join('')}
           ${isNew?`<span style="font-size:9px;font-weight:800;background:rgba(52,199,89,0.2);color:#34c759;padding:2px 6px;border-radius:99px;margin-left:auto;">NEW</span>`:''}
         </div>
@@ -4852,7 +4855,7 @@ function buildPayload() {
 
 function applyPayload(data) {
   if(!data.bookmarks||!Array.isArray(data.bookmarks)) throw new Error('Invalid data format');
-  if(data.version==='2.2'||data.version==='2.1'||data.version==='2.0') {
+  if(data.version==='2.3'||data.version==='2.2'||data.version==='2.1'||data.version==='2.0') {
     if(data.bookmarks) S.bookmarks = data.bookmarks;
     if(data.notes)     S.notes     = data.notes;
     if(data.tasks)     S.tasks     = data.tasks;
