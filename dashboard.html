@@ -2040,8 +2040,16 @@ const LS = {
 };
 
 // ─── STATE ────────────────────────────────────────────────────────────────────
+// DESIGN CONSTRAINTS:
+// - FLAT CATEGORY STRUCTURE ONLY: categories are simple strings, no nested folders/hierarchies
+// - NO ADVANCED SYNC: last-write-wins strategy, no conflict resolution or version history
+// - NO SECURITY FEATURES: no password protection or encryption (plain JSON storage)
+// - FAVICON ONLY: no thumbnail generation, uses Google Favicons API
+// - NO CONTEXT MENUS: no right-click functionality
+// - NO ACTIVITY TIMELINE: analytics shows static counts only, no temporal data visualization
+
 const S = {
-  bookmarks:  LS.get('mh_bm', []),
+  bookmarks:  LS.get('mh_bm', []),          // Bookmarks: { id, name, url, category (flat string), description, tags, createdAt }
   workbookmarks: LS.get('mh_work_bm', []), // Work bookmarks separate from personal
   notes:      LS.get('mh_notes', {}),
   tasks:      LS.get('mh_tasks', []),
@@ -3483,7 +3491,7 @@ function closeAnalytics() {
 function renderAnalytics() {
   const container = document.getElementById('analytics-content');
   
-  // Compute statistics
+  // Compute statistics - NO TEMPORAL DATA (activity timeline feature removed)
   const totalBookmarks = S.bookmarks.length;
   const totalCategories = new Set(S.bookmarks.map(b => b.category || 'Uncategorized')).size;
   const allTags = getAllTags();
@@ -3491,10 +3499,6 @@ function renderAnalytics() {
   
   // Bookmarks with descriptions
   const withDesc = S.bookmarks.filter(b => b.description && b.description.trim()).length;
-  
-  // Recently added (last 7 days)
-  const sevenDaysAgo = Date.now() - 7 * 86400000;
-  const recentlyAdded = S.bookmarks.filter(b => b.createdAt && b.createdAt > sevenDaysAgo).length;
   
   // Category breakdown
   const categoryMap = {};
@@ -3529,8 +3533,8 @@ function renderAnalytics() {
         <div class="analytics-card-value">${totalTags}</div>
       </div>
       <div class="analytics-card">
-        <div class="analytics-card-label">✨ Added (7 days)</div>
-        <div class="analytics-card-value">${recentlyAdded}</div>
+        <div class="analytics-card-label">📝 With Description</div>
+        <div class="analytics-card-value">${withDesc}</div>
       </div>
     </div>
     
@@ -6419,6 +6423,10 @@ function scheduleAutoSync() {
   _autoSyncTimer = setTimeout(doAutoSync, 3000); // push 3s after last change
 }
 
+// CLOUD SYNC: Simple last-write-wins strategy
+// - NO CONFLICT RESOLUTION: cloud always overwrites local on pull
+// - NO VERSION HISTORY: only current snapshot is stored
+// - NO ENCRYPTION: data stored as plain JSON in GitHub Gist
 async function doAutoSync() {
   if (!CLOUD.token || !CLOUD.gistId) return;
   setSyncDot('syncing');
@@ -6496,7 +6504,9 @@ function buildPayload() {
 
 function applyPayload(data) {
   if(!data.bookmarks||!Array.isArray(data.bookmarks)) throw new Error('Invalid data format');
-  // Safe merge: use cloud value if present; only fall back to local if cloud key is completely absent
+  // LAST-WRITE-WINS STRATEGY: Cloud data always overwrites local
+  // NO CONFLICT RESOLUTION: No merging logic, version comparison, or user prompts
+  // Simple merge: use cloud value if present; only fall back to local if cloud key is completely absent
   // (This ensures deletions made on one device propagate correctly — an empty [] means "user deleted all")
   function mergeArr(cloud, local) {
     if(!Array.isArray(cloud)) return local||[]; // key missing from cloud payload entirely — keep local
@@ -6515,6 +6525,7 @@ function applyPayload(data) {
     if(data.learning)  S.learning  = mergeArr(data.learning,  S.learning);
     if(data.shopping)  S.shopping  = mergeArr(data.shopping,  S.shopping);
   } else {
+    // Legacy version - map old folder field to flat category
     S.bookmarks = data.bookmarks.map(b=>({id:b.id||uid(),name:b.name||b.title||'',url:b.url||'',category:b.category||b.folder||'Uncategorized',description:b.description||'',createdAt:b.createdAt||Date.now()}));
   }
   // Suppress auto-sync during pull — we just got data FROM the cloud, no need to push it back
