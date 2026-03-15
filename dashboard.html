@@ -629,6 +629,10 @@
     .widget-instance[data-type="quote-of-day"]   { border-left-color: #a855f7; }
     .widget-instance[data-type="rss-feed"]       { border-left-color: #f97316; }
     .widget-instance[data-type="bookmarks-list"] { border-left-color: #0ea5e9; }
+    .widget-instance[data-type="calculator"]     { border-left-color: #14b8a6; }
+    .widget-instance[data-type="unit-converter"] { border-left-color: #06b6d4; }
+    .widget-instance[data-type="color-picker"]   { border-left-color: #ec4899; }
+    .widget-instance[data-type="text-tools"]     { border-left-color: #84cc16; }
     /* Widget header — clean separator, no heavy accent bar */
     .widget-header {
       display: flex; align-items: center; justify-content: space-between;
@@ -844,6 +848,33 @@
     .pom-progress { height: 3px; background: var(--border); border-radius: 99px; margin: 8px 0 2px; overflow: hidden; }
     .pom-progress-bar { height: 100%; background: var(--accent); border-radius: 99px; transition: width 1s linear; }
 
+    /* Calculator widget */
+    .calc-body { display: flex; flex-direction: column; gap: 8px; }
+    .calc-btn { 
+      background: var(--surface); border: 1px solid var(--border); border-radius: 6px; 
+      color: var(--text); font-size: 16px; font-weight: 600; padding: 12px 8px; 
+      cursor: pointer; transition: all 0.15s; user-select: none;
+    }
+    .calc-btn:hover { background: var(--bg); border-color: var(--accent); transform: translateY(-1px); }
+    .calc-btn:active { transform: translateY(0); }
+    .calc-op { background: var(--bg); color: var(--accent); }
+    .calc-eq { background: var(--accent); color: white; border-color: var(--accent); }
+    .calc-eq:hover { background: var(--accent-light); }
+    .calc-clear { background: #ef4444; color: white; border-color: #ef4444; }
+    .calc-clear:hover { background: #dc2626; }
+    .calc-del { background: var(--bg); }
+
+    /* Unit Converter widget */
+    .uc-body { display: flex; flex-direction: column; gap: 10px; }
+
+    /* Color Picker widget */
+    .cp-body { display: flex; flex-direction: column; gap: 10px; }
+    .cp-picker { cursor: pointer; }
+    .cp-picker::-webkit-color-swatch-wrapper { padding: 0; border-radius: 6px; }
+    .cp-picker::-webkit-color-swatch { border: none; border-radius: 6px; }
+
+    /* Text Tools widget */
+    .tt-body { display: flex; flex-direction: column; gap: 8px; }
 
     /* Quote of Day widget */
     .quote-body { padding: 4px 0; }
@@ -1878,6 +1909,10 @@ const WIDGET_TYPES = [
   { type: 'quote-of-day',   label: 'Quote of Day',    icon: '💬', desc: 'Daily inspirational quote, refreshes on click', defaultSize: 2 },
   { type: 'quran-verse',    label: 'Quran Verse',     icon: '🕌', desc: 'Random Quran ayah with Arabic + English',    defaultSize: 2 },
   { type: 'rss-feed',       label: 'RSS Feed',        icon: '📡', desc: 'Latest headlines from any RSS feed URL',     defaultSize: 2, needsConfig: true },
+  { type: 'calculator',     label: 'Calculator',      icon: '🔢', desc: 'Quick calculator for basic math',           defaultSize: 2 },
+  { type: 'unit-converter', label: 'Unit Converter',  icon: '📏', desc: 'Convert length, weight, temp, volume',      defaultSize: 2 },
+  { type: 'color-picker',   label: 'Color Picker',    icon: '🎨', desc: 'Pick colors & convert hex/rgb/hsl',        defaultSize: 2 },
+  { type: 'text-tools',     label: 'Text Tools',      icon: '✏️', desc: 'Word count, case convert, trim text',       defaultSize: 2 },
 ];
 
 // ─── WIDGET MIGRATION ─────────────────────────────────────────────────────────
@@ -3001,6 +3036,10 @@ function renderWidgets() {
     if (w.type === 'quote-of-day')   return renderQuoteWidget(w);
     if (w.type === 'quran-verse')    return renderQuranWidget(w);
     if (w.type === 'rss-feed')       return renderRSSWidget(w);
+    if (w.type === 'calculator')     return renderCalculatorWidget(w);
+    if (w.type === 'unit-converter') return renderUnitConverterWidget(w);
+    if (w.type === 'color-picker')   return renderColorPickerWidget(w);
+    if (w.type === 'text-tools')     return renderTextToolsWidget(w);
     return '';
   }).join('');
   // Add Widget placeholder card
@@ -3215,6 +3254,14 @@ function renderWidgets() {
       el.querySelector('.rss-refresh-btn')?.addEventListener('click', e => { e.stopPropagation(); const widget = w(); if (widget?.config.source) fetchRSSFeed(wid, widget.config.source); });
       urlIn?.addEventListener('keydown', e => { if (e.key === 'Enter') doLoad(); });
     }
+    // Calculator: button clicks
+    if (el.dataset.type === 'calculator') { bindCalculatorWidget(wid, el); }
+    // Unit Converter: category change + convert
+    if (el.dataset.type === 'unit-converter') { bindUnitConverterWidget(wid, el); }
+    // Color Picker: color change + copy buttons
+    if (el.dataset.type === 'color-picker') { bindColorPickerWidget(wid, el); }
+    // Text Tools: input change + transform buttons
+    if (el.dataset.type === 'text-tools') { bindTextToolsWidget(wid, el); }
   });
 
   // Add widget inline card
@@ -3835,6 +3882,182 @@ function fetchRSSFeed(wid, url) {
     .finally(() => { widget.config._loading = false; save(); renderWidgets(); });
 }
 
+// ─── NEW WIDGETS: CALCULATOR ──────────────────────────────────────────────────
+function renderCalculatorWidget(w) {
+  const display = w.config.display || '0';
+  const history = w.config.history || [];
+  const historyHtml = history.slice(-3).reverse().map(h => 
+    `<div style="font-size:11px;color:var(--text-3);padding:2px 0;">${esc(h)}</div>`
+  ).join('');
+  return `<div class="widget-instance" data-size="${w.size}" data-id="${w.id}" data-type="calculator">
+    <div class="widget-header">
+      <span class="widget-title">🔢 Calculator</span>${widgetControls(w)}
+    </div>
+    <div class="calc-body" style="display:flex;flex-direction:column;gap:8px;">
+      <div style="display:flex;flex-direction:column;gap:4px;flex:0 0 auto;">
+        ${historyHtml}
+        <div class="calc-display" style="background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:10px 12px;font-size:24px;font-weight:700;text-align:right;min-height:48px;display:flex;align-items:center;justify-content:flex-end;word-break:break-all;">${esc(display)}</div>
+      </div>
+      <div class="calc-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;flex:1;">
+        <button class="calc-btn" data-val="7">7</button>
+        <button class="calc-btn" data-val="8">8</button>
+        <button class="calc-btn" data-val="9">9</button>
+        <button class="calc-btn calc-op" data-val="/">÷</button>
+        <button class="calc-btn" data-val="4">4</button>
+        <button class="calc-btn" data-val="5">5</button>
+        <button class="calc-btn" data-val="6">6</button>
+        <button class="calc-btn calc-op" data-val="*">×</button>
+        <button class="calc-btn" data-val="1">1</button>
+        <button class="calc-btn" data-val="2">2</button>
+        <button class="calc-btn" data-val="3">3</button>
+        <button class="calc-btn calc-op" data-val="-">−</button>
+        <button class="calc-btn" data-val="0">0</button>
+        <button class="calc-btn" data-val=".">.</button>
+        <button class="calc-btn calc-eq" data-val="=">=</button>
+        <button class="calc-btn calc-op" data-val="+">+</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+        <button class="calc-btn calc-clear" data-val="C">Clear</button>
+        <button class="calc-btn calc-del" data-val="⌫">⌫ Delete</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ─── NEW WIDGETS: UNIT CONVERTER ──────────────────────────────────────────────
+function renderUnitConverterWidget(w) {
+  const category = w.config.category || 'length';
+  const fromUnit = w.config.fromUnit || '';
+  const toUnit = w.config.toUnit || '';
+  const inputVal = w.config.inputVal != null ? w.config.inputVal : '';
+  const result = w.config.result || '';
+  
+  const categories = {
+    length: { name: 'Length', units: ['meter', 'kilometer', 'centimeter', 'millimeter', 'mile', 'yard', 'foot', 'inch'] },
+    weight: { name: 'Weight', units: ['kilogram', 'gram', 'milligram', 'pound', 'ounce', 'ton'] },
+    temperature: { name: 'Temperature', units: ['celsius', 'fahrenheit', 'kelvin'] },
+    volume: { name: 'Volume', units: ['liter', 'milliliter', 'gallon', 'quart', 'pint', 'cup', 'fluid_ounce'] }
+  };
+  
+  const catOpts = Object.keys(categories).map(c => 
+    `<option value="${c}" ${c===category?'selected':''}>${categories[c].name}</option>`
+  ).join('');
+  
+  const units = categories[category].units;
+  const from = fromUnit || units[0];
+  const to = toUnit || units[1];
+  const unitOpts = units.map(u => `<option value="${u}">${u.replace('_', ' ')}</option>`).join('');
+  const unitOpts2 = units.map(u => `<option value="${u}">${u.replace('_', ' ')}</option>`).join('');
+  
+  return `<div class="widget-instance" data-size="${w.size}" data-id="${w.id}" data-type="unit-converter">
+    <div class="widget-header">
+      <span class="widget-title">📏 Unit Converter</span>${widgetControls(w)}
+    </div>
+    <div class="uc-body" style="display:flex;flex-direction:column;gap:10px;">
+      <select class="wth-in uc-category" style="font-size:12px;padding:6px 8px;">${catOpts}</select>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;gap:6px;align-items:center;">
+          <input class="wth-in uc-input" type="number" value="${inputVal}" placeholder="Enter value" style="flex:1;font-size:13px;padding:6px 8px;">
+          <select class="wth-in uc-from" style="flex:1;font-size:12px;padding:6px 8px;">${unitOpts}</select>
+        </div>
+        <div style="text-align:center;font-size:16px;color:var(--text-3);">⇅</div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <div class="uc-result" style="flex:1;font-size:18px;font-weight:700;color:var(--text);padding:6px 8px;background:var(--bg);border:1px solid var(--border);border-radius:6px;">${result || '—'}</div>
+          <select class="wth-in uc-to" style="flex:1;font-size:12px;padding:6px 8px;">${unitOpts2}</select>
+        </div>
+      </div>
+      <button class="btn btn-primary uc-convert" style="width:100%;font-size:12px;">Convert</button>
+    </div>
+  </div>`;
+}
+
+// ─── NEW WIDGETS: COLOR PICKER ─────────────────────────────────────────────────
+function renderColorPickerWidget(w) {
+  const color = w.config.color || '#3b82f6';
+  const rgb = hexToRgb(color);
+  const hsl = rgbToHsl(rgb.r, rgb.g, rgb.b);
+  return `<div class="widget-instance" data-size="${w.size}" data-id="${w.id}" data-type="color-picker">
+    <div class="widget-header">
+      <span class="widget-title">🎨 Color Picker</span>${widgetControls(w)}
+    </div>
+    <div class="cp-body" style="display:flex;flex-direction:column;gap:10px;">
+      <div style="display:flex;gap:10px;align-items:center;">
+        <input class="cp-picker" type="color" value="${color}" style="width:80px;height:80px;border:2px solid var(--border);border-radius:8px;cursor:pointer;">
+        <div style="flex:1;display:flex;flex-direction:column;gap:6px;">
+          <div class="cp-preview" style="flex:1;background:${color};border:1px solid var(--border);border-radius:6px;min-height:80px;"></div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <div style="display:flex;gap:6px;align-items:center;">
+          <span style="font-size:11px;color:var(--text-3);width:45px;">HEX</span>
+          <input class="wth-in cp-hex" value="${color}" readonly style="flex:1;font-size:12px;padding:5px 8px;font-family:monospace;">
+          <button class="btn cp-copy-hex" data-val="${color}" style="font-size:11px;padding:4px 8px;">Copy</button>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <span style="font-size:11px;color:var(--text-3);width:45px;">RGB</span>
+          <input class="wth-in cp-rgb" value="rgb(${rgb.r}, ${rgb.g}, ${rgb.b})" readonly style="flex:1;font-size:12px;padding:5px 8px;font-family:monospace;">
+          <button class="btn cp-copy-rgb" data-val="rgb(${rgb.r}, ${rgb.g}, ${rgb.b})" style="font-size:11px;padding:4px 8px;">Copy</button>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <span style="font-size:11px;color:var(--text-3);width:45px;">HSL</span>
+          <input class="wth-in cp-hsl" value="hsl(${hsl.h}, ${hsl.s}%, ${hsl.l}%)" readonly style="flex:1;font-size:12px;padding:5px 8px;font-family:monospace;">
+          <button class="btn cp-copy-hsl" data-val="hsl(${hsl.h}, ${hsl.s}%, ${hsl.l}%)" style="font-size:11px;padding:4px 8px;">Copy</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ─── NEW WIDGETS: TEXT TOOLS ───────────────────────────────────────────────────
+function renderTextToolsWidget(w) {
+  const text = w.config.text || '';
+  const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+  const chars = text.length;
+  const lines = text ? text.split('\n').length : 0;
+  return `<div class="widget-instance" data-size="${w.size}" data-id="${w.id}" data-type="text-tools">
+    <div class="widget-header">
+      <span class="widget-title">✏️ Text Tools</span>${widgetControls(w)}
+    </div>
+    <div class="tt-body" style="display:flex;flex-direction:column;gap:8px;">
+      <textarea class="wth-in tt-input" placeholder="Enter or paste text here..." style="flex:1;min-height:80px;font-size:12px;padding:8px;resize:none;font-family:inherit;">${esc(text)}</textarea>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;font-size:11px;color:var(--text-3);text-align:center;">
+        <div><strong style="color:var(--text);">${words}</strong> words</div>
+        <div><strong style="color:var(--text);">${chars}</strong> chars</div>
+        <div><strong style="color:var(--text);">${lines}</strong> lines</div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;">
+        <button class="btn tt-uppercase" style="font-size:11px;padding:5px;">UPPERCASE</button>
+        <button class="btn tt-lowercase" style="font-size:11px;padding:5px;">lowercase</button>
+        <button class="btn tt-capitalize" style="font-size:11px;padding:5px;">Capitalize</button>
+        <button class="btn tt-trim" style="font-size:11px;padding:5px;">Trim Spaces</button>
+      </div>
+      <button class="btn btn-primary tt-copy" style="width:100%;font-size:12px;">Copy Text</button>
+    </div>
+  </div>`;
+}
+
+// Helper functions for color picker
+function hexToRgb(hex) {
+  const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+  return result ? { r: parseInt(result[1], 16), g: parseInt(result[2], 16), b: parseInt(result[3], 16) } : { r: 0, g: 0, b: 0 };
+}
+function rgbToHsl(r, g, b) {
+  r /= 255; g /= 255; b /= 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b);
+  let h, s, l = (max + min) / 2;
+  if (max === min) { h = s = 0; } 
+  else {
+    const d = max - min;
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    switch (max) {
+      case r: h = ((g - b) / d + (g < b ? 6 : 0)) / 6; break;
+      case g: h = ((b - r) / d + 2) / 6; break;
+      case b: h = ((r - g) / d + 4) / 6; break;
+    }
+  }
+  return { h: Math.round(h * 360), s: Math.round(s * 100), l: Math.round(l * 100) };
+}
+
 function bindPomodoroWidget(wid, el) {
   if (!el) return;
   const s = pomState(wid);
@@ -3882,6 +4105,287 @@ function bindPomodoroWidget(wid, el) {
       const pb = inst.querySelector('.pom-progress-bar'); if(pb) pb.style.width='0%';
       const tb = inst.querySelector('.pom-toggle'); if(tb) tb.textContent='▶ Start';
     }
+  });
+}
+
+// ─── BIND CALCULATOR WIDGET ────────────────────────────────────────────────────
+function bindCalculatorWidget(wid, el) {
+  if (!el) return;
+  const w = () => S.widgets.find(x => x.id === wid);
+  let currentInput = w()?.config.display || '0';
+  let operator = null;
+  let previousValue = null;
+  let resetOnNextInput = false;
+  
+  const updateDisplay = (val) => {
+    const widget = w();
+    if (!widget) return;
+    widget.config.display = val;
+    const disp = el.querySelector('.calc-display');
+    if (disp) disp.textContent = val;
+    save();
+  };
+  
+  const calculate = () => {
+    if (operator && previousValue !== null) {
+      const current = parseFloat(currentInput);
+      const previous = parseFloat(previousValue);
+      let result;
+      switch (operator) {
+        case '+': result = previous + current; break;
+        case '-': result = previous - current; break;
+        case '*': result = previous * current; break;
+        case '/': result = previous / current; break;
+        default: return;
+      }
+      const historyEntry = `${previous} ${operator} ${current} = ${result}`;
+      const widget = w();
+      if (widget) {
+        if (!widget.config.history) widget.config.history = [];
+        widget.config.history.push(historyEntry);
+        if (widget.config.history.length > 10) widget.config.history.shift();
+      }
+      return result.toString();
+    }
+    return currentInput;
+  };
+  
+  el.querySelectorAll('.calc-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const val = btn.dataset.val;
+      
+      if (val === 'C') {
+        currentInput = '0';
+        operator = null;
+        previousValue = null;
+        resetOnNextInput = false;
+        updateDisplay('0');
+        return;
+      }
+      
+      if (val === '⌫') {
+        currentInput = currentInput.length > 1 ? currentInput.slice(0, -1) : '0';
+        updateDisplay(currentInput);
+        return;
+      }
+      
+      if (val === '=') {
+        currentInput = calculate();
+        updateDisplay(currentInput);
+        operator = null;
+        previousValue = null;
+        resetOnNextInput = true;
+        renderWidgets(); // Refresh to show history
+        return;
+      }
+      
+      if (['+', '-', '*', '/'].includes(val)) {
+        if (operator && previousValue !== null && !resetOnNextInput) {
+          currentInput = calculate();
+          updateDisplay(currentInput);
+        }
+        operator = val;
+        previousValue = currentInput;
+        resetOnNextInput = true;
+        return;
+      }
+      
+      // Number or decimal point
+      if (resetOnNextInput) {
+        currentInput = val;
+        resetOnNextInput = false;
+      } else {
+        if (val === '.' && currentInput.includes('.')) return;
+        currentInput = currentInput === '0' ? val : currentInput + val;
+      }
+      updateDisplay(currentInput);
+    });
+  });
+}
+
+// ─── BIND UNIT CONVERTER WIDGET ────────────────────────────────────────────────
+function bindUnitConverterWidget(wid, el) {
+  if (!el) return;
+  const w = () => S.widgets.find(x => x.id === wid);
+  
+  const conversions = {
+    // Length conversions to meters
+    length: { meter: 1, kilometer: 1000, centimeter: 0.01, millimeter: 0.001, mile: 1609.34, yard: 0.9144, foot: 0.3048, inch: 0.0254 },
+    // Weight conversions to kilograms
+    weight: { kilogram: 1, gram: 0.001, milligram: 0.000001, pound: 0.453592, ounce: 0.0283495, ton: 1000 },
+    // Temperature (special case)
+    temperature: { celsius: 1, fahrenheit: 1, kelvin: 1 },
+    // Volume conversions to liters
+    volume: { liter: 1, milliliter: 0.001, gallon: 3.78541, quart: 0.946353, pint: 0.473176, cup: 0.236588, fluid_ounce: 0.0295735 }
+  };
+  
+  const convertTemp = (val, from, to) => {
+    if (from === to) return val;
+    let celsius = val;
+    if (from === 'fahrenheit') celsius = (val - 32) * 5/9;
+    else if (from === 'kelvin') celsius = val - 273.15;
+    if (to === 'fahrenheit') return (celsius * 9/5) + 32;
+    if (to === 'kelvin') return celsius + 273.15;
+    return celsius;
+  };
+  
+  const convert = () => {
+    const widget = w();
+    if (!widget) return;
+    const category = widget.config.category || 'length';
+    const input = el.querySelector('.uc-input');
+    const fromSel = el.querySelector('.uc-from');
+    const toSel = el.querySelector('.uc-to');
+    const inputVal = parseFloat(input?.value || 0);
+    const fromUnit = fromSel?.value || '';
+    const toUnit = toSel?.value || '';
+    
+    if (isNaN(inputVal)) {
+      toast('Please enter a valid number', 'err');
+      return;
+    }
+    
+    let result;
+    if (category === 'temperature') {
+      result = convertTemp(inputVal, fromUnit, toUnit);
+    } else {
+      const toBase = inputVal * conversions[category][fromUnit];
+      result = toBase / conversions[category][toUnit];
+    }
+    
+    widget.config.inputVal = inputVal;
+    widget.config.fromUnit = fromUnit;
+    widget.config.toUnit = toUnit;
+    widget.config.result = result.toLocaleString('en-US', {maximumFractionDigits: 6});
+    save();
+    renderWidgets();
+  };
+  
+  el.querySelector('.uc-category')?.addEventListener('change', () => {
+    const widget = w();
+    if (!widget) return;
+    const cat = el.querySelector('.uc-category')?.value;
+    widget.config.category = cat;
+    widget.config.fromUnit = '';
+    widget.config.toUnit = '';
+    widget.config.result = '';
+    save();
+    renderWidgets();
+  });
+  
+  el.querySelector('.uc-convert')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    convert();
+  });
+  
+  el.querySelector('.uc-input')?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') convert();
+  });
+  
+  // Set initial unit selections
+  const widget = w();
+  if (widget) {
+    const fromSel = el.querySelector('.uc-from');
+    const toSel = el.querySelector('.uc-to');
+    if (fromSel && widget.config.fromUnit) fromSel.value = widget.config.fromUnit;
+    if (toSel && widget.config.toUnit) toSel.value = widget.config.toUnit;
+  }
+}
+
+// ─── BIND COLOR PICKER WIDGET ──────────────────────────────────────────────────
+function bindColorPickerWidget(wid, el) {
+  if (!el) return;
+  const w = () => S.widgets.find(x => x.id === wid);
+  
+  const updateColor = (color) => {
+    const widget = w();
+    if (!widget) return;
+    widget.config.color = color;
+    save();
+    renderWidgets();
+  };
+  
+  el.querySelector('.cp-picker')?.addEventListener('input', (e) => {
+    updateColor(e.target.value);
+  });
+  
+  el.querySelectorAll('.cp-copy-hex, .cp-copy-rgb, .cp-copy-hsl').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const val = btn.dataset.val;
+      navigator.clipboard.writeText(val).then(() => {
+        toast(`Copied: ${val}`, 'ok');
+      }).catch(() => {
+        toast('Failed to copy', 'err');
+      });
+    });
+  });
+}
+
+// ─── BIND TEXT TOOLS WIDGET ────────────────────────────────────────────────────
+function bindTextToolsWidget(wid, el) {
+  if (!el) return;
+  const w = () => S.widgets.find(x => x.id === wid);
+  
+  const updateText = (newText) => {
+    const widget = w();
+    if (!widget) return;
+    widget.config.text = newText;
+    save();
+    renderWidgets();
+  };
+  
+  let debounceTimer;
+  el.querySelector('.tt-input')?.addEventListener('input', (e) => {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => {
+      updateText(e.target.value);
+    }, 500);
+  });
+  
+  el.querySelector('.tt-uppercase')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const widget = w();
+    if (!widget) return;
+    const text = widget.config.text || '';
+    updateText(text.toUpperCase());
+  });
+  
+  el.querySelector('.tt-lowercase')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const widget = w();
+    if (!widget) return;
+    const text = widget.config.text || '';
+    updateText(text.toLowerCase());
+  });
+  
+  el.querySelector('.tt-capitalize')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const widget = w();
+    if (!widget) return;
+    const text = widget.config.text || '';
+    updateText(text.split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()).join(' '));
+  });
+  
+  el.querySelector('.tt-trim')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const widget = w();
+    if (!widget) return;
+    const text = widget.config.text || '';
+    updateText(text.trim().replace(/\s+/g, ' '));
+  });
+  
+  el.querySelector('.tt-copy')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const widget = w();
+    if (!widget) return;
+    const text = widget.config.text || '';
+    navigator.clipboard.writeText(text).then(() => {
+      toast('Text copied to clipboard!', 'ok');
+    }).catch(() => {
+      toast('Failed to copy text', 'err');
+    });
   });
 }
 
