@@ -1152,6 +1152,87 @@
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
 
+    /* ===== TAG CLOUD & NEW FEATURES ===== */
+    .tag-cloud-item {
+      display:inline-flex; align-items:center; gap:6px;
+      background:var(--surface-2); border:1px solid var(--border);
+      padding:6px 12px; border-radius:8px; cursor:pointer;
+      transition:all 0.2s; font-size:13px;
+    }
+    .tag-cloud-item:hover {
+      background:var(--accent-dim); border-color:var(--accent);
+      transform:translateY(-1px);
+    }
+    .tag-cloud-item .tag-count {
+      background:var(--accent-dim); color:var(--accent);
+      padding:2px 6px; border-radius:4px; font-size:11px; font-weight:600;
+    }
+    .tag-cloud-item .tag-delete {
+      color:var(--danger); margin-left:4px; font-size:14px;
+      transition:transform 0.2s;
+    }
+    .tag-cloud-item .tag-delete:hover { transform:scale(1.2); }
+
+    /* Batch mode checkbox */
+    .bm-checkbox {
+      position:absolute; top:12px; left:12px; width:20px; height:20px;
+      background:var(--surface); border:2px solid var(--border);
+      border-radius:4px; cursor:pointer; z-index:10;
+      display:none; align-items:center; justify-content:center;
+      transition:all 0.2s;
+    }
+    .batch-mode .bm-checkbox { display:flex; }
+    .bm-checkbox.checked {
+      background:var(--accent); border-color:var(--accent);
+    }
+    .bm-checkbox.checked::after {
+      content:'✓'; color:white; font-size:14px; font-weight:bold;
+    }
+    .batch-mode .bm-card { cursor:pointer; }
+    .batch-mode .bm-card:hover { border-color:var(--accent); }
+    .batch-mode .bm-card.selected {
+      border-color:var(--accent); background:var(--accent-dim);
+    }
+
+    /* Analytics styles */
+    .analytics-grid {
+      display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));
+      gap:16px; margin-bottom:24px;
+    }
+    .analytics-card {
+      background:var(--surface-2); border:1px solid var(--border);
+      border-radius:12px; padding:20px; text-align:center;
+    }
+    .analytics-card-value {
+      font-size:32px; font-weight:800; color:var(--accent);
+      margin:8px 0;
+    }
+    .analytics-card-label {
+      color:var(--text-2); font-size:13px;
+    }
+    .analytics-section {
+      margin-bottom:24px;
+    }
+    .analytics-section-title {
+      font-size:15px; font-weight:700; margin-bottom:12px;
+      color:var(--text);
+    }
+    .analytics-list {
+      background:var(--surface-2); border:1px solid var(--border);
+      border-radius:12px; padding:16px;
+    }
+    .analytics-list-item {
+      display:flex; justify-content:space-between; align-items:center;
+      padding:8px 0; border-bottom:1px solid var(--border);
+    }
+    .analytics-list-item:last-child { border-bottom:none; }
+    .analytics-list-label {
+      font-size:13px; color:var(--text-2);
+    }
+    .analytics-list-value {
+      font-size:14px; font-weight:700; color:var(--accent);
+    }
+
     /* ===== RESPONSIVE ===== */
     @media (max-width: 720px) {
       .body-layout { grid-template-columns: 1fr; }
@@ -1253,6 +1334,18 @@
           <span class="toolbar-title" id="bm-panel-title">All Bookmarks</span>
           <span class="toolbar-count" id="bm-panel-count">0 items</span>
           <div class="spacer"></div>
+          <button class="btn" id="tag-manager-btn" title="Manage Tags" style="font-size:12px;padding:4px 10px;">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+            Tags
+          </button>
+          <button class="btn" id="analytics-btn" title="View Analytics" style="font-size:12px;padding:4px 10px;">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+            Stats
+          </button>
+          <button class="btn" id="batch-mode-btn" title="Batch Operations" style="font-size:12px;padding:4px 10px;">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11H3v9h6v-9zM18 3h-6v18h6V3z"/></svg>
+            Batch
+          </button>
           <div class="layout-toggle">
             <button class="layout-btn active" id="lay-grid" title="Grid">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
@@ -1261,6 +1354,17 @@
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
             </button>
           </div>
+        </div>
+        <!-- Batch Operations Toolbar (hidden by default) -->
+        <div id="batch-toolbar" class="hidden" style="background:var(--surface-2);border-bottom:1px solid var(--border);padding:8px 16px;display:flex;align-items:center;gap:8px;">
+          <button class="btn" id="select-all-btn" style="font-size:12px;">Select All</button>
+          <button class="btn" id="deselect-all-btn" style="font-size:12px;">Deselect All</button>
+          <span style="color:var(--text-2);font-size:12px;margin-left:8px;" id="selected-count">0 selected</span>
+          <div class="spacer"></div>
+          <button class="btn" id="batch-add-tags-btn" style="font-size:12px;" disabled>Add Tags</button>
+          <button class="btn" id="batch-move-category-btn" style="font-size:12px;" disabled>Move to Category</button>
+          <button class="btn btn-danger" id="batch-delete-btn" style="font-size:12px;" disabled>Delete Selected</button>
+          <button class="btn" id="exit-batch-btn" style="font-size:12px;">Exit Batch Mode</button>
         </div>
         <div id="bm-container" class="bm-grid" style="flex:1; overflow-y:auto;"></div>
       </div>
@@ -1790,6 +1894,37 @@
       <kbd style="font-size:11px;color:var(--text-3);background:var(--surface-2);border:1px solid var(--border);border-radius:4px;padding:2px 6px;">ESC</kbd>
     </div>
     <div id="search-results" style="max-height:420px;overflow-y:auto;padding:8px 0;"></div>
+  </div>
+</div>
+
+<!-- Tag Manager Modal -->
+<div class="overlay hidden" id="tag-manager-modal">
+  <div class="modal" style="max-width:700px;">
+    <div class="modal-title">
+      🏷️ Tag Manager
+      <button class="btn-icon modal-close" id="tm-close"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div style="margin:16px 0;">
+      <p style="color:var(--text-2);font-size:13px;margin-bottom:12px;">Manage all tags across your bookmarks. Click a tag to rename or merge it.</p>
+      <div id="tag-cloud" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" id="tm-done">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- Analytics Modal -->
+<div class="overlay hidden" id="analytics-modal">
+  <div class="modal" style="max-width:800px;">
+    <div class="modal-title">
+      📊 Analytics & Insights
+      <button class="btn-icon modal-close" id="analytics-close"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div id="analytics-content" style="margin:16px 0;"></div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" id="analytics-done">Done</button>
+    </div>
   </div>
 </div>
 
@@ -2783,7 +2918,10 @@ function renderBookmarks(q='') {
       const catColor = catHex || '#7c5cfc';
       const catBg = catColor + '22';
       const catBorder = catColor + '44';
-      return `<div class="bm-card" data-id="${b.id}" data-url="${esc(b.url)}" style="padding-left:17px;">
+      const isSelected = selectedBookmarks.has(b.id);
+      const selectedClass = isSelected ? ' selected' : '';
+      return `<div class="bm-card${selectedClass}" data-id="${b.id}" data-bm-id="${b.id}" data-url="${esc(b.url)}" style="padding-left:17px;position:relative;">
+        <div class="bm-checkbox${isSelected ? ' checked' : ''}" onclick="toggleBookmarkSelection('${b.id}', event)"></div>
         <div class="bm-cat-strip" style="background:${catColor};"></div>
         <div class="bm-actions">
           <button class="act-btn edit-bm" data-id="${b.id}" title="Edit"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
@@ -2805,8 +2943,11 @@ function renderBookmarks(q='') {
       </div>`;
     }).join('');
   } else {
-    c.innerHTML = bms.map(b=>`
-      <div class="bm-row" data-id="${b.id}" data-url="${esc(b.url)}">
+    c.innerHTML = bms.map(b=>{
+      const isSelected = selectedBookmarks.has(b.id);
+      const selectedClass = isSelected ? ' selected' : '';
+      return `<div class="bm-row${selectedClass}" data-id="${b.id}" data-bm-id="${b.id}" data-url="${esc(b.url)}" style="position:relative;">
+        <div class="bm-checkbox${isSelected ? ' checked' : ''}" onclick="toggleBookmarkSelection('${b.id}', event)" style="position:relative;left:0;"></div>
         <img src="${favicon(b.url)}" loading="lazy" onerror="this.style.display='none'" alt="">
         <div class="bm-row-name">${esc(b.name||b.url)}</div>
         <div class="bm-row-domain">${esc(domain(b.url))}</div>
@@ -2815,10 +2956,19 @@ function renderBookmarks(q='') {
           <button class="act-btn edit-bm" data-id="${b.id}" title="Edit"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
           <button class="act-btn del del-bm" data-id="${b.id}" title="Delete"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
         </div>
-      </div>`).join('');
+      </div>`;
+    }).join('');
   }
 
-  c.querySelectorAll('[data-url]').forEach(el => el.addEventListener('click', e => { if (!e.target.closest('.act-btn')) window.open(el.dataset.url,'_blank'); }));
+  c.querySelectorAll('[data-url]').forEach(el => {
+    el.addEventListener('click', e => {
+      if (batchMode && !e.target.closest('.act-btn') && !e.target.classList.contains('bm-checkbox')) {
+        toggleBookmarkSelection(el.dataset.id, e);
+      } else if (!batchMode && !e.target.closest('.act-btn') && !e.target.classList.contains('bm-checkbox')) {
+        window.open(el.dataset.url, '_blank');
+      }
+    });
+  });
   c.querySelectorAll('.edit-bm').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); openEditBM(btn.dataset.id); }));
   c.querySelectorAll('.del-bm').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); deleteBM(btn.dataset.id); }));
 }
@@ -2886,11 +3036,384 @@ function deleteCategory(cat, count) {
   toast(`🗑 Deleted "${cat}" — ${count} bookmark${count!==1?'s':''} removed`, 'inf');
 }
 
+// ─── TAG MANAGEMENT ───────────────────────────────────────────────────────────
+function getAllTags() {
+  const tagMap = {};
+  S.bookmarks.forEach(b => {
+    (b.tags || []).forEach(tag => {
+      tagMap[tag] = (tagMap[tag] || 0) + 1;
+    });
+  });
+  return Object.entries(tagMap).sort((a,b) => b[1] - a[1]); // Sort by count desc
+}
+
+function openTagManager() {
+  document.getElementById('tag-manager-modal').classList.remove('hidden');
+  renderTagCloud();
+}
+
+function closeTagManager() {
+  document.getElementById('tag-manager-modal').classList.add('hidden');
+}
+
+function renderTagCloud() {
+  const tags = getAllTags();
+  const cloud = document.getElementById('tag-cloud');
+  
+  if (tags.length === 0) {
+    cloud.innerHTML = '<p style="color:var(--text-3);font-size:13px;">No tags found. Add tags to your bookmarks to see them here.</p>';
+    return;
+  }
+
+  cloud.innerHTML = tags.map(([tag, count]) => `
+    <div class="tag-cloud-item" data-tag="${esc(tag)}">
+      <span>${esc(tag)}</span>
+      <span class="tag-count">${count}</span>
+      <span class="tag-delete" onclick="event.stopPropagation();deleteTag('${esc(tag)}')">×</span>
+    </div>
+  `).join('');
+
+  cloud.querySelectorAll('.tag-cloud-item').forEach(el => {
+    el.addEventListener('click', () => renameTag(el.dataset.tag));
+  });
+}
+
+function renameTag(oldTag) {
+  const newTag = prompt(`Rename tag "${oldTag}" to:`, oldTag);
+  if (!newTag || newTag === oldTag) return;
+  
+  const trimmed = newTag.trim();
+  if (!trimmed) {
+    toast('Tag name cannot be empty', 'err');
+    return;
+  }
+
+  // Update tag in all bookmarks
+  let updated = 0;
+  S.bookmarks.forEach(b => {
+    if (b.tags && b.tags.includes(oldTag)) {
+      b.tags = b.tags.map(t => t === oldTag ? trimmed : t);
+      updated++;
+    }
+  });
+
+  save();
+  renderTagCloud();
+  toast(`Renamed "${oldTag}" to "${trimmed}" (${updated} bookmarks)`, 'ok');
+}
+
+function deleteTag(tag) {
+  if (!confirm(`Delete tag "${tag}"?\n\nThis will remove the tag from all bookmarks.`)) return;
+
+  let updated = 0;
+  S.bookmarks.forEach(b => {
+    if (b.tags && b.tags.includes(tag)) {
+      b.tags = b.tags.filter(t => t !== tag);
+      updated++;
+    }
+  });
+
+  save();
+  renderTagCloud();
+  renderBookmarks(document.getElementById('search-input').value);
+  toast(`Deleted tag "${tag}" from ${updated} bookmarks`, 'inf');
+}
+
+// ─── BATCH OPERATIONS ─────────────────────────────────────────────────────────
+let batchMode = false;
+let selectedBookmarks = new Set();
+
+function toggleBatchMode() {
+  batchMode = !batchMode;
+  selectedBookmarks.clear();
+  
+  const container = document.getElementById('bm-container');
+  const toolbar = document.getElementById('batch-toolbar');
+  const btn = document.getElementById('batch-mode-btn');
+  
+  if (batchMode) {
+    container.classList.add('batch-mode');
+    toolbar.classList.remove('hidden');
+    btn.style.background = 'var(--accent)';
+    btn.style.color = 'white';
+  } else {
+    container.classList.remove('batch-mode');
+    toolbar.classList.add('hidden');
+    btn.style.background = '';
+    btn.style.color = '';
+  }
+  
+  updateBatchToolbar();
+  renderBookmarks(document.getElementById('search-input').value);
+}
+
+function updateBatchToolbar() {
+  const count = selectedBookmarks.size;
+  document.getElementById('selected-count').textContent = `${count} selected`;
+  
+  const hasSelection = count > 0;
+  document.getElementById('batch-add-tags-btn').disabled = !hasSelection;
+  document.getElementById('batch-move-category-btn').disabled = !hasSelection;
+  document.getElementById('batch-delete-btn').disabled = !hasSelection;
+}
+
+function toggleBookmarkSelection(id, event) {
+  if (!batchMode) return;
+  
+  event?.stopPropagation();
+  event?.preventDefault();
+  
+  if (selectedBookmarks.has(id)) {
+    selectedBookmarks.delete(id);
+  } else {
+    selectedBookmarks.add(id);
+  }
+  
+  updateBatchToolbar();
+  
+  // Update checkbox visual
+  const checkbox = document.querySelector(`[data-bm-id="${id}"] .bm-checkbox`);
+  if (checkbox) {
+    checkbox.classList.toggle('checked', selectedBookmarks.has(id));
+  }
+  
+  // Update card visual
+  const card = document.querySelector(`[data-bm-id="${id}"]`);
+  if (card) {
+    card.classList.toggle('selected', selectedBookmarks.has(id));
+  }
+}
+
+function selectAllBookmarks() {
+  const bms = filteredBMs(document.getElementById('search-input').value);
+  selectedBookmarks.clear();
+  bms.forEach(b => selectedBookmarks.add(b.id));
+  updateBatchToolbar();
+  renderBookmarks(document.getElementById('search-input').value);
+}
+
+function deselectAllBookmarks() {
+  selectedBookmarks.clear();
+  updateBatchToolbar();
+  renderBookmarks(document.getElementById('search-input').value);
+}
+
+function batchAddTags() {
+  if (selectedBookmarks.size === 0) return;
+  
+  const tags = prompt('Enter tags to add (comma-separated):');
+  if (!tags) return;
+  
+  const tagsArray = tags.split(',').map(t => t.trim()).filter(Boolean);
+  if (tagsArray.length === 0) return;
+  
+  let updated = 0;
+  S.bookmarks.forEach(b => {
+    if (selectedBookmarks.has(b.id)) {
+      b.tags = b.tags || [];
+      tagsArray.forEach(tag => {
+        if (!b.tags.includes(tag)) {
+          b.tags.push(tag);
+        }
+      });
+      updated++;
+    }
+  });
+  
+  save();
+  renderBookmarks(document.getElementById('search-input').value);
+  toast(`Added tags to ${updated} bookmarks`, 'ok');
+}
+
+function batchMoveCategory() {
+  if (selectedBookmarks.size === 0) return;
+  
+  const category = prompt('Enter category name:');
+  if (!category) return;
+  
+  const trimmed = category.trim() || 'Uncategorized';
+  let updated = 0;
+  
+  S.bookmarks.forEach(b => {
+    if (selectedBookmarks.has(b.id)) {
+      b.category = trimmed;
+      updated++;
+    }
+  });
+  
+  save();
+  renderSidebar();
+  renderBookmarks(document.getElementById('search-input').value);
+  toast(`Moved ${updated} bookmarks to "${trimmed}"`, 'ok');
+}
+
+function batchDelete() {
+  if (selectedBookmarks.size === 0) return;
+  
+  if (!confirm(`Delete ${selectedBookmarks.size} selected bookmarks?\n\nThis cannot be undone.`)) return;
+  
+  const count = selectedBookmarks.size;
+  S.bookmarks = S.bookmarks.filter(b => !selectedBookmarks.has(b.id));
+  selectedBookmarks.clear();
+  
+  save();
+  renderSidebar();
+  renderBookmarks(document.getElementById('search-input').value);
+  updateBatchToolbar();
+  toast(`Deleted ${count} bookmarks`, 'inf');
+}
+
+// ─── ANALYTICS ────────────────────────────────────────────────────────────────
+function openAnalytics() {
+  document.getElementById('analytics-modal').classList.remove('hidden');
+  renderAnalytics();
+}
+
+function closeAnalytics() {
+  document.getElementById('analytics-modal').classList.add('hidden');
+}
+
+function renderAnalytics() {
+  const container = document.getElementById('analytics-content');
+  
+  // Compute statistics
+  const totalBookmarks = S.bookmarks.length;
+  const totalCategories = new Set(S.bookmarks.map(b => b.category || 'Uncategorized')).size;
+  const allTags = getAllTags();
+  const totalTags = allTags.length;
+  
+  // Bookmarks with descriptions
+  const withDesc = S.bookmarks.filter(b => b.description && b.description.trim()).length;
+  
+  // Recently added (last 7 days)
+  const sevenDaysAgo = Date.now() - 7 * 86400000;
+  const recentlyAdded = S.bookmarks.filter(b => b.createdAt && b.createdAt > sevenDaysAgo).length;
+  
+  // Category breakdown
+  const categoryMap = {};
+  S.bookmarks.forEach(b => {
+    const cat = b.category || 'Uncategorized';
+    categoryMap[cat] = (categoryMap[cat] || 0) + 1;
+  });
+  const topCategories = Object.entries(categoryMap).sort((a,b) => b[1] - a[1]).slice(0, 10);
+  
+  // Top tags
+  const topTags = allTags.slice(0, 10);
+  
+  // Content summary
+  const totalTasks = (S.tasks || []).length;
+  const completedTasks = (S.tasks || []).filter(t => t.status === 'done').length;
+  const totalVideos = (S.videos || []).length;
+  const totalPrompts = (S.prompts || []).length;
+  const totalNotes = Object.keys(S.notes || {}).length;
+  
+  container.innerHTML = `
+    <div class="analytics-grid">
+      <div class="analytics-card">
+        <div class="analytics-card-label">📚 Total Bookmarks</div>
+        <div class="analytics-card-value">${totalBookmarks}</div>
+      </div>
+      <div class="analytics-card">
+        <div class="analytics-card-label">📁 Categories</div>
+        <div class="analytics-card-value">${totalCategories}</div>
+      </div>
+      <div class="analytics-card">
+        <div class="analytics-card-label">🏷️ Unique Tags</div>
+        <div class="analytics-card-value">${totalTags}</div>
+      </div>
+      <div class="analytics-card">
+        <div class="analytics-card-label">✨ Added (7 days)</div>
+        <div class="analytics-card-value">${recentlyAdded}</div>
+      </div>
+    </div>
+    
+    <div class="analytics-section">
+      <div class="analytics-section-title">📊 Content Summary</div>
+      <div class="analytics-list">
+        <div class="analytics-list-item">
+          <span class="analytics-list-label">✅ Tasks (${completedTasks} completed)</span>
+          <span class="analytics-list-value">${totalTasks}</span>
+        </div>
+        <div class="analytics-list-item">
+          <span class="analytics-list-label">📝 Daily Notes</span>
+          <span class="analytics-list-value">${totalNotes}</span>
+        </div>
+        <div class="analytics-list-item">
+          <span class="analytics-list-label">▶️ Videos</span>
+          <span class="analytics-list-value">${totalVideos}</span>
+        </div>
+        <div class="analytics-list-item">
+          <span class="analytics-list-label">💬 AI Prompts</span>
+          <span class="analytics-list-value">${totalPrompts}</span>
+        </div>
+        <div class="analytics-list-item">
+          <span class="analytics-list-label">📄 Bookmarks with Descriptions</span>
+          <span class="analytics-list-value">${withDesc}</span>
+        </div>
+      </div>
+    </div>
+    
+    ${topCategories.length > 0 ? `
+    <div class="analytics-section">
+      <div class="analytics-section-title">📂 Top Categories</div>
+      <div class="analytics-list">
+        ${topCategories.map(([cat, count]) => `
+          <div class="analytics-list-item">
+            <span class="analytics-list-label">${esc(cat)}</span>
+            <span class="analytics-list-value">${count}</span>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+    ` : ''}
+    
+    ${topTags.length > 0 ? `
+    <div class="analytics-section">
+      <div class="analytics-section-title">🏷️ Most Used Tags</div>
+      <div class="analytics-list">
+        ${topTags.map(([tag, count]) => `
+          <div class="analytics-list-item">
+            <span class="analytics-list-label">#${esc(tag)}</span>
+            <span class="analytics-list-value">${count}</span>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+    ` : ''}
+  `;
+}
+
 document.getElementById('add-bm-btn').onclick = openAddBM;
 document.getElementById('bm-modal-close').onclick = closeBMModal;
 document.getElementById('bm-cancel').onclick = closeBMModal;
 document.getElementById('bm-save').onclick = saveBM;
 document.getElementById('bm-modal').onclick = e=>{ if(e.target===e.currentTarget) closeBMModal(); };
+
+// Tag Manager
+document.getElementById('tag-manager-btn')?.addEventListener('click', openTagManager);
+document.getElementById('tm-close')?.addEventListener('click', closeTagManager);
+document.getElementById('tm-done')?.addEventListener('click', closeTagManager);
+document.getElementById('tag-manager-modal')?.addEventListener('click', e => {
+  if (e.target === e.currentTarget) closeTagManager();
+});
+
+// Analytics
+document.getElementById('analytics-btn')?.addEventListener('click', openAnalytics);
+document.getElementById('analytics-close')?.addEventListener('click', closeAnalytics);
+document.getElementById('analytics-done')?.addEventListener('click', closeAnalytics);
+document.getElementById('analytics-modal')?.addEventListener('click', e => {
+  if (e.target === e.currentTarget) closeAnalytics();
+});
+
+// Batch Operations
+document.getElementById('batch-mode-btn')?.addEventListener('click', toggleBatchMode);
+document.getElementById('exit-batch-btn')?.addEventListener('click', toggleBatchMode);
+document.getElementById('select-all-btn')?.addEventListener('click', selectAllBookmarks);
+document.getElementById('deselect-all-btn')?.addEventListener('click', deselectAllBookmarks);
+document.getElementById('batch-add-tags-btn')?.addEventListener('click', batchAddTags);
+document.getElementById('batch-move-category-btn')?.addEventListener('click', batchMoveCategory);
+document.getElementById('batch-delete-btn')?.addEventListener('click', batchDelete);
+
 document.getElementById('bm-desc').addEventListener('keydown', e=>{ if(e.key==='Enter') saveBM(); });
 document.getElementById('bm-url').addEventListener('keydown', e=>{ if(e.key==='Enter') document.getElementById('bm-name').focus(); });
 
