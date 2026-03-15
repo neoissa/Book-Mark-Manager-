@@ -1785,6 +1785,17 @@
         </div>
       </div>
 
+      <!-- SETTINGS PANEL -->
+      <div id="panel-settings" class="panel hidden" style="display:flex;flex-direction:column;">
+        <div class="toolbar">
+          <span class="toolbar-title">⚙️ Settings</span>
+          <div class="spacer"></div>
+        </div>
+        <div id="settings-container" style="flex:1;overflow-y:auto;padding:20px;">
+          <!-- Settings content will be rendered here by renderSettings() -->
+        </div>
+      </div>
+
     </div><!-- /main -->
   </div><!-- /body-layout -->
 </div><!-- /app -->
@@ -2094,7 +2105,7 @@ const S = {
     noteDate: today(),
     homeCards: ['tasks','habits','videos','countdown','pinned','today-tasks','recent-bm','recent-notes','prompts','stats','prayer-mini','quran-mini','weather-mini','ramadan','focus-timer'],
     pinnedLinks: [],
-    tabOrder: ['home','bookmarks','workbookmarks','notes','tasks','apps','prompts','videos','latmiyat','learning','shopping','games','whiteboard']
+    tabOrder: ['home','bookmarks','workbookmarks','notes','tasks','apps','prompts','videos','latmiyat','learning','shopping','games','whiteboard','settings']
   })
 };
 
@@ -2113,6 +2124,7 @@ const NAV_TABS = {
   shopping:   { label: 'Shopping',       badge: 'shopping-badge',      color: '#10b981', icon: '<i class="fa-solid fa-cart-shopping tab-icon" aria-hidden="true"></i>' },
   games:      { label: 'Games',          badge: 'games-badge',         color: '#9b59b6', icon: '<i class="fa-solid fa-gamepad tab-icon" aria-hidden="true"></i>' },
   whiteboard: { label: 'Whiteboard',     badge: null,                  color: '#06b6d4', icon: '<i class="fa-solid fa-palette tab-icon" aria-hidden="true"></i>' },
+  settings:   { label: 'Settings',       badge: null,                  color: '#64748b', icon: '<i class="fa-solid fa-gear tab-icon" aria-hidden="true"></i>' },
 };
 const DEFAULT_TAB_ORDER = Object.keys(NAV_TABS);
 
@@ -2450,7 +2462,7 @@ tickClock(); setInterval(tickClock, 1000);
 // ─── TAB SWITCHING ────────────────────────────────────────────────────────────
 function switchTab(tab) {
   S.settings.tab = tab; save();
-  ['home','bookmarks','workbookmarks','notes','tasks','apps','prompts','videos','latmiyat','learning','shopping','games','whiteboard'].forEach(t => {
+  ['home','bookmarks','workbookmarks','notes','tasks','apps','prompts','videos','latmiyat','learning','shopping','games','whiteboard','settings'].forEach(t => {
     const p = document.getElementById(`panel-${t}`);
     if (p) p.classList.toggle('hidden', t!==tab);
   });
@@ -2470,6 +2482,7 @@ function switchTab(tab) {
   if (tab==='shopping')       renderShopping();
   if (tab==='games')          renderGames();
   if (tab==='whiteboard')     initWhiteboard();
+  if (tab==='settings')       renderSettings();
 }
 // Note: data-tab click handlers are now attached inside renderNav()
 
@@ -7328,6 +7341,333 @@ function initWhiteboard() {
     }
   };
   window.addEventListener('resize', handleResize);
+}
+
+// ─── SETTINGS ─────────────────────────────────────────────────────────────────
+function renderSettings() {
+  const container = document.getElementById('settings-container');
+  if (!container) return;
+  
+  const currentTheme = S.settings.theme || 'dark';
+  const currentLayout = S.settings.layout || 'grid';
+  const homeCards = S.settings.homeCards || [];
+  const tabOrder = S.settings.tabOrder || DEFAULT_TAB_ORDER;
+  
+  // Calculate storage usage
+  let storageSize = 0;
+  try {
+    for (let key in localStorage) {
+      if (localStorage.hasOwnProperty(key)) {
+        storageSize += localStorage[key].length + key.length;
+      }
+    }
+  } catch(e) {}
+  const storageMB = (storageSize / 1024 / 1024).toFixed(2);
+  
+  container.innerHTML = `
+    <div style="max-width:800px;margin:0 auto;">
+      
+      <!-- Appearance Section -->
+      <div style="background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:20px;">
+        <h3 style="margin:0 0 16px 0;font-size:18px;color:var(--text-1);display:flex;align-items:center;gap:8px;">
+          🎨 Appearance
+        </h3>
+        
+        <div style="margin-bottom:20px;">
+          <label style="display:block;margin-bottom:8px;font-size:13px;font-weight:600;color:var(--text-2);">Theme</label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="theme-select-btn ${currentTheme==='dark'?'active':''}" data-theme="dark" style="flex:1;min-width:100px;padding:12px;border:2px solid ${currentTheme==='dark'?'var(--accent)':'var(--border)'};border-radius:8px;background:var(--surface-2);cursor:pointer;transition:all 0.2s;font-size:13px;font-weight:600;color:var(--text-1);">
+              🌙 Dark
+            </button>
+            <button class="theme-select-btn ${currentTheme==='light'?'active':''}" data-theme="light" style="flex:1;min-width:100px;padding:12px;border:2px solid ${currentTheme==='light'?'var(--accent)':'var(--border)'};border-radius:8px;background:var(--surface-2);cursor:pointer;transition:all 0.2s;font-size:13px;font-weight:600;color:var(--text-1);">
+              ☀️ Light
+            </button>
+            <button class="theme-select-btn ${currentTheme==='blue'?'active':''}" data-theme="blue" style="flex:1;min-width:100px;padding:12px;border:2px solid ${currentTheme==='blue'?'var(--accent)':'var(--border)'};border-radius:8px;background:var(--surface-2);cursor:pointer;transition:all 0.2s;font-size:13px;font-weight:600;color:var(--text-1);">
+              🔵 Blue
+            </button>
+            <button class="theme-select-btn ${currentTheme==='green'?'active':''}" data-theme="green" style="flex:1;min-width:100px;padding:12px;border:2px solid ${currentTheme==='green'?'var(--accent)':'var(--border)'};border-radius:8px;background:var(--surface-2);cursor:pointer;transition:all 0.2s;font-size:13px;font-weight:600;color:var(--text-1);">
+              💚 Green
+            </button>
+            <button class="theme-select-btn ${currentTheme==='rose'?'active':''}" data-theme="rose" style="flex:1;min-width:100px;padding:12px;border:2px solid ${currentTheme==='rose'?'var(--accent)':'var(--border)'};border-radius:8px;background:var(--surface-2);cursor:pointer;transition:all 0.2s;font-size:13px;font-weight:600;color:var(--text-1);">
+              🌹 Rose
+            </button>
+          </div>
+        </div>
+        
+        <div>
+          <label style="display:block;margin-bottom:8px;font-size:13px;font-weight:600;color:var(--text-2);">Bookmark Display Layout</label>
+          <div style="display:flex;gap:8px;">
+            <button class="layout-select-btn ${currentLayout==='grid'?'active':''}" data-layout="grid" style="flex:1;padding:12px;border:2px solid ${currentLayout==='grid'?'var(--accent)':'var(--border)'};border-radius:8px;background:var(--surface-2);cursor:pointer;transition:all 0.2s;font-size:13px;font-weight:600;color:var(--text-1);">
+              📱 Grid View
+            </button>
+            <button class="layout-select-btn ${currentLayout==='list'?'active':''}" data-layout="list" style="flex:1;padding:12px;border:2px solid ${currentLayout==='list'?'var(--accent)':'var(--border)'};border-radius:8px;background:var(--surface-2);cursor:pointer;transition:all 0.2s;font-size:13px;font-weight:600;color:var(--text-1);">
+              📋 List View
+            </button>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Home Page Customization -->
+      <div style="background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:20px;">
+        <h3 style="margin:0 0 8px 0;font-size:18px;color:var(--text-1);display:flex;align-items:center;gap:8px;">
+          🏠 Home Page Cards
+        </h3>
+        <p style="margin:0 0 16px 0;font-size:13px;color:var(--text-3);">Select which cards to display on your home page</p>
+        
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;">
+          ${renderHomeCardToggles()}
+        </div>
+        
+        <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border);">
+          <p style="margin:0 0 8px 0;font-size:13px;color:var(--text-3);">💡 Tip: Visit the Home tab to drag and reorder cards</p>
+        </div>
+      </div>
+      
+      <!-- Tab Management -->
+      <div style="background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:20px;">
+        <h3 style="margin:0 0 8px 0;font-size:18px;color:var(--text-1);display:flex;align-items:center;gap:8px;">
+          📑 Navigation Tabs
+        </h3>
+        <p style="margin:0 0 16px 0;font-size:13px;color:var(--text-3);">Manage which tabs appear in your navigation. Drag tabs in the sidebar to reorder.</p>
+        
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;">
+          ${renderTabToggles()}
+        </div>
+      </div>
+      
+      <!-- Data & Backup -->
+      <div style="background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:20px;">
+        <h3 style="margin:0 0 16px 0;font-size:18px;color:var(--text-1);display:flex;align-items:center;gap:8px;">
+          💾 Data & Backup
+        </h3>
+        
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <button class="btn btn-primary" id="settings-export-btn" style="justify-content:center;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export Backup
+          </button>
+          
+          <button class="btn" id="settings-import-btn" style="justify-content:center;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Import Backup
+          </button>
+          <input type="file" id="settings-import-file" accept=".json" style="display:none;">
+          
+          <button class="btn" id="settings-sync-btn" style="justify-content:center;background:var(--surface-2);">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+            Open Sync Settings
+          </button>
+        </div>
+      </div>
+      
+      <!-- Storage Info -->
+      <div style="background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:20px;">
+        <h3 style="margin:0 0 16px 0;font-size:18px;color:var(--text-1);display:flex;align-items:center;gap:8px;">
+          📊 Storage Information
+        </h3>
+        
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;">
+          <div style="padding:12px;background:var(--surface-2);border-radius:8px;">
+            <div style="font-size:11px;color:var(--text-3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">Bookmarks</div>
+            <div style="font-size:20px;font-weight:700;color:var(--text-1);">${S.bookmarks.length + S.workbookmarks.length}</div>
+          </div>
+          
+          <div style="padding:12px;background:var(--surface-2);border-radius:8px;">
+            <div style="font-size:11px;color:var(--text-3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">Notes</div>
+            <div style="font-size:20px;font-weight:700;color:var(--text-1);">${S.notes.length}</div>
+          </div>
+          
+          <div style="padding:12px;background:var(--surface-2);border-radius:8px;">
+            <div style="font-size:11px;color:var(--text-3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">Tasks</div>
+            <div style="font-size:20px;font-weight:700;color:var(--text-1);">${S.tasks.length}</div>
+          </div>
+          
+          <div style="padding:12px;background:var(--surface-2);border-radius:8px;">
+            <div style="font-size:11px;color:var(--text-3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">Storage Used</div>
+            <div style="font-size:20px;font-weight:700;color:var(--text-1);">${storageMB} MB</div>
+          </div>
+        </div>
+        
+        <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border);">
+          <button class="btn" id="settings-clear-btn" style="width:100%;justify-content:center;color:var(--danger);">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            Clear All Data
+          </button>
+        </div>
+      </div>
+      
+      <!-- About -->
+      <div style="background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:20px;">
+        <h3 style="margin:0 0 12px 0;font-size:18px;color:var(--text-1);display:flex;align-items:center;gap:8px;">
+          ℹ️ About
+        </h3>
+        <p style="margin:0 0 8px 0;font-size:13px;color:var(--text-2);">
+          <strong>Bookmark Manager Dashboard</strong>
+        </p>
+        <p style="margin:0;font-size:12px;color:var(--text-3);">
+          A comprehensive personal dashboard for managing bookmarks, notes, tasks, and more.
+        </p>
+      </div>
+      
+    </div>
+  `;
+  
+  // Attach event listeners
+  attachSettingsListeners();
+}
+
+function renderHomeCardToggles() {
+  const allCards = [
+    { id: 'tasks', label: 'Tasks', icon: '✓' },
+    { id: 'habits', label: 'Habits', icon: '🎯' },
+    { id: 'videos', label: 'Videos', icon: '📺' },
+    { id: 'countdown', label: 'Countdown', icon: '⏱️' },
+    { id: 'pinned', label: 'Pinned Links', icon: '📌' },
+    { id: 'today-tasks', label: 'Today Tasks', icon: '📅' },
+    { id: 'recent-bm', label: 'Recent Bookmarks', icon: '🔖' },
+    { id: 'recent-notes', label: 'Recent Notes', icon: '📝' },
+    { id: 'prompts', label: 'AI Prompts', icon: '🤖' },
+    { id: 'stats', label: 'Statistics', icon: '📊' },
+    { id: 'prayer-mini', label: 'Prayer Times', icon: '🕌' },
+    { id: 'quran-mini', label: 'Quran Verse', icon: '📖' },
+    { id: 'weather-mini', label: 'Weather', icon: '🌤️' },
+    { id: 'ramadan', label: 'Ramadan', icon: '🌙' },
+    { id: 'focus-timer', label: 'Focus Timer', icon: '⏲️' },
+  ];
+  
+  const homeCards = S.settings.homeCards || [];
+  
+  return allCards.map(card => {
+    const isEnabled = homeCards.includes(card.id);
+    return `
+      <label style="display:flex;align-items:center;gap:8px;padding:10px;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;cursor:pointer;transition:all 0.2s;" class="home-card-toggle">
+        <input type="checkbox" data-card="${card.id}" ${isEnabled ? 'checked' : ''} style="width:16px;height:16px;cursor:pointer;">
+        <span style="font-size:13px;color:var(--text-2);flex:1;">${card.icon} ${card.label}</span>
+      </label>
+    `;
+  }).join('');
+}
+
+function renderTabToggles() {
+  const homeCards = S.settings.homeCards || [];
+  const visibleTabs = S.settings.tabOrder || DEFAULT_TAB_ORDER;
+  
+  return Object.keys(NAV_TABS).filter(tab => tab !== 'home').map(tabId => {
+    const tab = NAV_TABS[tabId];
+    const isVisible = visibleTabs.includes(tabId);
+    return `
+      <label style="display:flex;align-items:center;gap:8px;padding:10px;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;cursor:pointer;transition:all 0.2s;" class="tab-toggle">
+        <input type="checkbox" data-tab="${tabId}" ${isVisible ? 'checked' : ''} style="width:16px;height:16px;cursor:pointer;">
+        <span style="font-size:13px;color:var(--text-2);flex:1;">${tab.icon.replace('tab-icon', 'tab-icon').replace(/<i class="([^"]+)"[^>]*><\/i>/, (m, cls) => {
+          const iconMap = {
+            'fa-bookmark': '🔖',
+            'fa-briefcase': '💼',
+            'fa-note-sticky': '📝',
+            'fa-list-check': '✓',
+            'fa-robot': '🤖',
+            'fa-youtube': '▶️',
+            'fa-music': '🎵',
+            'fa-book-open': '📚',
+            'fa-cart-shopping': '🛒',
+            'fa-gamepad': '🎮',
+            'fa-palette': '🎨',
+            'fa-gear': '⚙️'
+          };
+          for (let key in iconMap) {
+            if (cls.includes(key)) return iconMap[key];
+          }
+          return '📄';
+        })} ${tab.label}</span>
+      </label>
+    `;
+  }).join('');
+}
+
+function attachSettingsListeners() {
+  // Theme selection
+  document.querySelectorAll('.theme-select-btn').forEach(btn => {
+    btn.onclick = () => {
+      const theme = btn.dataset.theme;
+      applyTheme(theme);
+      renderSettings(); // Re-render to update active state
+    };
+  });
+  
+  // Layout selection
+  document.querySelectorAll('.layout-select-btn').forEach(btn => {
+    btn.onclick = () => {
+      const layout = btn.dataset.layout;
+      S.settings.layout = layout;
+      save();
+      toast(`Layout changed to ${layout}`, 'ok');
+      renderSettings(); // Re-render to update active state
+    };
+  });
+  
+  // Home card toggles
+  document.querySelectorAll('.home-card-toggle input[type="checkbox"]').forEach(checkbox => {
+    checkbox.onchange = () => {
+      const cardId = checkbox.dataset.card;
+      if (!S.settings.homeCards) {
+        S.settings.homeCards = ['tasks','habits','videos','countdown','pinned','today-tasks','recent-bm','recent-notes','prompts','stats','prayer-mini','quran-mini','weather-mini','ramadan','focus-timer'];
+      }
+      
+      if (checkbox.checked) {
+        if (!S.settings.homeCards.includes(cardId)) {
+          S.settings.homeCards.push(cardId);
+        }
+      } else {
+        S.settings.homeCards = S.settings.homeCards.filter(c => c !== cardId);
+      }
+      save();
+      toast(`Home card ${checkbox.checked ? 'enabled' : 'disabled'}`, 'ok');
+    };
+  });
+  
+  // Tab toggles
+  document.querySelectorAll('.tab-toggle input[type="checkbox"]').forEach(checkbox => {
+    checkbox.onchange = () => {
+      const tabId = checkbox.dataset.tab;
+      if (!S.settings.tabOrder) {
+        S.settings.tabOrder = DEFAULT_TAB_ORDER.slice();
+      }
+      
+      if (checkbox.checked) {
+        if (!S.settings.tabOrder.includes(tabId)) {
+          S.settings.tabOrder.push(tabId);
+        }
+      } else {
+        S.settings.tabOrder = S.settings.tabOrder.filter(t => t !== tabId);
+      }
+      save();
+      renderNav(); // Update navigation
+      toast(`Tab ${checkbox.checked ? 'shown' : 'hidden'}`, 'ok');
+    };
+  });
+  
+  // Export backup
+  document.getElementById('settings-export-btn').onclick = exportBackup;
+  
+  // Import backup
+  document.getElementById('settings-import-btn').onclick = () => {
+    document.getElementById('settings-import-file').click();
+  };
+  document.getElementById('settings-import-file').onchange = importBackup;
+  
+  // Open sync modal
+  document.getElementById('settings-sync-btn').onclick = () => {
+    document.getElementById('sync-modal').classList.remove('hidden');
+  };
+  
+  // Clear all data
+  document.getElementById('settings-clear-btn').onclick = () => {
+    if (confirm('⚠️ Are you sure you want to clear ALL data? This action cannot be undone!\n\nConsider exporting a backup first.')) {
+      if (confirm('This will delete all bookmarks, notes, tasks, and settings. Are you absolutely sure?')) {
+        localStorage.clear();
+        location.reload();
+      }
+    }
+  };
 }
 
 // ─── INIT ─────────────────────────────────────────────────────────────────────
