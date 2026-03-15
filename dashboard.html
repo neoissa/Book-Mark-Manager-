@@ -350,7 +350,19 @@
     .hb-3  { grid-column: span 6; }
     .hb-4  { grid-column: span 8; }
     .hb-full { grid-column: 1 / -1; }
-    @media (max-width: 900px) { .hb-1,.hb-2,.hb-3,.hb-4 { grid-column: 1/-1; } }
+    @media (max-width: 1200px) {
+      .hb-1 { grid-column: span 4; }
+      .hb-2 { grid-column: span 6; }
+      .hb-3 { grid-column: span 6; }
+      .hb-4 { grid-column: span 12; }
+    }
+    @media (max-width: 900px) {
+      .hb-1 { grid-column: span 6; }
+      .hb-2 { grid-column: span 6; }
+      .hb-3 { grid-column: span 12; }
+      .hb-4 { grid-column: span 12; }
+    }
+    @media (max-width: 600px) { .hb-1,.hb-2,.hb-3,.hb-4 { grid-column: 1/-1; } }
 
     /* Unified home card */
     .h-card {
@@ -636,7 +648,7 @@
     /* Unified widget grid */
     .widgets-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
       grid-auto-rows: auto;
       gap: 16px;
       align-items: stretch;
@@ -1362,6 +1374,21 @@
     }
     .analytics-list-value {
       font-size:14px; font-weight:700; color:var(--accent);
+    }
+
+    /* ===== RESPONSIVE — Widget grid spans ===== */
+    @media (max-width: 1200px) {
+      .widget-instance[data-size="4"] { grid-column: span 3; }
+    }
+    @media (max-width: 900px) {
+      .widget-instance[data-size="3"],
+      .widget-instance[data-size="4"] { grid-column: span 2; }
+    }
+    @media (max-width: 600px) {
+      .widgets-grid { grid-template-columns: 1fr; }
+      .widget-instance[data-size="2"],
+      .widget-instance[data-size="3"],
+      .widget-instance[data-size="4"] { grid-column: span 1; }
     }
 
     /* ===== RESPONSIVE ===== */
