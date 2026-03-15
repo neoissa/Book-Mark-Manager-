@@ -1479,6 +1479,36 @@
         <div class="shop-grid" id="shop-grid"></div>
       </div>
 
+      <!-- WHITEBOARD PANEL -->
+      <div id="panel-whiteboard" class="panel hidden" style="display:flex;flex-direction:column;height:100%;">
+        <div class="toolbar" style="flex-shrink:0;flex-wrap:wrap;gap:8px;">
+          <span class="toolbar-title">🎨 Whiteboard</span>
+          <div class="spacer"></div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <label style="font-size:12px;color:var(--text-3);font-weight:600;">Color:</label>
+            <input type="color" id="wb-color-picker" value="#06b6d4" style="width:36px;height:28px;border:1px solid var(--border);border-radius:6px;cursor:pointer;background:transparent;">
+            <label style="font-size:12px;color:var(--text-3);font-weight:600;margin-left:8px;">Size:</label>
+            <input type="range" id="wb-brush-size" min="1" max="50" value="3" style="width:100px;">
+            <span id="wb-brush-size-val" style="font-size:12px;color:var(--text-2);min-width:30px;">3px</span>
+          </div>
+          <button class="btn" id="wb-eraser-btn" style="font-size:12px;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
+            Eraser
+          </button>
+          <button class="btn btn-primary" id="wb-clear-btn" style="font-size:12px;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+            Clear
+          </button>
+          <button class="btn" id="wb-save-btn" style="font-size:12px;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            Save
+          </button>
+        </div>
+        <div style="flex:1;overflow:hidden;display:flex;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;margin:12px;position:relative;">
+          <canvas id="wb-canvas" style="display:block;cursor:crosshair;touch-action:none;"></canvas>
+        </div>
+      </div>
+
     </div><!-- /main -->
   </div><!-- /body-layout -->
 </div><!-- /app -->
@@ -1745,22 +1775,23 @@ const S = {
     noteDate: today(),
     homeCards: ['tasks','habits','videos','countdown','pinned','today-tasks','recent-bm','recent-notes','prompts','stats','prayer-mini','quran-mini','weather-mini','ramadan','focus-timer'],
     pinnedLinks: [],
-    tabOrder: ['home','bookmarks','notes','tasks','apps','prompts','videos','latmiyat','learning','shopping']
+    tabOrder: ['home','bookmarks','notes','tasks','apps','prompts','videos','latmiyat','learning','shopping','whiteboard']
   })
 };
 
 // ─── NAV TAB DEFINITIONS ─────────────────────────────────────────────────────
 const NAV_TABS = {
-  home:      { label: 'Home',           badge: null,             color: '#3b82f6', icon: '<i class="fa-solid fa-house tab-icon" aria-hidden="true"></i>' },
-  bookmarks: { label: 'Bookmarks',      badge: 'bm-total',       color: '#22c55e', icon: '<i class="fa-solid fa-bookmark tab-icon" aria-hidden="true"></i>' },
-  notes:     { label: 'Daily Notes',    badge: null,             color: '#f59e0b', icon: '<i class="fa-solid fa-note-sticky tab-icon" aria-hidden="true"></i>' },
-  tasks:     { label: 'Tasks',          badge: 'tasks-badge',    color: '#ef4444', icon: '<i class="fa-solid fa-list-check tab-icon" aria-hidden="true"></i>' },
-  apps:      { label: 'Apps & Widgets', badge: null,             color: '#a855f7', icon: '<i class="fa-solid fa-grip tab-icon" aria-hidden="true"></i>' },
-  prompts:   { label: 'AI Prompts',     badge: 'prompts-badge',  color: '#14b8a6', icon: '<i class="fa-solid fa-robot tab-icon" aria-hidden="true"></i>' },
-  videos:    { label: 'YouTube',        badge: 'videos-badge',   color: '#ff2d2d', icon: '<i class="fa-brands fa-youtube tab-icon" aria-hidden="true"></i>' },
-  latmiyat:  { label: 'Latmiyat',       badge: 'latmiyat-badge', color: '#ec4899', icon: '<i class="fa-solid fa-music tab-icon" aria-hidden="true"></i>' },
-  learning:  { label: 'Learning',       badge: 'learning-badge', color: '#f97316', icon: '<i class="fa-solid fa-book-open tab-icon" aria-hidden="true"></i>' },
-  shopping:  { label: 'Shopping',       badge: 'shopping-badge', color: '#10b981', icon: '<i class="fa-solid fa-cart-shopping tab-icon" aria-hidden="true"></i>' },
+  home:       { label: 'Home',           badge: null,             color: '#3b82f6', icon: '<i class="fa-solid fa-house tab-icon" aria-hidden="true"></i>' },
+  bookmarks:  { label: 'Bookmarks',      badge: 'bm-total',       color: '#22c55e', icon: '<i class="fa-solid fa-bookmark tab-icon" aria-hidden="true"></i>' },
+  notes:      { label: 'Daily Notes',    badge: null,             color: '#f59e0b', icon: '<i class="fa-solid fa-note-sticky tab-icon" aria-hidden="true"></i>' },
+  tasks:      { label: 'Tasks',          badge: 'tasks-badge',    color: '#ef4444', icon: '<i class="fa-solid fa-list-check tab-icon" aria-hidden="true"></i>' },
+  apps:       { label: 'Apps & Widgets', badge: null,             color: '#a855f7', icon: '<i class="fa-solid fa-grip tab-icon" aria-hidden="true"></i>' },
+  prompts:    { label: 'AI Prompts',     badge: 'prompts-badge',  color: '#14b8a6', icon: '<i class="fa-solid fa-robot tab-icon" aria-hidden="true"></i>' },
+  videos:     { label: 'YouTube',        badge: 'videos-badge',   color: '#ff2d2d', icon: '<i class="fa-brands fa-youtube tab-icon" aria-hidden="true"></i>' },
+  latmiyat:   { label: 'Latmiyat',       badge: 'latmiyat-badge', color: '#ec4899', icon: '<i class="fa-solid fa-music tab-icon" aria-hidden="true"></i>' },
+  learning:   { label: 'Learning',       badge: 'learning-badge', color: '#f97316', icon: '<i class="fa-solid fa-book-open tab-icon" aria-hidden="true"></i>' },
+  shopping:   { label: 'Shopping',       badge: 'shopping-badge', color: '#10b981', icon: '<i class="fa-solid fa-cart-shopping tab-icon" aria-hidden="true"></i>' },
+  whiteboard: { label: 'Whiteboard',     badge: null,             color: '#06b6d4', icon: '<i class="fa-solid fa-palette tab-icon" aria-hidden="true"></i>' },
 };
 const DEFAULT_TAB_ORDER = Object.keys(NAV_TABS);
 
@@ -2081,22 +2112,23 @@ tickClock(); setInterval(tickClock, 1000);
 // ─── TAB SWITCHING ────────────────────────────────────────────────────────────
 function switchTab(tab) {
   S.settings.tab = tab; save();
-  ['home','bookmarks','notes','tasks','apps','prompts','videos','latmiyat','learning','shopping'].forEach(t => {
+  ['home','bookmarks','notes','tasks','apps','prompts','videos','latmiyat','learning','shopping','whiteboard'].forEach(t => {
     const p = document.getElementById(`panel-${t}`);
     if (p) p.classList.toggle('hidden', t!==tab);
   });
   document.querySelectorAll('[data-tab]').forEach(el => el.classList.toggle('active', el.dataset.tab===tab));
   renderNav();
   document.getElementById('cat-section').style.display = tab==='bookmarks' ? '' : 'none';
-  if (tab==='home')     renderHome();
-  if (tab==='notes')    renderNotes();
-  if (tab==='tasks')    renderTasks();
-  if (tab==='apps')     renderWidgets();
-  if (tab==='prompts')  renderPrompts();
-  if (tab==='videos')   { closeYTPlayer(); renderVideos(); }
-  if (tab==='latmiyat') { closeLatPlayer(); renderLatmiyat(); }
-  if (tab==='learning') renderLearning();
-  if (tab==='shopping') renderShopping();
+  if (tab==='home')       renderHome();
+  if (tab==='notes')      renderNotes();
+  if (tab==='tasks')      renderTasks();
+  if (tab==='apps')       renderWidgets();
+  if (tab==='prompts')    renderPrompts();
+  if (tab==='videos')     { closeYTPlayer(); renderVideos(); }
+  if (tab==='latmiyat')   { closeLatPlayer(); renderLatmiyat(); }
+  if (tab==='learning')   renderLearning();
+  if (tab==='shopping')   renderShopping();
+  if (tab==='whiteboard') initWhiteboard();
 }
 // Note: data-tab click handlers are now attached inside renderNav()
 
@@ -5498,6 +5530,174 @@ document.addEventListener('click', function reqNotif() {
   requestNotifPermission();
   document.removeEventListener('click', reqNotif);
 }, { once: true });
+
+// ─── WHITEBOARD ───────────────────────────────────────────────────────────────
+let whiteboardState = {
+  canvas: null,
+  ctx: null,
+  isDrawing: false,
+  currentColor: '#06b6d4',
+  currentSize: 3,
+  isEraser: false,
+  savedData: null
+};
+
+function initWhiteboard() {
+  const canvas = document.getElementById('wb-canvas');
+  if (!canvas) return;
+  
+  whiteboardState.canvas = canvas;
+  whiteboardState.ctx = canvas.getContext('2d');
+  
+  // Resize canvas to fill parent
+  const container = canvas.parentElement;
+  canvas.width = container.clientWidth;
+  canvas.height = container.clientHeight;
+  
+  // Restore saved canvas if exists
+  if (whiteboardState.savedData) {
+    const img = new Image();
+    img.onload = () => whiteboardState.ctx.drawImage(img, 0, 0);
+    img.src = whiteboardState.savedData;
+  }
+  
+  // Set up drawing settings
+  whiteboardState.ctx.lineCap = 'round';
+  whiteboardState.ctx.lineJoin = 'round';
+  
+  // Color picker event
+  document.getElementById('wb-color-picker')?.addEventListener('input', (e) => {
+    whiteboardState.currentColor = e.target.value;
+    whiteboardState.isEraser = false;
+    document.getElementById('wb-eraser-btn')?.classList.remove('btn-primary');
+  });
+  
+  // Brush size event
+  const brushSizeInput = document.getElementById('wb-brush-size');
+  const brushSizeVal = document.getElementById('wb-brush-size-val');
+  brushSizeInput?.addEventListener('input', (e) => {
+    whiteboardState.currentSize = parseInt(e.target.value);
+    if (brushSizeVal) brushSizeVal.textContent = whiteboardState.currentSize + 'px';
+  });
+  
+  // Eraser button
+  document.getElementById('wb-eraser-btn')?.addEventListener('click', () => {
+    whiteboardState.isEraser = !whiteboardState.isEraser;
+    const btn = document.getElementById('wb-eraser-btn');
+    if (whiteboardState.isEraser) {
+      btn?.classList.add('btn-primary');
+    } else {
+      btn?.classList.remove('btn-primary');
+    }
+  });
+  
+  // Clear button
+  document.getElementById('wb-clear-btn')?.addEventListener('click', () => {
+    if (confirm('Clear the entire whiteboard?')) {
+      whiteboardState.ctx.clearRect(0, 0, canvas.width, canvas.height);
+      whiteboardState.savedData = null;
+    }
+  });
+  
+  // Save button
+  document.getElementById('wb-save-btn')?.addEventListener('click', () => {
+    const dataUrl = canvas.toDataURL('image/png');
+    const link = document.createElement('a');
+    link.download = `whiteboard-${Date.now()}.png`;
+    link.href = dataUrl;
+    link.click();
+    toast('Whiteboard saved as PNG', 'ok');
+  });
+  
+  // Drawing events
+  let lastX = 0, lastY = 0;
+  
+  const startDrawing = (e) => {
+    whiteboardState.isDrawing = true;
+    const rect = canvas.getBoundingClientRect();
+    lastX = e.clientX - rect.left;
+    lastY = e.clientY - rect.top;
+  };
+  
+  const draw = (e) => {
+    if (!whiteboardState.isDrawing) return;
+    
+    const rect = canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    
+    whiteboardState.ctx.beginPath();
+    whiteboardState.ctx.moveTo(lastX, lastY);
+    whiteboardState.ctx.lineTo(x, y);
+    
+    if (whiteboardState.isEraser) {
+      whiteboardState.ctx.globalCompositeOperation = 'destination-out';
+      whiteboardState.ctx.lineWidth = whiteboardState.currentSize * 3;
+    } else {
+      whiteboardState.ctx.globalCompositeOperation = 'source-over';
+      whiteboardState.ctx.strokeStyle = whiteboardState.currentColor;
+      whiteboardState.ctx.lineWidth = whiteboardState.currentSize;
+    }
+    
+    whiteboardState.ctx.stroke();
+    
+    lastX = x;
+    lastY = y;
+  };
+  
+  const stopDrawing = () => {
+    if (whiteboardState.isDrawing) {
+      whiteboardState.isDrawing = false;
+      // Save canvas state
+      whiteboardState.savedData = canvas.toDataURL();
+    }
+  };
+  
+  // Mouse events
+  canvas.addEventListener('mousedown', startDrawing);
+  canvas.addEventListener('mousemove', draw);
+  canvas.addEventListener('mouseup', stopDrawing);
+  canvas.addEventListener('mouseleave', stopDrawing);
+  
+  // Touch events for mobile
+  canvas.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    const touch = e.touches[0];
+    const mouseEvent = new MouseEvent('mousedown', {
+      clientX: touch.clientX,
+      clientY: touch.clientY
+    });
+    canvas.dispatchEvent(mouseEvent);
+  });
+  
+  canvas.addEventListener('touchmove', (e) => {
+    e.preventDefault();
+    const touch = e.touches[0];
+    const mouseEvent = new MouseEvent('mousemove', {
+      clientX: touch.clientX,
+      clientY: touch.clientY
+    });
+    canvas.dispatchEvent(mouseEvent);
+  });
+  
+  canvas.addEventListener('touchend', (e) => {
+    e.preventDefault();
+    const mouseEvent = new MouseEvent('mouseup', {});
+    canvas.dispatchEvent(mouseEvent);
+  });
+  
+  // Handle window resize
+  window.addEventListener('resize', () => {
+    if (S.settings.tab === 'whiteboard') {
+      const tempData = canvas.toDataURL();
+      canvas.width = container.clientWidth;
+      canvas.height = container.clientHeight;
+      const img = new Image();
+      img.onload = () => whiteboardState.ctx.drawImage(img, 0, 0);
+      img.src = tempData;
+    }
+  });
+}
 
 // ─── INIT ─────────────────────────────────────────────────────────────────────
 function init() {
