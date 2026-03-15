@@ -1204,6 +1204,16 @@
     .modal-footer { display: flex; justify-content: flex-end; gap: 7px; margin-top: 18px; }
     .form-hint { font-size: 10.5px; color: var(--text-3); margin-top: 3px; }
 
+    /* ===== BOOKMARK URL AUTO-DETECT ===== */
+    .bm-url-wrap { position: relative; }
+    .bm-url-wrap .fin { padding-right: 40px; }
+    .bm-url-preview { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 24px; height: 24px; border-radius: 6px; background: var(--surface-2); display: none; }
+    .bm-url-preview.show { display: block; }
+    .bm-auto-status { font-size: 10.5px; color: var(--text-3); margin-top: 3px; display: none; }
+    .bm-auto-status.show { display: block; }
+    .bm-auto-status .spinner { display: inline-block; width: 10px; height: 10px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.6s linear infinite; vertical-align: middle; margin-right: 4px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
     /* ===== EMPTY STATE ===== */
     .empty { text-align: center; padding: 50px 20px; color: var(--text-3); grid-column: 1/-1; }
     .empty svg { width: 44px; height: 44px; margin: 0 auto 10px; opacity: 0.25; display: block; }
@@ -1910,8 +1920,8 @@
       <span id="bm-modal-title">Add Bookmark</span>
       <button class="btn-icon modal-close" id="bm-modal-close"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
     </div>
-    <div class="fgrp"><label class="flbl">Name *</label><input class="fin" id="bm-name" type="text" placeholder="Bookmark name"></div>
-    <div class="fgrp"><label class="flbl">URL *</label><input class="fin" id="bm-url" type="url" placeholder="https://…"></div>
+    <div class="fgrp"><label class="flbl">URL *</label><div class="bm-url-wrap"><input class="fin" id="bm-url" type="url" placeholder="https://…"><img class="bm-url-preview" id="bm-url-preview" src="" alt=""></div><div class="bm-auto-status" id="bm-auto-status"></div></div>
+    <div class="fgrp"><label class="flbl">Name</label><input class="fin" id="bm-name" type="text" placeholder="Auto-detected from URL"></div>
     <div class="fgrp">
       <label class="flbl">Category</label>
       <input class="fin" id="bm-cat" type="text" placeholder="e.g. AI, Work, Personal" list="cat-dl">
@@ -3315,8 +3325,10 @@ function openAddBM() {
   document.getElementById('bm-desc').value='';
   document.getElementById('bm-tags').value='';
   document.getElementById('bm-edit-id').value='';
+  document.getElementById('bm-url-preview').classList.remove('show');
+  document.getElementById('bm-auto-status').classList.remove('show');
   document.getElementById('bm-modal').classList.remove('hidden');
-  setTimeout(()=>document.getElementById('bm-name').focus(),50);
+  setTimeout(()=>document.getElementById('bm-url').focus(),50);
 }
 function openEditBM(id) {
   const b = S.bookmarks.find(x=>x.id===id); if(!b) return;
@@ -3327,18 +3339,22 @@ function openEditBM(id) {
   document.getElementById('bm-desc').value=b.description||'';
   document.getElementById('bm-tags').value=(b.tags||[]).join(', ');
   document.getElementById('bm-edit-id').value=id;
+  const prev = document.getElementById('bm-url-preview');
+  try { prev.src = favicon(b.url); prev.classList.add('show'); prev.onerror = () => prev.classList.remove('show'); } catch { prev.classList.remove('show'); }
+  document.getElementById('bm-auto-status').classList.remove('show');
   document.getElementById('bm-modal').classList.remove('hidden');
 }
 function closeBMModal() { document.getElementById('bm-modal').classList.add('hidden'); }
 function saveBM() {
-  const name=document.getElementById('bm-name').value.trim();
+  let name=document.getElementById('bm-name').value.trim();
   const url=document.getElementById('bm-url').value.trim();
   const cat=document.getElementById('bm-cat').value.trim()||'Uncategorized';
   const desc=document.getElementById('bm-desc').value.trim();
   const tags=document.getElementById('bm-tags').value.split(',').map(t=>t.trim()).filter(Boolean);
   const eid=document.getElementById('bm-edit-id').value;
-  if(!name||!url){ toast('Name and URL are required.','err'); return; }
+  if(!url){ toast('URL is required.','err'); return; }
   if(!url.match(/^https?:\/\//i)){ toast('URL must start with http:// or https://','err'); return; }
+  if(!name) name = domain(url);
   if(eid){ const i=S.bookmarks.findIndex(x=>x.id===eid); if(i!==-1){ S.bookmarks[i]={...S.bookmarks[i],name,url,category:cat,description:desc,tags}; toast('Updated!','ok'); } }
   else { S.bookmarks.unshift({id:uid(),name,url,category:cat,description:desc,tags,createdAt:Date.now()}); toast('Bookmark added!','ok'); }
   save(); renderSidebar(); renderBookmarks(document.getElementById('search-input').value); closeBMModal();
@@ -3778,6 +3794,80 @@ document.getElementById('batch-delete-btn')?.addEventListener('click', batchDele
 
 document.getElementById('bm-desc').addEventListener('keydown', e=>{ if(e.key==='Enter') saveBM(); });
 document.getElementById('bm-url').addEventListener('keydown', e=>{ if(e.key==='Enter') document.getElementById('bm-name').focus(); });
+
+// ─── AUTO-DETECT BOOKMARK NAME & ICON ─────────────────────────────────────────
+(function() {
+  const urlInput = document.getElementById('bm-url');
+  const nameInput = document.getElementById('bm-name');
+  const preview = document.getElementById('bm-url-preview');
+  const status = document.getElementById('bm-auto-status');
+  let debounceTimer = null;
+  let lastUrl = '';
+
+  function updateFaviconPreview(url) {
+    try {
+      const fav = favicon(url);
+      if (fav) { preview.src = fav; preview.classList.add('show'); preview.onerror = () => preview.classList.remove('show'); }
+      else { preview.classList.remove('show'); }
+    } catch { preview.classList.remove('show'); }
+  }
+
+  function clearPreview() {
+    preview.classList.remove('show');
+    preview.src = '';
+    status.classList.remove('show');
+    status.textContent = '';
+  }
+
+  async function autoDetect(url) {
+    if (!url.match(/^https?:\/\//i)) return;
+    if (url === lastUrl) return;
+    lastUrl = url;
+
+    // Show favicon preview immediately
+    updateFaviconPreview(url);
+
+    // Only auto-fill name if field is empty (don't overwrite user input)
+    if (nameInput.value.trim()) return;
+
+    status.innerHTML = '<span class="spinner"></span> Detecting name…';
+    status.classList.add('show');
+
+    try {
+      const title = await fetchPageTitle(url);
+      // Double-check name is still empty (user may have typed while we fetched)
+      if (!nameInput.value.trim() && title && title !== url) {
+        nameInput.value = title;
+        status.textContent = '✓ Name auto-detected';
+        setTimeout(() => status.classList.remove('show'), 2000);
+      } else {
+        status.classList.remove('show');
+      }
+    } catch {
+      status.classList.remove('show');
+    }
+  }
+
+  urlInput.addEventListener('input', () => {
+    clearTimeout(debounceTimer);
+    const url = urlInput.value.trim();
+    if (!url) { clearPreview(); lastUrl = ''; return; }
+    if (url.match(/^https?:\/\//i)) updateFaviconPreview(url);
+    debounceTimer = setTimeout(() => autoDetect(url), 600);
+  });
+
+  urlInput.addEventListener('paste', () => {
+    // Defer so the pasted value is available in the input
+    setTimeout(() => {
+      const url = urlInput.value.trim();
+      if (url.match(/^https?:\/\//i)) {
+        updateFaviconPreview(url);
+        clearTimeout(debounceTimer);
+        autoDetect(url);
+      }
+    }, 0);
+  });
+})();
 
 // ─── NOTES ────────────────────────────────────────────────────────────────────
 let noteTimer;
