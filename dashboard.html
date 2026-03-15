@@ -1921,7 +1921,7 @@
       <button class="btn-icon modal-close" id="bm-modal-close"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
     </div>
     <div class="fgrp"><label class="flbl">URL *</label><div class="bm-url-wrap"><input class="fin" id="bm-url" type="url" placeholder="https://…"><img class="bm-url-preview" id="bm-url-preview" src="" alt=""></div><div class="bm-auto-status" id="bm-auto-status"></div></div>
-    <div class="fgrp"><label class="flbl">Name *</label><input class="fin" id="bm-name" type="text" placeholder="Auto-detected from URL"></div>
+    <div class="fgrp"><label class="flbl">Name</label><input class="fin" id="bm-name" type="text" placeholder="Auto-detected from URL"></div>
     <div class="fgrp">
       <label class="flbl">Category</label>
       <input class="fin" id="bm-cat" type="text" placeholder="e.g. AI, Work, Personal" list="cat-dl">
@@ -3857,6 +3857,7 @@ document.getElementById('bm-url').addEventListener('keydown', e=>{ if(e.key==='E
   });
 
   urlInput.addEventListener('paste', () => {
+    // Defer so the pasted value is available in the input
     setTimeout(() => {
       const url = urlInput.value.trim();
       if (url.match(/^https?:\/\//i)) {
