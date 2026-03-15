@@ -1404,6 +1404,10 @@
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11H3v9h6v-9zM18 3h-6v18h6V3z"/></svg>
             Batch
           </button>
+          <button class="btn" id="export-bookmarks-btn" title="Export Bookmarks" style="font-size:12px;padding:4px 10px;">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+            Export
+          </button>
           <div class="layout-toggle">
             <button class="layout-btn active" id="lay-grid" title="Grid">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
@@ -1613,15 +1617,11 @@
           <div id="yt-add-form" class="hidden" style="padding:0 0 12px 0;flex-shrink:0;">
             <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;">
               <div style="flex:1;min-width:220px;">
-                <label class="flbl" style="font-size:11px;font-weight:600;color:var(--text-3);margin-bottom:4px;display:block;">YouTube URL *</label>
-                <input class="fin" id="yt-url-in" type="url" placeholder="https://youtube.com/watch?v=… or youtu.be/…" style="width:100%;">
+                <label class="flbl" style="font-size:11px;font-weight:600;color:var(--text-3);margin-bottom:4px;display:block;">YouTube URL(s) * <span style="font-weight:400;color:var(--text-3);">(one per line for multiple)</span></label>
+                <textarea class="fin" id="yt-url-in" placeholder="https://youtube.com/watch?v=...&#10;https://youtu.be/...&#10;One URL per line for bulk add" style="width:100%;min-height:80px;resize:vertical;font-family:monospace;font-size:11px;"></textarea>
               </div>
-              <div style="flex:1;min-width:160px;">
-                <label class="flbl" style="font-size:11px;font-weight:600;color:var(--text-3);margin-bottom:4px;display:block;">Title (optional)</label>
-                <input class="fin" id="yt-title-in" type="text" placeholder="Auto-detected if blank">
-              </div>
-              <div style="display:flex;gap:6px;flex-shrink:0;">
-                <button class="btn btn-primary" id="yt-save-btn" style="font-size:12px;">Save</button>
+              <div style="display:flex;gap:6px;flex-shrink:0;align-self:flex-end;">
+                <button class="btn btn-primary" id="yt-save-btn" style="font-size:12px;">Save Video(s)</button>
                 <button class="btn" id="yt-cancel-btn" style="font-size:12px;">Cancel</button>
               </div>
             </div>
@@ -1691,10 +1691,7 @@
         </div>
         <div id="learn-add-form" class="hidden" style="padding:0 0 12px 0;flex-shrink:0;">
           <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;">
-            <div style="flex:2;min-width:220px;"><label class="flbl" style="font-size:11px;font-weight:600;color:var(--text-3);margin-bottom:4px;display:block;">URL *</label><input class="fin" id="learn-url-in" type="url" placeholder="https://…" style="width:100%;"></div>
-            <div style="flex:2;min-width:180px;"><label class="flbl" style="font-size:11px;font-weight:600;color:var(--text-3);margin-bottom:4px;display:block;">Title *</label><input class="fin" id="learn-title-in" type="text" placeholder="Course or resource title" style="width:100%;"></div>
-            <div style="flex:1;min-width:130px;"><label class="flbl" style="font-size:11px;font-weight:600;color:var(--text-3);margin-bottom:4px;display:block;">Category</label><input class="fin" id="learn-cat-in" type="text" placeholder="e.g. Python, Design…" style="width:100%;"></div>
-            <div style="flex:1;min-width:100px;"><label class="flbl" style="font-size:11px;font-weight:600;color:var(--text-3);margin-bottom:4px;display:block;">Duration</label><input class="fin" id="learn-dur-in" type="text" placeholder="e.g. 4h 30m" style="width:100%;"></div>
+            <div style="flex:2;min-width:220px;"><label class="flbl" style="font-size:11px;font-weight:600;color:var(--text-3);margin-bottom:4px;display:block;">URL(s) * <span style="font-weight:400;">(one per line)</span></label><textarea class="fin" id="learn-url-in" placeholder="https://...&#10;https://...&#10;One URL per line for bulk add" style="width:100%;min-height:80px;resize:vertical;font-family:monospace;font-size:11px;"></textarea></div>
             <div style="display:flex;gap:6px;flex-shrink:0;align-self:flex-end;">
               <button class="btn btn-primary" id="learn-save-btn" style="font-size:12px;">Save</button>
               <button class="btn" id="learn-cancel-btn" style="font-size:12px;">Cancel</button>
@@ -1722,10 +1719,7 @@
         </div>
         <div id="shop-add-form" class="hidden" style="padding:0 0 12px 0;flex-shrink:0;">
           <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;">
-            <div style="flex:2;min-width:220px;"><label class="flbl" style="font-size:11px;font-weight:600;color:var(--text-3);margin-bottom:4px;display:block;">URL *</label><input class="fin" id="shop-url-in" type="url" placeholder="https://…product link" style="width:100%;"></div>
-            <div style="flex:2;min-width:180px;"><label class="flbl" style="font-size:11px;font-weight:600;color:var(--text-3);margin-bottom:4px;display:block;">Product Name *</label><input class="fin" id="shop-name-in" type="text" placeholder="What is this?" style="width:100%;"></div>
-            <div style="flex:1;min-width:100px;"><label class="flbl" style="font-size:11px;font-weight:600;color:var(--text-3);margin-bottom:4px;display:block;">Price (optional)</label><input class="fin" id="shop-price-in" type="text" placeholder="$29.99" style="width:100%;"></div>
-            <div style="flex:1;min-width:120px;"><label class="flbl" style="font-size:11px;font-weight:600;color:var(--text-3);margin-bottom:4px;display:block;">Category</label><input class="fin" id="shop-cat-in" type="text" placeholder="Electronics…" style="width:100%;"></div>
+            <div style="flex:2;min-width:220px;"><label class="flbl" style="font-size:11px;font-weight:600;color:var(--text-3);margin-bottom:4px;display:block;">URL(s) * <span style="font-weight:400;">(one per line)</span></label><textarea class="fin" id="shop-url-in" placeholder="https://...&#10;https://...&#10;One product URL per line" style="width:100%;min-height:80px;resize:vertical;font-family:monospace;font-size:11px;"></textarea></div>
             <div style="display:flex;gap:6px;flex-shrink:0;align-self:flex-end;">
               <button class="btn btn-primary" id="shop-save-btn" style="font-size:12px;">Save</button>
               <button class="btn" id="shop-cancel-btn" style="font-size:12px;">Cancel</button>
@@ -3070,6 +3064,81 @@ function renderBookmarks(q='') {
   c.querySelectorAll('.del-bm').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); deleteBM(btn.dataset.id); }));
 }
 
+// ─── WORK BOOKMARKS ───────────────────────────────────────────────────────────
+function renderWorkBookmarks(q='') {
+  const bms = S.workbookmarks.filter(b => {
+    if (!q) return true;
+    const query = q.toLowerCase();
+    return (b.name||'').toLowerCase().includes(query) ||
+           (b.url||'').toLowerCase().includes(query) ||
+           (b.category||'').toLowerCase().includes(query) ||
+           (b.description||'').toLowerCase().includes(query);
+  });
+  
+  document.getElementById('work-bm-panel-count').textContent = `${bms.length} bookmark${bms.length!==1?'s':''}`;
+  const c = document.getElementById('work-bm-container');
+  const isGrid = true; // Always use grid for work bookmarks
+  c.className = isGrid ? 'bm-grid' : 'bm-list';
+
+  if (!bms.length) {
+    c.innerHTML = `<div class="empty" style="grid-column:1/-1;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+      <p>${q?'No results for "'+esc(q)+'"':'No work bookmarks yet. Add some from the main bookmarks tab!'}</p>
+    </div>`;
+    return;
+  }
+
+  c.innerHTML = bms.map(b=>{
+    const catColors = {'AI':'#8b5cf6','Work':'#3b82f6','Personal':'#ec4899','Daily':'#10b981','News':'#f59e0b','Shopping':'#f97316','Video':'#ef4444','Learning':'#14b8a6'};
+    const catHex = catColors[b.category];
+    const catColor = catHex || '#7c5cfc';
+    const catBg = catColor + '22';
+    const catBorder = catColor + '44';
+    return `<div class="bm-card" data-id="${b.id}" data-bm-id="${b.id}" data-url="${esc(b.url)}" style="padding-left:17px;position:relative;">
+      <div class="bm-cat-strip" style="background:${catColor};"></div>
+      <div class="bm-actions">
+        <button class="act-btn edit-work-bm" data-id="${b.id}" title="Edit"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+        <button class="act-btn del del-work-bm" data-id="${b.id}" title="Delete"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
+      </div>
+      <div class="bm-card-top">
+        <img class="bm-fav" src="${favicon(b.url)}" loading="lazy" onerror="this.style.opacity='0'" alt="" style="width:32px;height:32px;border-radius:8px;flex-shrink:0;background:var(--surface-2);">
+        <div style="flex:1;min-width:0;">
+          <div class="bm-name">${esc(b.name||b.url)}</div>
+          <div class="bm-domain">${esc(domain(b.url))}</div>
+        </div>
+      </div>
+      ${b.description?`<div class="bm-desc">${esc(b.description)}</div>`:''}
+      <div class="bm-footer">
+        <span class="bm-tag" style="background:${catBg};color:${catColor};border:1px solid ${catBorder};">${esc(b.category||'Work')}</span>
+      </div>
+    </div>`;
+  }).join('');
+  
+  // Attach click handlers
+  c.querySelectorAll('.bm-card').forEach(card => {
+    card.addEventListener('click', e => {
+      if (!e.target.closest('.act-btn')) window.open(card.dataset.url, '_blank');
+    });
+  });
+  c.querySelectorAll('.edit-work-bm').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); editWorkBM(btn.dataset.id); }));
+  c.querySelectorAll('.del-work-bm').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); deleteWorkBM(btn.dataset.id); }));
+}
+
+function editWorkBM(id) {
+  const bm = S.workbookmarks.find(b => b.id === id);
+  if (!bm) return;
+  // Reuse the main bookmark modal for editing
+  openEditBMModal(bm, true); // Pass true to indicate it's a work bookmark
+}
+
+function deleteWorkBM(id) {
+  if (!confirm('Delete this work bookmark?')) return;
+  S.workbookmarks = S.workbookmarks.filter(b => b.id !== id);
+  save();
+  renderWorkBookmarks();
+  toast('Work bookmark deleted', 'ok');
+}
+
 // Layout buttons
 document.getElementById('lay-grid').onclick = () => { S.settings.layout='grid'; save(); document.getElementById('lay-grid').classList.add('active'); document.getElementById('lay-list').classList.remove('active'); renderBookmarks(document.getElementById('search-input').value); };
 document.getElementById('lay-list').onclick = () => { S.settings.layout='list'; save(); document.getElementById('lay-list').classList.add('active'); document.getElementById('lay-grid').classList.remove('active'); renderBookmarks(document.getElementById('search-input').value); };
@@ -3122,6 +3191,47 @@ function saveBM() {
 function deleteBM(id) {
   if(!confirm('Delete this bookmark?')) return;
   S.bookmarks=S.bookmarks.filter(b=>b.id!==id); save(); renderSidebar(); renderBookmarks(document.getElementById('search-input').value); toast('Deleted.','inf');
+}
+
+// ─── EXPORT BOOKMARKS ─────────────────────────────────────────────────────────
+function exportBookmarks() {
+  const data = {
+    bookmarks: S.bookmarks,
+    exported: new Date().toISOString(),
+    count: S.bookmarks.length
+  };
+  const json = JSON.stringify(data, null, 2);
+  const blob = new Blob([json], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const date = new Date().toISOString().slice(0,10);
+  a.href = url;
+  a.download = `bookmarks-${date}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  toast('Bookmarks exported!', 'ok');
+}
+
+function exportWorkBookmarks() {
+  const data = {
+    workbookmarks: S.workbookmarks,
+    exported: new Date().toISOString(),
+    count: S.workbookmarks.length
+  };
+  const json = JSON.stringify(data, null, 2);
+  const blob = new Blob([json], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const date = new Date().toISOString().slice(0,10);
+  a.href = url;
+  a.download = `work-bookmarks-${date}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  toast('Work bookmarks exported!', 'ok');
 }
 
 function deleteCategory(cat, count) {
@@ -3501,6 +3611,10 @@ document.getElementById('analytics-done')?.addEventListener('click', closeAnalyt
 document.getElementById('analytics-modal')?.addEventListener('click', e => {
   if (e.target === e.currentTarget) closeAnalytics();
 });
+
+// Export buttons
+document.getElementById('export-bookmarks-btn')?.addEventListener('click', exportBookmarks);
+document.getElementById('work-export-btn')?.addEventListener('click', exportWorkBookmarks);
 
 // Batch Operations
 document.getElementById('batch-mode-btn')?.addEventListener('click', toggleBatchMode);
@@ -5651,42 +5765,62 @@ document.getElementById('yt-cancel-btn').addEventListener('click', () => {
   document.getElementById('yt-title-in').value = '';
 });
 document.getElementById('yt-save-btn').addEventListener('click', async () => {
-  const urlVal   = document.getElementById('yt-url-in').value.trim();
-  const titleVal = document.getElementById('yt-title-in').value.trim();
-  if (!urlVal) { toast('Please enter a URL.', 'err'); return; }
+  const urlVal = document.getElementById('yt-url-in').value.trim();
+  if (!urlVal) { toast('Please enter URL(s).', 'err'); return; }
 
-  // Detect type: channel, search, playlist, or video
-  let type = 'video', videoId = null;
-  try {
-    const u = new URL(urlVal);
-    if (u.pathname.startsWith('/channel/') || u.pathname.startsWith('/c/') || u.pathname.startsWith('/@')) type = 'channel';
-    else if (u.pathname === '/results' || u.searchParams.has('search_query')) type = 'search';
-    else if (u.searchParams.has('list') && !u.searchParams.has('v')) type = 'playlist';
-    else { videoId = parseYouTubeId(urlVal); if (!videoId) type = 'link'; }
-  } catch { videoId = parseYouTubeId(urlVal); }
-
-  if (type === 'video' && !videoId) { toast('Could not parse YouTube video ID.', 'err'); return; }
-  if (type === 'video' && S.videos.some(v => v.videoId === videoId)) { toast('Already in your list.', 'inf'); return; }
-
+  // Split by newlines to support multiple URLs
+  const urls = urlVal.split('\n').map(u => u.trim()).filter(Boolean);
+  
   const saveBtn = document.getElementById('yt-save-btn');
-  saveBtn.textContent = 'Fetching…'; saveBtn.disabled = true;
+  saveBtn.textContent = 'Processing…'; saveBtn.disabled = true;
+  
+  let addedCount = 0;
+  let skippedCount = 0;
 
-  let title = titleVal, channel = '';
-  if (!titleVal) {
-    const meta = await fetchYTMeta(urlVal);
+  for (const url of urls) {
+    // Detect type: channel, search, playlist, or video
+    let type = 'video', videoId = null;
+    try {
+      const u = new URL(url);
+      if (u.pathname.startsWith('/channel/') || u.pathname.startsWith('/c/') || u.pathname.startsWith('/@')) type = 'channel';
+      else if (u.pathname === '/results' || u.searchParams.has('search_query')) type = 'search';
+      else if (u.searchParams.has('list') && !u.searchParams.has('v')) type = 'playlist';
+      else { videoId = parseYouTubeId(url); if (!videoId) type = 'link'; }
+    } catch { videoId = parseYouTubeId(url); }
+
+    if (type === 'video' && !videoId) { 
+      skippedCount++;
+      continue;
+    }
+    if (type === 'video' && S.videos.some(v => v.videoId === videoId)) { 
+      skippedCount++;
+      continue;
+    }
+
+    let title = '', channel = '';
+    const meta = await fetchYTMeta(url);
     if (meta) { title = meta.title; channel = meta.channel; }
-  }
-  if (!title) title = type === 'channel' ? `Channel: ${urlVal}` : type === 'search' ? `Search: ${urlVal}` : `YouTube (${videoId||'link'})`;
+    if (!title) title = type === 'channel' ? `Channel: ${url}` : type === 'search' ? `Search: ${url}` : `YouTube (${videoId||'link'})`;
 
-  S.videos.push({ id: uid(), title, url: urlVal, videoId: videoId||null, type, channel, addedAt: Date.now(), status: type === 'video' ? 'unwatched' : 'link' });
+    S.videos.push({ id: uid(), title, url: url, videoId: videoId||null, type, channel, addedAt: Date.now(), status: type === 'video' ? 'unwatched' : 'link' });
+    addedCount++;
+  }
+
   save(); renderVideos();
-  toast('Added!', 'ok');
+  
+  if (addedCount > 0) {
+    toast(`Added ${addedCount} video${addedCount !== 1 ? 's' : ''}!${skippedCount > 0 ? ` (${skippedCount} skipped)` : ''}`, 'ok');
+  } else {
+    toast('No videos added. Check URLs or duplicates.', 'inf');
+  }
+  
   document.getElementById('yt-url-in').value = '';
-  document.getElementById('yt-title-in').value = '';
   document.getElementById('yt-add-form').classList.add('hidden');
-  saveBtn.textContent = 'Save'; saveBtn.disabled = false;
+  saveBtn.textContent = 'Save Video(s)'; saveBtn.disabled = false;
 });
-document.getElementById('yt-url-in').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('yt-save-btn').click(); });
+document.getElementById('yt-url-in').addEventListener('keydown', e => { 
+  if (e.key === 'Enter' && e.ctrlKey) document.getElementById('yt-save-btn').click(); 
+});
 
 // Status filter pills
 document.querySelectorAll('[data-yt-filter]').forEach(btn => {
@@ -5902,16 +6036,39 @@ document.getElementById('learn-cancel-btn')?.addEventListener('click', () => {
   ['learn-url-in','learn-title-in','learn-cat-in','learn-dur-in'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
 });
 document.getElementById('learn-save-btn')?.addEventListener('click', () => {
-  const url = document.getElementById('learn-url-in').value.trim();
-  const title = document.getElementById('learn-title-in').value.trim();
-  const category = document.getElementById('learn-cat-in').value.trim();
-  const duration = document.getElementById('learn-dur-in').value.trim();
-  if (!url || !title) { toast('URL and title are required.', 'err'); return; }
-  S.learning.push({ id: uid(), title, url, category, duration, status: 'not-started', notes: '', addedAt: Date.now() });
+  const urlVal = document.getElementById('learn-url-in').value.trim();
+  if (!urlVal) { toast('URL is required.', 'err'); return; }
+  
+  const urls = urlVal.split('\n').map(u => u.trim()).filter(Boolean);
+  let addedCount = 0;
+  
+  for (const url of urls) {
+    if (!url.match(/^https?:\/\//i)) continue;
+    
+    // Extract title from URL if possible
+    let title = url;
+    try {
+      const urlObj = new URL(url);
+      title = urlObj.hostname.replace('www.', '') + ' - ' + urlObj.pathname.split('/').filter(Boolean).slice(-1)[0];
+    } catch {}
+    
+    S.learning.push({ 
+      id: uid(), 
+      title, 
+      url, 
+      category: 'Online', 
+      duration: '', 
+      status: 'not-started', 
+      notes: '', 
+      addedAt: Date.now() 
+    });
+    addedCount++;
+  }
+  
   save(); renderLearning();
-  toast('Resource added!', 'ok');
+  toast(`Added ${addedCount} resource${addedCount !== 1 ? 's' : ''}!`, 'ok');
   document.getElementById('learn-add-form').classList.add('hidden');
-  ['learn-url-in','learn-title-in','learn-cat-in','learn-dur-in'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  document.getElementById('learn-url-in').value = '';
 });
 document.getElementById('learning-search')?.addEventListener('input', e => { _learnSearch = e.target.value; renderLearning(); });
 document.querySelectorAll('[data-lf]').forEach(btn => {
@@ -6003,16 +6160,42 @@ document.getElementById('shop-cancel-btn')?.addEventListener('click', () => {
   ['shop-url-in','shop-name-in','shop-price-in','shop-cat-in'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
 });
 document.getElementById('shop-save-btn')?.addEventListener('click', () => {
-  const url = document.getElementById('shop-url-in').value.trim();
-  const name = document.getElementById('shop-name-in').value.trim();
-  const price = document.getElementById('shop-price-in').value.trim();
-  const category = document.getElementById('shop-cat-in').value.trim();
-  if (!url || !name) { toast('URL and product name are required.', 'err'); return; }
-  S.shopping.push({ id: uid(), name, url, price, category, status: 'want', addedAt: Date.now() });
+  const urlVal = document.getElementById('shop-url-in').value.trim();
+  if (!urlVal) { toast('URL is required.', 'err'); return; }
+  
+  const urls = urlVal.split('\n').map(u => u.trim()).filter(Boolean);
+  let addedCount = 0;
+  
+  for (const url of urls) {
+    if (!url.match(/^https?:\/\//i)) continue;
+    
+    // Extract product name from URL
+    let name = url;
+    try {
+      const urlObj = new URL(url);
+      name = urlObj.hostname.replace('www.', '');
+      const pathParts = urlObj.pathname.split('/').filter(Boolean);
+      if (pathParts.length > 0) {
+        name += ' - ' + pathParts[pathParts.length - 1].replace(/[-_]/g, ' ').slice(0, 50);
+      }
+    } catch {}
+    
+    S.shopping.push({ 
+      id: uid(), 
+      name, 
+      url, 
+      price: '', 
+      category: 'Online', 
+      status: 'want', 
+      addedAt: Date.now() 
+    });
+    addedCount++;
+  }
+  
   save(); renderShopping();
-  toast('Item added!', 'ok');
+  toast(`Added ${addedCount} item${addedCount !== 1 ? 's' : ''}!`, 'ok');
   document.getElementById('shop-add-form').classList.add('hidden');
-  ['shop-url-in','shop-name-in','shop-price-in','shop-cat-in'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  document.getElementById('shop-url-in').value = '';
 });
 document.getElementById('shopping-search')?.addEventListener('input', e => { _shopSearch = e.target.value; renderShopping(); });
 document.querySelectorAll('[data-sf]').forEach(btn => {
