@@ -1729,6 +1729,32 @@
         <div class="shop-grid" id="shop-grid"></div>
       </div>
 
+      <!-- GAMES PANEL -->
+      <div id="panel-games" class="panel hidden">
+        <div class="toolbar">
+          <span class="toolbar-title">🎮 Games</span>
+          <div class="spacer"></div>
+          <button class="btn btn-primary" id="games-add-btn">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+            Add Game Link
+          </button>
+          <button class="btn" id="games-export-btn">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export
+          </button>
+        </div>
+        <div id="games-add-form" class="hidden" style="padding:0 0 12px 0;flex-shrink:0;">
+          <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;">
+            <div style="flex:2;min-width:220px;"><label class="flbl" style="font-size:11px;font-weight:600;color:var(--text-3);margin-bottom:4px;display:block;">URL(s) * <span style="font-weight:400;">(one per line)</span></label><textarea class="fin" id="games-url-in" placeholder="https://...&#10;https://...&#10;One game URL per line" style="width:100%;min-height:80px;resize:vertical;font-family:monospace;font-size:11px;"></textarea></div>
+            <div style="display:flex;gap:6px;flex-shrink:0;align-self:flex-end;">
+              <button class="btn btn-primary" id="games-save-btn" style="font-size:12px;">Save</button>
+              <button class="btn" id="games-cancel-btn" style="font-size:12px;">Cancel</button>
+            </div>
+          </div>
+        </div>
+        <div class="games-grid" id="games-grid"></div>
+      </div>
+
       <!-- WHITEBOARD PANEL -->
       <div id="panel-whiteboard" class="panel hidden" style="display:flex;flex-direction:column;height:100%;">
         <div class="toolbar" style="flex-shrink:0;flex-wrap:wrap;gap:8px;">
@@ -2061,13 +2087,14 @@ const S = {
   latmiyat:   LS.get('mh_latmiyat', []),   // Latmiyat: { id, title, url, videoId, channel, addedAt }
   learning:   LS.get('mh_learning', []),   // Learning: { id, title, url, category, duration, status, notes, addedAt }
   shopping:   LS.get('mh_shopping', []),   // Shopping: { id, name, url, price, category, status, addedAt }
+  games:      LS.get('mh_games', []),      // Games: { id, title, url, category, addedAt, status }
   settings:   LS.get('mh_settings', {
     theme: 'dark', layout: 'grid',
     cat: 'all', tab: 'home',
     noteDate: today(),
     homeCards: ['tasks','habits','videos','countdown','pinned','today-tasks','recent-bm','recent-notes','prompts','stats','prayer-mini','quran-mini','weather-mini','ramadan','focus-timer'],
     pinnedLinks: [],
-    tabOrder: ['home','bookmarks','workbookmarks','notes','tasks','apps','prompts','videos','latmiyat','learning','shopping','whiteboard']
+    tabOrder: ['home','bookmarks','workbookmarks','notes','tasks','apps','prompts','videos','latmiyat','learning','shopping','games','whiteboard']
   })
 };
 
@@ -2084,6 +2111,7 @@ const NAV_TABS = {
   latmiyat:   { label: 'Latmiyat',       badge: 'latmiyat-badge',      color: '#ec4899', icon: '<i class="fa-solid fa-music tab-icon" aria-hidden="true"></i>' },
   learning:   { label: 'Learning',       badge: 'learning-badge',      color: '#f97316', icon: '<i class="fa-solid fa-book-open tab-icon" aria-hidden="true"></i>' },
   shopping:   { label: 'Shopping',       badge: 'shopping-badge',      color: '#10b981', icon: '<i class="fa-solid fa-cart-shopping tab-icon" aria-hidden="true"></i>' },
+  games:      { label: 'Games',          badge: 'games-badge',         color: '#9b59b6', icon: '<i class="fa-solid fa-gamepad tab-icon" aria-hidden="true"></i>' },
   whiteboard: { label: 'Whiteboard',     badge: null,                  color: '#06b6d4', icon: '<i class="fa-solid fa-palette tab-icon" aria-hidden="true"></i>' },
 };
 const DEFAULT_TAB_ORDER = Object.keys(NAV_TABS);
@@ -2422,7 +2450,7 @@ tickClock(); setInterval(tickClock, 1000);
 // ─── TAB SWITCHING ────────────────────────────────────────────────────────────
 function switchTab(tab) {
   S.settings.tab = tab; save();
-  ['home','bookmarks','workbookmarks','notes','tasks','apps','prompts','videos','latmiyat','learning','shopping','whiteboard'].forEach(t => {
+  ['home','bookmarks','workbookmarks','notes','tasks','apps','prompts','videos','latmiyat','learning','shopping','games','whiteboard'].forEach(t => {
     const p = document.getElementById(`panel-${t}`);
     if (p) p.classList.toggle('hidden', t!==tab);
   });
@@ -2440,6 +2468,7 @@ function switchTab(tab) {
   if (tab==='latmiyat')       { closeLatPlayer(); renderLatmiyat(); }
   if (tab==='learning')       renderLearning();
   if (tab==='shopping')       renderShopping();
+  if (tab==='games')          renderGames();
   if (tab==='whiteboard')     initWhiteboard();
 }
 // Note: data-tab click handlers are now attached inside renderNav()
@@ -5239,24 +5268,35 @@ function bindSpeedTestWidget(wid, el) {
     renderWidgets();
     
     try {
-      // Test ping
-      const pingStart = Date.now();
-      await fetch('https://www.google.com/favicon.ico', { mode: 'no-cors' });
-      const pingTime = Date.now() - pingStart;
-      widget.config.ping = pingTime;
+      // Test ping - use multiple requests for accuracy
+      let totalPing = 0;
+      const pingTests = 3;
+      for (let i = 0; i < pingTests; i++) {
+        const pingStart = performance.now();
+        await fetch('https://www.google.com/favicon.ico?t=' + Date.now(), { 
+          mode: 'no-cors',
+          cache: 'no-cache'
+        });
+        totalPing += performance.now() - pingStart;
+      }
+      widget.config.ping = Math.round(totalPing / pingTests);
+      save();
+      renderWidgets();
       
-      // Test download speed
-      const downloadStart = Date.now();
-      const response = await fetch('https://www.google.com/images/branding/googlelogo/2x/googlelogo_color_272x92dp.png');
+      // Test download speed with a larger file
+      const downloadStart = performance.now();
+      const testUrl = 'https://upload.wikimedia.org/wikipedia/commons/3/3f/JPEG_example_flower.jpg?t=' + Date.now();
+      const response = await fetch(testUrl, { cache: 'no-cache' });
       const blob = await response.blob();
-      const downloadTime = (Date.now() - downloadStart) / 1000; // seconds
+      const downloadTime = (performance.now() - downloadStart) / 1000; // seconds
       const fileSizeInBits = blob.size * 8;
       const downloadSpeedMbps = (fileSizeInBits / downloadTime) / (1024 * 1024);
-      widget.config.downloadSpeed = downloadSpeedMbps;
+      widget.config.downloadSpeed = Math.max(0.1, downloadSpeedMbps);
+      save();
+      renderWidgets();
       
-      // Simulate upload speed (simplified version)
-      // In a real implementation, you would upload data to a test server
-      widget.config.uploadSpeed = downloadSpeedMbps * 0.8; // Approximate
+      // Estimate upload speed (typically 50-80% of download for most connections)
+      widget.config.uploadSpeed = Math.round(downloadSpeedMbps * 0.6 * 10) / 10;
       
       widget.config.status = 'complete';
       widget.config.lastTest = Date.now();
@@ -6211,6 +6251,111 @@ document.querySelectorAll('[data-sf]').forEach(btn => {
   });
 });
 
+// ─── GAMES ────────────────────────────────────────────────────────────────────
+function renderGames() {
+  const grid = document.getElementById('games-grid');
+  if (!grid) return;
+  const all = S.games || [];
+  const badge = document.getElementById('games-badge');
+  if (badge) badge.textContent = all.length || '';
+  
+  if (!all.length) {
+    grid.innerHTML = `<div class="shop-empty">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h4"/><path d="M2 10h4"/><path d="M2 14h4"/><path d="M2 18h4"/><rect x="8" y="3" width="13" height="18" rx="2"/><path d="M8 21h13"/><path d="M8 3h13"/></svg>
+      <div style="font-size:14px;font-weight:700;">No games yet</div>
+      <div style="font-size:12.5px;">Add game links to your collection</div>
+    </div>`;
+    return;
+  }
+  
+  grid.innerHTML = all.map(g => {
+    return `<div class="shop-card" data-gid="${esc(g.id)}">
+      <div class="shop-card-thumb">
+        <img src="https://www.google.com/s2/favicons?sz=64&domain_url=${encodeURIComponent(g.url)}" alt="" style="width:48px;height:48px;border-radius:12px;object-fit:contain;" onerror="this.style.display='none'">
+      </div>
+      <div class="shop-card-body">
+        <div class="shop-card-name">${esc(g.title)}</div>
+        <div class="shop-card-domain">${esc(domain(g.url))}${g.category ? ` · ${esc(g.category)}` : ''}</div>
+        <div class="shop-card-meta">
+          <button class="shop-del-btn" data-gid="${esc(g.id)}" title="Remove">✕</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  
+  grid.querySelectorAll('.shop-card').forEach(card => {
+    const id = card.dataset.gid;
+    const game = S.games.find(g => g.id === id);
+    if (!game) return;
+    card.addEventListener('click', e => {
+      if (e.target.closest('.shop-del-btn')) return;
+      window.open(game.url, '_blank');
+    });
+    card.querySelector('.shop-del-btn')?.addEventListener('click', e => {
+      e.stopPropagation();
+      S.games = S.games.filter(g => g.id !== id);
+      save(); renderGames();
+    });
+  });
+}
+
+document.getElementById('games-add-btn')?.addEventListener('click', () => {
+  document.getElementById('games-add-form').classList.remove('hidden');
+  document.getElementById('games-url-in').focus();
+});
+document.getElementById('games-cancel-btn')?.addEventListener('click', () => {
+  document.getElementById('games-add-form').classList.add('hidden');
+  document.getElementById('games-url-in').value = '';
+});
+document.getElementById('games-save-btn')?.addEventListener('click', () => {
+  const urlVal = document.getElementById('games-url-in').value.trim();
+  if (!urlVal) { toast('URL is required.', 'err'); return; }
+  
+  const urls = urlVal.split('\n').map(u => u.trim()).filter(Boolean);
+  let addedCount = 0;
+  
+  for (const url of urls) {
+    if (!url.match(/^https?:\/\//i)) continue;
+    
+    // Extract game title from URL
+    let title = url;
+    try {
+      const urlObj = new URL(url);
+      title = urlObj.hostname.replace('www.', '');
+      const pathParts = urlObj.pathname.split('/').filter(Boolean);
+      if (pathParts.length > 0) {
+        title = pathParts[pathParts.length - 1].replace(/[-_]/g, ' ').slice(0, 50);
+      }
+    } catch {}
+    
+    S.games.push({ 
+      id: uid(), 
+      title, 
+      url, 
+      category: 'Games', 
+      addedAt: Date.now() 
+    });
+    addedCount++;
+  }
+  
+  save(); renderGames();
+  toast(`Added ${addedCount} game${addedCount !== 1 ? 's' : ''}!`, 'ok');
+  document.getElementById('games-add-form').classList.add('hidden');
+  document.getElementById('games-url-in').value = '';
+});
+document.getElementById('games-export-btn')?.addEventListener('click', () => {
+  const data = { games: S.games, exported: new Date().toISOString(), count: S.games.length };
+  const json = JSON.stringify(data, null, 2);
+  const blob = new Blob([json], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `games-${new Date().toISOString().split('T')[0]}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('Games exported!', 'ok');
+});
+
 // ─── AI PROMPTS ───────────────────────────────────────────────────────────────
 const PLATFORM_META = {
   claude:      { label: 'Claude',      cls: 'plat-claude'     },
@@ -6499,7 +6644,7 @@ async function pollCloud() {
 setInterval(pollCloud, 10000); // poll every 10 seconds
 
 function buildPayload() {
-  return { version:'2.3', syncedAt:new Date().toISOString(), bookmarks:S.bookmarks, notes:S.notes, tasks:S.tasks, apps:S.apps, widgets:S.widgets, prompts:S.prompts, videos:S.videos, latmiyat:S.latmiyat, learning:S.learning, shopping:S.shopping, settings:S.settings };
+  return { version:'2.3', syncedAt:new Date().toISOString(), bookmarks:S.bookmarks, notes:S.notes, tasks:S.tasks, apps:S.apps, widgets:S.widgets, prompts:S.prompts, videos:S.videos, latmiyat:S.latmiyat, learning:S.learning, shopping:S.shopping, games:S.games, settings:S.settings };
 }
 
 function applyPayload(data) {
@@ -6524,6 +6669,7 @@ function applyPayload(data) {
     if(data.latmiyat)  S.latmiyat  = mergeArr(data.latmiyat, S.latmiyat);
     if(data.learning)  S.learning  = mergeArr(data.learning,  S.learning);
     if(data.shopping)  S.shopping  = mergeArr(data.shopping,  S.shopping);
+    if(data.games)     S.games     = mergeArr(data.games,     S.games);
   } else {
     // Legacy version - map old folder field to flat category
     S.bookmarks = data.bookmarks.map(b=>({id:b.id||uid(),name:b.name||b.title||'',url:b.url||'',category:b.category||b.folder||'Uncategorized',description:b.description||'',createdAt:b.createdAt||Date.now()}));
@@ -6868,6 +7014,10 @@ document.getElementById('import-json-btn')?.addEventListener('click', () => {
       if (data.tasks)     S.tasks     = [...S.tasks,     ...data.tasks.filter(t     => !S.tasks.find(x=>x.id===t.id))];
       if (data.prompts)   S.prompts   = [...S.prompts,   ...data.prompts.filter(p   => !S.prompts.find(x=>x.id===p.id))];
       if (data.videos)    S.videos    = [...S.videos,    ...data.videos.filter(v    => !S.videos.find(x=>x.id===v.id))];
+      if (data.latmiyat)  S.latmiyat  = [...S.latmiyat,  ...data.latmiyat.filter(l  => !S.latmiyat.find(x=>x.id===l.id))];
+      if (data.learning)  S.learning  = [...S.learning,  ...data.learning.filter(l  => !S.learning.find(x=>x.id===l.id))];
+      if (data.shopping)  S.shopping  = [...S.shopping,  ...data.shopping.filter(s  => !S.shopping.find(x=>x.id===s.id))];
+      if (data.games)     S.games     = [...S.games,     ...data.games.filter(g     => !S.games.find(x=>x.id===g.id))];
       save(); renderSidebar(); renderBookmarks();
       toast(`Imported successfully!`, 'ok');
     } catch(err) { toast('Invalid JSON file.', 'err'); }
