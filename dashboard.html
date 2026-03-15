@@ -1095,6 +1095,23 @@
     .shop-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: var(--text-3); padding: 60px 20px; text-align: center; grid-column: 1/-1; }
     .shop-empty svg { opacity: .3; }
 
+    /* ===== GAMES PANEL ===== */
+    .games-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; overflow-y: auto; padding-bottom: 16px; align-items: start; }
+    .game-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; cursor: pointer; transition: all 0.15s; position: relative; display: flex; flex-direction: column; }
+    .game-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.2); }
+    .game-card-thumb { height: 60px; background: var(--surface-2); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .game-card-thumb img { width: 32px; height: 32px; border-radius: 8px; object-fit: contain; }
+    .game-card-body { padding: 8px 10px 10px; }
+    .game-card-title { font-size: 12px; font-weight: 700; color: var(--text); line-height: 1.3; margin-bottom: 2px; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+    .game-card-domain { font-size: 10px; color: var(--text-3); margin-bottom: 4px; }
+    .game-card-meta { display: flex; align-items: center; gap: 4px; }
+    .game-del-btn { background: none; border: none; cursor: pointer; color: var(--text-3); padding: 2px 4px; border-radius: 4px; opacity: 0; transition: opacity .15s; font-size: 11px; margin-left: auto; }
+    .game-card:hover .game-del-btn { opacity: 1; }
+    .game-del-btn:hover { color: var(--danger); }
+
+    /* ===== NOOR TAB ===== */
+    .noor-iframe { width: 100%; height: 100%; border: none; border-radius: 8px; }
+
     /* ===== LEARNING PANEL ===== */
     .learn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; overflow-y: auto; padding-bottom: 16px; align-items: start; }
     .learn-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; cursor: pointer; transition: all 0.15s; position: relative; }
@@ -1461,6 +1478,17 @@
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
             Today
           </button>
+          <div class="spacer"></div>
+          <button class="btn" id="notes-export-btn" title="Export Notes" style="font-size:12px;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export
+          </button>
+          <button class="btn" id="notes-export-csv-btn" title="Export Notes as CSV" style="font-size:12px;">📊 CSV</button>
+          <button class="btn" id="notes-import-btn" title="Import Notes" style="font-size:12px;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Import
+          </button>
+          <input type="file" id="notes-import-file" accept=".json,.csv" style="display:none;">
         </div>
         <div class="notes-wrap">
           <div class="notes-left" id="notes-date-list"></div>
@@ -1575,6 +1603,16 @@
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
             Add Prompt
           </button>
+          <button class="btn" id="prompts-export-btn" title="Export Prompts" style="font-size:12px;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export
+          </button>
+          <button class="btn" id="prompts-export-csv-btn" title="Export Prompts as CSV" style="font-size:12px;">📊 CSV</button>
+          <button class="btn" id="prompts-import-btn" title="Import Prompts" style="font-size:12px;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Import
+          </button>
+          <input type="file" id="prompts-import-file" accept=".json,.csv" style="display:none;">
         </div>
         <div class="prompt-grid" id="prompts-container"></div>
       </div>
@@ -1612,6 +1650,16 @@
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
               Add Video
             </button>
+            <button class="btn" id="videos-export-btn" title="Export Videos" style="font-size:12px;">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Export
+            </button>
+            <button class="btn" id="videos-export-csv-btn" title="Export Videos as CSV" style="font-size:12px;">📊 CSV</button>
+            <button class="btn" id="videos-import-btn" title="Import Videos" style="font-size:12px;">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Import
+            </button>
+            <input type="file" id="videos-import-file" accept=".json,.csv" style="display:none;">
           </div>
           <!-- Add video inline form (hidden by default) -->
           <div id="yt-add-form" class="hidden" style="padding:0 0 12px 0;flex-shrink:0;">
@@ -1658,6 +1706,15 @@
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
               Add
             </button>
+            <button class="btn" id="latmiyat-export-btn" title="Export Latmiyat" style="font-size:12px;">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Export
+            </button>
+            <button class="btn" id="latmiyat-import-btn" title="Import Latmiyat" style="font-size:12px;">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Import
+            </button>
+            <input type="file" id="latmiyat-import-file" accept=".json,.csv" style="display:none;">
           </div>
           <div id="lat-add-form" class="hidden" style="padding:0 0 12px 0;flex-shrink:0;">
             <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;">
@@ -1688,6 +1745,16 @@
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
             Add Resource
           </button>
+          <button class="btn" id="learning-export-btn" title="Export Learning" style="font-size:12px;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export
+          </button>
+          <button class="btn" id="learning-export-csv-btn" title="Export Learning as CSV" style="font-size:12px;">📊 CSV</button>
+          <button class="btn" id="learning-import-btn" title="Import Learning" style="font-size:12px;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Import
+          </button>
+          <input type="file" id="learning-import-file" accept=".json,.csv" style="display:none;">
         </div>
         <div id="learn-add-form" class="hidden" style="padding:0 0 12px 0;flex-shrink:0;">
           <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;">
@@ -1716,6 +1783,16 @@
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
             Add Item
           </button>
+          <button class="btn" id="shopping-export-btn" title="Export Shopping" style="font-size:12px;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export
+          </button>
+          <button class="btn" id="shopping-export-csv-btn" title="Export Shopping as CSV" style="font-size:12px;">📊 CSV</button>
+          <button class="btn" id="shopping-import-btn" title="Import Shopping" style="font-size:12px;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Import
+          </button>
+          <input type="file" id="shopping-import-file" accept=".json,.csv" style="display:none;">
         </div>
         <div id="shop-add-form" class="hidden" style="padding:0 0 12px 0;flex-shrink:0;">
           <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;">
@@ -1742,6 +1819,12 @@
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             Export
           </button>
+          <button class="btn" id="games-export-csv-btn" title="Export Games as CSV" style="font-size:12px;">📊 CSV</button>
+          <button class="btn" id="games-import-btn" title="Import Games" style="font-size:12px;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Import
+          </button>
+          <input type="file" id="games-import-file" accept=".json,.csv" style="display:none;">
         </div>
         <div id="games-add-form" class="hidden" style="padding:0 0 12px 0;flex-shrink:0;">
           <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;">
@@ -1753,6 +1836,21 @@
           </div>
         </div>
         <div class="games-grid" id="games-grid"></div>
+      </div>
+
+      <!-- NOOR V2 PANEL -->
+      <div id="panel-noor" class="panel hidden" style="display:flex;flex-direction:column;height:100%;">
+        <div class="toolbar" style="flex-shrink:0;">
+          <span class="toolbar-title">📿 Noor V2</span>
+          <div class="spacer"></div>
+          <a class="btn" href="https://noor-transliterate.vercel.app/" target="_blank" rel="noopener noreferrer" style="font-size:12px;text-decoration:none;">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            Open in New Tab
+          </a>
+        </div>
+        <div style="flex:1;overflow:hidden;padding:0 12px 12px;">
+          <iframe class="noor-iframe" src="https://noor-transliterate.vercel.app/" allow="clipboard-write"></iframe>
+        </div>
       </div>
 
       <!-- WHITEBOARD PANEL -->
@@ -2105,7 +2203,8 @@ const S = {
     noteDate: today(),
     homeCards: ['tasks','habits','videos','countdown','pinned','today-tasks','recent-bm','recent-notes','prompts','stats','prayer-mini','quran-mini','weather-mini','ramadan','focus-timer'],
     pinnedLinks: [],
-    tabOrder: ['home','bookmarks','workbookmarks','notes','tasks','apps','prompts','videos','latmiyat','learning','shopping','games','whiteboard','settings']
+    tabReorder: false,
+    tabOrder: ['home','bookmarks','workbookmarks','notes','tasks','apps','prompts','videos','latmiyat','learning','shopping','games','noor','whiteboard','settings']
   })
 };
 
@@ -2123,6 +2222,7 @@ const NAV_TABS = {
   learning:   { label: 'Learning',       badge: 'learning-badge',      color: '#f97316', icon: '<i class="fa-solid fa-book-open tab-icon" aria-hidden="true"></i>' },
   shopping:   { label: 'Shopping',       badge: 'shopping-badge',      color: '#10b981', icon: '<i class="fa-solid fa-cart-shopping tab-icon" aria-hidden="true"></i>' },
   games:      { label: 'Games',          badge: 'games-badge',         color: '#9b59b6', icon: '<i class="fa-solid fa-gamepad tab-icon" aria-hidden="true"></i>' },
+  noor:       { label: 'Noor',           badge: null,                  color: '#f472b6', icon: '<i class="fa-solid fa-language tab-icon" aria-hidden="true"></i>' },
   whiteboard: { label: 'Whiteboard',     badge: null,                  color: '#06b6d4', icon: '<i class="fa-solid fa-palette tab-icon" aria-hidden="true"></i>' },
   settings:   { label: 'Settings',       badge: null,                  color: '#64748b', icon: '<i class="fa-solid fa-gear tab-icon" aria-hidden="true"></i>' },
 };
@@ -2137,6 +2237,7 @@ function renderNav() {
   S.settings.tabOrder = order;
 
   const curTab = S.settings.tab;
+  const showReorder = S.settings.tabReorder;
   container.innerHTML = order.map((tabId, idx) => {
     const def = NAV_TABS[tabId]; if (!def) return '';
     const isActive = tabId === curTab;
@@ -2148,10 +2249,10 @@ function renderNav() {
       ${def.icon}
       ${def.label}
       ${badge}
-      <div class="nav-reorder-btns" onclick="event.stopPropagation()">
+      ${showReorder ? `<div class="nav-reorder-btns" onclick="event.stopPropagation()">
         <button class="nav-reorder-btn" title="Move up"   onclick="moveTab('${tabId}',-1)" ${canUp?'':'disabled'}>▲</button>
         <button class="nav-reorder-btn" title="Move down" onclick="moveTab('${tabId}', 1)" ${canDown?'':'disabled'}>▼</button>
-      </div>
+      </div>` : ''}
     </div>`;
   }).join('');
 
@@ -2385,6 +2486,7 @@ function save() {
   LS.set('mh_latmiyat', S.latmiyat);
   LS.set('mh_learning', S.learning);
   LS.set('mh_shopping', S.shopping);
+  LS.set('mh_games',    S.games);
   // Keep legacy keys in sync for cloud-compat with older versions
   LS.set('mh_apps',     S.apps);
   LS.set('mh_weather',  S.weather);
@@ -2462,7 +2564,7 @@ tickClock(); setInterval(tickClock, 1000);
 // ─── TAB SWITCHING ────────────────────────────────────────────────────────────
 function switchTab(tab) {
   S.settings.tab = tab; save();
-  ['home','bookmarks','workbookmarks','notes','tasks','apps','prompts','videos','latmiyat','learning','shopping','games','whiteboard','settings'].forEach(t => {
+  ['home','bookmarks','workbookmarks','notes','tasks','apps','prompts','videos','latmiyat','learning','shopping','games','noor','whiteboard','settings'].forEach(t => {
     const p = document.getElementById(`panel-${t}`);
     if (p) p.classList.toggle('hidden', t!==tab);
   });
@@ -2481,6 +2583,7 @@ function switchTab(tab) {
   if (tab==='learning')       renderLearning();
   if (tab==='shopping')       renderShopping();
   if (tab==='games')          renderGames();
+  if (tab==='noor')           {} // iframe-based, no render needed
   if (tab==='whiteboard')     initWhiteboard();
   if (tab==='settings')       renderSettings();
 }
@@ -3699,6 +3802,42 @@ document.getElementById('notes-ta').addEventListener('input', e=>{
   clearTimeout(noteTimer); noteTimer=setTimeout(()=>{ save(); document.getElementById('save-dot').textContent='✓ Saved'; document.getElementById('save-dot').className='save-dot ok'; },700);
 });
 document.getElementById('new-note-btn').onclick=()=>{ S.settings.noteDate=today(); save(); renderNotes(); };
+document.getElementById('notes-export-btn')?.addEventListener('click', () => {
+  exportTabJSON('notes', S.notes);
+});
+document.getElementById('notes-export-csv-btn')?.addEventListener('click', () => {
+  exportTabCSV('notes', S.notes, []);
+});
+document.getElementById('notes-import-btn')?.addEventListener('click', () => {
+  document.getElementById('notes-import-file').click();
+});
+document.getElementById('notes-import-file')?.addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      let data;
+      if (file.name.endsWith('.csv')) {
+        const rows = parseCSV(ev.target.result);
+        data = {};
+        rows.forEach(r => { if (r.date && r.content) data[r.date] = r.content; });
+      } else {
+        const parsed = JSON.parse(ev.target.result);
+        data = parsed.notes || parsed;
+        if (typeof data !== 'object' || Array.isArray(data)) throw new Error('Invalid notes format');
+      }
+      if (!confirm(`Import ${Object.keys(data).length} notes? This will merge with your existing notes.`)) { e.target.value=''; return; }
+      Object.assign(S.notes, data);
+      save(); renderNotes();
+      toast(`Imported ${Object.keys(data).length} notes!`, 'ok');
+    } catch(err) {
+      toast('Import error: ' + err.message, 'err');
+    }
+    e.target.value = '';
+  };
+  reader.readAsText(file);
+});
 
 // ─── TASKS ────────────────────────────────────────────────────────────────────
 let tf='all';
@@ -5266,22 +5405,44 @@ function bindTextToolsWidget(wid, el) {
 function bindSpeedTestWidget(wid, el) {
   if (!el) return;
   const w = () => S.widgets.find(x => x.id === wid);
-  
+
+  function updateSpeedTestDOM(widget) {
+    const inst = document.querySelector(`.widget-instance[data-id="${wid}"]`);
+    if (!inst) return;
+    const status = widget.config.status || 'idle';
+    const downloadSpeed = widget.config.downloadSpeed || 0;
+    const uploadSpeed = widget.config.uploadSpeed || 0;
+    const ping = widget.config.ping || 0;
+    const lastTest = widget.config.lastTest;
+    let statusText = 'Click Start to test';
+    if (status === 'testing') statusText = 'Testing...';
+    else if (status === 'complete' && lastTest) statusText = `Last test: ${new Date(lastTest).toLocaleString()}`;
+    const statusEl = inst.querySelector('.st-body > div:first-child');
+    if (statusEl) statusEl.textContent = statusText;
+    const cells = inst.querySelectorAll('.st-body [style*="font-size:24px"]');
+    if (cells[0]) cells[0].textContent = downloadSpeed.toFixed(1);
+    if (cells[1]) cells[1].textContent = uploadSpeed.toFixed(1);
+    if (cells[2]) cells[2].textContent = ping;
+    const btn = inst.querySelector('.st-start');
+    if (btn) {
+      btn.disabled = status === 'testing';
+      btn.textContent = status === 'testing' ? 'Testing...' : 'Start Test';
+    }
+  }
+
   el.querySelector('.st-start')?.addEventListener('click', async (e) => {
     e.stopPropagation();
     const widget = w();
     if (!widget || widget.config.status === 'testing') return;
     
-    // Set testing status
     widget.config.status = 'testing';
     widget.config.downloadSpeed = 0;
     widget.config.uploadSpeed = 0;
     widget.config.ping = 0;
     save();
-    renderWidgets();
+    updateSpeedTestDOM(widget);
     
     try {
-      // Test ping - use multiple requests for accuracy
       let totalPing = 0;
       const pingTests = 3;
       for (let i = 0; i < pingTests; i++) {
@@ -5294,21 +5455,19 @@ function bindSpeedTestWidget(wid, el) {
       }
       widget.config.ping = Math.round(totalPing / pingTests);
       save();
-      renderWidgets();
+      updateSpeedTestDOM(widget);
       
-      // Test download speed with a larger file
       const downloadStart = performance.now();
       const testUrl = 'https://upload.wikimedia.org/wikipedia/commons/3/3f/JPEG_example_flower.jpg?t=' + Date.now();
       const response = await fetch(testUrl, { cache: 'no-cache' });
       const blob = await response.blob();
-      const downloadTime = (performance.now() - downloadStart) / 1000; // seconds
+      const downloadTime = (performance.now() - downloadStart) / 1000;
       const fileSizeInBits = blob.size * 8;
       const downloadSpeedMbps = (fileSizeInBits / downloadTime) / (1024 * 1024);
       widget.config.downloadSpeed = Math.max(0.1, downloadSpeedMbps);
       save();
-      renderWidgets();
+      updateSpeedTestDOM(widget);
       
-      // Estimate upload speed (typically 50-80% of download for most connections)
       widget.config.uploadSpeed = Math.round(downloadSpeedMbps * 0.6 * 10) / 10;
       
       widget.config.status = 'complete';
@@ -5320,7 +5479,7 @@ function bindSpeedTestWidget(wid, el) {
     }
     
     save();
-    renderWidgets();
+    updateSpeedTestDOM(widget);
   });
 }
 
@@ -5894,6 +6053,18 @@ document.getElementById('videos-search').addEventListener('input', e => {
   _ytSearch = e.target.value;
   renderVideos();
 });
+document.getElementById('videos-export-btn')?.addEventListener('click', () => {
+  exportTabJSON('videos', S.videos);
+});
+document.getElementById('videos-export-csv-btn')?.addEventListener('click', () => {
+  exportTabCSV('videos', S.videos, ['id','title','url','videoId','status','addedAt']);
+});
+document.getElementById('videos-import-btn')?.addEventListener('click', () => {
+  document.getElementById('videos-import-file').click();
+});
+document.getElementById('videos-import-file')?.addEventListener('change', (e) => {
+  importTabData(e, 'videos', (items) => { S.videos = S.videos.concat(items); save(); renderVideos(); });
+});
 
 // ─── LATMIYAT ────────────────────────────────────────────────────────────────
 let _latSearch = '';
@@ -6007,6 +6178,104 @@ document.getElementById('lat-save-btn')?.addEventListener('click', async () => {
   saveBtn.textContent = 'Save'; saveBtn.disabled = false;
 });
 document.getElementById('latmiyat-search')?.addEventListener('input', e => { _latSearch = e.target.value; renderLatmiyat(); });
+document.getElementById('latmiyat-export-btn')?.addEventListener('click', () => {
+  exportTabJSON('latmiyat', S.latmiyat);
+});
+document.getElementById('latmiyat-import-btn')?.addEventListener('click', () => {
+  document.getElementById('latmiyat-import-file').click();
+});
+document.getElementById('latmiyat-import-file')?.addEventListener('change', (e) => {
+  importTabData(e, 'latmiyat', (items) => { S.latmiyat = S.latmiyat.concat(items); save(); renderLatmiyat(); });
+});
+
+// ─── GENERIC TAB EXPORT / IMPORT HELPERS ─────────────────────────────────────
+function exportTabJSON(name, data) {
+  const payload = { [name]: data, exported: new Date().toISOString(), count: data.length || Object.keys(data).length };
+  const json = JSON.stringify(payload, null, 2);
+  const blob = new Blob([json], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `${name}-${new Date().toISOString().split('T')[0]}.json`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+  toast(`${name} exported!`, 'ok');
+}
+
+function exportTabCSV(name, data, columns) {
+  if (Array.isArray(data)) {
+    const header = columns.join(',');
+    const rows = data.map(item => columns.map(c => {
+      let v = item[c] ?? '';
+      v = String(v).replace(/"/g, '""');
+      return `"${v}"`;
+    }).join(','));
+    const csv = [header, ...rows].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = `${name}-${new Date().toISOString().split('T')[0]}.csv`;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+  } else {
+    // Object-based (notes)
+    const header = 'date,content';
+    const rows = Object.entries(data).map(([k, v]) => `"${k}","${String(v).replace(/"/g, '""')}"`);
+    const csv = [header, ...rows].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = `${name}-${new Date().toISOString().split('T')[0]}.csv`;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+  }
+  toast(`${name} CSV exported!`, 'ok');
+}
+
+function parseCSV(text) {
+  const lines = text.split('\n').filter(l => l.trim());
+  if (lines.length < 2) return [];
+  const header = lines[0].split(',').map(h => h.replace(/^"|"$/g, '').trim());
+  const rows = [];
+  for (let i = 1; i < lines.length; i++) {
+    const values = [];
+    let current = '';
+    let inQuotes = false;
+    for (let j = 0; j < lines[i].length; j++) {
+      const ch = lines[i][j];
+      if (ch === '"') { if (inQuotes && lines[i][j+1] === '"') { current += '"'; j++; } else { inQuotes = !inQuotes; } }
+      else if (ch === ',' && !inQuotes) { values.push(current); current = ''; }
+      else { current += ch; }
+    }
+    values.push(current);
+    const obj = {};
+    header.forEach((h, idx) => { obj[h] = values[idx] || ''; });
+    rows.push(obj);
+  }
+  return rows;
+}
+
+function importTabData(e, name, applyFn) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      let items;
+      if (file.name.endsWith('.csv')) {
+        items = parseCSV(ev.target.result);
+        items.forEach(item => { if (!item.id) item.id = uid(); });
+      } else {
+        const data = JSON.parse(ev.target.result);
+        items = data[name] || data;
+        if (!Array.isArray(items)) throw new Error('Invalid format');
+      }
+      if (!confirm(`Import ${items.length} ${name} items? This will add them to your existing data.`)) { e.target.value=''; return; }
+      applyFn(items);
+      toast(`Imported ${items.length} ${name} items!`, 'ok');
+    } catch(err) {
+      toast('Import error: ' + err.message, 'err');
+    }
+    e.target.value = '';
+  };
+  reader.readAsText(file);
+}
 
 // ─── LEARNING & TRAINING ─────────────────────────────────────────────────────
 let _learnSearch = '';
@@ -6092,7 +6361,7 @@ document.getElementById('learn-cancel-btn')?.addEventListener('click', () => {
   document.getElementById('learn-add-form').classList.add('hidden');
   ['learn-url-in','learn-title-in','learn-cat-in','learn-dur-in'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
 });
-document.getElementById('learn-save-btn')?.addEventListener('click', () => {
+document.getElementById('learn-save-btn')?.addEventListener('click', async () => {
   const urlVal = document.getElementById('learn-url-in').value.trim();
   if (!urlVal) { toast('URL is required.', 'err'); return; }
   
@@ -6102,12 +6371,7 @@ document.getElementById('learn-save-btn')?.addEventListener('click', () => {
   for (const url of urls) {
     if (!url.match(/^https?:\/\//i)) continue;
     
-    // Extract title from URL if possible
-    let title = url;
-    try {
-      const urlObj = new URL(url);
-      title = urlObj.hostname.replace('www.', '') + ' - ' + urlObj.pathname.split('/').filter(Boolean).slice(-1)[0];
-    } catch {}
+    const title = await fetchPageTitle(url);
     
     S.learning.push({ 
       id: uid(), 
@@ -6135,6 +6399,19 @@ document.querySelectorAll('[data-lf]').forEach(btn => {
     btn.classList.add('active');
     renderLearning();
   });
+});
+
+document.getElementById('learning-export-btn')?.addEventListener('click', () => {
+  exportTabJSON('learning', S.learning);
+});
+document.getElementById('learning-export-csv-btn')?.addEventListener('click', () => {
+  exportTabCSV('learning', S.learning, ['id','title','url','category','duration','status','notes','addedAt']);
+});
+document.getElementById('learning-import-btn')?.addEventListener('click', () => {
+  document.getElementById('learning-import-file').click();
+});
+document.getElementById('learning-import-file')?.addEventListener('change', (e) => {
+  importTabData(e, 'learning', (items) => { S.learning = S.learning.concat(items); save(); renderLearning(); });
 });
 
 // ─── SHOPPING ────────────────────────────────────────────────────────────────
@@ -6216,7 +6493,7 @@ document.getElementById('shop-cancel-btn')?.addEventListener('click', () => {
   document.getElementById('shop-add-form').classList.add('hidden');
   ['shop-url-in','shop-name-in','shop-price-in','shop-cat-in'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
 });
-document.getElementById('shop-save-btn')?.addEventListener('click', () => {
+document.getElementById('shop-save-btn')?.addEventListener('click', async () => {
   const urlVal = document.getElementById('shop-url-in').value.trim();
   if (!urlVal) { toast('URL is required.', 'err'); return; }
   
@@ -6226,16 +6503,7 @@ document.getElementById('shop-save-btn')?.addEventListener('click', () => {
   for (const url of urls) {
     if (!url.match(/^https?:\/\//i)) continue;
     
-    // Extract product name from URL
-    let name = url;
-    try {
-      const urlObj = new URL(url);
-      name = urlObj.hostname.replace('www.', '');
-      const pathParts = urlObj.pathname.split('/').filter(Boolean);
-      if (pathParts.length > 0) {
-        name += ' - ' + pathParts[pathParts.length - 1].replace(/[-_]/g, ' ').slice(0, 50);
-      }
-    } catch {}
+    const name = await fetchPageTitle(url);
     
     S.shopping.push({ 
       id: uid(), 
@@ -6264,6 +6532,39 @@ document.querySelectorAll('[data-sf]').forEach(btn => {
   });
 });
 
+document.getElementById('shopping-export-btn')?.addEventListener('click', () => {
+  exportTabJSON('shopping', S.shopping);
+});
+document.getElementById('shopping-export-csv-btn')?.addEventListener('click', () => {
+  exportTabCSV('shopping', S.shopping, ['id','name','url','price','category','status','addedAt']);
+});
+document.getElementById('shopping-import-btn')?.addEventListener('click', () => {
+  document.getElementById('shopping-import-file').click();
+});
+document.getElementById('shopping-import-file')?.addEventListener('change', (e) => {
+  importTabData(e, 'shopping', (items) => { S.shopping = S.shopping.concat(items); save(); renderShopping(); });
+});
+
+// ─── AUTO-DETECT PAGE TITLE ──────────────────────────────────────────────────
+async function fetchPageTitle(url) {
+  try {
+    const r = await fetch(`https://noembed.com/embed?url=${encodeURIComponent(url)}`);
+    const d = await r.json();
+    if (d && d.title) return d.title;
+  } catch(e) {}
+  try {
+    const u = new URL(url);
+    let title = u.hostname.replace(/^www\./, '');
+    const pathParts = u.pathname.split('/').filter(Boolean);
+    if (pathParts.length > 0) {
+      const last = decodeURIComponent(pathParts[pathParts.length - 1]).replace(/[-_]/g, ' ').replace(/\.\w+$/, '');
+      if (last.length > 1) title = last.charAt(0).toUpperCase() + last.slice(1);
+    }
+    return title;
+  } catch {}
+  return url;
+}
+
 // ─── GAMES ────────────────────────────────────────────────────────────────────
 function renderGames() {
   const grid = document.getElementById('games-grid');
@@ -6282,29 +6583,29 @@ function renderGames() {
   }
   
   grid.innerHTML = all.map(g => {
-    return `<div class="shop-card" data-gid="${esc(g.id)}">
-      <div class="shop-card-thumb">
-        <img src="https://www.google.com/s2/favicons?sz=64&domain_url=${encodeURIComponent(g.url)}" alt="" style="width:48px;height:48px;border-radius:12px;object-fit:contain;" onerror="this.style.display='none'">
+    return `<div class="game-card" data-gid="${esc(g.id)}">
+      <div class="game-card-thumb">
+        <img src="https://www.google.com/s2/favicons?sz=64&domain_url=${encodeURIComponent(g.url)}" alt="" onerror="this.style.display='none'">
       </div>
-      <div class="shop-card-body">
-        <div class="shop-card-name">${esc(g.title)}</div>
-        <div class="shop-card-domain">${esc(domain(g.url))}${g.category ? ` · ${esc(g.category)}` : ''}</div>
-        <div class="shop-card-meta">
-          <button class="shop-del-btn" data-gid="${esc(g.id)}" title="Remove">✕</button>
+      <div class="game-card-body">
+        <div class="game-card-title">${esc(g.title)}</div>
+        <div class="game-card-domain">${esc(domain(g.url))}${g.category ? ` · ${esc(g.category)}` : ''}</div>
+        <div class="game-card-meta">
+          <button class="game-del-btn" data-gid="${esc(g.id)}" title="Remove">✕</button>
         </div>
       </div>
     </div>`;
   }).join('');
   
-  grid.querySelectorAll('.shop-card').forEach(card => {
+  grid.querySelectorAll('.game-card').forEach(card => {
     const id = card.dataset.gid;
     const game = S.games.find(g => g.id === id);
     if (!game) return;
     card.addEventListener('click', e => {
-      if (e.target.closest('.shop-del-btn')) return;
+      if (e.target.closest('.game-del-btn')) return;
       window.open(game.url, '_blank');
     });
-    card.querySelector('.shop-del-btn')?.addEventListener('click', e => {
+    card.querySelector('.game-del-btn')?.addEventListener('click', e => {
       e.stopPropagation();
       S.games = S.games.filter(g => g.id !== id);
       save(); renderGames();
@@ -6320,7 +6621,7 @@ document.getElementById('games-cancel-btn')?.addEventListener('click', () => {
   document.getElementById('games-add-form').classList.add('hidden');
   document.getElementById('games-url-in').value = '';
 });
-document.getElementById('games-save-btn')?.addEventListener('click', () => {
+document.getElementById('games-save-btn')?.addEventListener('click', async () => {
   const urlVal = document.getElementById('games-url-in').value.trim();
   if (!urlVal) { toast('URL is required.', 'err'); return; }
   
@@ -6330,16 +6631,7 @@ document.getElementById('games-save-btn')?.addEventListener('click', () => {
   for (const url of urls) {
     if (!url.match(/^https?:\/\//i)) continue;
     
-    // Extract game title from URL
-    let title = url;
-    try {
-      const urlObj = new URL(url);
-      title = urlObj.hostname.replace('www.', '');
-      const pathParts = urlObj.pathname.split('/').filter(Boolean);
-      if (pathParts.length > 0) {
-        title = pathParts[pathParts.length - 1].replace(/[-_]/g, ' ').slice(0, 50);
-      }
-    } catch {}
+    const title = await fetchPageTitle(url);
     
     S.games.push({ 
       id: uid(), 
@@ -6367,6 +6659,15 @@ document.getElementById('games-export-btn')?.addEventListener('click', () => {
   a.click();
   URL.revokeObjectURL(url);
   toast('Games exported!', 'ok');
+});
+document.getElementById('games-export-csv-btn')?.addEventListener('click', () => {
+  exportTabCSV('games', S.games, ['id','title','url','category','addedAt']);
+});
+document.getElementById('games-import-btn')?.addEventListener('click', () => {
+  document.getElementById('games-import-file').click();
+});
+document.getElementById('games-import-file')?.addEventListener('change', (e) => {
+  importTabData(e, 'games', (items) => { S.games = S.games.concat(items); save(); renderGames(); });
 });
 
 // ─── AI PROMPTS ───────────────────────────────────────────────────────────────
@@ -6539,6 +6840,18 @@ document.querySelectorAll('[data-pf]').forEach(btn => {
 document.getElementById('prompts-search').addEventListener('input', e => {
   _promptSearch = e.target.value.trim();
   renderPrompts();
+});
+document.getElementById('prompts-export-btn')?.addEventListener('click', () => {
+  exportTabJSON('prompts', S.prompts);
+});
+document.getElementById('prompts-export-csv-btn')?.addEventListener('click', () => {
+  exportTabCSV('prompts', S.prompts, ['id','title','desc','prompt','platform','createdAt']);
+});
+document.getElementById('prompts-import-btn')?.addEventListener('click', () => {
+  document.getElementById('prompts-import-file').click();
+});
+document.getElementById('prompts-import-file')?.addEventListener('change', (e) => {
+  importTabData(e, 'prompts', (items) => { S.prompts = S.prompts.concat(items); save(); renderPrompts(); });
 });
 
 // ─── SYNC ─────────────────────────────────────────────────────────────────────
@@ -7428,8 +7741,15 @@ function renderSettings() {
         <h3 style="margin:0 0 8px 0;font-size:18px;color:var(--text-1);display:flex;align-items:center;gap:8px;">
           📑 Navigation Tabs
         </h3>
-        <p style="margin:0 0 16px 0;font-size:13px;color:var(--text-3);">Manage which tabs appear in your navigation. Drag tabs in the sidebar to reorder.</p>
+        <p style="margin:0 0 16px 0;font-size:13px;color:var(--text-3);">Manage which tabs appear in your navigation.</p>
         
+        <div style="margin-bottom:16px;">
+          <label class="tab-toggle" style="display:inline-flex;align-items:center;gap:8px;padding:8px 14px;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;cursor:pointer;">
+            <input type="checkbox" id="tab-reorder-toggle" ${S.settings.tabReorder ? 'checked' : ''} style="cursor:pointer;">
+            <span style="font-size:13px;font-weight:600;color:var(--text-1);">🔀 Enable Tab Reordering</span>
+          </label>
+        </div>
+
         <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;">
           ${renderTabToggles()}
         </div>
@@ -7623,6 +7943,17 @@ function attachSettingsListeners() {
       toast(`Home card ${checkbox.checked ? 'enabled' : 'disabled'}`, 'ok');
     };
   });
+  
+  // Tab reorder toggle
+  const reorderToggle = document.getElementById('tab-reorder-toggle');
+  if (reorderToggle) {
+    reorderToggle.onchange = () => {
+      S.settings.tabReorder = reorderToggle.checked;
+      save();
+      renderNav();
+      toast(`Tab reordering ${reorderToggle.checked ? 'enabled' : 'disabled'}`, 'ok');
+    };
+  }
   
   // Tab toggles
   document.querySelectorAll('.tab-toggle input[type="checkbox"]').forEach(checkbox => {
