@@ -93,6 +93,82 @@
       --shadow: 0 4px 24px rgba(0,0,0,0.45);
     }
 
+    /* CYBERPUNK THEME */
+    :root[data-theme="cyberpunk"] {
+      --bg: #0a0a12;
+      --surface: #12121f;
+      --surface-2: #1a1a2e;
+      --surface-3: #22223a;
+      --border: #2d2d5e;
+      --accent: #00f0ff;
+      --accent-light: #66f7ff;
+      --accent-dim: rgba(0,240,255,0.1);
+      --text: #e0f7fa;
+      --text-2: #a0d4d8;
+      --text-3: #5e9ca0;
+      --danger: #ff2e63;
+      --success: #05ffa1;
+      --warning: #ffe600;
+      --shadow: 0 4px 24px rgba(0,240,255,0.12);
+    }
+
+    /* SUNSET THEME */
+    :root[data-theme="sunset"] {
+      --bg: #1a120b;
+      --surface: #261a10;
+      --surface-2: #332214;
+      --surface-3: #402b1a;
+      --border: #5c3d24;
+      --accent: #f97316;
+      --accent-light: #fb923c;
+      --accent-dim: rgba(249,115,22,0.12);
+      --text: #fef3c7;
+      --text-2: #fcd497;
+      --text-3: #c89b5e;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --warning: #facc15;
+      --shadow: 0 4px 24px rgba(249,115,22,0.12);
+    }
+
+    /* NORD THEME */
+    :root[data-theme="nord"] {
+      --bg: #2e3440;
+      --surface: #3b4252;
+      --surface-2: #434c5e;
+      --surface-3: #4c566a;
+      --border: #5a657a;
+      --accent: #88c0d0;
+      --accent-light: #8fbcbb;
+      --accent-dim: rgba(136,192,208,0.12);
+      --text: #eceff4;
+      --text-2: #d8dee9;
+      --text-3: #a0aec0;
+      --danger: #bf616a;
+      --success: #a3be8c;
+      --warning: #ebcb8b;
+      --shadow: 0 4px 24px rgba(0,0,0,0.3);
+    }
+
+    /* DRACULA THEME */
+    :root[data-theme="dracula"] {
+      --bg: #282a36;
+      --surface: #2d303e;
+      --surface-2: #343746;
+      --surface-3: #3c3f50;
+      --border: #4a4d62;
+      --accent: #bd93f9;
+      --accent-light: #d4b4fc;
+      --accent-dim: rgba(189,147,249,0.12);
+      --text: #f8f8f2;
+      --text-2: #c5c0d6;
+      --text-3: #8a87a0;
+      --danger: #ff5555;
+      --success: #50fa7b;
+      --warning: #f1fa8c;
+      --shadow: 0 4px 24px rgba(0,0,0,0.35);
+    }
+
     /* ===== RESET ===== */
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
     body {
@@ -116,6 +192,7 @@
       gap: 12px;
       z-index: 100;
       flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
     }
     .logo {
       display: flex; align-items: center; gap: 8px;
@@ -153,19 +230,33 @@
     /* ===== BUTTONS ===== */
     .btn {
       display: inline-flex; align-items: center; gap: 5px;
-      padding: 6px 12px; border-radius: 7px; border: 1px solid var(--border);
+      padding: 7px 14px; border-radius: 8px; border: 1px solid var(--border);
       background: var(--surface-2); color: var(--text-2); font-size: 12.5px;
-      cursor: pointer; transition: all 0.15s; white-space: nowrap; font-family: inherit;
+      cursor: pointer; transition: all 0.2s ease; white-space: nowrap; font-family: inherit;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
     }
-    .btn:hover { background: var(--surface-3); color: var(--text); border-color: var(--accent); }
-    .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .btn-primary:hover { background: var(--accent-light); border-color: var(--accent-light); color: #fff; }
+    .btn:hover {
+      background: var(--surface-3); color: var(--text); border-color: var(--accent);
+      box-shadow: 0 3px 10px rgba(0,0,0,0.15); transform: translateY(-1px);
+    }
+    .btn:active { transform: translateY(0); box-shadow: 0 1px 2px rgba(0,0,0,0.12); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-light));
+      color: #fff; border-color: var(--accent);
+      box-shadow: 0 2px 8px var(--accent-dim);
+    }
+    .btn-primary:hover {
+      background: linear-gradient(135deg, var(--accent-light), var(--accent));
+      border-color: var(--accent-light); color: #fff;
+      box-shadow: 0 4px 14px var(--accent-dim); transform: translateY(-1px);
+    }
+    .btn-primary:active { transform: translateY(0); box-shadow: 0 1px 4px var(--accent-dim); }
     .btn-icon {
-      width: 30px; height: 30px; border-radius: 7px; border: none; background: transparent;
-      color: var(--text-3); cursor: pointer; transition: all 0.15s;
+      width: 32px; height: 32px; border-radius: 8px; border: none; background: transparent;
+      color: var(--text-3); cursor: pointer; transition: all 0.2s ease;
       display: inline-flex; align-items: center; justify-content: center;
     }
-    .btn-icon:hover { background: var(--surface-2); color: var(--text); }
+    .btn-icon:hover { background: var(--surface-2); color: var(--text); transform: scale(1.08); }
 
     /* ===== LAYOUT ===== */
     .body-layout { display: grid; grid-template-columns: 224px 1fr; grid-template-rows: 1fr; overflow: hidden; height: calc(100vh - 54px); }
@@ -174,6 +265,7 @@
     .sidebar {
       background: var(--surface); border-right: 1px solid var(--border);
       overflow-y: auto; padding: 10px 0; display: flex; flex-direction: column;
+      box-shadow: 2px 0 12px rgba(0,0,0,0.08);
     }
     .sidebar::-webkit-scrollbar { width: 3px; }
     .sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
@@ -188,7 +280,7 @@
       transition: all 0.13s; white-space: nowrap; overflow: hidden; user-select: none;
     }
     .nav-item:hover { background: var(--surface-2); color: var(--text); }
-    .nav-item.active { background: var(--accent-dim); color: var(--accent-light); font-weight: 700; }
+    .nav-item.active { background: var(--accent-dim); color: var(--accent-light); font-weight: 700; box-shadow: inset 3px 0 0 var(--accent); }
     .nav-item .ic { width: 16px; height: 16px; flex-shrink: 0; }
     /* Colorful tab icons */
     .nav-item .tab-icon {
@@ -265,12 +357,13 @@
     /* Bookmark card — grid */
     .bm-card {
       background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-      padding: 12px 14px; cursor: pointer; transition: all 0.18s; position: relative;
+      padding: 12px 14px; cursor: pointer; transition: all 0.22s ease; position: relative;
       overflow: hidden; display: flex; flex-direction: column; gap: 6px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
     }
     .bm-card:hover {
-      border-color: var(--accent); transform: translateY(-2px);
-      box-shadow: 0 8px 24px rgba(99,102,241,0.15);
+      border-color: var(--accent); transform: translateY(-3px);
+      box-shadow: 0 8px 28px var(--accent-dim), 0 4px 12px rgba(0,0,0,0.1);
     }
     .bm-card:hover .bm-actions { opacity: 1; }
     .bm-card-top { display: flex; align-items: flex-start; gap: 10px; }
@@ -368,14 +461,18 @@
     .h-card {
       background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
       padding: 16px 18px; display: flex; flex-direction: column; gap: 8px;
-      transition: all 0.2s ease; min-height: 100px; position: relative; overflow: hidden;
+      transition: all 0.22s ease; min-height: 100px; position: relative; overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
     }
     .h-card::before {
       content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
       background: linear-gradient(90deg, var(--hc-color, var(--accent)), transparent);
-      opacity: 0.6; border-radius: 16px 16px 0 0;
+      opacity: 0.7; border-radius: 16px 16px 0 0;
     }
-    .h-card:hover { border-color: var(--hc-color, var(--accent)); transform: translateY(-1px); box-shadow: 0 6px 24px rgba(0,0,0,0.08); }
+    .h-card:hover {
+      border-color: var(--hc-color, var(--accent)); transform: translateY(-2px);
+      box-shadow: 0 8px 28px rgba(0,0,0,0.1), 0 0 0 1px var(--hc-color, var(--accent-dim));
+    }
     .h-card-label { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: var(--hc-color, var(--text-3)); display: flex; align-items: center; gap: 5px; opacity: 0.85; }
     .h-card-main { font-size: 30px; font-weight: 900; color: var(--text); line-height: 1; letter-spacing: -1px; }
     .h-card-sub { font-size: 12px; color: var(--text-3); line-height: 1.4; }
@@ -398,7 +495,7 @@
       border-radius: 99px; padding: 5px 13px; font-size: 12px;
       color: var(--text-2); transition: all 0.15s; cursor: pointer;
     }
-    .home-stat-chip:hover { border-color: var(--accent); color: var(--text); background: var(--accent-dim); }
+    .home-stat-chip:hover { border-color: var(--accent); color: var(--text); background: var(--accent-dim); box-shadow: 0 2px 8px var(--accent-dim); }
     .home-stat-chip-num { font-weight: 800; color: var(--text); }
 
     /* Pinned links */
@@ -409,7 +506,7 @@
       background: var(--surface-2); border: 1px solid var(--border);
       cursor: pointer; text-decoration: none; transition: all 0.15s; padding: 7px; position: relative;
     }
-    .home-pin-card:hover { border-color: var(--accent); transform: scale(1.05); box-shadow: 0 4px 14px rgba(99,102,241,0.15); background: var(--accent-dim); }
+    .home-pin-card:hover { border-color: var(--accent); transform: scale(1.05); box-shadow: 0 6px 18px var(--accent-dim); background: var(--accent-dim); }
     .home-pin-name { font-size: 9px; font-weight: 700; color: var(--text-2); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
     .home-pin-del { position: absolute; top: 2px; right: 2px; width: 15px; height: 15px; border-radius: 50%; background: var(--danger); border: none; color: #fff; font-size: 8px; cursor: pointer; display: none; align-items: center; justify-content: center; padding: 0; line-height: 1; }
     .home-editing .home-pin-del { display: flex; }
@@ -1240,10 +1337,10 @@
     }
     .modal {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 14px; padding: 22px; width: 92%; max-width: 470px;
-      box-shadow: var(--shadow); animation: popIn 0.18s ease;
+      border-radius: 16px; padding: 22px; width: 92%; max-width: 470px;
+      box-shadow: 0 16px 48px rgba(0,0,0,0.25), 0 0 0 1px var(--border); animation: popIn 0.22s ease;
     }
-    @keyframes popIn { from { transform: scale(0.94); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    @keyframes popIn { from { transform: scale(0.94) translateY(8px); opacity: 0; } to { transform: scale(1) translateY(0); opacity: 1; } }
     .modal-title {
       font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 18px;
       display: flex; align-items: center; gap: 8px;
@@ -1253,10 +1350,10 @@
     .flbl { display: block; font-size: 11.5px; font-weight: 600; color: var(--text-2); margin-bottom: 5px; }
     .fin {
       width: 100%; background: var(--surface-2); border: 1px solid var(--border);
-      border-radius: 7px; padding: 8px 11px; color: var(--text); font-size: 13.5px;
-      outline: none; transition: border-color 0.2s; font-family: inherit;
+      border-radius: 8px; padding: 8px 11px; color: var(--text); font-size: 13.5px;
+      outline: none; transition: border-color 0.2s, box-shadow 0.2s; font-family: inherit;
     }
-    .fin:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-dim); }
+    .fin:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-dim); }
     .fin::placeholder { color: var(--text-3); }
     .fsel { appearance: none; cursor: pointer; }
     .modal-footer { display: flex; justify-content: flex-end; gap: 7px; margin-top: 18px; }
@@ -1280,11 +1377,12 @@
     /* ===== TOAST ===== */
     .toasts { position: fixed; bottom: 18px; right: 18px; z-index: 2000; display: flex; flex-direction: column; gap: 6px; }
     .toast {
-      background: var(--surface-3); border: 1px solid var(--border); border-radius: 8px;
-      padding: 9px 14px; font-size: 12.5px; color: var(--text); box-shadow: var(--shadow);
-      animation: tsIn 0.18s ease; max-width: 280px;
+      background: var(--surface-3); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 15px; font-size: 12.5px; color: var(--text);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      animation: tsIn 0.22s ease; max-width: 280px;
     }
-    @keyframes tsIn { from { transform: translateX(16px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    @keyframes tsIn { from { transform: translateX(16px) scale(0.95); opacity: 0; } to { transform: translateX(0) scale(1); opacity: 1; } }
     .toast.ok { border-left: 3px solid var(--success); }
     .toast.err { border-left: 3px solid var(--danger); }
     .toast.inf { border-left: 3px solid var(--accent); }
@@ -2630,13 +2728,17 @@ function applyTheme(t) {
     light: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
     blue: '<path d="M12 2.69l2.12 6.57h6.91L15.54 13.7l2.12 6.57L12 15.84l-5.66 4.43 2.12-6.57L2.97 9.26h6.91z"/>',
     green: '<path d="M12 2L2 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-10-5z"/>',
-    rose: '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>'
+    rose: '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>',
+    cyberpunk: '<path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>',
+    sunset: '<circle cx="12" cy="12" r="5"/><path d="M3 17h18M5.5 14.5l1-1M18.5 14.5l-1-1"/>',
+    nord: '<path d="M12 2l3 7h7l-5.5 4.5 2 7L12 16l-6.5 4.5 2-7L2 9h7z"/>',
+    dracula: '<path d="M12 2a10 10 0 0 0-7.07 17.07l2.54-2.54a7 7 0 0 1 0-9.9L12 2zM12 2a10 10 0 0 1 7.07 17.07l-2.54-2.54a7 7 0 0 0 0-9.9L12 2z"/><circle cx="9" cy="10" r="1.5"/><circle cx="15" cy="10" r="1.5"/>'
   };
   ic.innerHTML = themeIcons[t] || themeIcons['dark'];
   save();
 }
 
-const themeOrder = ['dark', 'light', 'blue', 'green', 'rose'];
+const themeOrder = ['dark', 'light', 'blue', 'green', 'rose', 'cyberpunk', 'sunset', 'nord', 'dracula'];
 document.getElementById('theme-btn').onclick = () => {
   const currentIndex = themeOrder.indexOf(S.settings.theme);
   const nextIndex = (currentIndex + 1) % themeOrder.length;
@@ -8076,21 +8178,33 @@ function renderSettings() {
         
         <div style="margin-bottom:20px;">
           <label style="display:block;margin-bottom:8px;font-size:13px;font-weight:600;color:var(--text-2);">Theme</label>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="theme-select-btn ${currentTheme==='dark'?'active':''}" data-theme="dark" style="flex:1;min-width:100px;padding:12px;border:2px solid ${currentTheme==='dark'?'var(--accent)':'var(--border)'};border-radius:8px;background:var(--surface-2);cursor:pointer;transition:all 0.2s;font-size:13px;font-weight:600;color:var(--text-1);">
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px;">
+            <button class="theme-select-btn ${currentTheme==='dark'?'active':''}" data-theme="dark" style="padding:12px;border:2px solid ${currentTheme==='dark'?'var(--accent)':'var(--border)'};border-radius:10px;background:var(--surface-2);cursor:pointer;transition:all 0.2s;font-size:13px;font-weight:600;color:var(--text-1);">
               🌙 Dark
             </button>
-            <button class="theme-select-btn ${currentTheme==='light'?'active':''}" data-theme="light" style="flex:1;min-width:100px;padding:12px;border:2px solid ${currentTheme==='light'?'var(--accent)':'var(--border)'};border-radius:8px;background:var(--surface-2);cursor:pointer;transition:all 0.2s;font-size:13px;font-weight:600;color:var(--text-1);">
+            <button class="theme-select-btn ${currentTheme==='light'?'active':''}" data-theme="light" style="padding:12px;border:2px solid ${currentTheme==='light'?'var(--accent)':'var(--border)'};border-radius:10px;background:var(--surface-2);cursor:pointer;transition:all 0.2s;font-size:13px;font-weight:600;color:var(--text-1);">
               ☀️ Light
             </button>
-            <button class="theme-select-btn ${currentTheme==='blue'?'active':''}" data-theme="blue" style="flex:1;min-width:100px;padding:12px;border:2px solid ${currentTheme==='blue'?'var(--accent)':'var(--border)'};border-radius:8px;background:var(--surface-2);cursor:pointer;transition:all 0.2s;font-size:13px;font-weight:600;color:var(--text-1);">
+            <button class="theme-select-btn ${currentTheme==='blue'?'active':''}" data-theme="blue" style="padding:12px;border:2px solid ${currentTheme==='blue'?'var(--accent)':'var(--border)'};border-radius:10px;background:var(--surface-2);cursor:pointer;transition:all 0.2s;font-size:13px;font-weight:600;color:var(--text-1);">
               🔵 Blue
             </button>
-            <button class="theme-select-btn ${currentTheme==='green'?'active':''}" data-theme="green" style="flex:1;min-width:100px;padding:12px;border:2px solid ${currentTheme==='green'?'var(--accent)':'var(--border)'};border-radius:8px;background:var(--surface-2);cursor:pointer;transition:all 0.2s;font-size:13px;font-weight:600;color:var(--text-1);">
+            <button class="theme-select-btn ${currentTheme==='green'?'active':''}" data-theme="green" style="padding:12px;border:2px solid ${currentTheme==='green'?'var(--accent)':'var(--border)'};border-radius:10px;background:var(--surface-2);cursor:pointer;transition:all 0.2s;font-size:13px;font-weight:600;color:var(--text-1);">
               💚 Green
             </button>
-            <button class="theme-select-btn ${currentTheme==='rose'?'active':''}" data-theme="rose" style="flex:1;min-width:100px;padding:12px;border:2px solid ${currentTheme==='rose'?'var(--accent)':'var(--border)'};border-radius:8px;background:var(--surface-2);cursor:pointer;transition:all 0.2s;font-size:13px;font-weight:600;color:var(--text-1);">
+            <button class="theme-select-btn ${currentTheme==='rose'?'active':''}" data-theme="rose" style="padding:12px;border:2px solid ${currentTheme==='rose'?'var(--accent)':'var(--border)'};border-radius:10px;background:var(--surface-2);cursor:pointer;transition:all 0.2s;font-size:13px;font-weight:600;color:var(--text-1);">
               🌹 Rose
+            </button>
+            <button class="theme-select-btn ${currentTheme==='cyberpunk'?'active':''}" data-theme="cyberpunk" style="padding:12px;border:2px solid ${currentTheme==='cyberpunk'?'var(--accent)':'var(--border)'};border-radius:10px;background:var(--surface-2);cursor:pointer;transition:all 0.2s;font-size:13px;font-weight:600;color:var(--text-1);">
+              ⚡ Cyberpunk
+            </button>
+            <button class="theme-select-btn ${currentTheme==='sunset'?'active':''}" data-theme="sunset" style="padding:12px;border:2px solid ${currentTheme==='sunset'?'var(--accent)':'var(--border)'};border-radius:10px;background:var(--surface-2);cursor:pointer;transition:all 0.2s;font-size:13px;font-weight:600;color:var(--text-1);">
+              🌅 Sunset
+            </button>
+            <button class="theme-select-btn ${currentTheme==='nord'?'active':''}" data-theme="nord" style="padding:12px;border:2px solid ${currentTheme==='nord'?'var(--accent)':'var(--border)'};border-radius:10px;background:var(--surface-2);cursor:pointer;transition:all 0.2s;font-size:13px;font-weight:600;color:var(--text-1);">
+              ❄️ Nord
+            </button>
+            <button class="theme-select-btn ${currentTheme==='dracula'?'active':''}" data-theme="dracula" style="padding:12px;border:2px solid ${currentTheme==='dracula'?'var(--accent)':'var(--border)'};border-radius:10px;background:var(--surface-2);cursor:pointer;transition:all 0.2s;font-size:13px;font-weight:600;color:var(--text-1);">
+              🧛 Dracula
             </button>
           </div>
         </div>
