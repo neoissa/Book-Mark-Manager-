@@ -1718,9 +1718,11 @@
           </div>
           <div id="lat-add-form" class="hidden" style="padding:0 0 12px 0;flex-shrink:0;">
             <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;">
-              <div style="flex:1;min-width:220px;"><label class="flbl" style="font-size:11px;font-weight:600;color:var(--text-3);margin-bottom:4px;display:block;">YouTube URL *</label><input class="fin" id="lat-url-in" type="url" placeholder="https://youtube.com/watch?v=… or channel link" style="width:100%;"></div>
-              <div style="flex:1;min-width:160px;"><label class="flbl" style="font-size:11px;font-weight:600;color:var(--text-3);margin-bottom:4px;display:block;">Title (optional)</label><input class="fin" id="lat-title-in" type="text" placeholder="Auto-detected if blank"></div>
-              <div style="display:flex;gap:6px;flex-shrink:0;">
+              <div style="flex:1;min-width:220px;">
+                <label class="flbl" style="font-size:11px;font-weight:600;color:var(--text-3);margin-bottom:4px;display:block;">YouTube URL(s) * <span style="font-weight:400;color:var(--text-3);">(one per line for multiple)</span></label>
+                <textarea class="fin" id="lat-url-in" placeholder="https://youtube.com/watch?v=...&#10;https://youtu.be/...&#10;One URL per line for bulk add" style="width:100%;min-height:80px;resize:vertical;font-family:monospace;font-size:11px;"></textarea>
+              </div>
+              <div style="display:flex;gap:6px;flex-shrink:0;align-self:flex-end;">
                 <button class="btn btn-primary" id="lat-save-btn" style="font-size:12px;">Save</button>
                 <button class="btn" id="lat-cancel-btn" style="font-size:12px;">Cancel</button>
               </div>
@@ -5846,9 +5848,22 @@ const YT_STATUS = {
 async function fetchYTMeta(url) {
   try {
     const r = await fetch(`https://noembed.com/embed?url=${encodeURIComponent(url)}`);
-    const d = await r.json();
-    if (d && d.title) return { title: d.title, channel: d.author_name || '', thumb: d.thumbnail_url || '' };
+    if (r.ok) {
+      const d = await r.json();
+      if (d && d.title) return { title: d.title, channel: d.author_name || '', thumb: d.thumbnail_url || '' };
+    }
   } catch(e) {}
+  // Fallback: try to extract a readable name from the URL
+  try {
+    const u = new URL(url);
+    let title = u.hostname.replace(/^www\./, '');
+    const pathParts = u.pathname.split('/').filter(Boolean);
+    if (pathParts.length > 0) {
+      const last = decodeURIComponent(pathParts[pathParts.length - 1]).replace(/[-_]/g, ' ').replace(/\.\w+$/, '');
+      if (last.length > 0) title = last.charAt(0).toUpperCase() + last.slice(1);
+    }
+    return { title, channel: '', thumb: '' };
+  } catch {}
   return null;
 }
 
@@ -6149,33 +6164,64 @@ document.getElementById('add-latmiyat-btn')?.addEventListener('click', () => {
 document.getElementById('lat-cancel-btn')?.addEventListener('click', () => {
   document.getElementById('lat-add-form').classList.add('hidden');
   document.getElementById('lat-url-in').value = '';
-  document.getElementById('lat-title-in').value = '';
 });
 document.getElementById('lat-save-btn')?.addEventListener('click', async () => {
   const urlVal = document.getElementById('lat-url-in').value.trim();
-  const titleVal = document.getElementById('lat-title-in').value.trim();
-  if (!urlVal) { toast('Please enter a URL.', 'err'); return; }
-  let type = 'video', videoId = null;
-  try {
-    const u = new URL(urlVal);
-    if (u.pathname.startsWith('/channel/') || u.pathname.startsWith('/c/') || u.pathname.startsWith('/@')) type = 'channel';
-    else if (u.pathname === '/results' || u.searchParams.has('search_query')) type = 'search';
-    else if (u.searchParams.has('list') && !u.searchParams.has('v')) type = 'playlist';
-    else { videoId = parseYouTubeId(urlVal); if (!videoId) type = 'link'; }
-  } catch { videoId = parseYouTubeId(urlVal); }
+  if (!urlVal) { toast('Please enter URL(s).', 'err'); return; }
+
+  // Split by newlines to support multiple URLs
+  const urls = urlVal.split('\n').map(u => u.trim()).filter(Boolean);
+
   const saveBtn = document.getElementById('lat-save-btn');
-  saveBtn.textContent = 'Fetching…'; saveBtn.disabled = true;
-  let title = titleVal, channel = '';
-  if (!titleVal) {
-    const meta = await fetchYTMeta(urlVal);
+  saveBtn.textContent = 'Processing…'; saveBtn.disabled = true;
+
+  let addedCount = 0;
+  let skippedCount = 0;
+
+  for (const url of urls) {
+    let type = 'video', videoId = null;
+    try {
+      const u = new URL(url);
+      if (u.pathname.startsWith('/channel/') || u.pathname.startsWith('/c/') || u.pathname.startsWith('/@')) type = 'channel';
+      else if (u.pathname === '/results' || u.searchParams.has('search_query')) type = 'search';
+      else if (u.searchParams.has('list') && !u.searchParams.has('v')) type = 'playlist';
+      else { videoId = parseYouTubeId(url); if (!videoId) type = 'link'; }
+    } catch { videoId = parseYouTubeId(url); }
+
+    if (type === 'video' && !videoId) {
+      skippedCount++;
+      continue;
+    }
+
+    let title = '', channel = '';
+    const meta = await fetchYTMeta(url);
     if (meta) { title = meta.title; channel = meta.channel; }
+    if (!title) {
+      // Fallback: extract a readable title from the URL path
+      try {
+        const u = new URL(url);
+        const pathParts = u.pathname.split('/').filter(Boolean);
+        if (pathParts.length > 0) {
+          const last = decodeURIComponent(pathParts[pathParts.length - 1]).replace(/[-_]/g, ' ').replace(/\.\w+$/, '');
+          if (last.length > 0) title = last.charAt(0).toUpperCase() + last.slice(1);
+        }
+      } catch {}
+    }
+    if (!title) title = type === 'channel' ? `Channel: ${url}` : `Latmiyat (${videoId||'link'})`;
+
+    S.latmiyat.push({ id: uid(), title, url, videoId: videoId||null, type, channel, addedAt: Date.now() });
+    addedCount++;
   }
-  if (!title) title = type === 'channel' ? `Channel: ${urlVal}` : `Latmiyat (${videoId||'link'})`;
-  S.latmiyat.push({ id: uid(), title, url: urlVal, videoId: videoId||null, type, channel, addedAt: Date.now() });
+
   save(); renderLatmiyat();
-  toast('Added to Latmiyat!', 'ok');
+
+  if (addedCount > 0) {
+    toast(`Added ${addedCount} to Latmiyat!${skippedCount > 0 ? ` (${skippedCount} skipped)` : ''}`, 'ok');
+  } else {
+    toast('No items added. Check URLs.', 'inf');
+  }
+
   document.getElementById('lat-url-in').value = '';
-  document.getElementById('lat-title-in').value = '';
   document.getElementById('lat-add-form').classList.add('hidden');
   saveBtn.textContent = 'Save'; saveBtn.disabled = false;
 });
@@ -7765,7 +7811,7 @@ function renderSettings() {
         <p style="margin:0 0 16px 0;font-size:13px;color:var(--text-3);">Manage which tabs appear in your navigation.</p>
         
         <div style="margin-bottom:16px;">
-          <label class="tab-toggle" style="display:inline-flex;align-items:center;gap:8px;padding:8px 14px;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;cursor:pointer;">
+          <label class="reorder-toggle-label" style="display:inline-flex;align-items:center;gap:8px;padding:8px 14px;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;cursor:pointer;">
             <input type="checkbox" id="tab-reorder-toggle" ${S.settings.tabReorder ? 'checked' : ''} style="cursor:pointer;">
             <span style="font-size:13px;font-weight:600;color:var(--text-1);">🔀 Enable Tab Reordering</span>
           </label>
@@ -7848,6 +7894,15 @@ function renderSettings() {
         <p style="margin:0;font-size:12px;color:var(--text-3);">
           A comprehensive personal dashboard for managing bookmarks, notes, tasks, and more.
         </p>
+      </div>
+
+      <!-- Save Settings Button -->
+      <div style="margin-top:20px;display:flex;align-items:center;gap:12px;justify-content:center;">
+        <button class="btn btn-primary" id="settings-save-btn" style="padding:12px 32px;font-size:14px;font-weight:700;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l4 4z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          Save Settings
+        </button>
+        <span id="settings-auto-save-note" style="font-size:12px;color:var(--text-3);">✓ Settings are also auto-saved on change</span>
       </div>
       
     </div>
@@ -8019,6 +8074,12 @@ function attachSettingsListeners() {
         location.reload();
       }
     }
+  };
+
+  // Save Settings button
+  document.getElementById('settings-save-btn').onclick = () => {
+    save();
+    toast('Settings saved ✓', 'ok');
   };
 }
 
