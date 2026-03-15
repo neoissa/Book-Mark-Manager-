@@ -7474,7 +7474,7 @@ function renderSettings() {
           
           <div style="padding:12px;background:var(--surface-2);border-radius:8px;">
             <div style="font-size:11px;color:var(--text-3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">Notes</div>
-            <div style="font-size:20px;font-weight:700;color:var(--text-1);">${S.notes.length}</div>
+            <div style="font-size:20px;font-weight:700;color:var(--text-1);">${Object.keys(S.notes || {}).length}</div>
           </div>
           
           <div style="padding:12px;background:var(--surface-2);border-radius:8px;">
