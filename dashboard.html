@@ -235,6 +235,7 @@
     .panel::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
     /* Apps panel: no outer padding, no outer scroll — grid handles its own scroll */
     #panel-apps { padding: 0; overflow: hidden; }
+    #panel-widgets { padding: 0; overflow: hidden; }
 
     /* ===== TOOLBAR ===== */
     .toolbar {
@@ -654,20 +655,29 @@
     .widget-instance[data-size="2"] { grid-column: span 2; }
     .widget-instance[data-size="3"] { grid-column: span 3; }
     .widget-instance[data-size="4"] { grid-column: span 4; }
-    /* Widget card — clean flat design */
+    /* Widget card — clean flat design with dynamic borders */
     .widget-instance {
       background: var(--surface); border: 1px solid var(--border);
       border-left: 5px solid var(--accent); border-radius: 14px;
-      position: relative; transition: all 0.2s ease; min-width: 0;
+      position: relative; transition: all 0.25s cubic-bezier(.4,0,.2,1); min-width: 0;
       display: flex; flex-direction: column; min-height: 160px;
       overflow: hidden;
       box-shadow: 0 2px 12px rgba(0,0,0,0.08);
     }
     .widget-instance:hover { 
       border-color: var(--accent); 
-      box-shadow: 0 4px 20px rgba(124,92,252,0.15), 0 0 0 3px rgba(124,92,252,0.08); 
-      transform: translateY(-2px);
+      box-shadow: 0 6px 24px rgba(124,92,252,0.18), 0 0 0 3px rgba(124,92,252,0.10); 
+      transform: translateY(-3px);
       z-index: 10; 
+    }
+    .widget-instance:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(124,92,252,0.15);
+    }
+    /* Ensure interactive elements inside widgets receive events */
+    .widget-instance input, .widget-instance textarea, .widget-instance button,
+    .widget-instance select, .widget-instance a, .widget-instance label {
+      position: relative; z-index: 2;
     }
     /* Per-type accent colors on left border */
     .widget-instance[data-type="clock"]          { border-left-color: #7c5cfc; }
@@ -696,7 +706,9 @@
       display: flex; align-items: center; justify-content: space-between;
       padding: 10px 12px 9px 14px; border-bottom: 1px solid var(--border);
       background: var(--surface-2); border-radius: 11px 11px 0 0; flex-shrink: 0;
+      cursor: grab;
     }
+    .widget-header:active { cursor: grabbing; }
     .widget-title {
       font-size: 15px; font-weight: 700; color: var(--text);
       display: flex; align-items: center; gap: 6px; letter-spacing: 0;
@@ -802,7 +814,6 @@
     .bkl-lp-card .bkl-del:hover { opacity: 1 !important; transform: scale(1.15); }
 
     /* Drag-and-drop reordering */
-    .widget-instance[draggable="true"] { cursor: grab; }
     .widget-instance.drag-over { border: 2px dashed var(--accent); opacity: 0.7; }
     .widget-instance.dragging { opacity: 0.35; cursor: grabbing; }
     .widget-drag-handle {
@@ -1004,6 +1015,41 @@
       color: var(--text-3); justify-content: center; min-height: 90px;
     }
     .add-widget-card:hover { border-color: var(--accent); color: var(--accent-light); background: var(--accent-dim); box-shadow: 0 0 0 3px rgba(124,92,252,0.1); }
+    /* App cards in standalone Apps tab */
+    .app-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px 12px; text-align: center; cursor: pointer; transition: all 0.25s cubic-bezier(.4,0,.2,1);
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      position: relative; overflow: hidden; min-height: 140px; justify-content: center;
+    }
+    .app-card:hover {
+      border-color: var(--accent); transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(245,158,11,0.18), 0 0 0 3px rgba(245,158,11,0.10);
+    }
+    .app-card-icon {
+      width: 52px; height: 52px; border-radius: 14px;
+      background: linear-gradient(135deg, #f59e0b 0%, #f97316 100%);
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+      box-shadow: 0 2px 8px rgba(245,158,11,0.2); transition: all 0.25s ease;
+      border: 2px solid rgba(245,158,11,0.3);
+    }
+    .app-card:hover .app-card-icon { transform: scale(1.08); box-shadow: 0 4px 14px rgba(245,158,11,0.35); }
+    .app-card-icon img { width: 30px; height: 30px; border-radius: 6px; }
+    .app-card-name { font-size: 13px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
+    .app-card-domain { font-size: 10px; color: var(--accent-light); font-weight: 600; background: rgba(245,158,11,0.1); padding: 2px 8px; border-radius: 4px; }
+    .app-card-del { position: absolute; top: 6px; right: 6px; width: 22px; height: 22px; border-radius: 6px; background: var(--surface-3); border: 1px solid var(--border); color: var(--text-3); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 10px; opacity: 0; transition: all 0.15s; }
+    .app-card:hover .app-card-del { opacity: 0.7; }
+    .app-card-del:hover { opacity: 1 !important; background: rgba(255,90,101,0.15); color: var(--danger); border-color: rgba(255,90,101,0.4); }
+    .app-card-edit { position: absolute; top: 6px; left: 6px; width: 22px; height: 22px; border-radius: 6px; background: var(--surface-3); border: 1px solid var(--border); color: var(--text-3); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 10px; opacity: 0; transition: all 0.15s; }
+    .app-card:hover .app-card-edit { opacity: 0.7; }
+    .app-card-edit:hover { opacity: 1 !important; background: var(--accent-dim); color: var(--accent-light); border-color: var(--accent); }
+    .add-app-card {
+      background: var(--surface-2); border: 1px dashed var(--border); border-radius: 14px;
+      padding: 18px 12px; cursor: pointer; transition: all 0.15s;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      color: var(--text-3); justify-content: center; min-height: 140px;
+    }
+    .add-app-card:hover { border-color: var(--accent); color: var(--accent-light); background: var(--accent-dim); box-shadow: 0 0 0 3px rgba(124,92,252,0.1); }
     /* Widget gallery modal */
     .widget-gallery { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-top: 14px; }
     .widget-type-card {
@@ -1542,19 +1588,20 @@
       <!-- APPS PANEL -->
       <div id="panel-apps" class="panel hidden" style="display:flex;flex-direction:column;">
 
-        <!-- ── LAUNCHER VIEW ── -->
+        <!-- ── APPS LAUNCHER VIEW ── -->
         <div id="apps-launcher-view" style="display:flex;flex-direction:column;flex:1;min-height:0;">
           <div class="toolbar" style="flex-shrink:0;">
-            <span class="toolbar-title">Apps &amp; Widgets</span>
+            <span class="toolbar-title">Apps</span>
+            <span class="toolbar-count" id="apps-count">0 apps</span>
             <div class="spacer"></div>
-            <button class="btn btn-primary" id="add-widget-btn">
+            <button class="btn btn-primary" id="add-app-btn">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
-              Add Widget
+              Add App
             </button>
           </div>
 
-          <!-- Unified dynamic widget grid -->
-          <div class="widgets-grid" id="widgets-grid"></div>
+          <!-- Apps grid -->
+          <div class="apps-grid" id="apps-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px;padding:18px 20px 28px;flex:1;overflow-y:auto;align-content:start;"></div>
         </div>
 
         <!-- ── VIEWER VIEW ── -->
@@ -1593,6 +1640,23 @@
           <iframe id="app-viewer-iframe" class="app-viewer-iframe hidden" src="" title="" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"></iframe>
         </div>
 
+      </div>
+
+      <!-- WIDGETS PANEL -->
+      <div id="panel-widgets" class="panel hidden" style="display:flex;flex-direction:column;">
+        <div id="widgets-launcher-view" style="display:flex;flex-direction:column;flex:1;min-height:0;">
+          <div class="toolbar" style="flex-shrink:0;">
+            <span class="toolbar-title">Widgets</span>
+            <div class="spacer"></div>
+            <button class="btn btn-primary" id="add-widget-btn">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+              Add Widget
+            </button>
+          </div>
+
+          <!-- Unified dynamic widget grid -->
+          <div class="widgets-grid" id="widgets-grid"></div>
+        </div>
       </div>
 
       <!-- AI PROMPTS PANEL -->
@@ -2033,18 +2097,19 @@
       <svg width="16" height="16" viewBox="0 0 24 24" fill="#f59e0b" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>
       </svg>
-      Add Web App
+      Add App
       <button class="btn-icon modal-close" id="wac-close"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
     </div>
-    <div class="fgrp"><label class="flbl">Name</label><input class="fin" id="wac-name" type="text" placeholder="e.g. Gmail, Notion, ESPN…"></div>
     <div class="fgrp">
-      <label class="flbl">URL</label>
+      <label class="flbl">URL *</label>
       <input class="fin" id="wac-url" type="url" placeholder="https://…">
+      <div class="bm-auto-status" id="wac-auto-status"></div>
       <p class="form-hint">Note: Some sites block embedding. It will still appear as a quick-launch button.</p>
     </div>
+    <div class="fgrp"><label class="flbl">Name</label><input class="fin" id="wac-name" type="text" placeholder="Auto-detected from URL"></div>
     <div class="modal-footer">
       <button class="btn" id="wac-cancel">Cancel</button>
-      <button class="btn btn-primary" id="wac-save">Add Widget</button>
+      <button class="btn btn-primary" id="wac-save">Add App</button>
     </div>
   </div>
 </div>
@@ -2216,7 +2281,7 @@ const S = {
     homeCards: ['tasks','habits','videos','countdown','pinned','today-tasks','recent-bm','recent-notes','prompts','stats','prayer-mini','quran-mini','weather-mini','ramadan','focus-timer'],
     pinnedLinks: [],
     tabReorder: false,
-    tabOrder: ['home','bookmarks','workbookmarks','notes','tasks','apps','prompts','videos','latmiyat','learning','shopping','games','noor','whiteboard','settings']
+    tabOrder: ['home','bookmarks','workbookmarks','notes','tasks','apps','widgets','prompts','videos','latmiyat','learning','shopping','games','noor','whiteboard','settings']
   })
 };
 
@@ -2227,7 +2292,8 @@ const NAV_TABS = {
   workbookmarks: { label: 'Work',        badge: 'work-bm-total',       color: '#8b5cf6', icon: '<i class="fa-solid fa-briefcase tab-icon" aria-hidden="true"></i>' },
   notes:      { label: 'Daily Notes',    badge: null,                  color: '#f59e0b', icon: '<i class="fa-solid fa-note-sticky tab-icon" aria-hidden="true"></i>' },
   tasks:      { label: 'Tasks',          badge: 'tasks-badge',         color: '#ef4444', icon: '<i class="fa-solid fa-list-check tab-icon" aria-hidden="true"></i>' },
-  apps:       { label: 'Apps & Widgets', badge: null,                  color: '#f59e0b', icon: '<i class="fa-solid fa-bookmark tab-icon" aria-hidden="true"></i>' },
+  apps:       { label: 'Apps',           badge: 'apps-badge',          color: '#f59e0b', icon: '<i class="fa-solid fa-rocket tab-icon" aria-hidden="true"></i>' },
+  widgets:    { label: 'Widgets',        badge: null,                  color: '#7c5cfc', icon: '<i class="fa-solid fa-th-large tab-icon" aria-hidden="true"></i>' },
   prompts:    { label: 'AI Prompts',     badge: 'prompts-badge',       color: '#14b8a6', icon: '<i class="fa-solid fa-robot tab-icon" aria-hidden="true"></i>' },
   videos:     { label: 'YouTube',        badge: 'videos-badge',        color: '#ff2d2d', icon: '<i class="fa-brands fa-youtube tab-icon" aria-hidden="true"></i>' },
   latmiyat:   { label: 'Latmiyat',       badge: 'latmiyat-badge',      color: '#ec4899', icon: '<i class="fa-solid fa-music tab-icon" aria-hidden="true"></i>' },
@@ -2576,7 +2642,7 @@ tickClock(); setInterval(tickClock, 1000);
 // ─── TAB SWITCHING ────────────────────────────────────────────────────────────
 function switchTab(tab) {
   S.settings.tab = tab; save();
-  ['home','bookmarks','workbookmarks','notes','tasks','apps','prompts','videos','latmiyat','learning','shopping','games','noor','whiteboard','settings'].forEach(t => {
+  ['home','bookmarks','workbookmarks','notes','tasks','apps','widgets','prompts','videos','latmiyat','learning','shopping','games','noor','whiteboard','settings'].forEach(t => {
     const p = document.getElementById(`panel-${t}`);
     if (p) p.classList.toggle('hidden', t!==tab);
   });
@@ -2588,7 +2654,8 @@ function switchTab(tab) {
   if (tab==='workbookmarks')  renderWorkBookmarks();
   if (tab==='notes')          renderNotes();
   if (tab==='tasks')          renderTasks();
-  if (tab==='apps')           renderWidgets();
+  if (tab==='apps')           renderApps();
+  if (tab==='widgets')        renderWidgets();
   if (tab==='prompts')        renderPrompts();
   if (tab==='videos')         { closeYTPlayer(); renderVideos(); }
   if (tab==='latmiyat')       { closeLatPlayer(); renderLatmiyat(); }
@@ -4078,14 +4145,76 @@ function renderWebAppWidget(w) {
   </div>`;
 }
 
+// ─── STANDALONE APPS TAB ────────────────────────────────────────────────────
+function renderApps() {
+  const g = document.getElementById('apps-grid');
+  if (!g) return;
+  const apps = (S.widgets||[]).filter(w => w.type === 'webapp');
+  const badge = document.getElementById('apps-badge');
+  if (badge) badge.textContent = apps.length || '';
+  const cnt = document.getElementById('apps-count');
+  if (cnt) cnt.textContent = `${apps.length} app${apps.length!==1?'s':''}`;
+
+  let html = '';
+  if (!apps.length) {
+    html = `<div style="grid-column:1/-1;text-align:center;padding:40px 20px;color:var(--text-3);">
+      <div style="font-size:36px;margin-bottom:10px;">🚀</div>
+      <div style="font-size:14px;font-weight:700;margin-bottom:4px;">No apps yet</div>
+      <div style="font-size:12.5px;">Click "Add App" to add web apps to your dashboard</div>
+    </div>`;
+  } else {
+    html = apps.map(w => `
+      <div class="app-card" data-app-id="${esc(w.id)}">
+        <button class="app-card-edit" data-app-id="${esc(w.id)}" title="Edit">⚙</button>
+        <button class="app-card-del" data-app-id="${esc(w.id)}" title="Remove">✕</button>
+        <div class="app-card-icon">
+          <img src="${favicon(w.config.url)}" width="30" height="30" onerror="this.src='';this.onerror=null;this.parentElement.innerHTML='🌐';">
+        </div>
+        <div class="app-card-name" title="${esc(w.config.name)}">${esc(w.config.name)}</div>
+        <div class="app-card-domain">${esc(domain(w.config.url))}</div>
+      </div>
+    `).join('');
+  }
+  html += `<div class="add-app-card" id="add-app-card-inline">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+    <span style="font-size:12px;font-weight:700;">Add App</span>
+  </div>`;
+  g.innerHTML = html;
+
+  // Bind events
+  g.querySelectorAll('.app-card[data-app-id]').forEach(el => {
+    const wid = el.dataset.appId;
+    // Click card → open app URL
+    el.addEventListener('click', e => {
+      if (e.target.closest('.app-card-del') || e.target.closest('.app-card-edit')) return;
+      const w = S.widgets.find(x => x.id === wid);
+      if (w) window.open(w.config.url, '_blank', 'noopener,noreferrer');
+    });
+    // Edit button → open webapp config modal
+    el.querySelector('.app-card-edit')?.addEventListener('click', e => {
+      e.stopPropagation();
+      openWidgetConfigModal('webapp', wid);
+    });
+    // Delete button
+    el.querySelector('.app-card-del')?.addEventListener('click', e => {
+      e.stopPropagation();
+      S.widgets = S.widgets.filter(x => x.id !== wid);
+      save(); renderApps();
+    });
+  });
+  // Add app inline card + toolbar button
+  document.getElementById('add-app-card-inline')?.addEventListener('click', () => openWidgetConfigModal('webapp'));
+  document.getElementById('add-app-btn')?.addEventListener('click', () => openWidgetConfigModal('webapp'));
+}
+
 function renderWidgets() {
   const g = document.getElementById('widgets-grid');
   if (!g) return;
-  let html = (S.widgets||[]).map(w => {
+  // Filter out webapp widgets — they are shown in the standalone Apps tab
+  let html = (S.widgets||[]).filter(w => w.type !== 'webapp').map(w => {
     if (w.type === 'clock')          return renderClockWidget(w);
     if (w.type === 'weather')        return renderWeatherWidget(w);
     if (w.type === 'ai-launchpad')   return renderAILaunchpadWidget(w);
-    if (w.type === 'webapp')         return renderWebAppWidget(w);
     if (w.type === 'prayer-times')   return renderPrayerTimesWidget(w);
     if (w.type === 'bookmarks-list') return renderBookmarksListWidget(w);
     if (w.type === 'quick-note')     return renderQuickNoteWidget(w);
@@ -4117,19 +4246,25 @@ function renderWidgets() {
     titleEl.insertAdjacentHTML('afterbegin', widgetDragHandle());
   });
 
-  // Enable drag-and-drop reordering
+  // Enable drag-and-drop reordering — only from drag handle, not entire widget
   let _dragSrcId = null;
   g.querySelectorAll('.widget-instance[data-id]').forEach(el => {
-    el.setAttribute('draggable', 'true');
-    el.addEventListener('dragstart', e => {
+    // Make the header draggable instead of the whole widget
+    const header = el.querySelector('.widget-header');
+    if (header) header.setAttribute('draggable', 'true');
+
+    // Dragstart from header only
+    header?.addEventListener('dragstart', e => {
       _dragSrcId = el.dataset.id;
       el.classList.add('dragging');
       e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setDragImage(el, 20, 20);
     });
-    el.addEventListener('dragend', () => {
+    header?.addEventListener('dragend', () => {
       el.classList.remove('dragging');
       g.querySelectorAll('.widget-instance').forEach(x => x.classList.remove('drag-over'));
     });
+    // Drop targets are still the full widget
     el.addEventListener('dragover', e => {
       e.preventDefault(); e.dataTransfer.dropEffect = 'move';
       if (el.dataset.id !== _dragSrcId) el.classList.add('drag-over');
@@ -4245,16 +4380,45 @@ function renderWidgets() {
       el.querySelector('.ai-lp-add-btn')?.addEventListener('click', doAddAI);
       addUrl?.addEventListener('keydown', e => { if (e.key === 'Enter') doAddAI(); });
     }
-    // Bookmarks list: gear → rename; add link + delete link
+    // Bookmarks list: gear → rename; add link + delete link + auto-name
     if (el.dataset.type === 'bookmarks-list') {
       el.querySelector('.bkl-cfg-btn')?.addEventListener('click', e => {
         e.stopPropagation(); openWidgetConfigModal('bookmarks-list', wid);
       });
       const nameIn = el.querySelector('.bkl-name-in');
       const urlIn  = el.querySelector('.bkl-url-in');
+      // Auto-detect name when URL is entered and name is empty
+      let _bklAutoTimer = null;
+      if (urlIn && nameIn) {
+        const autoDetectBkl = async (url) => {
+          if (!url.match(/^https?:\/\//i)) return;
+          if (nameIn.value.trim()) return;
+          nameIn.setAttribute('placeholder', 'Detecting…');
+          try {
+            const title = await fetchPageTitle(url);
+            if (!nameIn.value.trim() && title && title !== url) nameIn.value = title;
+          } catch {}
+          nameIn.setAttribute('placeholder', 'Name (auto-detected)');
+        };
+        urlIn.addEventListener('input', () => {
+          clearTimeout(_bklAutoTimer);
+          const url = urlIn.value.trim();
+          if (!url) return;
+          _bklAutoTimer = setTimeout(() => autoDetectBkl(url), 600);
+        });
+        urlIn.addEventListener('paste', () => {
+          setTimeout(() => {
+            const url = urlIn.value.trim();
+            if (url.match(/^https?:\/\//i)) { clearTimeout(_bklAutoTimer); autoDetectBkl(url); }
+          }, 0);
+        });
+      }
       const doAdd  = () => {
-        const name = nameIn?.value.trim(), url = urlIn?.value.trim();
-        if (!name || !url) { toast('Name and URL required.','err'); return; }
+        let name = nameIn?.value.trim();
+        const url = urlIn?.value.trim();
+        if (!url) { toast('URL is required.','err'); return; }
+        if (!url.match(/^https?:\/\//i)) { toast('URL must start with http:// or https://','err'); return; }
+        if (!name) name = domain(url);
         const widget = w(); if (!widget) return;
         if (!widget.config.items) widget.config.items = [];
         widget.config.items.push({ id:uid(), name, url });
@@ -4471,7 +4635,7 @@ function renderBookmarksListWidget(w) {
     <div class="ai-lp-body">
       <div class="ai-lp-grid">${cards}</div>
       <div class="ai-lp-add-row">
-        <input class="wth-in bkl-name-in" placeholder="Name" style="flex:1;min-width:0;font-size:12px;padding:5px 7px;">
+        <input class="wth-in bkl-name-in" placeholder="Name (auto-detected)" style="flex:1;min-width:0;font-size:12px;padding:5px 7px;">
         <input class="wth-in bkl-url-in"  placeholder="https://…" style="flex:2;min-width:0;font-size:12px;padding:5px 7px;">
         <button class="btn btn-primary bkl-add-btn" style="font-size:11px;padding:5px 8px;flex-shrink:0;">+</button>
       </div>
@@ -5646,7 +5810,8 @@ async function fetchWeatherForWidget(wid, city) {
 // ─── WIDGET GALLERY ────────────────────────────────────────────────────────────
 function openWidgetGallery() {
   const grid = document.getElementById('widget-gallery-grid');
-  grid.innerHTML = WIDGET_TYPES.map(t => `
+  // Filter out webapp — apps are now in the standalone Apps tab
+  grid.innerHTML = WIDGET_TYPES.filter(t => t.type !== 'webapp').map(t => `
     <div class="widget-type-card" data-wtype="${t.type}">
       <div class="widget-type-icon">${t.icon}</div>
       <div class="widget-type-label">${t.label}</div>
@@ -5679,10 +5844,11 @@ document.getElementById('wac-close').addEventListener('click', () => document.ge
 document.getElementById('wac-cancel').addEventListener('click', () => document.getElementById('webapp-config-modal').classList.add('hidden'));
 document.getElementById('webapp-config-modal').addEventListener('click', e => { if(e.target===e.currentTarget) e.currentTarget.classList.add('hidden'); });
 document.getElementById('wac-save').addEventListener('click', () => {
-  const name = document.getElementById('wac-name').value.trim();
+  let name = document.getElementById('wac-name').value.trim();
   const url  = document.getElementById('wac-url').value.trim();
-  if (!name || !url) { toast('Name and URL required.', 'err'); return; }
-  if (!url.match(/^https?:\/\//i)) { toast('URL must start with https://', 'err'); return; }
+  if (!url) { toast('URL is required.', 'err'); return; }
+  if (!url.match(/^https?:\/\//i)) { toast('URL must start with http:// or https://', 'err'); return; }
+  if (!name) name = domain(url);
   const editId = document.getElementById('webapp-config-modal').dataset.editId;
   if (editId) {
     const w = S.widgets.find(x => x.id === editId);
@@ -5691,10 +5857,53 @@ document.getElementById('wac-save').addEventListener('click', () => {
   } else {
     S.widgets.push({ id: uid(), type: 'webapp', size: 1, config: { name, url } });
   }
-  save(); renderWidgets();
+  save(); renderWidgets(); renderApps();
   document.getElementById('webapp-config-modal').classList.add('hidden');
-  toast('Web App widget saved!', 'ok');
+  toast('App saved!', 'ok');
 });
+
+// Auto-detect app name from URL in webapp config modal
+(function() {
+  const urlInput = document.getElementById('wac-url');
+  const nameInput = document.getElementById('wac-name');
+  const status = document.getElementById('wac-auto-status');
+  let debounceTimer = null;
+  let lastUrl = '';
+
+  async function autoDetectApp(url) {
+    if (!url.match(/^https?:\/\//i)) return;
+    if (url === lastUrl) return;
+    lastUrl = url;
+    if (nameInput.value.trim()) return;
+    status.innerHTML = '<span class="spinner"></span> Detecting name…';
+    status.classList.add('show');
+    try {
+      const title = await fetchPageTitle(url);
+      if (!nameInput.value.trim() && title && title !== url) {
+        nameInput.value = title;
+        status.textContent = '✓ Name auto-detected';
+        setTimeout(() => status.classList.remove('show'), 2000);
+      } else {
+        status.classList.remove('show');
+      }
+    } catch {
+      status.classList.remove('show');
+    }
+  }
+
+  urlInput.addEventListener('input', () => {
+    clearTimeout(debounceTimer);
+    const url = urlInput.value.trim();
+    if (!url) { status.classList.remove('show'); lastUrl = ''; return; }
+    debounceTimer = setTimeout(() => autoDetectApp(url), 600);
+  });
+  urlInput.addEventListener('paste', () => {
+    setTimeout(() => {
+      const url = urlInput.value.trim();
+      if (url.match(/^https?:\/\//i)) { clearTimeout(debounceTimer); autoDetectApp(url); }
+    }, 0);
+  });
+})();
 
 // ─── WIDGET CONFIG MODAL (clock / prayer-times / bookmarks-list / countdown) ────
 const WCM_CONFIG = {
@@ -8039,6 +8248,8 @@ function renderTabToggles() {
             'fa-briefcase': '💼',
             'fa-note-sticky': '📝',
             'fa-list-check': '✓',
+            'fa-rocket': '🚀',
+            'fa-th-large': '🧩',
             'fa-robot': '🤖',
             'fa-youtube': '▶️',
             'fa-music': '🎵',
