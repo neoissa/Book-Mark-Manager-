@@ -624,7 +624,7 @@
     .widget-instance[data-type="pomodoro"]       { border-left-color: #ef4444; }
     .widget-instance[data-type="currency"]       { border-left-color: #22c55e; }
     .widget-instance[data-type="ai-launchpad"]   { border-left-color: #6366f1; }
-    .widget-instance[data-type="webapp"]         { border-left-color: #64748b; }
+    .widget-instance[data-type="webapp"]         { border-left-color: #f59e0b; background: linear-gradient(135deg, var(--surface) 0%, rgba(245, 158, 11, 0.05) 100%); }
     .widget-instance[data-type="keep-note"]      { border-left-color: #eab308; }
     .widget-instance[data-type="quote-of-day"]   { border-left-color: #a855f7; }
     .widget-instance[data-type="rss-feed"]       { border-left-color: #f97316; }
@@ -800,14 +800,55 @@
 
     /* Webapp widget */
     .webapp-widget-body {
-      align-items: center; justify-content: center; gap: 8px;
-      cursor: pointer; transition: opacity 0.15s;
+      align-items: center; justify-content: center; gap: 10px;
+      cursor: pointer; transition: all 0.25s ease;
+      padding: 4px 0;
     }
-    .webapp-widget-body:hover { opacity: 0.8; }
-    .webapp-widget-icon { width: 44px; height: 44px; border-radius: 10px; background: var(--surface-2); display: flex; align-items: center; justify-content: center; overflow: hidden; }
-    .webapp-widget-icon img { width: 28px; height: 28px; }
-    .webapp-widget-name { font-size: 13px; font-weight: 700; color: var(--text); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
-    .webapp-widget-domain { font-size: 11px; color: var(--text-3); }
+    .webapp-widget-body:hover { 
+      transform: translateY(-2px);
+    }
+    .webapp-widget-body:hover .webapp-widget-icon { 
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+      transform: scale(1.05);
+    }
+    .webapp-widget-icon { 
+      width: 56px; 
+      height: 56px; 
+      border-radius: 14px; 
+      background: linear-gradient(135deg, #f59e0b 0%, #f97316 100%);
+      display: flex; 
+      align-items: center; 
+      justify-content: center; 
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.2);
+      transition: all 0.25s ease;
+      border: 2px solid rgba(245, 158, 11, 0.3);
+    }
+    .webapp-widget-icon img { 
+      width: 32px; 
+      height: 32px;
+      border-radius: 6px;
+    }
+    .webapp-widget-name { 
+      font-size: 14px; 
+      font-weight: 700; 
+      color: var(--text); 
+      text-align: center; 
+      white-space: nowrap; 
+      overflow: hidden; 
+      text-overflow: ellipsis; 
+      width: 100%;
+      margin-top: 2px;
+    }
+    .webapp-widget-domain { 
+      font-size: 11px; 
+      color: var(--accent-light); 
+      font-weight: 600;
+      background: rgba(245, 158, 11, 0.1);
+      padding: 2px 8px;
+      border-radius: 4px;
+      display: inline-block;
+    }
 
     /* New widget types */
     .pt-setup { padding: 4px 0; }
@@ -1633,7 +1674,9 @@
 <div class="overlay hidden" id="webapp-config-modal">
   <div class="modal">
     <div class="modal-title">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="#f59e0b" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>
+      </svg>
       Add Web App
       <button class="btn-icon modal-close" id="wac-close"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
     </div>
@@ -1785,7 +1828,7 @@ const NAV_TABS = {
   bookmarks:  { label: 'Bookmarks',      badge: 'bm-total',       color: '#22c55e', icon: '<i class="fa-solid fa-bookmark tab-icon" aria-hidden="true"></i>' },
   notes:      { label: 'Daily Notes',    badge: null,             color: '#f59e0b', icon: '<i class="fa-solid fa-note-sticky tab-icon" aria-hidden="true"></i>' },
   tasks:      { label: 'Tasks',          badge: 'tasks-badge',    color: '#ef4444', icon: '<i class="fa-solid fa-list-check tab-icon" aria-hidden="true"></i>' },
-  apps:       { label: 'Apps & Widgets', badge: null,             color: '#a855f7', icon: '<i class="fa-solid fa-grip tab-icon" aria-hidden="true"></i>' },
+  apps:       { label: 'Apps & Widgets', badge: null,             color: '#f59e0b', icon: '<i class="fa-solid fa-bookmark tab-icon" aria-hidden="true"></i>' },
   prompts:    { label: 'AI Prompts',     badge: 'prompts-badge',  color: '#14b8a6', icon: '<i class="fa-solid fa-robot tab-icon" aria-hidden="true"></i>' },
   videos:     { label: 'YouTube',        badge: 'videos-badge',   color: '#ff2d2d', icon: '<i class="fa-brands fa-youtube tab-icon" aria-hidden="true"></i>' },
   latmiyat:   { label: 'Latmiyat',       badge: 'latmiyat-badge', color: '#ec4899', icon: '<i class="fa-solid fa-music tab-icon" aria-hidden="true"></i>' },
@@ -2965,7 +3008,12 @@ function renderWeatherWidget(w) {
 function renderWebAppWidget(w) {
   return `<div class="widget-instance" data-size="${w.size}" data-id="${w.id}" data-type="webapp">
     <div class="widget-header">
-      <span class="widget-title"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg> App</span>
+      <span class="widget-title">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="#f59e0b" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>
+        </svg> 
+        ${esc(w.config.name)}
+      </span>
       <div style="display:flex;align-items:center;gap:3px;">
         <button class="widget-gear-btn webapp-cfg-btn" title="Edit app">⚙</button>
         ${widgetControls(w)}
@@ -2973,7 +3021,7 @@ function renderWebAppWidget(w) {
     </div>
     <div class="webapp-widget-body">
       <div class="webapp-widget-icon">
-        <img src="${favicon(w.config.url)}" width="28" height="28" onerror="this.src='';this.style.display='none'">
+        <img src="${favicon(w.config.url)}" width="32" height="32" onerror="this.src='';this.style.display='none'">
       </div>
       <div class="webapp-widget-name">${esc(w.config.name)}</div>
       <div class="webapp-widget-domain">${esc(domain(w.config.url))}</div>
