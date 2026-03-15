@@ -1849,7 +1849,7 @@
           </a>
         </div>
         <div style="flex:1;overflow:hidden;padding:0 12px 12px;">
-          <iframe class="noor-iframe" src="https://noor-transliterate.vercel.app/" allow="clipboard-write"></iframe>
+          <iframe class="noor-iframe" src="https://noor-transliterate.vercel.app/" allow="clipboard-write" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
         </div>
       </div>
 
@@ -6372,9 +6372,11 @@ document.getElementById('learn-cancel-btn')?.addEventListener('click', () => {
   ['learn-url-in','learn-title-in','learn-cat-in','learn-dur-in'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
 });
 document.getElementById('learn-save-btn')?.addEventListener('click', async () => {
+  const saveBtn = document.getElementById('learn-save-btn');
   const urlVal = document.getElementById('learn-url-in').value.trim();
   if (!urlVal) { toast('URL is required.', 'err'); return; }
   
+  saveBtn.textContent = 'Saving…'; saveBtn.disabled = true;
   const urls = urlVal.split('\n').map(u => u.trim()).filter(Boolean);
   let addedCount = 0;
   
@@ -6400,6 +6402,7 @@ document.getElementById('learn-save-btn')?.addEventListener('click', async () =>
   toast(`Added ${addedCount} resource${addedCount !== 1 ? 's' : ''}!`, 'ok');
   document.getElementById('learn-add-form').classList.add('hidden');
   document.getElementById('learn-url-in').value = '';
+  saveBtn.textContent = 'Save'; saveBtn.disabled = false;
 });
 document.getElementById('learning-search')?.addEventListener('input', e => { _learnSearch = e.target.value; renderLearning(); });
 document.querySelectorAll('[data-lf]').forEach(btn => {
@@ -6504,9 +6507,11 @@ document.getElementById('shop-cancel-btn')?.addEventListener('click', () => {
   ['shop-url-in','shop-name-in','shop-price-in','shop-cat-in'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
 });
 document.getElementById('shop-save-btn')?.addEventListener('click', async () => {
+  const saveBtn = document.getElementById('shop-save-btn');
   const urlVal = document.getElementById('shop-url-in').value.trim();
   if (!urlVal) { toast('URL is required.', 'err'); return; }
   
+  saveBtn.textContent = 'Saving…'; saveBtn.disabled = true;
   const urls = urlVal.split('\n').map(u => u.trim()).filter(Boolean);
   let addedCount = 0;
   
@@ -6531,6 +6536,7 @@ document.getElementById('shop-save-btn')?.addEventListener('click', async () => 
   toast(`Added ${addedCount} item${addedCount !== 1 ? 's' : ''}!`, 'ok');
   document.getElementById('shop-add-form').classList.add('hidden');
   document.getElementById('shop-url-in').value = '';
+  saveBtn.textContent = 'Save'; saveBtn.disabled = false;
 });
 document.getElementById('shopping-search')?.addEventListener('input', e => { _shopSearch = e.target.value; renderShopping(); });
 document.querySelectorAll('[data-sf]').forEach(btn => {
@@ -6559,8 +6565,10 @@ document.getElementById('shopping-import-file')?.addEventListener('change', (e) 
 async function fetchPageTitle(url) {
   try {
     const r = await fetch(`https://noembed.com/embed?url=${encodeURIComponent(url)}`);
-    const d = await r.json();
-    if (d && d.title) return d.title;
+    if (r.ok) {
+      const d = await r.json();
+      if (d && d.title) return d.title;
+    }
   } catch(e) {}
   try {
     const u = new URL(url);
@@ -6632,9 +6640,11 @@ document.getElementById('games-cancel-btn')?.addEventListener('click', () => {
   document.getElementById('games-url-in').value = '';
 });
 document.getElementById('games-save-btn')?.addEventListener('click', async () => {
+  const saveBtn = document.getElementById('games-save-btn');
   const urlVal = document.getElementById('games-url-in').value.trim();
   if (!urlVal) { toast('URL is required.', 'err'); return; }
   
+  saveBtn.textContent = 'Saving…'; saveBtn.disabled = true;
   const urls = urlVal.split('\n').map(u => u.trim()).filter(Boolean);
   let addedCount = 0;
   
@@ -6657,6 +6667,7 @@ document.getElementById('games-save-btn')?.addEventListener('click', async () =>
   toast(`Added ${addedCount} game${addedCount !== 1 ? 's' : ''}!`, 'ok');
   document.getElementById('games-add-form').classList.add('hidden');
   document.getElementById('games-url-in').value = '';
+  saveBtn.textContent = 'Save'; saveBtn.disabled = false;
 });
 document.getElementById('games-export-btn')?.addEventListener('click', () => {
   const data = { games: S.games, exported: new Date().toISOString(), count: S.games.length };
