@@ -5026,18 +5026,18 @@ function renderSpeedTestWidget(w) {
       <span class="widget-title">⚡ Speed Test</span>${widgetControls(w)}
     </div>
     <div class="st-body" style="display:flex;flex-direction:column;gap:12px;padding:8px;">
-      <div style="text-align:center;font-size:11px;color:var(--text-3);">${esc(statusText)}</div>
+      <div data-st="status" style="text-align:center;font-size:11px;color:var(--text-3);">${esc(statusText)}</div>
       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
         <div style="text-align:center;padding:12px;background:var(--bg);border-radius:8px;">
-          <div style="font-size:24px;font-weight:700;color:var(--accent);">${downloadSpeed.toFixed(1)}</div>
+          <div data-st="download" style="font-size:24px;font-weight:700;color:var(--accent);">${downloadSpeed.toFixed(1)}</div>
           <div style="font-size:10px;color:var(--text-3);margin-top:4px;">↓ Mbps</div>
         </div>
         <div style="text-align:center;padding:12px;background:var(--bg);border-radius:8px;">
-          <div style="font-size:24px;font-weight:700;color:var(--success);">${uploadSpeed.toFixed(1)}</div>
+          <div data-st="upload" style="font-size:24px;font-weight:700;color:var(--success);">${uploadSpeed.toFixed(1)}</div>
           <div style="font-size:10px;color:var(--text-3);margin-top:4px;">↑ Mbps</div>
         </div>
         <div style="text-align:center;padding:12px;background:var(--bg);border-radius:8px;">
-          <div style="font-size:24px;font-weight:700;color:var(--warning);">${ping}</div>
+          <div data-st="ping" style="font-size:24px;font-weight:700;color:var(--warning);">${ping}</div>
           <div style="font-size:10px;color:var(--text-3);margin-top:4px;">ms</div>
         </div>
       </div>
@@ -5417,12 +5417,14 @@ function bindSpeedTestWidget(wid, el) {
     let statusText = 'Click Start to test';
     if (status === 'testing') statusText = 'Testing...';
     else if (status === 'complete' && lastTest) statusText = `Last test: ${new Date(lastTest).toLocaleString()}`;
-    const statusEl = inst.querySelector('.st-body > div:first-child');
+    const statusEl = inst.querySelector('[data-st="status"]');
     if (statusEl) statusEl.textContent = statusText;
-    const cells = inst.querySelectorAll('.st-body [style*="font-size:24px"]');
-    if (cells[0]) cells[0].textContent = downloadSpeed.toFixed(1);
-    if (cells[1]) cells[1].textContent = uploadSpeed.toFixed(1);
-    if (cells[2]) cells[2].textContent = ping;
+    const dlEl = inst.querySelector('[data-st="download"]');
+    if (dlEl) dlEl.textContent = downloadSpeed.toFixed(1);
+    const ulEl = inst.querySelector('[data-st="upload"]');
+    if (ulEl) ulEl.textContent = uploadSpeed.toFixed(1);
+    const pingEl = inst.querySelector('[data-st="ping"]');
+    if (pingEl) pingEl.textContent = ping;
     const btn = inst.querySelector('.st-start');
     if (btn) {
       btn.disabled = status === 'testing';
@@ -6231,19 +6233,27 @@ function exportTabCSV(name, data, columns) {
 function parseCSV(text) {
   const lines = text.split('\n').filter(l => l.trim());
   if (lines.length < 2) return [];
-  const header = lines[0].split(',').map(h => h.replace(/^"|"$/g, '').trim());
-  const rows = [];
-  for (let i = 1; i < lines.length; i++) {
+
+  function parseLine(line) {
     const values = [];
     let current = '';
     let inQuotes = false;
-    for (let j = 0; j < lines[i].length; j++) {
-      const ch = lines[i][j];
-      if (ch === '"') { if (inQuotes && lines[i][j+1] === '"') { current += '"'; j++; } else { inQuotes = !inQuotes; } }
-      else if (ch === ',' && !inQuotes) { values.push(current); current = ''; }
+    for (let j = 0; j < line.length; j++) {
+      const ch = line[j];
+      if (ch === '"') {
+        if (inQuotes && j + 1 < line.length && line[j + 1] === '"') { current += '"'; j++; }
+        else { inQuotes = !inQuotes; }
+      } else if (ch === ',' && !inQuotes) { values.push(current); current = ''; }
       else { current += ch; }
     }
     values.push(current);
+    return values;
+  }
+
+  const header = parseLine(lines[0]).map(h => h.trim());
+  const rows = [];
+  for (let i = 1; i < lines.length; i++) {
+    const values = parseLine(lines[i]);
     const obj = {};
     header.forEach((h, idx) => { obj[h] = values[idx] || ''; });
     rows.push(obj);
@@ -6558,7 +6568,7 @@ async function fetchPageTitle(url) {
     const pathParts = u.pathname.split('/').filter(Boolean);
     if (pathParts.length > 0) {
       const last = decodeURIComponent(pathParts[pathParts.length - 1]).replace(/[-_]/g, ' ').replace(/\.\w+$/, '');
-      if (last.length > 1) title = last.charAt(0).toUpperCase() + last.slice(1);
+      if (last.length > 0) title = last.charAt(0).toUpperCase() + last.slice(1);
     }
     return title;
   } catch {}
