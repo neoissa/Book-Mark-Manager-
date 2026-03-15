@@ -234,8 +234,7 @@
     .panel::-webkit-scrollbar { width: 5px; }
     .panel::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
     /* Apps panel: no outer padding, no outer scroll — grid handles its own scroll */
-    #panel-apps { padding: 0; overflow: hidden; }
-    #panel-widgets { padding: 0; overflow: hidden; }
+    #panel-apps, #panel-widgets { padding: 0; overflow: hidden; }
 
     /* ===== TOOLBAR ===== */
     .toolbar {
@@ -4258,7 +4257,7 @@ function renderWidgets() {
       _dragSrcId = el.dataset.id;
       el.classList.add('dragging');
       e.dataTransfer.effectAllowed = 'move';
-      e.dataTransfer.setDragImage(el, 20, 20);
+      e.dataTransfer.setDragImage(header, 20, 20);
     });
     header?.addEventListener('dragend', () => {
       el.classList.remove('dragging');
@@ -4396,9 +4395,15 @@ function renderWidgets() {
           nameIn.setAttribute('placeholder', 'Detecting…');
           try {
             const title = await fetchPageTitle(url);
-            if (!nameIn.value.trim() && title && title !== url) nameIn.value = title;
-          } catch {}
-          nameIn.setAttribute('placeholder', 'Name (auto-detected)');
+            if (!nameIn.value.trim() && title && title !== url) {
+              nameIn.value = title;
+              nameIn.setAttribute('placeholder', 'Name (auto-detected)');
+            } else {
+              nameIn.setAttribute('placeholder', 'Name');
+            }
+          } catch {
+            nameIn.setAttribute('placeholder', 'Name');
+          }
         };
         urlIn.addEventListener('input', () => {
           clearTimeout(_bklAutoTimer);
