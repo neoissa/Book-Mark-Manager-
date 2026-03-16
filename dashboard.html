@@ -2580,6 +2580,15 @@ const NAV_TABS = {
 };
 const DEFAULT_TAB_ORDER = Object.keys(NAV_TABS);
 
+function setPromptFilter(filter) {
+  switchTab('prompts');
+  setTimeout(() => {
+    _promptFilter = filter;
+    document.querySelectorAll('[data-pf]').forEach(b => b.classList.toggle('active', b.dataset.pf === filter));
+    renderPrompts();
+  }, 50);
+}
+
 function renderNav() {
   const container = document.getElementById('nav-tabs-list');
   if (!container) return;
@@ -2599,12 +2608,12 @@ function renderNav() {
     const colorStyle = def.color ? ` style="--tab-color:${def.color}"` : '';
     const subItems = (tabId === 'prompts') ? `
     <div class="nav-sub-items">
-      <button class="nav-sub-item" onclick="event.stopPropagation();switchTab('prompts');setTimeout(()=>{_promptFilter='all';document.querySelectorAll('[data-pf]').forEach(b=>b.classList.toggle('active',b.dataset.pf==='all'));renderPrompts();},50)" title="All prompts">All</button>
-      <button class="nav-sub-item" onclick="event.stopPropagation();switchTab('prompts');setTimeout(()=>{_promptFilter='gemini';document.querySelectorAll('[data-pf]').forEach(b=>b.classList.toggle('active',b.dataset.pf==='gemini'));renderPrompts();},50)" title="Gemini prompts">Gemini</button>
-      <button class="nav-sub-item" onclick="event.stopPropagation();switchTab('prompts');setTimeout(()=>{_promptFilter='claude';document.querySelectorAll('[data-pf]').forEach(b=>b.classList.toggle('active',b.dataset.pf==='claude'));renderPrompts();},50)" title="Claude prompts">Claude</button>
-      <button class="nav-sub-item" onclick="event.stopPropagation();switchTab('prompts');setTimeout(()=>{_promptFilter='chatgpt';document.querySelectorAll('[data-pf]').forEach(b=>b.classList.toggle('active',b.dataset.pf==='chatgpt'));renderPrompts();},50)" title="ChatGPT prompts">ChatGPT</button>
-      <button class="nav-sub-item" onclick="event.stopPropagation();switchTab('prompts');setTimeout(()=>{_promptFilter='perplexity';document.querySelectorAll('[data-pf]').forEach(b=>b.classList.toggle('active',b.dataset.pf==='perplexity'));renderPrompts();},50)" title="Perplexity prompts">Perplexity</button>
-      <button class="nav-sub-item" onclick="event.stopPropagation();switchTab('prompts');setTimeout(()=>{_promptFilter='other';document.querySelectorAll('[data-pf]').forEach(b=>b.classList.toggle('active',b.dataset.pf==='other'));renderPrompts();},50)" title="Other prompts">Other</button>
+      <button class="nav-sub-item" onclick="event.stopPropagation();setPromptFilter('all')" title="All prompts">All</button>
+      <button class="nav-sub-item" onclick="event.stopPropagation();setPromptFilter('gemini')" title="Gemini prompts">Gemini</button>
+      <button class="nav-sub-item" onclick="event.stopPropagation();setPromptFilter('claude')" title="Claude prompts">Claude</button>
+      <button class="nav-sub-item" onclick="event.stopPropagation();setPromptFilter('chatgpt')" title="ChatGPT prompts">ChatGPT</button>
+      <button class="nav-sub-item" onclick="event.stopPropagation();setPromptFilter('perplexity')" title="Perplexity prompts">Perplexity</button>
+      <button class="nav-sub-item" onclick="event.stopPropagation();setPromptFilter('other')" title="Other prompts">Other</button>
     </div>` : '';
     return `<div class="nav-item${isActive?' active':''}" data-tab="${tabId}"${colorStyle}>
       ${def.icon}
@@ -6027,14 +6036,14 @@ function bindMediaControlWidget(wid, el) {
       if (audio.paused) audio.play().catch(()=>{});
       else audio.pause();
     } else {
-      try { navigator.mediaSession?.setActionHandler && navigator.mediaSession.setActionHandler('play', null); } catch{}
+      try { navigator.mediaSession?.setActionHandler && navigator.mediaSession.setActionHandler('play', null); } catch(e) { console.warn('MediaSession play:', e); }
     }
   });
   stopBtn.addEventListener('click', () => {
     audio.pause(); audio.src = ''; titleEl.textContent = 'Nothing playing'; artistEl.textContent = '–'; stateEl.textContent = ''; artEl.innerHTML = '🎵'; playBtn.classList.remove('active');
   });
-  prevBtn.addEventListener('click', () => { try { navigator.mediaSession?.setActionHandler && navigator.mediaSession.setActionHandler('previoustrack', null); } catch{} audio.currentTime = Math.max(0, audio.currentTime - 10); });
-  nextBtn.addEventListener('click', () => { try { navigator.mediaSession?.setActionHandler && navigator.mediaSession.setActionHandler('nexttrack', null); } catch{} if (audio.duration) audio.currentTime = Math.min(audio.duration, audio.currentTime + 10); });
+  prevBtn.addEventListener('click', () => { try { navigator.mediaSession?.setActionHandler && navigator.mediaSession.setActionHandler('previoustrack', null); } catch(e) { console.warn('MediaSession previoustrack:', e); } audio.currentTime = Math.max(0, audio.currentTime - 10); });
+  nextBtn.addEventListener('click', () => { try { navigator.mediaSession?.setActionHandler && navigator.mediaSession.setActionHandler('nexttrack', null); } catch(e) { console.warn('MediaSession nexttrack:', e); } if (audio.duration) audio.currentTime = Math.min(audio.duration, audio.currentTime + 10); });
 
   audio.addEventListener('play',  updateUI);
   audio.addEventListener('pause', updateUI);
@@ -7385,9 +7394,9 @@ document.getElementById('book-save-btn')?.addEventListener('click', async () => 
   for (const url of urls) {
     let finalUrl = url;
     if (!/^https?:\/\//i.test(finalUrl)) finalUrl = 'https://' + finalUrl;
-    const title = finalUrl.replace(/^https?:\/\//,'').split('/')[0];
+    const hostname = finalUrl.replace(/^https?:\/\//,'').split('/')[0];
     if (!S.books) S.books = [];
-    S.books.push({ id: uid(), title, url: finalUrl, status: 'want', addedAt: Date.now() });
+    S.books.push({ id: uid(), title: hostname, url: finalUrl, status: 'want', addedAt: Date.now() });
   }
   save(); renderBooks();
   document.getElementById('book-add-form').classList.add('hidden');
