@@ -1794,6 +1794,21 @@
           <button class="btn btn-danger" id="batch-delete-btn" style="font-size:12px;" disabled>Delete Selected</button>
           <button class="btn" id="exit-batch-btn" style="font-size:12px;">Exit Batch Mode</button>
         </div>
+        <!-- In-panel search -->
+        <div style="padding:8px 16px 4px; border-bottom:1px solid var(--border);">
+          <input class="fin" id="bm-inner-search" type="search" placeholder="Search bookmarks…" aria-label="Search bookmarks" style="width:100%;font-size:13px;">
+        </div>
+        <!-- Category filter pills (layer 1) -->
+        <div class="work-cat-filter" id="bm-cat-pills"></div>
+        <!-- Sort bar (layer 2) -->
+        <div class="work-subcat-bar" id="bm-sort-bar" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <span style="font-size:11px;color:var(--text-3);">Sort:</span>
+          <button class="pill active" data-bmsort="date">Date</button>
+          <button class="pill" data-bmsort="name">Name</button>
+          <button class="pill" data-bmsort="category">Category</button>
+          <button class="pill" data-bmsort="url">URL</button>
+          <button class="pill" id="bm-sort-dir-btn" title="Toggle sort direction" style="margin-left:auto;">↓ Newest</button>
+        </div>
         <div id="bm-container" class="bm-grid" style="flex:1; overflow-y:auto;"></div>
       </div>
 
@@ -3444,7 +3459,7 @@ function renderSidebar() {
     `).join('')}
   `;
   list.querySelectorAll('[data-cat]').forEach(el => {
-    el.addEventListener('click', ()=>{ S.settings.cat=el.dataset.cat; save(); renderSidebar(); renderBookmarks(document.getElementById('search-input').value); });
+    el.addEventListener('click', ()=>{ S.settings.cat=el.dataset.cat; save(); renderSidebar(); renderBookmarks(); });
   });
 }
 
@@ -3457,7 +3472,52 @@ function filteredBMs(q='') {
     const lq = q.toLowerCase();
     bms = bms.filter(b=>(b.name||'').toLowerCase().includes(lq)||(b.url||'').toLowerCase().includes(lq)||(b.category||'').toLowerCase().includes(lq)||(b.description||'').toLowerCase().includes(lq));
   }
+  // Apply multi-layer sort
+  bms = [...bms].sort((a, b) => {
+    let av, bv;
+    switch (bmSortKey) {
+      case 'name':     av = (a.name||'').toLowerCase(); bv = (b.name||'').toLowerCase(); break;
+      case 'category': av = (a.category||'').toLowerCase(); bv = (b.category||'').toLowerCase(); break;
+      case 'url':      av = (a.url||'').toLowerCase(); bv = (b.url||'').toLowerCase(); break;
+      case 'date': default: av = a.createdAt||0; bv = b.createdAt||0; break;
+    }
+    if (av < bv) return bmSortDir === 'asc' ? -1 : 1;
+    if (av > bv) return bmSortDir === 'asc' ? 1 : -1;
+    return 0;
+  });
   return bms;
+}
+
+function renderBMCatPills() {
+  const pills = document.getElementById('bm-cat-pills');
+  if (!pills) return;
+  const cats = getCats();
+  const cur = S.settings.cat;
+  pills.innerHTML = `
+    <button class="pill ${cur==='all'?'active':''}" data-bmcat="all">All <span style="font-size:10px;opacity:0.7;">${S.bookmarks.length}</span></button>
+    ${cats.map(([c,n])=>`<button class="pill ${cur===c?'active':''}" data-bmcat="${esc(c)}">${esc(c)} <span style="font-size:10px;opacity:0.7;">${n}</span></button>`).join('')}
+  `;
+  pills.querySelectorAll('[data-bmcat]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      S.settings.cat = btn.dataset.bmcat;
+      save();
+      renderSidebar();
+      renderBookmarks();
+    });
+  });
+}
+
+function updateBMSortUI() {
+  document.querySelectorAll('[data-bmsort]').forEach(b => b.classList.toggle('active', b.dataset.bmsort === bmSortKey));
+  const dirBtn = document.getElementById('bm-sort-dir-btn');
+  if (!dirBtn) return;
+  const labels = {
+    date:     ['↓ Newest', '↑ Oldest'],
+    name:     ['↑ A→Z',   '↓ Z→A'],
+    category: ['↑ A→Z',   '↓ Z→A'],
+    url:      ['↑ A→Z',   '↓ Z→A'],
+  };
+  dirBtn.textContent = bmSortDir === 'desc' ? (labels[bmSortKey]?.[0] || '↓') : (labels[bmSortKey]?.[1] || '↑');
 }
 
 // ─── HOME PANEL ───────────────────────────────────────────────────────────────
@@ -4104,6 +4164,9 @@ function initHomeMediaPlayer() {
 
 
 function renderBookmarks(q='') {
+  if (!q) q = document.getElementById('bm-inner-search')?.value || '';
+  renderBMCatPills();
+  updateBMSortUI();
   const bms = filteredBMs(q);
   const cat = S.settings.cat;
   const isGrid = S.settings.layout==='grid';
@@ -4196,6 +4259,10 @@ const WORK_CATEGORY_GROUPS = [
 ];
 let workBmGroupFilter = 'all';
 let workBmSubcatFilter = 'all';
+
+// ─── BOOKMARKS SORT STATE ─────────────────────────────────────────────────────
+let bmSortKey = 'date';   // 'date' | 'name' | 'category' | 'url'
+let bmSortDir = 'desc';   // 'asc' | 'desc'
 
 function renderWorkBookmarks(q='') {
   // Update group filter tab active states
@@ -4380,16 +4447,48 @@ function deleteWorkBM(id) {
 
 
 // Layout buttons
-document.getElementById('lay-grid').onclick = () => { S.settings.layout='grid'; save(); document.getElementById('lay-grid').classList.add('active'); document.getElementById('lay-list').classList.remove('active'); renderBookmarks(document.getElementById('search-input').value); };
-document.getElementById('lay-list').onclick = () => { S.settings.layout='list'; save(); document.getElementById('lay-list').classList.add('active'); document.getElementById('lay-grid').classList.remove('active'); renderBookmarks(document.getElementById('search-input').value); };
+document.getElementById('lay-grid').onclick = () => { S.settings.layout='grid'; save(); document.getElementById('lay-grid').classList.add('active'); document.getElementById('lay-list').classList.remove('active'); renderBookmarks(); };
+document.getElementById('lay-list').onclick = () => { S.settings.layout='list'; save(); document.getElementById('lay-list').classList.add('active'); document.getElementById('lay-grid').classList.remove('active'); renderBookmarks(); };
 if (S.settings.layout==='list') { document.getElementById('lay-list').classList.add('active'); document.getElementById('lay-grid').classList.remove('active'); }
 
-// Search
+// In-panel bookmark search
+let bmInnerSrchT;
+document.getElementById('bm-inner-search')?.addEventListener('input', e => {
+  clearTimeout(bmInnerSrchT);
+  bmInnerSrchT = setTimeout(() => renderBookmarks(), 180);
+});
+
+// Bookmark sort pills
+document.querySelectorAll('[data-bmsort]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    if (bmSortKey === btn.dataset.bmsort) {
+      bmSortDir = bmSortDir === 'asc' ? 'desc' : 'asc';
+    } else {
+      bmSortKey = btn.dataset.bmsort;
+      bmSortDir = bmSortKey === 'date' ? 'desc' : 'asc';
+    }
+    renderBookmarks();
+  });
+});
+
+// Sort direction button
+document.getElementById('bm-sort-dir-btn')?.addEventListener('click', () => {
+  bmSortDir = bmSortDir === 'asc' ? 'desc' : 'asc';
+  renderBookmarks();
+});
+
+// Search (header — kept for global search compatibility; Ctrl+K focuses in-panel search)
 let srchT;
 document.getElementById('search-input').addEventListener('input', e => {
-  clearTimeout(srchT); srchT = setTimeout(()=>{ if(S.settings.tab==='bookmarks') renderBookmarks(e.target.value); }, 180);
+  clearTimeout(srchT); srchT = setTimeout(()=>{
+    if(S.settings.tab==='bookmarks') {
+      const inner = document.getElementById('bm-inner-search');
+      if (inner) { inner.value = e.target.value; }
+      renderBookmarks();
+    }
+  }, 180);
 });
-document.addEventListener('keydown', e => { if((e.ctrlKey||e.metaKey)&&e.key==='k'){ e.preventDefault(); document.getElementById('search-input').focus(); } });
+document.addEventListener('keydown', e => { if((e.ctrlKey||e.metaKey)&&e.key==='k'){ e.preventDefault(); document.getElementById('bm-inner-search')?.focus() || document.getElementById('search-input').focus(); } });
 
 // ─── BOOKMARK MODAL ───────────────────────────────────────────────────────────
 function openAddBM() {
@@ -4432,11 +4531,11 @@ function saveBM() {
   if(!name) name = domain(url);
   if(eid){ const i=S.bookmarks.findIndex(x=>x.id===eid); if(i!==-1){ S.bookmarks[i]={...S.bookmarks[i],name,url,category:cat,description:desc,tags}; toast('Updated!','ok'); } }
   else { S.bookmarks.unshift({id:uid(),name,url,category:cat,description:desc,tags,createdAt:Date.now()}); toast('Bookmark added!','ok'); }
-  save(); renderSidebar(); renderBookmarks(document.getElementById('search-input').value); closeBMModal();
+  save(); renderSidebar(); renderBookmarks(); closeBMModal();
 }
 function deleteBM(id) {
   if(!confirm('Delete this bookmark?')) return;
-  S.bookmarks=S.bookmarks.filter(b=>b.id!==id); save(); renderSidebar(); renderBookmarks(document.getElementById('search-input').value); toast('Deleted.','inf');
+  S.bookmarks=S.bookmarks.filter(b=>b.id!==id); save(); renderSidebar(); renderBookmarks(); toast('Deleted.','inf');
 }
 
 // ─── EXPORT BOOKMARKS ─────────────────────────────────────────────────────────
@@ -4485,7 +4584,7 @@ function deleteCategory(cat, count) {
   S.bookmarks = S.bookmarks.filter(b => (b.category||'Uncategorized') !== cat);
   // If we were viewing this category, reset to All
   if (S.settings.cat === cat) S.settings.cat = 'all';
-  save(); renderSidebar(); renderBookmarks('');
+  save(); renderSidebar(); renderBookmarks();
   toast(`🗑 Deleted "${cat}" — ${count} bookmark${count!==1?'s':''} removed`, 'inf');
 }
 
@@ -4568,7 +4667,7 @@ function deleteTag(tag) {
 
   save();
   renderTagCloud();
-  renderBookmarks(document.getElementById('search-input').value);
+  renderBookmarks();
   toast(`Deleted tag "${tag}" from ${updated} bookmarks`, 'inf');
 }
 
@@ -4597,7 +4696,7 @@ function toggleBatchMode() {
   }
   
   updateBatchToolbar();
-  renderBookmarks(document.getElementById('search-input').value);
+  renderBookmarks();
 }
 
 function updateBatchToolbar() {
@@ -4642,13 +4741,13 @@ function selectAllBookmarks() {
   selectedBookmarks.clear();
   bms.forEach(b => selectedBookmarks.add(b.id));
   updateBatchToolbar();
-  renderBookmarks(document.getElementById('search-input').value);
+  renderBookmarks();
 }
 
 function deselectAllBookmarks() {
   selectedBookmarks.clear();
   updateBatchToolbar();
-  renderBookmarks(document.getElementById('search-input').value);
+  renderBookmarks();
 }
 
 function batchAddTags() {
@@ -4674,7 +4773,7 @@ function batchAddTags() {
   });
   
   save();
-  renderBookmarks(document.getElementById('search-input').value);
+  renderBookmarks();
   toast(`Added tags to ${updated} bookmarks`, 'ok');
 }
 
@@ -4696,7 +4795,7 @@ function batchMoveCategory() {
   
   save();
   renderSidebar();
-  renderBookmarks(document.getElementById('search-input').value);
+  renderBookmarks();
   toast(`Moved ${updated} bookmarks to "${trimmed}"`, 'ok');
 }
 
@@ -4711,7 +4810,7 @@ function batchDelete() {
   
   save();
   renderSidebar();
-  renderBookmarks(document.getElementById('search-input').value);
+  renderBookmarks();
   updateBatchToolbar();
   toast(`Deleted ${count} bookmarks`, 'inf');
 }
@@ -4915,7 +5014,7 @@ document.getElementById('bm-import-file')?.addEventListener('change', e => {
         S.bookmarks.push(nb);
         added++;
       });
-      save(); renderSidebar(); renderBookmarks('');
+      save(); renderSidebar(); renderBookmarks();
       toast(`Imported ${added} bookmark${added!==1?'s':''}!`, 'ok');
     } catch(err) {
       toast('Import error: ' + err.message, 'err');
@@ -10126,7 +10225,7 @@ function attachSettingsListeners() {
     if (confirm(`⚠️ Delete all ${total} bookmark${total!==1?'s':''}? This cannot be undone!\n\nConsider exporting first.`)) {
       S.bookmarks = [];
       S.workbookmarks = [];
-      save(); renderSidebar(); renderBookmarks('');
+      save(); renderSidebar(); renderBookmarks();
       updateNavBadges();
       toast('All bookmarks cleared.', 'inf');
     }
