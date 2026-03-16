@@ -827,7 +827,7 @@
     }
     .widget-header:active { cursor: grabbing; }
     .widget-title {
-      font-size: 15px; font-weight: 700; color: var(--text);
+      font-size: max(0.9375rem, 14px); font-weight: 700; color: var(--text);
       display: flex; align-items: center; gap: 6px; letter-spacing: 0;
       text-shadow: 0 1px 2px rgba(0,0,0,0.08);
     }
@@ -852,12 +852,12 @@
     .webapp-widget-body { align-items: center; justify-content: center; text-align: center; }
     /* Habit tracker — list fills body, add-row stays small */
     .ht-list { flex: 1; overflow-y: auto; min-height: 0; max-height: 250px; }
-    .ht-add-row { flex: 0 0 auto; display: flex; flex-direction: row; }
+    .ht-add-row { flex: 0 0 auto; display: flex; flex-direction: row; flex-wrap: wrap; }
     /* Mini calendar — nav fixed, grid fills */
     .mcal-nav { flex: 0 0 auto; display: flex; }
     /* AI Launchpad — grid fills, add row fixed */
     .ai-lp-grid { flex: 1; min-height: 0; overflow-y: auto; align-content: start; max-height: 250px; }
-    .ai-lp-add-row { flex: 0 0 auto; display: flex; flex-direction: row; }
+    .ai-lp-add-row { flex: 0 0 auto; display: flex; flex-direction: row; flex-wrap: wrap; }
     /* Quick note textarea fills full card height */
     .qn-ta { display: block; flex: 1; resize: none; min-height: 100px !important; }
     /* Home new cards */
@@ -928,7 +928,7 @@
     }
     .ai-lp-card img { width: 24px; height: 24px; border-radius: 6px; flex-shrink: 0; }
     .ai-lp-name { font-size: 9.5px; font-weight: 700; color: var(--text-2); text-align: center; line-height: 1.1; padding: 0 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-    .ai-lp-add-row { display: flex; gap: 4px; margin-top: 6px; }
+    .ai-lp-add-row { display: flex; gap: 4px; margin-top: 6px; flex-wrap: wrap; }
     .ai-lp-edit-card { position: relative; }
     .ai-lp-remove { position: absolute; top: 2px; right: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--danger); border: none; color: #fff; font-size: 9px; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; line-height: 1; opacity: 0.85; transition: opacity 0.12s, transform 0.12s; z-index: 1; }
     .ai-lp-remove:hover { opacity: 1; transform: scale(1.15); }
@@ -1543,6 +1543,19 @@
     }
     :root[data-theme="light"] .ai-lp-card:hover {
       background: rgba(255,255,255,0.65);
+    }
+
+    /* ===== RESPONSIVE — Column breakpoints ===== */
+    @media (min-width: 1201px) {
+      .widgets-grid { grid-template-columns: repeat(6, 1fr); }
+      .ai-lp-grid { grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); }
+      .ai-lp-card { min-width: 80px; min-height: 80px; }
+    }
+    @media (min-width: 1901px) {
+      .widgets-grid { grid-template-columns: repeat(8, 1fr); }
+    }
+    @media (min-width: 2501px) {
+      .widgets-grid { grid-template-columns: repeat(12, 1fr); }
     }
 
     /* ===== RESPONSIVE — Widget grid spans ===== */
