@@ -608,6 +608,14 @@
     .note-entry .nd-main { font-weight: 600; font-size: 13.5px; }
     .note-entry .nd-sub { font-size: 10.5px; color: var(--text-3); margin-top: 1px; }
     .note-entry.active .nd-sub { color: var(--accent); }
+    .nd-del {
+      display: none; position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; color: var(--danger); cursor: pointer;
+      font-size: 11px; padding: 2px 5px; border-radius: 4px; line-height: 1;
+    }
+    .nd-del:hover { background: var(--danger-dim, rgba(239,68,68,0.15)); }
+    .note-entry { position: relative; }
+    .note-entry:hover .nd-del { display: block; }
     .notes-editor {
       background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
       display: flex; flex-direction: column; overflow: hidden;
@@ -1677,6 +1685,11 @@
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
             Export
           </button>
+          <button class="btn" id="import-bookmarks-btn" title="Import Bookmarks" style="font-size:12px;padding:4px 10px;">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+            Import
+          </button>
+          <input type="file" id="bm-import-file" accept=".json" style="display:none;">
           <div class="layout-toggle">
             <button class="layout-btn active" id="lay-grid" title="Grid">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
@@ -2546,6 +2559,7 @@ function updateNavBadges() {
   }
   setBadge('bm-total',       S.bookmarks.length || '');
   setBadge('tasks-badge',    (S.tasks||[]).filter(t => !t.done).length || '');
+  setBadge('apps-badge',     (S.widgets||[]).filter(w => w.type === 'webapp').length || '');
   setBadge('videos-badge',   (S.videos||[]).length   || '');
   setBadge('prompts-badge',  (S.prompts||[]).length  || '');
   setBadge('latmiyat-badge', (S.latmiyat||[]).length || '');
@@ -4050,6 +4064,49 @@ document.getElementById('analytics-modal')?.addEventListener('click', e => {
 document.getElementById('export-bookmarks-btn')?.addEventListener('click', exportBookmarks);
 document.getElementById('work-export-btn')?.addEventListener('click', exportWorkBookmarks);
 
+// Import bookmarks
+document.getElementById('import-bookmarks-btn')?.addEventListener('click', () => {
+  document.getElementById('bm-import-file').click();
+});
+document.getElementById('bm-import-file')?.addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const parsed = JSON.parse(ev.target.result);
+      const incoming = parsed.bookmarks || (Array.isArray(parsed) ? parsed : null);
+      if (!incoming) throw new Error('Invalid bookmark file format');
+      if (!confirm(`Import ${incoming.length} bookmark${incoming.length!==1?'s':''}? They will be merged with your existing bookmarks.`)) return;
+      const existingIds = new Set(S.bookmarks.map(b => b.id));
+      let added = 0;
+      incoming.forEach(b => {
+        if (!b.url) return;
+        let safeUrl;
+        try { safeUrl = new URL(b.url).href; } catch(e) { return; }
+        const nb = {
+          id: b.id && !existingIds.has(b.id) ? b.id : uid(),
+          name: b.name || safeUrl,
+          url: safeUrl,
+          category: b.category || 'Uncategorized',
+          description: b.description || '',
+          tags: b.tags || [],
+          createdAt: b.createdAt || Date.now()
+        };
+        S.bookmarks.push(nb);
+        added++;
+      });
+      save(); renderSidebar(); renderBookmarks('');
+      toast(`Imported ${added} bookmark${added!==1?'s':''}!`, 'ok');
+    } catch(err) {
+      toast('Import error: ' + err.message, 'err');
+    } finally {
+      e.target.value = '';
+    }
+  };
+  reader.readAsText(file);
+});
+
 // Batch Operations
 document.getElementById('batch-mode-btn')?.addEventListener('click', toggleBatchMode);
 document.getElementById('exit-batch-btn')?.addEventListener('click', toggleBatchMode);
@@ -4145,8 +4202,24 @@ function renderNotes() {
     <div class="note-entry ${d===cur?'active':''}" data-date="${d}">
       <div class="nd-main">${fmtDate(d)}</div>
       <div class="nd-sub">${d}</div>
+      <button class="nd-del" data-date="${d}" title="Delete note">✕</button>
     </div>`).join('');
-  document.querySelectorAll('[data-date]').forEach(el => el.addEventListener('click',()=>{ S.settings.noteDate=el.dataset.date; save(); loadNote(); renderNotes(); }));
+  document.querySelectorAll('[data-date]').forEach(el => el.addEventListener('click', e => {
+    if (e.target.closest('.nd-del')) return;
+    S.settings.noteDate=el.dataset.date; save(); loadNote(); renderNotes();
+  }));
+  document.querySelectorAll('.nd-del').forEach(btn => btn.addEventListener('click', e => {
+    e.stopPropagation();
+    const date = btn.dataset.date;
+    if (!confirm(`Delete note for ${fmtDate(date)}?`)) return;
+    delete S.notes[date];
+    if (S.settings.noteDate === date) {
+      const remaining = Object.keys(S.notes).sort().reverse();
+      S.settings.noteDate = remaining.length ? remaining[0] : today();
+    }
+    save(); renderNotes(); loadNote();
+    toast('Note deleted.', 'inf');
+  }));
   loadNote();
 }
 function loadNote() {
@@ -8381,7 +8454,11 @@ function renderSettings() {
           </div>
         </div>
         
-        <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border);">
+        <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:10px;">
+          <button class="btn" id="settings-clear-bookmarks-btn" style="width:100%;justify-content:center;color:var(--danger);">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;"><path d="M3 3l18 18M10.5 10.677A2 2 0 0 0 10 12v3m4-5.182A2 2 0 0 1 14 12v3m-4 0v3a2 2 0 0 0 4 0v-3"/><path d="M4 6h16l-1.58 14.22A2 2 0 0 1 16.432 22H7.568a2 2 0 0 1-1.988-1.78L4 6z"/></svg>
+            Clear All Bookmarks
+          </button>
           <button class="btn" id="settings-clear-btn" style="width:100%;justify-content:center;color:var(--danger);">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
             Clear All Data
@@ -8574,6 +8651,19 @@ function attachSettingsListeners() {
     document.getElementById('sync-modal').classList.remove('hidden');
   };
   
+  // Clear all bookmarks
+  document.getElementById('settings-clear-bookmarks-btn').onclick = () => {
+    const total = S.bookmarks.length + S.workbookmarks.length;
+    if (!total) { toast('No bookmarks to clear.', 'inf'); return; }
+    if (confirm(`⚠️ Delete all ${total} bookmark${total!==1?'s':''}? This cannot be undone!\n\nConsider exporting first.`)) {
+      S.bookmarks = [];
+      S.workbookmarks = [];
+      save(); renderSidebar(); renderBookmarks('');
+      updateNavBadges();
+      toast('All bookmarks cleared.', 'inf');
+    }
+  };
+
   // Clear all data
   document.getElementById('settings-clear-btn').onclick = () => {
     if (confirm('⚠️ Are you sure you want to clear ALL data? This action cannot be undone!\n\nConsider exporting a backup first.')) {
