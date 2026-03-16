@@ -950,6 +950,11 @@
     .bkl-lp-card:hover .bkl-del { opacity: 0.85; }
     .bkl-lp-card .bkl-del:hover { opacity: 1 !important; transform: scale(1.15); }
 
+    /* Bookmarks launchpad card edit button */
+    .bkl-lp-card .bkl-edit { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--accent); border: none; color: #fff; font-size: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; line-height: 1; opacity: 0; transition: opacity 0.12s, transform 0.12s; z-index: 1; }
+    .bkl-lp-card:hover .bkl-edit { opacity: 0.85; }
+    .bkl-lp-card .bkl-edit:hover { opacity: 1 !important; transform: scale(1.15); }
+
     /* Drag-and-drop reordering — Glassmorphic feedback */
     .widget-instance.drag-over { 
       border: 2px dashed var(--accent); 
@@ -2456,6 +2461,29 @@
   </div>
 </div>
 
+<!-- Bookmark Item Edit Modal -->
+<div class="overlay hidden" id="bkl-edit-modal">
+  <div class="modal" style="max-width:380px;">
+    <div class="modal-title">
+      <span style="font-size:16px;line-height:1;margin-right:4px;">✏️</span>
+      <span>Edit Bookmark</span>
+      <button class="btn-icon modal-close" id="bkl-edit-close"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div style="margin-top:8px;display:flex;flex-direction:column;gap:8px;">
+      <label style="font-size:12px;color:var(--text-2);">Name
+        <input class="fin" id="bkl-edit-name" placeholder="Bookmark name" style="display:block;margin-top:3px;width:100%;box-sizing:border-box;">
+      </label>
+      <label style="font-size:12px;color:var(--text-2);">URL
+        <input class="fin" id="bkl-edit-url" placeholder="https://…" style="display:block;margin-top:3px;width:100%;box-sizing:border-box;">
+      </label>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" id="bkl-edit-cancel">Cancel</button>
+      <button class="btn btn-primary" id="bkl-edit-save">Save</button>
+    </div>
+  </div>
+</div>
+
 <!-- Global Search Modal -->
 <div class="overlay hidden" id="search-modal">
   <div class="modal" style="max-width:580px;padding:0;overflow:hidden;">
@@ -2768,22 +2796,44 @@ let _suppressAutoSync = false; // must be declared before any save() call below
 
   // Always ensure Google Services widget exists with full suite
   const googleItems = [
-    { name: 'Gmail',        url: 'https://mail.google.com' },
-    { name: 'Calendar',     url: 'https://calendar.google.com' },
-    { name: 'Drive',        url: 'https://drive.google.com' },
-    { name: 'Docs',         url: 'https://docs.google.com' },
-    { name: 'Sheets',       url: 'https://sheets.google.com' },
-    { name: 'Slides',       url: 'https://slides.google.com' },
-    { name: 'Maps',         url: 'https://maps.google.com' },
-    { name: 'YouTube',      url: 'https://youtube.com' },
-    { name: 'Meet',         url: 'https://meet.google.com' },
-    { name: 'Photos',       url: 'https://photos.google.com' },
-    { name: 'Translate',    url: 'https://translate.google.com' },
-    { name: 'Keep',         url: 'https://keep.google.com' },
-    { name: 'NotebookLM',   url: 'https://notebooklm.google.com' },
-    { name: 'AI Studio',    url: 'https://aistudio.google.com' },
-    { name: 'Search',       url: 'https://www.google.com' },
-    { name: 'News',         url: 'https://news.google.com' },
+    // Core Google services
+    { name: 'Gmail',           url: 'https://mail.google.com' },
+    { name: 'Calendar',        url: 'https://calendar.google.com' },
+    { name: 'Drive',           url: 'https://drive.google.com' },
+    { name: 'Docs',            url: 'https://docs.google.com/document/u/0/' },
+    { name: 'Sheets',          url: 'https://docs.google.com/spreadsheets/u/0/' },
+    { name: 'Slides',          url: 'https://docs.google.com/presentation/u/0/' },
+    { name: 'Maps',            url: 'https://maps.google.com' },
+    { name: 'YouTube',         url: 'https://youtube.com' },
+    { name: 'YouTube Music',   url: 'https://music.youtube.com/' },
+    { name: 'Meet',            url: 'https://meet.google.com/landing' },
+    { name: 'Chat',            url: 'https://chat.google.com/' },
+    { name: 'Photos',          url: 'https://photos.google.com' },
+    { name: 'Translate',       url: 'https://translate.google.com' },
+    { name: 'Keep',            url: 'https://keep.google.com' },
+    { name: 'NotebookLM',      url: 'https://notebooklm.google.com/' },
+    { name: 'Voice',           url: 'https://voice.google.com/' },
+    { name: 'Shopping',        url: 'https://www.google.com/shopping' },
+    { name: 'Google One',      url: 'https://one.google.com/' },
+    { name: 'Wallet',          url: 'https://wallet.google.com/' },
+    { name: 'News',            url: 'https://news.google.com' },
+    { name: 'Search',          url: 'https://www.google.com' },
+    // Google Workspace & tools
+    { name: 'Vids',            url: 'https://workspace.google.com/products/vids/' },
+    { name: 'draw.io',         url: 'https://app.diagrams.net/?mode=google' },
+    // Google AI & Labs
+    { name: 'AI Studio',       url: 'https://aistudio.google.com' },
+    { name: 'Google Labs',     url: 'https://labs.google/' },
+    { name: 'ImageFX',         url: 'https://labs.google/fx' },
+    { name: 'TextFX',          url: 'https://labs.google/textfx' },
+    { name: 'Mixboard',        url: 'https://labs.google/mixboard/welcome' },
+    { name: 'Stitch',          url: 'https://stitch.withgoogle.com/' },
+    { name: 'Jules',           url: 'https://jules.google.com/' },
+    { name: 'Flow',            url: 'https://flow.google/' },
+    { name: 'Project Astra',   url: 'https://deepmind.google/models/project-astra/' },
+    { name: 'Learn About',     url: 'https://learnabout.google/' },
+    { name: 'Search Labs',     url: 'https://labs.google/search-labs' },
+    { name: 'Disco',           url: 'https://labs.google/disco' },
   ];
   const googleWidget = S.widgets.find(w => w.type === 'bookmarks-list' && (w.config?.title||'').toLowerCase().includes('google'));
   if (!googleWidget) {
@@ -2792,6 +2842,17 @@ let _suppressAutoSync = false; // must be declared before any save() call below
       config: { title: 'Google Services', items: googleItems.map(g => ({ id: uid(), ...g })) } });
     changed = true;
   } else {
+    // Migrate old generic URLs to specific ones
+    const URL_MIGRATIONS = {
+      'https://docs.google.com':       'https://docs.google.com/document/u/0/',
+      'https://sheets.google.com':     'https://docs.google.com/spreadsheets/u/0/',
+      'https://slides.google.com':     'https://docs.google.com/presentation/u/0/',
+      'https://meet.google.com':       'https://meet.google.com/landing',
+      'https://notebooklm.google.com': 'https://notebooklm.google.com/',
+    };
+    (googleWidget.config.items || []).forEach(item => {
+      if (URL_MIGRATIONS[item.url]) { item.url = URL_MIGRATIONS[item.url]; changed = true; }
+    });
     // Update existing widget: add any missing Google services
     const existingUrls = new Set((googleWidget.config.items||[]).map(i => i.url));
     let added = false;
@@ -4938,6 +4999,11 @@ function renderWidgets() {
       };
       el.querySelector('.bkl-add-btn')?.addEventListener('click', doAdd);
       urlIn?.addEventListener('keydown', e => { if(e.key==='Enter') doAdd(); });
+      el.querySelectorAll('.bkl-edit').forEach(btn => btn.addEventListener('click', e => {
+        e.stopPropagation();
+        const iid = btn.dataset.iid;
+        if (iid) openBklEditModal(wid, iid);
+      }));
       el.querySelectorAll('.bkl-del').forEach(btn => btn.addEventListener('click', e => {
         e.stopPropagation();
         const iid = btn.dataset.iid || btn.closest('[data-iid]')?.dataset.iid;
@@ -5131,6 +5197,7 @@ function renderBookmarksListWidget(w) {
                  style="border-radius:6px;flex-shrink:0;">
             <span class="ai-lp-name">${esc(item.name)}</span>
           </a>
+          <button class="bkl-edit" data-iid="${esc(item.id)}" title="Edit">✏</button>
           <button class="bkl-del" data-iid="${esc(item.id)}" title="Remove">✕</button>
         </div>`).join('')
     : `<div style="font-size:12px;color:var(--text-3);padding:6px 4px;grid-column:1/-1;">No links yet — add one below.</div>`;
@@ -6634,6 +6701,38 @@ function closeWidgetConfigModal() {
   document.getElementById('widget-config-modal').classList.add('hidden');
   _wcmType = null; _wcmEditId = null;
 }
+
+// ─── BOOKMARK ITEM EDIT MODAL ──────────────────────────────────────────────────
+let _bklEditWidgetId = null, _bklEditItemId = null;
+function openBklEditModal(widgetId, itemId) {
+  const widget = S.widgets.find(x => x.id === widgetId); if (!widget) return;
+  const item = (widget.config.items || []).find(i => i.id === itemId); if (!item) return;
+  _bklEditWidgetId = widgetId; _bklEditItemId = itemId;
+  document.getElementById('bkl-edit-name').value = item.name || '';
+  document.getElementById('bkl-edit-url').value  = item.url  || '';
+  document.getElementById('bkl-edit-modal').classList.remove('hidden');
+  setTimeout(() => document.getElementById('bkl-edit-name').focus(), 60);
+}
+function closeBklEditModal() {
+  document.getElementById('bkl-edit-modal').classList.add('hidden');
+  _bklEditWidgetId = null; _bklEditItemId = null;
+}
+document.getElementById('bkl-edit-close').addEventListener('click', closeBklEditModal);
+document.getElementById('bkl-edit-cancel').addEventListener('click', closeBklEditModal);
+document.getElementById('bkl-edit-modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeBklEditModal(); });
+document.getElementById('bkl-edit-save').addEventListener('click', () => {
+  const name = document.getElementById('bkl-edit-name').value.trim();
+  const url  = document.getElementById('bkl-edit-url').value.trim();
+  if (!url) { toast('URL is required.', 'err'); return; }
+  if (!url.match(/^https?:\/\//i)) { toast('URL must start with http:// or https://', 'err'); return; }
+  const widget = S.widgets.find(x => x.id === _bklEditWidgetId); if (!widget) return;
+  const item = (widget.config.items || []).find(i => i.id === _bklEditItemId); if (!item) return;
+  item.name = name || domain(url);
+  item.url  = url;
+  save(); renderWidgets();
+  toast('Bookmark updated!', 'ok');
+  closeBklEditModal();
+});
 
 document.getElementById('wcm-close').addEventListener('click', closeWidgetConfigModal);
 document.getElementById('wcm-cancel').addEventListener('click', closeWidgetConfigModal);
