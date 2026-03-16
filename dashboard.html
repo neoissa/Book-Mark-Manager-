@@ -2385,6 +2385,40 @@
         </div>
       </div>
 
+      <!-- USA CALENDAR PANEL -->
+      <div id="panel-usacalendar" class="panel hidden" style="display:flex;flex-direction:column;height:100%;">
+        <div class="toolbar" style="flex-shrink:0;">
+          <span class="toolbar-title">🇺🇸 USA Calendar</span>
+          <div class="spacer"></div>
+          <a class="btn" href="https://www.timeanddate.com/calendar/" target="_blank" rel="noopener noreferrer" style="font-size:12px;text-decoration:none;">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            Open in New Tab
+          </a>
+        </div>
+        <div style="flex:1;overflow:hidden;padding:0 12px 12px;">
+          <iframe src="https://www.timeanddate.com/calendar/" style="width:100%;height:100%;border:none;border-radius:8px;" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" referrerpolicy="no-referrer"></iframe>
+        </div>
+      </div>
+
+      <!-- SHIA CALENDAR PANEL -->
+      <div id="panel-shiacalendar" class="panel hidden" style="display:flex;flex-direction:column;height:100%;">
+        <div class="toolbar" style="flex-shrink:0;flex-wrap:wrap;gap:8px;">
+          <span class="toolbar-title">🌙 Shia Calendar</span>
+          <div class="spacer"></div>
+          <a class="btn" href="https://hussainiat.com/calendar/calendar.asp" target="_blank" rel="noopener noreferrer" style="font-size:12px;text-decoration:none;">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            Hussainiat
+          </a>
+          <a class="btn" href="https://www.duas.org/Calendar.html" target="_blank" rel="noopener noreferrer" style="font-size:12px;text-decoration:none;">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            Duas.org
+          </a>
+        </div>
+        <div style="flex:1;overflow:hidden;display:flex;flex-direction:column;padding:0 12px 12px;gap:8px;">
+          <iframe src="https://hussainiat.com/calendar/calendar.asp" style="flex:1;width:100%;border:none;border-radius:8px;" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" referrerpolicy="no-referrer"></iframe>
+        </div>
+      </div>
+
       <!-- SETTINGS PANEL -->
       <div id="panel-settings" class="panel hidden" style="display:flex;flex-direction:column;">
         <div class="toolbar">
@@ -2919,10 +2953,10 @@ const S = {
     theme: 'dark', layout: 'grid',
     cat: 'all', tab: 'home',
     noteDate: today(),
-    homeCards: ['tasks','habits','videos','countdown','pinned','today-tasks','recent-bm','recent-notes','prompts','stats','prayer-mini','quran-mini','weather-mini','ramadan','focus-timer','media-player'],
+    homeCards: ['tasks','habits','videos','countdown','pinned','today-tasks','recent-bm','recent-notes','prompts','stats','prayer-mini','quran-mini','weather-mini','ramadan','focus-timer','media-player','today-events'],
     pinnedLinks: [],
     tabReorder: false,
-    tabOrder: ['home','bookmarks','workbookmarks','notes','tasks','apps','widgets','prompts','videos','latmiyat','learning','shopping','games','noor','whiteboard','books','socialmedia','settings'],
+    tabOrder: ['home','bookmarks','workbookmarks','notes','tasks','apps','widgets','prompts','videos','latmiyat','learning','shopping','games','noor','whiteboard','books','socialmedia','usacalendar','shiacalendar','settings'],
     ramadanSettings: {
       startDate: '2026-02-28',
       days: 30,
@@ -2954,6 +2988,8 @@ const NAV_TABS = {
   whiteboard: { label: 'Whiteboard',     badge: null,                  color: '#06b6d4', icon: '<i class="fa-solid fa-palette tab-icon" aria-hidden="true"></i>' },
   books:      { label: 'Books',          badge: 'books-badge',         color: '#a16207', icon: '<i class="fa-solid fa-book tab-icon" aria-hidden="true"></i>' },
   socialmedia:{ label: 'Social Learning', badge: 'sm-badge',            color: '#e1306c', icon: '<i class="fa-solid fa-share-nodes tab-icon" aria-hidden="true"></i>' },
+  usacalendar:{ label: 'USA Calendar',   badge: null,                  color: '#b45309', icon: '<i class="fa-solid fa-calendar-days tab-icon" aria-hidden="true"></i>' },
+  shiacalendar:{ label: 'Shia Calendar', badge: null,                  color: '#7e22ce', icon: '<i class="fa-solid fa-moon tab-icon" aria-hidden="true"></i>' },
   settings:   { label: 'Settings',       badge: null,                  color: '#64748b', icon: '<i class="fa-solid fa-gear tab-icon" aria-hidden="true"></i>' },
 };
 const DEFAULT_TAB_ORDER = Object.keys(NAV_TABS);
@@ -3415,7 +3451,7 @@ tickClock(); setInterval(tickClock, 1000);
 // ─── TAB SWITCHING ────────────────────────────────────────────────────────────
 function switchTab(tab) {
   S.settings.tab = tab; save();
-  ['home','bookmarks','workbookmarks','notes','tasks','apps','widgets','prompts','videos','latmiyat','learning','shopping','games','noor','whiteboard','books','socialmedia','settings'].forEach(t => {
+  ['home','bookmarks','workbookmarks','notes','tasks','apps','widgets','prompts','videos','latmiyat','learning','shopping','games','noor','whiteboard','books','socialmedia','usacalendar','shiacalendar','settings'].forEach(t => {
     const p = document.getElementById(`panel-${t}`);
     if (p) p.classList.toggle('hidden', t!==tab);
   });
@@ -3439,6 +3475,8 @@ function switchTab(tab) {
   if (tab==='whiteboard')     initWhiteboard();
   if (tab==='books')          renderBooks();
   if (tab==='socialmedia')    renderSocialMedia();
+  if (tab==='usacalendar')    {} // iframe-based, no render needed
+  if (tab==='shiacalendar')   {} // iframe-based, no render needed
   if (tab==='settings')       renderSettings();
 }
 // Note: data-tab click handlers are now attached inside renderNav()
@@ -3539,7 +3577,7 @@ function updateBMSortUI() {
 function renderHome() {
   const container = document.getElementById('home-container');
   if (!container) return;
-  const cards = S.settings.homeCards || ['tasks','habits','videos','countdown','pinned','today-tasks','recent-bm','recent-notes','prompts','stats','prayer-mini','quran-mini','weather-mini','ramadan','focus-timer','media-player'];
+  const cards = S.settings.homeCards || ['tasks','habits','videos','countdown','pinned','today-tasks','recent-bm','recent-notes','prompts','stats','prayer-mini','quran-mini','weather-mini','ramadan','focus-timer','media-player','today-events'];
   const pins  = S.settings.pinnedLinks || [];
   const editing = S.settings._homeEditing || false;
 
@@ -3565,6 +3603,42 @@ function renderHome() {
   const recentNotes   = Object.entries(S.notes||{}).sort((a,b) => b[0].localeCompare(a[0])).slice(0,5);
   const todayTasks    = (S.tasks||[]).filter(t => t.status !== 'done').slice(0, 7);
 
+  // ── TODAY'S CALENDAR EVENTS DATA ──────────────────────────────────────────
+  const _evtMonth = now.getMonth() + 1; // 1-12
+  const _evtDay   = now.getDate();
+  // US Federal / Official Holidays (month, day, name, emoji)
+  const US_HOLIDAYS = [
+    [1,1,'New Year\'s Day','🎆'],[1,15,'Martin Luther King Jr. Day','✊'],
+    [1,20,'Inauguration Day (every 4 yrs)','🇺🇸'],[2,14,'Valentine\'s Day','💝'],
+    [2,17,'Presidents\' Day','🏛️'],[3,17,'St. Patrick\'s Day','🍀'],
+    [4,1,'April Fools\' Day','🃏'],[4,15,'Tax Day','📄'],
+    [4,22,'Earth Day','🌍'],[5,5,'Cinco de Mayo','🌮'],
+    [5,11,'Mother\'s Day','🌷'],[5,26,'Memorial Day','🎗️'],
+    [6,14,'Flag Day','🇺🇸'],[6,15,'Father\'s Day','👨‍👧'],
+    [6,19,'Juneteenth','✊'],[7,4,'Independence Day','🎆'],
+    [9,1,'Labor Day','👷'],[10,13,'Columbus Day / Indigenous Peoples Day','🌎'],
+    [10,31,'Halloween','🎃'],[11,1,'All Saints Day','✝️'],
+    [11,11,'Veterans Day','🎖️'],[11,27,'Thanksgiving Day','🦃'],
+    [12,7,'Pearl Harbor Remembrance Day','⚓'],[12,24,'Christmas Eve','🎄'],
+    [12,25,'Christmas Day','🎄'],[12,31,'New Year\'s Eve','🎉'],
+  ];
+  // Shia Islamic Events – approximate Gregorian dates for 2025-2026 (subject to moon sighting)
+  const SHIA_EVENTS = [
+    [1,3,'Shahadat Imam Husain (Arbaeen period)','🖤'],[1,10,'Ashura – Shahadat Imam Husain (AS)','🖤'],
+    [1,11,'Shahadat Muslim ibn Aqeel (AS)','🖤'],[2,20,'Arbaeen – 40th Day of Imam Husain (AS)','🕌'],
+    [2,28,'Shahadat Imam Hasan al-Askari (AS)','🖤'],[3,8,'Wiladat Imam Ali al-Naqi (AS)','🌹'],
+    [3,20,'Nowruz – Islamic New Year (Shia)','🌸'],[4,3,'Shahadat Sayeda Fatima al-Zahra (AS)','🌹'],
+    [4,13,'Wiladat Imam Ali ibn Abi Talib (AS)','🌹'],[5,15,'Wiladat Imam Mahdi (AS) – Mid-Sha\'ban','🌕'],
+    [6,3,'Shahadat Imam Ali ibn Abi Talib (AS)','🖤'],[7,27,'Laylat al-Qadr (27th Ramadan)','🌙'],
+    [8,1,'Eid al-Fitr','🌙'],[8,15,'Wiladat Imam Ali al-Ridha (AS)','🌹'],
+    [9,11,'Wiladat Imam Muhammad al-Jawad (AS)','🌹'],[10,7,'Eid al-Adha','🕌'],
+    [10,16,'Eid al-Ghadir – Appointment of Imam Ali','🌹'],[10,25,'Ashura Fast (Sunni) / Mourning (Shia)','🖤'],
+    [11,15,'Shahadat Imam Ja\'far al-Sadiq (AS)','🖤'],[12,3,'Wiladat Imam Ali Zayn al-Abidin (AS)','🌹'],
+    [12,25,'Mawlid al-Nabi (Birth of Prophet Muhammad)','🌹'],
+  ];
+  const todayUSEvents   = US_HOLIDAYS.filter(([m,d]) => m === _evtMonth && d === _evtDay);
+  const todayShiaEvents = SHIA_EVENTS.filter(([m,d]) => m === _evtMonth && d === _evtDay);
+
   const show = (id) => cards.includes(id);
 
   const ALL_CARDS = [
@@ -3584,6 +3658,7 @@ function renderHome() {
     {id:'ramadan',     label:'🌙 Ramadan'},
     {id:'focus-timer', label:'⏱ Focus Timer'},
     {id:'media-player',label:'🎵 Media Player'},
+    {id:'today-events',label:'📅 Today\'s Events'},
   ];
 
   // ── PRAYER DATA ─────────────────────────────────────────────────────────────
@@ -3907,6 +3982,39 @@ function renderHome() {
           <button class="mc-url-btn" id="home-mc-load">▶ Load</button>
         </div>
         <audio id="home-mc-audio" style="display:none;"></audio>
+      </div>` : ''}
+
+      ${show('today-events') ? `
+      <div class="h-card hb-3" style="--hc-color:#b45309;">
+        <div class="h-card-label">📅 Today's Events
+          <span style="font-weight:500;opacity:.65;text-transform:none;margin-left:4px;letter-spacing:0;">${_evtDay} ${now.toLocaleString('en-US',{month:'short'})}</span>
+        </div>
+        <div class="h-card-body" style="gap:6px;">
+          ${todayUSEvents.length === 0 && todayShiaEvents.length === 0 ? `
+            <div style="font-size:12px;color:var(--text-3);padding:4px 0;">No special events today.</div>
+          ` : ''}
+          ${todayUSEvents.length ? `
+            <div style="font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px;">🇺🇸 US Official</div>
+            ${todayUSEvents.map(([,, name, emoji]) => `
+              <div style="display:flex;align-items:center;gap:6px;font-size:13px;padding:3px 0;border-bottom:1px solid var(--border);">
+                <span style="font-size:16px;">${emoji}</span>
+                <span style="font-weight:500;color:var(--text-1);">${esc(name)}</span>
+              </div>`).join('')}
+          ` : ''}
+          ${todayShiaEvents.length ? `
+            <div style="font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.5px;margin-top:6px;margin-bottom:2px;">🌙 Shia Calendar</div>
+            ${todayShiaEvents.map(([,, name, emoji]) => `
+              <div style="display:flex;align-items:center;gap:6px;font-size:13px;padding:3px 0;border-bottom:1px solid var(--border);">
+                <span style="font-size:16px;">${emoji}</span>
+                <span style="font-weight:500;color:var(--text-1);">${esc(name)}</span>
+              </div>`).join('')}
+          ` : ''}
+        </div>
+        <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">
+          <a href="https://www.timeanddate.com/calendar/" target="_blank" rel="noopener noreferrer" style="font-size:11px;color:var(--accent);text-decoration:none;padding:3px 8px;border:1px solid var(--border);border-radius:6px;">🇺🇸 USA Calendar ↗</a>
+          <a href="https://hussainiat.com/calendar/calendar.asp" target="_blank" rel="noopener noreferrer" style="font-size:11px;color:var(--accent);text-decoration:none;padding:3px 8px;border:1px solid var(--border);border-radius:6px;">🌙 Shia Calendar ↗</a>
+          <a href="https://www.duas.org/Calendar.html" target="_blank" rel="noopener noreferrer" style="font-size:11px;color:var(--accent);text-decoration:none;padding:3px 8px;border:1px solid var(--border);border-radius:6px;">📖 Duas.org ↗</a>
+        </div>
       </div>` : ''}
 
     </div><!-- /.home-bento -->
@@ -10247,7 +10355,7 @@ function attachSettingsListeners() {
     checkbox.onchange = () => {
       const cardId = checkbox.dataset.card;
       if (!S.settings.homeCards) {
-        S.settings.homeCards = ['tasks','habits','videos','countdown','pinned','today-tasks','recent-bm','recent-notes','prompts','stats','prayer-mini','quran-mini','weather-mini','ramadan','focus-timer','media-player'];
+        S.settings.homeCards = ['tasks','habits','videos','countdown','pinned','today-tasks','recent-bm','recent-notes','prompts','stats','prayer-mini','quran-mini','weather-mini','ramadan','focus-timer','media-player','today-events'];
       }
       
       if (checkbox.checked) {
