@@ -1376,6 +1376,30 @@
     .learn-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: var(--text-3); padding: 60px 20px; text-align: center; grid-column: 1/-1; }
     .learn-empty svg { opacity: .3; }
 
+    /* ── Social Media Learning tab ────────────────────────────────────────────── */
+    .sm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; overflow-y: auto; padding-bottom: 16px; align-items: start; }
+    .sm-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; cursor: pointer; transition: all 0.15s; position: relative; }
+    .sm-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.2); }
+    .sm-card-accent { height: 4px; }
+    .sm-card-body { padding: 12px 14px 12px; }
+    .sm-card-platform { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; color: var(--text-3); margin-bottom: 4px; display: flex; align-items: center; gap: 5px; }
+    .sm-card-title { font-size: 13.5px; font-weight: 700; color: var(--text); line-height: 1.4; margin-bottom: 5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .sm-card-desc { font-size: 11.5px; color: var(--text-2); margin-bottom: 8px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .sm-card-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .sm-status { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px; cursor: pointer; border: none; transition: all .15s; }
+    .sm-status.to-watch   { background: rgba(255,90,90,0.15);   color: #ff6b6b; }
+    .sm-status.watching   { background: rgba(255,200,0,0.18);   color: #f0b429; }
+    .sm-status.watched    { background: rgba(52,199,89,0.18);   color: #34c759; }
+    .sm-status.saved      { background: rgba(59,130,246,0.18);  color: #60a5fa; }
+    .sm-type-badge { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 20px; background: rgba(255,255,255,0.08); color: var(--text-3); border: 1px solid var(--border); }
+    .sm-progress-bar { height: 3px; background: var(--surface-2); border-radius: 3px; overflow: hidden; margin-top: 8px; }
+    .sm-progress-fill { height: 100%; background: var(--accent); border-radius: 3px; transition: width .3s; }
+    .sm-del-btn { background: none; border: none; cursor: pointer; color: var(--text-3); padding: 2px 4px; border-radius: 4px; opacity: 0; transition: opacity .15s; font-size: 12px; margin-left: auto; }
+    .sm-card:hover .sm-del-btn { opacity: 1; }
+    .sm-del-btn:hover { color: var(--danger); }
+    .sm-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: var(--text-3); padding: 60px 20px; text-align: center; grid-column: 1/-1; }
+    .sm-empty svg { opacity: .3; }
+
     /* Improved bookmark cards */
     .bm-card { position: relative; }
     .bm-cat-strip { position: absolute; left: 0; top: 0; bottom: 0; width: 3px; border-radius: 14px 0 0 14px; background: var(--accent); opacity: 0.6; }
@@ -2254,6 +2278,56 @@
         <div class="books-grid" id="books-grid"></div>
       </div>
 
+      <!-- SOCIAL MEDIA LEARNING PANEL -->
+      <div id="panel-socialmedia" class="panel hidden" style="display:flex;flex-direction:column;height:100%;">
+        <div class="toolbar" style="flex-shrink:0;flex-wrap:wrap;gap:8px;">
+          <span class="toolbar-title">📲 Social Media Learning</span>
+          <span class="toolbar-count" id="sm-count">0 items</span>
+          <div class="spacer"></div>
+          <button class="pill active" data-smf="all">All</button>
+          <button class="pill" data-smf="video">▶️ Watch Later</button>
+          <button class="pill" data-smf="profile">👤 Teacher Profiles</button>
+          <button class="pill" data-smf="to-watch">🔴 To Watch</button>
+          <button class="pill" data-smf="watching">🟡 Watching</button>
+          <button class="pill" data-smf="watched">🟢 Watched</button>
+          <input class="fin" id="sm-search" type="text" placeholder="Search…" autocomplete="off" style="max-width:160px;padding:5px 10px;font-size:12.5px;">
+          <button class="btn btn-primary" id="add-sm-btn">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+            Add
+          </button>
+          <button class="btn" id="sm-export-btn" title="Export" style="font-size:12px;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export
+          </button>
+          <button class="btn" id="sm-export-csv-btn" title="Export as CSV" style="font-size:12px;">📊 CSV</button>
+          <button class="btn" id="sm-import-btn" title="Import" style="font-size:12px;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Import
+          </button>
+          <input type="file" id="sm-import-file" accept=".json,.csv" style="display:none;">
+        </div>
+        <div id="sm-add-form" class="hidden" style="padding:0 0 12px 0;flex-shrink:0;">
+          <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;">
+            <div style="flex:1;min-width:180px;">
+              <label class="flbl" style="font-size:11px;font-weight:600;color:var(--text-3);margin-bottom:4px;display:block;">Type</label>
+              <select class="fin" id="sm-type-in" style="width:100%;font-size:12px;">
+                <option value="video">▶️ Watch Later (video / post)</option>
+                <option value="profile">👤 Teacher Profile</option>
+              </select>
+            </div>
+            <div style="flex:2;min-width:220px;">
+              <label class="flbl" style="font-size:11px;font-weight:600;color:var(--text-3);margin-bottom:4px;display:block;">URL(s) * <span style="font-weight:400;">(one per line)</span></label>
+              <textarea class="fin" id="sm-url-in" placeholder="https://instagram.com/p/...&#10;https://twitter.com/...&#10;https://youtube.com/...&#10;One URL per line for bulk add" style="width:100%;min-height:80px;resize:vertical;font-family:monospace;font-size:11px;"></textarea>
+            </div>
+            <div style="display:flex;gap:6px;flex-shrink:0;align-self:flex-end;">
+              <button class="btn btn-primary" id="sm-save-btn" style="font-size:12px;">Save</button>
+              <button class="btn" id="sm-cancel-btn" style="font-size:12px;">Cancel</button>
+            </div>
+          </div>
+        </div>
+        <div class="sm-grid" id="sm-grid"></div>
+      </div>
+
       <!-- WHITEBOARD PANEL -->
       <div id="panel-whiteboard" class="panel hidden" style="display:flex;flex-direction:column;height:100%;">
         <div class="toolbar" style="flex-shrink:0;flex-wrap:wrap;gap:8px;">
@@ -2812,6 +2886,7 @@ const S = {
   shopping:   LS.get('mh_shopping', []),   // Shopping: { id, name, url, price, category, status, addedAt }
   games:      LS.get('mh_games', []),      // Games: { id, title, url, category, addedAt, status }
   books:      LS.get('mh_books', []),      // Books: { id, title, url, author, category, status, addedAt }
+  socialmedia: LS.get('mh_socialmedia', []), // Social Media Learning: { id, title, url, type, platform, status, notes, addedAt }
   settings:   LS.get('mh_settings', {
     theme: 'dark', layout: 'grid',
     cat: 'all', tab: 'home',
@@ -2819,7 +2894,7 @@ const S = {
     homeCards: ['tasks','habits','videos','countdown','pinned','today-tasks','recent-bm','recent-notes','prompts','stats','prayer-mini','quran-mini','weather-mini','ramadan','focus-timer','media-player'],
     pinnedLinks: [],
     tabReorder: false,
-    tabOrder: ['home','bookmarks','workbookmarks','notes','tasks','apps','widgets','prompts','videos','latmiyat','learning','shopping','games','noor','whiteboard','books','settings'],
+    tabOrder: ['home','bookmarks','workbookmarks','notes','tasks','apps','widgets','prompts','videos','latmiyat','learning','shopping','games','noor','whiteboard','books','socialmedia','settings'],
     ramadanSettings: {
       startDate: '2026-02-28',
       days: 30,
@@ -2847,6 +2922,7 @@ const NAV_TABS = {
   noor:       { label: 'Noor',           badge: null,                  color: '#f472b6', icon: '<i class="fa-solid fa-language tab-icon" aria-hidden="true"></i>' },
   whiteboard: { label: 'Whiteboard',     badge: null,                  color: '#06b6d4', icon: '<i class="fa-solid fa-palette tab-icon" aria-hidden="true"></i>' },
   books:      { label: 'Books',          badge: 'books-badge',         color: '#a16207', icon: '<i class="fa-solid fa-book tab-icon" aria-hidden="true"></i>' },
+  socialmedia:{ label: 'Social Learning', badge: 'sm-badge',            color: '#e1306c', icon: '<i class="fa-solid fa-share-nodes tab-icon" aria-hidden="true"></i>' },
   settings:   { label: 'Settings',       badge: null,                  color: '#64748b', icon: '<i class="fa-solid fa-gear tab-icon" aria-hidden="true"></i>' },
 };
 const DEFAULT_TAB_ORDER = Object.keys(NAV_TABS);
@@ -3224,6 +3300,7 @@ function save() {
   LS.set('mh_shopping', S.shopping);
   LS.set('mh_games',    S.games);
   LS.set('mh_books',    S.books);
+  LS.set('mh_socialmedia', S.socialmedia);
   // Keep legacy keys in sync for cloud-compat with older versions
   LS.set('mh_apps',     S.apps);
   LS.set('mh_weather',  S.weather);
@@ -3305,7 +3382,7 @@ tickClock(); setInterval(tickClock, 1000);
 // ─── TAB SWITCHING ────────────────────────────────────────────────────────────
 function switchTab(tab) {
   S.settings.tab = tab; save();
-  ['home','bookmarks','workbookmarks','notes','tasks','apps','widgets','prompts','videos','latmiyat','learning','shopping','games','noor','whiteboard','books','settings'].forEach(t => {
+  ['home','bookmarks','workbookmarks','notes','tasks','apps','widgets','prompts','videos','latmiyat','learning','shopping','games','noor','whiteboard','books','socialmedia','settings'].forEach(t => {
     const p = document.getElementById(`panel-${t}`);
     if (p) p.classList.toggle('hidden', t!==tab);
   });
@@ -3328,6 +3405,7 @@ function switchTab(tab) {
   if (tab==='noor')           {} // iframe-based, no render needed
   if (tab==='whiteboard')     initWhiteboard();
   if (tab==='books')          renderBooks();
+  if (tab==='socialmedia')    renderSocialMedia();
   if (tab==='settings')       renderSettings();
 }
 // Note: data-tab click handlers are now attached inside renderNav()
@@ -7998,6 +8076,175 @@ document.getElementById('learning-import-file')?.addEventListener('change', (e) 
   importTabData(e, 'learning', (items) => { S.learning = S.learning.concat(items); save(); renderLearning(); });
 });
 
+// ─── SOCIAL MEDIA LEARNING ───────────────────────────────────────────────────
+let _smSearch = '';
+let _smFilter = 'all';
+const SM_VIDEO_STATUS = {
+  'to-watch': { label: '🔴 To Watch',   next: 'watching' },
+  'watching': { label: '🟡 Watching',   next: 'watched'  },
+  'watched':  { label: '🟢 Watched',    next: 'to-watch' },
+};
+const SM_PLATFORMS = {
+  'youtube.com': 'YouTube', 'youtu.be': 'YouTube',
+  'instagram.com': 'Instagram', 'twitter.com': 'Twitter / X',
+  'x.com': 'Twitter / X', 'tiktok.com': 'TikTok',
+  'linkedin.com': 'LinkedIn', 'facebook.com': 'Facebook',
+  'twitch.tv': 'Twitch', 'pinterest.com': 'Pinterest',
+  'threads.net': 'Threads', 'snapchat.com': 'Snapchat',
+};
+function smPlatform(url) {
+  try {
+    const host = new URL(url).hostname.replace(/^www\./, '');
+    for (const [k, v] of Object.entries(SM_PLATFORMS)) { if (host === k || host.endsWith('.' + k)) return v; }
+    return host;
+  } catch { return ''; }
+}
+
+function renderSocialMedia() {
+  const grid = document.getElementById('sm-grid');
+  if (!grid) return;
+  const q = _smSearch.toLowerCase();
+  const all = S.socialmedia || [];
+  all.forEach(r => { if (!r.status) r.status = r.type === 'profile' ? 'saved' : 'to-watch'; });
+  const badge = document.getElementById('sm-badge');
+  if (badge) badge.textContent = all.length || '';
+  const count = document.getElementById('sm-count');
+  if (count) {
+    const videos   = all.filter(r => r.type === 'video').length;
+    const profiles = all.filter(r => r.type === 'profile').length;
+    const watched  = all.filter(r => r.status === 'watched').length;
+    const watching = all.filter(r => r.status === 'watching').length;
+    count.textContent = `${all.length} item${all.length !== 1 ? 's' : ''} · ▶️ ${videos} videos · 👤 ${profiles} profiles · 🟢 ${watched} · 🟡 ${watching}`;
+  }
+  const list = all.filter(r => {
+    const matchQ = !q || (r.title||'').toLowerCase().includes(q) || smPlatform(r.url).toLowerCase().includes(q);
+    const matchF = _smFilter === 'all'
+      || (_smFilter === 'video'    && r.type === 'video')
+      || (_smFilter === 'profile'  && r.type === 'profile')
+      || r.status === _smFilter;
+    return matchQ && matchF;
+  });
+  if (!list.length) {
+    grid.innerHTML = `<div class="sm-empty" style="grid-column:1/-1;">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+      <div style="font-size:14px;font-weight:700;">${_smFilter === 'all' ? 'No items yet' : 'No items for this filter'}</div>
+      <div style="font-size:12.5px;">Add social media videos to watch later or teacher profiles</div>
+    </div>`;
+    return;
+  }
+  const domainIcon = url => `https://www.google.com/s2/favicons?sz=16&domain_url=${encodeURIComponent(url)}`;
+  const accentColors = {
+    'to-watch': '#ef4444', 'watching': '#f59e0b', 'watched': '#10b981', 'saved': '#3b82f6'
+  };
+  grid.innerHTML = list.map(r => {
+    const st = r.status || (r.type === 'profile' ? 'saved' : 'to-watch');
+    const isProfile = r.type === 'profile';
+    const platform = smPlatform(r.url);
+    const addedDate = r.addedAt ? new Date(r.addedAt).toLocaleDateString('en-US',{month:'short',day:'numeric'}) : '';
+    const progressPct = st === 'watched' ? 100 : st === 'watching' ? 50 : 0;
+    return `<div class="sm-card" data-smid="${esc(r.id)}">
+      <div class="sm-card-accent" style="background:${accentColors[st]||'var(--accent)'};"></div>
+      <div class="sm-card-body">
+        <div class="sm-card-platform">
+          <img src="${domainIcon(r.url)}" width="12" height="12" style="border-radius:2px;" onerror="this.style.display='none'">
+          ${platform ? esc(platform) : ''}
+          &nbsp;·&nbsp;
+          <span class="sm-type-badge">${isProfile ? '👤 Profile' : '▶️ Watch Later'}</span>
+        </div>
+        <div class="sm-card-title">${esc(r.title)}</div>
+        ${r.notes ? `<div class="sm-card-desc">${esc(r.notes)}</div>` : ''}
+        <div class="sm-card-meta">
+          ${!isProfile
+            ? `<button class="sm-status ${st}" data-smid="${esc(r.id)}">${SM_VIDEO_STATUS[st]?.label || st}</button>`
+            : `<span class="sm-status saved">👤 Saved</span>`}
+          ${addedDate ? `<span style="font-size:10px;color:var(--text-3);margin-left:auto;">${addedDate}</span>` : ''}
+          <button class="sm-del-btn" data-smid="${esc(r.id)}" title="Remove">✕</button>
+        </div>
+        ${!isProfile ? `<div class="sm-progress-bar"><div class="sm-progress-fill" style="width:${progressPct}%"></div></div>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+  grid.querySelectorAll('.sm-card').forEach(card => {
+    const id = card.dataset.smid;
+    const item = S.socialmedia.find(r => r.id === id);
+    if (!item) return;
+    card.addEventListener('click', e => {
+      if (e.target.closest('.sm-del-btn') || e.target.closest('.sm-status')) return;
+      window.open(item.url, '_blank', 'noopener,noreferrer');
+    });
+    card.querySelector('.sm-status')?.addEventListener('click', e => {
+      e.stopPropagation();
+      if (item.type === 'profile') return;
+      item.status = SM_VIDEO_STATUS[item.status || 'to-watch'].next;
+      save(); renderSocialMedia();
+    });
+    card.querySelector('.sm-del-btn')?.addEventListener('click', e => {
+      e.stopPropagation();
+      S.socialmedia = S.socialmedia.filter(r => r.id !== id);
+      save(); renderSocialMedia();
+    });
+  });
+}
+
+document.getElementById('add-sm-btn')?.addEventListener('click', () => {
+  document.getElementById('sm-add-form').classList.remove('hidden');
+  document.getElementById('sm-url-in').focus();
+});
+document.getElementById('sm-cancel-btn')?.addEventListener('click', () => {
+  document.getElementById('sm-add-form').classList.add('hidden');
+  document.getElementById('sm-url-in').value = '';
+});
+document.getElementById('sm-save-btn')?.addEventListener('click', async () => {
+  const saveBtn = document.getElementById('sm-save-btn');
+  const urlVal  = document.getElementById('sm-url-in').value.trim();
+  const type    = document.getElementById('sm-type-in').value;
+  if (!urlVal) { toast('URL is required.', 'err'); return; }
+  saveBtn.textContent = 'Saving…'; saveBtn.disabled = true;
+  const urls = urlVal.split('\n').map(u => u.trim()).filter(Boolean);
+  let addedCount = 0;
+  for (const url of urls) {
+    if (!url.match(/^https?:\/\//i)) continue;
+    const title = await fetchPageTitle(url);
+    S.socialmedia.push({
+      id: uid(),
+      title,
+      url,
+      type,
+      platform: smPlatform(url),
+      status: type === 'profile' ? 'saved' : 'to-watch',
+      notes: '',
+      addedAt: Date.now()
+    });
+    addedCount++;
+  }
+  save(); renderSocialMedia();
+  toast(`Added ${addedCount} item${addedCount !== 1 ? 's' : ''}!`, 'ok');
+  document.getElementById('sm-add-form').classList.add('hidden');
+  document.getElementById('sm-url-in').value = '';
+  saveBtn.textContent = 'Save'; saveBtn.disabled = false;
+});
+document.getElementById('sm-search')?.addEventListener('input', e => { _smSearch = e.target.value; renderSocialMedia(); });
+document.querySelectorAll('[data-smf]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    _smFilter = btn.dataset.smf;
+    document.querySelectorAll('[data-smf]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderSocialMedia();
+  });
+});
+document.getElementById('sm-export-btn')?.addEventListener('click', () => {
+  exportTabJSON('socialmedia', S.socialmedia);
+});
+document.getElementById('sm-export-csv-btn')?.addEventListener('click', () => {
+  exportTabCSV('socialmedia', S.socialmedia, ['id','title','url','type','platform','status','notes','addedAt']);
+});
+document.getElementById('sm-import-btn')?.addEventListener('click', () => {
+  document.getElementById('sm-import-file').click();
+});
+document.getElementById('sm-import-file')?.addEventListener('change', (e) => {
+  importTabData(e, 'socialmedia', (items) => { S.socialmedia = (S.socialmedia||[]).concat(items); save(); renderSocialMedia(); });
+});
+
 // ─── SHOPPING ────────────────────────────────────────────────────────────────
 let _shopSearch = '';
 let _shopFilter = 'all';
@@ -8667,7 +8914,7 @@ async function pollCloud() {
 setInterval(pollCloud, 10000); // poll every 10 seconds
 
 function buildPayload() {
-  return { version:'2.3', syncedAt:new Date().toISOString(), bookmarks:S.bookmarks, notes:S.notes, tasks:S.tasks, apps:S.apps, widgets:S.widgets, prompts:S.prompts, videos:S.videos, latmiyat:S.latmiyat, learning:S.learning, shopping:S.shopping, games:S.games, books:S.books, settings:S.settings };
+  return { version:'2.3', syncedAt:new Date().toISOString(), bookmarks:S.bookmarks, notes:S.notes, tasks:S.tasks, apps:S.apps, widgets:S.widgets, prompts:S.prompts, videos:S.videos, latmiyat:S.latmiyat, learning:S.learning, shopping:S.shopping, games:S.games, books:S.books, socialmedia:S.socialmedia, settings:S.settings };
 }
 
 function applyPayload(data) {
@@ -8693,7 +8940,8 @@ function applyPayload(data) {
     if(data.learning)  S.learning  = mergeArr(data.learning,  S.learning);
     if(data.shopping)  S.shopping  = mergeArr(data.shopping,  S.shopping);
     if(data.games)     S.games     = mergeArr(data.games,     S.games);
-    if(data.books)     S.books     = mergeArr(data.books,     S.books);
+    if(data.books)       S.books       = mergeArr(data.books,       S.books);
+    if(data.socialmedia) S.socialmedia = mergeArr(data.socialmedia, S.socialmedia);
   } else {
     // Legacy version - map old folder field to flat category
     S.bookmarks = data.bookmarks.map(b=>({id:b.id||uid(),name:b.name||b.title||'',url:b.url||'',category:b.category||b.folder||'Uncategorized',description:b.description||'',createdAt:b.createdAt||Date.now()}));
