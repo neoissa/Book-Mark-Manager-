@@ -2725,7 +2725,13 @@ const S = {
     homeCards: ['tasks','habits','videos','countdown','pinned','today-tasks','recent-bm','recent-notes','prompts','stats','prayer-mini','quran-mini','weather-mini','ramadan','focus-timer','media-player'],
     pinnedLinks: [],
     tabReorder: false,
-    tabOrder: ['home','bookmarks','workbookmarks','notes','tasks','apps','widgets','prompts','videos','latmiyat','learning','shopping','games','noor','whiteboard','books','settings']
+    tabOrder: ['home','bookmarks','workbookmarks','notes','tasks','apps','widgets','prompts','videos','latmiyat','learning','shopping','games','noor','whiteboard','books','settings'],
+    ramadanSettings: {
+      startDate: '2026-02-28',
+      days: 30,
+      label: 'Ramadan 1447 · Shia',
+      nextStartDate: '2027-02-17'
+    }
   })
 };
 
@@ -3345,14 +3351,19 @@ function renderHome() {
   const weatherCity = wWidget?.config?.city || '';
 
   // ── RAMADAN DATA ────────────────────────────────────────────────────────────
-  const RAM_START = new Date('2026-03-01T00:00:00');
-  const RAM_END   = new Date('2026-03-31T00:00:00');
-  const NEXT_RAM  = new Date('2027-02-18T00:00:00');
+  const _ramCfg   = S.settings.ramadanSettings || {};
+  const _ramStart = _ramCfg.startDate    || '2026-02-28';
+  const _ramDays  = _ramCfg.days         || 30;
+  const _ramNext  = _ramCfg.nextStartDate|| '2027-02-17';
+  const RAM_START = new Date(_ramStart + 'T00:00:00');
+  const RAM_END   = new Date(RAM_START.getTime() + _ramDays * 86400000);
+  const NEXT_RAM  = new Date(_ramNext + 'T00:00:00');
+  const ramLabel  = _ramCfg.label        || 'Ramadan 1447 · Shia';
   const todayD = new Date(); todayD.setHours(0,0,0,0);
   const inRamadan  = todayD >= RAM_START && todayD < RAM_END;
   const ramDayNum  = inRamadan ? Math.floor((todayD - RAM_START) / 86400000) + 1 : 0;
   const ramDaysLeft= inRamadan ? Math.ceil((RAM_END - todayD) / 86400000) : 0;
-  const ramPct     = inRamadan ? Math.round((ramDayNum / 30) * 100) : 0;
+  const ramPct     = inRamadan ? Math.round((ramDayNum / _ramDays) * 100) : 0;
   const ramUntil   = todayD < RAM_START ? Math.ceil((RAM_START - todayD)/86400000) : Math.ceil((NEXT_RAM - todayD)/86400000);
 
   // ── FOCUS TIMER DATA ────────────────────────────────────────────────────────
@@ -3510,7 +3521,7 @@ function renderHome() {
 
       ${show('ramadan') ? `
       <div class="h-card hc-gold hb-1">
-        <div class="h-card-label">🌙 Ramadan 1447 · Shia</div>
+        <div class="h-card-label">🌙 ${esc(ramLabel)}</div>
         ${inRamadan ? `
           <div class="h-card-main">Day ${ramDayNum}</div>
           <div class="h-card-sub">${ramDaysLeft} days remaining</div>
@@ -9182,6 +9193,38 @@ function renderSettings() {
         </div>
       </div>
       
+      <!-- Ramadan Widget Settings -->
+      <div style="background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:20px;">
+        <h3 style="margin:0 0 8px 0;font-size:18px;color:var(--text-1);display:flex;align-items:center;gap:8px;">
+          🌙 Ramadan Widget Settings
+        </h3>
+        <p style="margin:0 0 16px 0;font-size:13px;color:var(--text-3);">Adjust dates and label for the Ramadan home card. Dates vary by community and calculation method.</p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;">
+          <div>
+            <label style="display:block;margin-bottom:6px;font-size:12px;font-weight:600;color:var(--text-2);">Start Date (1st Ramadan)</label>
+            <input type="date" id="ram-start-date" class="field-input" value="${(S.settings.ramadanSettings||{}).startDate||'2026-02-28'}" style="width:100%;font-size:13px;">
+          </div>
+          <div>
+            <label style="display:block;margin-bottom:6px;font-size:12px;font-weight:600;color:var(--text-2);">Duration (days)</label>
+            <select id="ram-days" class="field-input" style="width:100%;font-size:13px;">
+              <option value="29" ${((S.settings.ramadanSettings||{}).days||30)===29?'selected':''}>29 days</option>
+              <option value="30" ${((S.settings.ramadanSettings||{}).days||30)===30?'selected':''}>30 days</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block;margin-bottom:6px;font-size:12px;font-weight:600;color:var(--text-2);">Next Ramadan Start</label>
+            <input type="date" id="ram-next-date" class="field-input" value="${(S.settings.ramadanSettings||{}).nextStartDate||'2027-02-17'}" style="width:100%;font-size:13px;">
+          </div>
+          <div>
+            <label style="display:block;margin-bottom:6px;font-size:12px;font-weight:600;color:var(--text-2);">Card Label</label>
+            <input type="text" id="ram-label" class="field-input" value="${esc((S.settings.ramadanSettings||{}).label||'Ramadan 1447 · Shia')}" maxlength="40" style="width:100%;font-size:13px;">
+          </div>
+        </div>
+        <div style="margin-top:14px;">
+          <button class="btn btn-primary" id="ram-settings-save" style="font-size:12px;padding:7px 18px;">Save Ramadan Settings</button>
+        </div>
+      </div>
+
       <!-- Tab Management -->
       <div style="background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:20px;">
         <h3 style="margin:0 0 8px 0;font-size:18px;color:var(--text-1);display:flex;align-items:center;gap:8px;">
@@ -9480,6 +9523,21 @@ function attachSettingsListeners() {
     save();
     toast('Settings saved ✓', 'ok');
   };
+
+  // Ramadan widget settings
+  const ramSaveBtn = document.getElementById('ram-settings-save');
+  if (ramSaveBtn) {
+    ramSaveBtn.onclick = () => {
+      const startDate = document.getElementById('ram-start-date')?.value || '2026-02-28';
+      const days      = parseInt(document.getElementById('ram-days')?.value || '30', 10);
+      const nextStartDate = document.getElementById('ram-next-date')?.value || '2027-02-17';
+      const label     = (document.getElementById('ram-label')?.value || 'Ramadan 1447 · Shia').trim();
+      S.settings.ramadanSettings = { startDate, days, nextStartDate, label };
+      save();
+      toast('Ramadan settings saved ✓', 'ok');
+      if (S.settings.tab === 'home') renderHome();
+    };
+  }
 }
 
 // ─── INIT ─────────────────────────────────────────────────────────────────────
