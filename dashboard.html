@@ -3581,6 +3581,13 @@ function initHomeMediaPlayer() {
   const stopBtn  = document.getElementById('home-mc-stop');
   if (!audio) return;
 
+  // Send a postMessage command to all active YouTube iframes (requires enablejsapi=1)
+  function ytCmd(func, args) {
+    document.querySelectorAll('iframe[src*="youtube.com/embed"]').forEach(f => {
+      try { f.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args: args || '' }), '*'); } catch(e) {}
+    });
+  }
+
   function updateUI() {
     const ms   = navigator.mediaSession;
     const meta = ms && ms.metadata;
@@ -3598,8 +3605,12 @@ function initHomeMediaPlayer() {
       artistEl.textContent = '–';
       artEl.innerHTML      = '🎵';
     }
-    const playing = !!(audio.src && audio.src !== window.location.href && !audio.paused && !audio.ended);
-    stateEl.textContent = playing ? '▶ PLAYING' : (audio.src && audio.src !== window.location.href && audio.paused ? '⏸ PAUSED' : '');
+    const localPlaying = !!(audio.src && audio.src !== window.location.href && !audio.paused && !audio.ended);
+    const msState = ms && ms.playbackState;
+    const ytPlaying = msState === 'playing' && !localPlaying;
+    const playing = localPlaying || ytPlaying;
+    const paused  = (!localPlaying && msState === 'paused') || (audio.src && audio.src !== window.location.href && audio.paused);
+    stateEl.textContent = playing ? '▶ PLAYING' : (paused ? '⏸ PAUSED' : '');
     playBtn.classList.toggle('active', playing);
   }
 
@@ -3623,12 +3634,19 @@ function initHomeMediaPlayer() {
     if (audio.src && audio.src !== window.location.href) {
       if (audio.paused || audio.ended) audio.play().catch(() => toast('Could not play audio. Check the URL or autoplay settings.', 'err'));
       else audio.pause();
+    } else {
+      // No local audio — toggle playback on any active YouTube iframe
+      const msState = navigator.mediaSession?.playbackState;
+      if (msState === 'playing') ytCmd('pauseVideo');
+      else ytCmd('playVideo');
     }
     updateUI();
   });
 
   stopBtn.addEventListener('click', () => {
     audio.pause(); audio.currentTime = 0; audio.src = '';
+    // Also stop any active YouTube iframes
+    ytCmd('stopVideo');
     if (!S.settings._homeMediaPlayer) S.settings._homeMediaPlayer = {};
     S.settings._homeMediaPlayer.url = '';
     if (urlIn) urlIn.value = '';
@@ -6742,7 +6760,7 @@ function parseYouTubeId(url) {
   return null;
 }
 function ytThumb(videoId) { return `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`; }
-function ytEmbed(videoId)  { return `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0`; }
+function ytEmbed(videoId)  { return `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0&enablejsapi=1`; }
 function ytUrl(videoId)    { return `https://www.youtube.com/watch?v=${videoId}`; }
 
 let _ytSearch = '';
