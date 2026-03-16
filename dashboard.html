@@ -4963,6 +4963,9 @@ function renderWidgets() {
   if (!g) return;
   // Filter out webapp widgets — they are shown in the standalone Apps tab
   let html = (S.widgets||[]).filter(w => w.type !== 'webapp').map(w => {
+    if (!w.config) w.config = {};
+    if (!w.size || w.size < 1) w.size = 1;
+    try {
     if (w.type === 'clock')          return renderClockWidget(w);
     if (w.type === 'weather')        return renderWeatherWidget(w);
     if (w.type === 'ai-launchpad')   return renderAILaunchpadWidget(w);
@@ -4983,7 +4986,9 @@ function renderWidgets() {
     if (w.type === 'color-picker')   return renderColorPickerWidget(w);
     if (w.type === 'text-tools')     return renderTextToolsWidget(w);
     if (w.type === 'speed-test')     return renderSpeedTestWidget(w);
+    if (w.type === 'media-control')  return renderMediaControlWidget(w);
     return '';
+    } catch(e) { console.warn('Widget render error:', w.type, w.id, e); return ''; }
   }).join('');
   // Add Widget placeholder card
   html += `<div class="add-widget-card" id="add-widget-card-inline">
@@ -6431,32 +6436,40 @@ function bindTextToolsWidget(wid, el) {
   });
 }
 
-// ─── BIND MEDIA CONTROL WIDGET ────────────────────────────────────────────────
-function bindMediaControlWidget(wid, el) {
-  const body = el.querySelector('.widget-body') || el;
-  body.innerHTML = `
+// ─── MEDIA CONTROL WIDGET ─────────────────────────────────────────────────────
+function renderMediaControlWidget(w) {
+  const savedUrl = w.config.url || '';
+  return `<div class="widget-instance" data-size="${w.size}" data-id="${w.id}" data-type="media-control">
+    <div class="widget-header">
+      <span class="widget-title">🎵 Media Control</span>
+      ${widgetControls(w)}
+    </div>
     <div class="mc-wrap">
-      <div class="mc-now-playing" id="mc-np-${wid}">
-        <div class="mc-art" id="mc-art-${wid}">🎵</div>
+      <div class="mc-now-playing" id="mc-np-${w.id}">
+        <div class="mc-art" id="mc-art-${w.id}">🎵</div>
         <div class="mc-info">
-          <div class="mc-title" id="mc-title-${wid}">Nothing playing</div>
-          <div class="mc-artist" id="mc-artist-${wid}">–</div>
-          <div class="mc-state" id="mc-state-${wid}"></div>
+          <div class="mc-title" id="mc-title-${w.id}">Nothing playing</div>
+          <div class="mc-artist" id="mc-artist-${w.id}">–</div>
+          <div class="mc-state" id="mc-state-${w.id}"></div>
         </div>
       </div>
       <div class="mc-controls">
-        <button class="mc-btn" id="mc-prev-${wid}" title="Previous">⏮</button>
-        <button class="mc-btn" id="mc-play-${wid}" title="Play/Pause">⏯</button>
-        <button class="mc-btn" id="mc-next-${wid}" title="Next">⏭</button>
-        <button class="mc-btn" id="mc-stop-${wid}" title="Stop">⏹</button>
+        <button class="mc-btn" id="mc-prev-${w.id}" title="Previous">⏮</button>
+        <button class="mc-btn" id="mc-play-${w.id}" title="Play/Pause">⏯</button>
+        <button class="mc-btn" id="mc-next-${w.id}" title="Next">⏭</button>
+        <button class="mc-btn" id="mc-stop-${w.id}" title="Stop">⏹</button>
       </div>
       <div class="mc-url-row">
-        <input class="mc-url-input" id="mc-url-${wid}" type="url" placeholder="Paste audio/stream URL and press Play…">
-        <button class="mc-url-btn" id="mc-load-${wid}">▶ Load</button>
+        <input class="mc-url-input" id="mc-url-${w.id}" type="url" placeholder="Paste audio/stream URL and press Play…" value="${esc(savedUrl)}">
+        <button class="mc-url-btn" id="mc-load-${w.id}">▶ Load</button>
       </div>
-      <audio id="mc-audio-${wid}" style="display:none;"></audio>
-    </div>`;
+      <audio id="mc-audio-${w.id}" style="display:none;"></audio>
+    </div>
+  </div>`;
+}
 
+// ─── BIND MEDIA CONTROL WIDGET ────────────────────────────────────────────────
+function bindMediaControlWidget(wid, el) {
   const audio    = el.querySelector(`#mc-audio-${wid}`);
   const titleEl  = el.querySelector(`#mc-title-${wid}`);
   const artistEl = el.querySelector(`#mc-artist-${wid}`);
@@ -6468,6 +6481,8 @@ function bindMediaControlWidget(wid, el) {
   const prevBtn  = el.querySelector(`#mc-prev-${wid}`);
   const nextBtn  = el.querySelector(`#mc-next-${wid}`);
   const stopBtn  = el.querySelector(`#mc-stop-${wid}`);
+
+  if (!audio || !titleEl || !playBtn) return; // guard: elements not yet in DOM
 
   function updateUI() {
     const ms = navigator.mediaSession;
@@ -6498,6 +6513,9 @@ function bindMediaControlWidget(wid, el) {
     if (!url) return;
     audio.src = url;
     audio.play().catch(() => {});
+    // Persist URL so it survives re-renders and syncs
+    const widget = S.widgets.find(x => x.id === wid);
+    if (widget) { widget.config.url = url; save(); }
   });
 
   function tryMSAction(action) {
@@ -8448,7 +8466,6 @@ function applyPayload(data) {
   // Suppress auto-sync during pull — we just got data FROM the cloud, no need to push it back
   _suppressAutoSync = true;
   save();
-  _suppressAutoSync = false;
   // Full re-render after any sync or backup restore
   try { renderSidebar(); } catch(e) {}
   try { renderBookmarks(); } catch(e) {}
@@ -8457,6 +8474,7 @@ function applyPayload(data) {
   // Re-render whichever tab is currently active
   const _activeTab = S.settings.tab || 'home';
   try { switchTab(_activeTab); } catch(e) {}
+  _suppressAutoSync = false;
 }
 
 // Create a new private gist (first-time setup)
