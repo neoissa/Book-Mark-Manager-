@@ -3370,7 +3370,8 @@ function renderHome() {
   const ramUntil   = todayD < RAM_START ? Math.ceil((RAM_START - todayD)/86400000) : Math.ceil((NEXT_RAM - todayD)/86400000);
 
   // ── FOCUS TIMER DATA ────────────────────────────────────────────────────────
-  const ft = S.settings._focusTimer || { running: false, seconds: 25*60, mode: 'work' };
+  const _ftCfg = S.settings.focusSettings || { workMins: 25, breakMins: 5 };
+  const ft = S.settings._focusTimer || { running: false, seconds: (_ftCfg.workMins||25)*60, mode: 'work' };
   const ftMins = String(Math.floor(ft.seconds / 60)).padStart(2,'0');
   const ftSecs = String(ft.seconds % 60).padStart(2,'0');
 
@@ -3757,7 +3758,7 @@ function bindHomeEvents() {
           clearInterval(window._focusTimerInterval);
           ft.running = false;
           ft.mode = ft.mode === 'work' ? 'break' : 'work';
-          ft.seconds = ft.mode === 'work' ? 25*60 : 5*60;
+          ft.seconds = ft.mode === 'work' ? _fWork : _fBreak;
           save(); renderHome();
           toast(ft.mode === 'work' ? '☕ Break over — back to work!' : '🧠 Session done — take a break!', 'ok');
           return;
@@ -3779,7 +3780,7 @@ function bindHomeEvents() {
             clearInterval(window._focusTimerInterval);
             ft.running = false;
             ft.mode = ft.mode === 'work' ? 'break' : 'work';
-            ft.seconds = ft.mode === 'work' ? 25*60 : 5*60;
+            ft.seconds = ft.mode === 'work' ? _fWork : _fBreak;
             save(); renderHome();
             toast(ft.mode === 'break' ? '🧠 Session done — take a break!' : '☕ Break over — back to work!', 'ok');
             return;
@@ -3797,7 +3798,7 @@ function bindHomeEvents() {
     resetBtn.addEventListener('click', () => {
       if (window._focusTimerInterval) clearInterval(window._focusTimerInterval);
       ft.running = false;
-      ft.seconds = ft.mode === 'work' ? 25*60 : 5*60;
+      ft.seconds = ft.mode === 'work' ? _fWork : _fBreak;
       save(); renderHome();
     });
 
@@ -3805,7 +3806,7 @@ function bindHomeEvents() {
       if (window._focusTimerInterval) clearInterval(window._focusTimerInterval);
       ft.running = false;
       ft.mode = ft.mode === 'work' ? 'break' : 'work';
-      ft.seconds = ft.mode === 'work' ? 25*60 : 5*60;
+      ft.seconds = ft.mode === 'work' ? _fWork : _fBreak;
       save(); renderHome();
     });
   })();
