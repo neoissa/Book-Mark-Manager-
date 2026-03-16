@@ -2661,22 +2661,30 @@ let _suppressAutoSync = false; // must be declared before any save() call below
 
   // Always ensure Google Services widget exists with full suite
   const googleItems = [
-    { name: 'Gmail',        url: 'https://mail.google.com' },
-    { name: 'Calendar',     url: 'https://calendar.google.com' },
-    { name: 'Drive',        url: 'https://drive.google.com' },
-    { name: 'Docs',         url: 'https://docs.google.com' },
-    { name: 'Sheets',       url: 'https://sheets.google.com' },
-    { name: 'Slides',       url: 'https://slides.google.com' },
-    { name: 'Maps',         url: 'https://maps.google.com' },
-    { name: 'YouTube',      url: 'https://youtube.com' },
-    { name: 'Meet',         url: 'https://meet.google.com' },
-    { name: 'Photos',       url: 'https://photos.google.com' },
-    { name: 'Translate',    url: 'https://translate.google.com' },
-    { name: 'Keep',         url: 'https://keep.google.com' },
-    { name: 'NotebookLM',   url: 'https://notebooklm.google.com' },
-    { name: 'AI Studio',    url: 'https://aistudio.google.com' },
-    { name: 'Search',       url: 'https://www.google.com' },
-    { name: 'News',         url: 'https://news.google.com' },
+    { name: 'Gmail',          url: 'https://mail.google.com' },
+    { name: 'Calendar',       url: 'https://calendar.google.com' },
+    { name: 'Drive',          url: 'https://drive.google.com' },
+    { name: 'Docs',           url: 'https://docs.google.com' },
+    { name: 'Sheets',         url: 'https://sheets.google.com' },
+    { name: 'Slides',         url: 'https://slides.google.com' },
+    { name: 'Maps',           url: 'https://maps.google.com' },
+    { name: 'YouTube',        url: 'https://youtube.com' },
+    { name: 'YouTube Music',  url: 'https://music.youtube.com' },
+    { name: 'Meet',           url: 'https://meet.google.com' },
+    { name: 'Photos',         url: 'https://photos.google.com' },
+    { name: 'Translate',      url: 'https://translate.google.com' },
+    { name: 'Keep',           url: 'https://keep.google.com' },
+    { name: 'NotebookLM',     url: 'https://notebooklm.google.com' },
+    { name: 'AI Studio',      url: 'https://aistudio.google.com' },
+    { name: 'Search',         url: 'https://www.google.com' },
+    { name: 'News',           url: 'https://news.google.com' },
+    { name: 'Voice',          url: 'https://voice.google.com' },
+    { name: 'Chat',           url: 'https://chat.google.com' },
+    { name: 'One',            url: 'https://one.google.com' },
+    { name: 'Shopping',       url: 'https://www.google.com/shopping' },
+    { name: 'Wallet',         url: 'https://wallet.google.com' },
+    { name: 'Vids',           url: 'https://vids.google.com' },
+    { name: 'Diagrams.net',   url: 'https://app.diagrams.net/?mode=google' },
   ];
   const googleWidget = S.widgets.find(w => w.type === 'bookmarks-list' && (w.config?.title||'').toLowerCase().includes('google'));
   if (!googleWidget) {
@@ -2692,9 +2700,35 @@ let _suppressAutoSync = false; // must be declared before any save() call below
     if (added) changed = true;
   }
 
+  // Always ensure Google Labs widget exists
+  const labsItems = [
+    { name: 'Stitch',             url: 'https://stitch.withgoogle.com' },
+    { name: 'ImageFX',            url: 'https://labs.google/fx/tools/image-fx' },
+    { name: 'Jules',              url: 'https://jules.google.com' },
+    { name: 'Flow',               url: 'https://labs.google/fx/tools/flow' },
+    { name: 'Project Astra',      url: 'https://deepmind.google/models/project-astra' },
+    { name: 'Google for Windows', url: 'https://labs.google.com/search/experiment/40' },
+    { name: 'Learn About',        url: 'https://learning.google.com/experiments/learn-about/signup' },
+    { name: 'TextFX',             url: 'https://labs.google/fx/tools/textfx' },
+    { name: 'Disco',              url: 'https://labs.google/disco' },
+    { name: 'Google Labs',        url: 'https://labs.google' },
+    { name: 'Mixboard',           url: 'https://labs.google.com/mixboard/welcome' },
+  ];
+  const labsWidget = S.widgets.find(w => w.type === 'bookmarks-list' && (w.config?.title||'').toLowerCase().includes('google labs'));
+  if (!labsWidget) {
+    S.widgets.splice(1, 0, { id: uid(), type: 'bookmarks-list', size: 2,
+      config: { title: 'Google Labs', items: labsItems.map(l => ({ id: uid(), ...l })) } });
+    changed = true;
+  } else {
+    const existingLabsUrls = new Set((labsWidget.config.items||[]).map(i => i.url));
+    let added = false;
+    labsItems.forEach(l => { if (!existingLabsUrls.has(l.url)) { labsWidget.config.items.push({ id: uid(), ...l }); added = true; } });
+    if (added) changed = true;
+  }
+
   // Add other default lists only if truly no bookmarks-list widgets exist (first run)
   const bklCount = S.widgets.filter(w => w.type === 'bookmarks-list').length;
-  if (bklCount <= 1) {
+  if (bklCount <= 2) {
     const extras = [
       { title: 'My Apps', items: [
         { id: uid(), name: 'Kickoff Poll',      url: 'https://kickoff-poll.vercel.app/' },
