@@ -2607,13 +2607,13 @@ function renderNav() {
     const canDown = idx < order.length - 1;
     const colorStyle = def.color ? ` style="--tab-color:${def.color}"` : '';
     const subItems = (tabId === 'prompts') ? `
-    <div class="nav-sub-items">
-      <button class="nav-sub-item" onclick="event.stopPropagation();setPromptFilter('all')" title="All prompts">All</button>
-      <button class="nav-sub-item" onclick="event.stopPropagation();setPromptFilter('gemini')" title="Gemini prompts">Gemini</button>
-      <button class="nav-sub-item" onclick="event.stopPropagation();setPromptFilter('claude')" title="Claude prompts">Claude</button>
-      <button class="nav-sub-item" onclick="event.stopPropagation();setPromptFilter('chatgpt')" title="ChatGPT prompts">ChatGPT</button>
-      <button class="nav-sub-item" onclick="event.stopPropagation();setPromptFilter('perplexity')" title="Perplexity prompts">Perplexity</button>
-      <button class="nav-sub-item" onclick="event.stopPropagation();setPromptFilter('other')" title="Other prompts">Other</button>
+    <div class="nav-sub-items" id="nav-prompt-sub">
+      <button class="nav-sub-item" data-pf-nav="all" title="All prompts">All</button>
+      <button class="nav-sub-item" data-pf-nav="gemini" title="Gemini prompts">Gemini</button>
+      <button class="nav-sub-item" data-pf-nav="claude" title="Claude prompts">Claude</button>
+      <button class="nav-sub-item" data-pf-nav="chatgpt" title="ChatGPT prompts">ChatGPT</button>
+      <button class="nav-sub-item" data-pf-nav="perplexity" title="Perplexity prompts">Perplexity</button>
+      <button class="nav-sub-item" data-pf-nav="other" title="Other prompts">Other</button>
     </div>` : '';
     return `<div class="nav-item${isActive?' active':''}" data-tab="${tabId}"${colorStyle}>
       ${def.icon}
@@ -2630,6 +2630,17 @@ function renderNav() {
   container.querySelectorAll('[data-tab]').forEach(el =>
     el.addEventListener('click', () => switchTab(el.dataset.tab))
   );
+
+  // Event delegation for prompt platform sub-nav
+  const promptSub = document.getElementById('nav-prompt-sub');
+  if (promptSub) {
+    promptSub.addEventListener('click', e => {
+      const btn = e.target.closest('[data-pf-nav]');
+      if (!btn) return;
+      e.stopPropagation();
+      setPromptFilter(btn.dataset.pfNav);
+    });
+  }
 
   // Populate all badge counts immediately from state
   updateNavBadges();
@@ -6031,19 +6042,24 @@ function bindMediaControlWidget(wid, el) {
     audio.src = url;
     audio.play().catch(() => {});
   });
+
+  function tryMSAction(action) {
+    try { navigator.mediaSession?.setActionHandler(action, null); } catch(e) { console.warn('MediaSession', action, e); }
+  }
+
   playBtn.addEventListener('click', () => {
     if (audio.src && audio.src !== window.location.href) {
       if (audio.paused) audio.play().catch(()=>{});
       else audio.pause();
     } else {
-      try { navigator.mediaSession?.setActionHandler && navigator.mediaSession.setActionHandler('play', null); } catch(e) { console.warn('MediaSession play:', e); }
+      tryMSAction('play');
     }
   });
   stopBtn.addEventListener('click', () => {
     audio.pause(); audio.src = ''; titleEl.textContent = 'Nothing playing'; artistEl.textContent = '–'; stateEl.textContent = ''; artEl.innerHTML = '🎵'; playBtn.classList.remove('active');
   });
-  prevBtn.addEventListener('click', () => { try { navigator.mediaSession?.setActionHandler && navigator.mediaSession.setActionHandler('previoustrack', null); } catch(e) { console.warn('MediaSession previoustrack:', e); } audio.currentTime = Math.max(0, audio.currentTime - 10); });
-  nextBtn.addEventListener('click', () => { try { navigator.mediaSession?.setActionHandler && navigator.mediaSession.setActionHandler('nexttrack', null); } catch(e) { console.warn('MediaSession nexttrack:', e); } if (audio.duration) audio.currentTime = Math.min(audio.duration, audio.currentTime + 10); });
+  prevBtn.addEventListener('click', () => { tryMSAction('previoustrack'); audio.currentTime = Math.max(0, audio.currentTime - 10); });
+  nextBtn.addEventListener('click', () => { tryMSAction('nexttrack'); if (audio.duration) audio.currentTime = Math.min(audio.duration, audio.currentTime + 10); });
 
   audio.addEventListener('play',  updateUI);
   audio.addEventListener('pause', updateUI);
@@ -7395,6 +7411,8 @@ document.getElementById('book-save-btn')?.addEventListener('click', async () => 
     let finalUrl = url;
     if (!/^https?:\/\//i.test(finalUrl)) finalUrl = 'https://' + finalUrl;
     const hostname = finalUrl.replace(/^https?:\/\//,'').split('/')[0];
+    const pathPart = (() => { try { const u = new URL(finalUrl); const p = u.pathname.replace(/\/$/, '').split('/').pop(); return p ? decodeURIComponent(p).replace(/[-_]/g,' ') : ''; } catch { return ''; } })();
+    const title = pathPart || hostname;
     if (!S.books) S.books = [];
     S.books.push({ id: uid(), title: hostname, url: finalUrl, status: 'want', addedAt: Date.now() });
   }
