@@ -8612,13 +8612,17 @@ function attachSettingsListeners() {
 }
 
 // ─── WIDGET GRID — Dynamic Row Height Scaling ─────────────────────────────────
+let _rowHeightTimer;
 function updateWidgetGridRowHeight() {
-  const grids = document.querySelectorAll('.widgets-grid');
-  if (!grids.length) return;
-  // Scale row height based on window height: base ~60px at 1080, scale proportionally
-  const vh = window.innerHeight;
-  const rowH = Math.max(40, Math.round(vh / 18));
-  grids.forEach(g => { g.style.gridAutoRows = rowH + 'px'; });
+  clearTimeout(_rowHeightTimer);
+  _rowHeightTimer = setTimeout(() => {
+    const grids = document.querySelectorAll('.widgets-grid');
+    if (!grids.length) return;
+    // Divide viewport height by 18 to get ~60px rows at 1080p, scaling proportionally
+    const vh = window.innerHeight;
+    const rowH = Math.max(40, Math.round(vh / 18));
+    grids.forEach(g => { g.style.gridAutoRows = rowH + 'px'; });
+  }, 100);
 }
 window.addEventListener('resize', updateWidgetGridRowHeight);
 window.addEventListener('DOMContentLoaded', updateWidgetGridRowHeight);
