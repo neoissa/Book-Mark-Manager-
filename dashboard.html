@@ -1623,6 +1623,19 @@
       .notes-wrap { grid-template-columns: 1fr; }
       .notes-left { display: none; }
     }
+
+    /* Work Bookmarks category grouping */
+    .work-sections { padding: 14px 16px; display: flex; flex-direction: column; gap: 18px; }
+    .work-section-header {
+      display: flex; align-items: center; gap: 8px; margin-bottom: 8px;
+      padding: 8px 12px; border-radius: 8px;
+      background: color-mix(in srgb, var(--grp-color, #7c5cfc) 12%, transparent);
+      border-left: 3px solid var(--grp-color, #7c5cfc);
+    }
+    .work-section-title { font-size: 13px; font-weight: 700; color: var(--text); flex: 1; }
+    .work-section-count { font-size: 11px; color: var(--text-3); background: var(--surface-2); padding: 2px 8px; border-radius: 99px; }
+    .work-cat-filter { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 16px 4px; border-bottom: 1px solid var(--border); }
+    .work-subcat-bar { display: flex; flex-wrap: wrap; gap: 5px; padding: 6px 16px; background: var(--surface-2); border-bottom: 1px solid var(--border); }
   </style>
 </head>
 <body>
@@ -1764,8 +1777,16 @@
       <div id="panel-workbookmarks" class="panel hidden" style="display:flex; flex-direction:column;">
         <div class="toolbar">
           <span class="toolbar-title" id="work-bm-panel-title">Work Bookmarks</span>
-          <span class="toolbar-count" id="work-bm-panel-count">0 items</span>
+          <span class="toolbar-count" id="work-bm-panel-count">0 bookmarks</span>
           <div class="spacer"></div>
+          <button class="btn btn-primary" id="add-work-bm-btn" title="Add Work Bookmark" style="font-size:12px;padding:4px 10px;">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+            Add
+          </button>
+          <button class="btn" id="clear-work-bm-btn" title="Clear All Work Bookmarks" style="font-size:12px;padding:4px 10px;color:#ef4444;">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+            Clear All
+          </button>
           <button class="btn" id="work-export-btn" title="Export Work Bookmarks" style="font-size:12px;padding:4px 10px;">
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
             Export
@@ -1779,7 +1800,18 @@
             </button>
           </div>
         </div>
-        <div id="work-bm-container" class="bm-grid" style="flex:1; overflow-y:auto;"></div>
+        <div style="padding:8px 16px 4px; border-bottom:1px solid var(--border);">
+          <input class="fin" id="work-bm-search" type="search" placeholder="Search work bookmarks…" aria-label="Search work bookmarks" style="width:100%;font-size:13px;">
+        </div>
+        <div class="work-cat-filter" id="work-group-tabs">
+          <button class="pill active" data-wgroup="all">All</button>
+          <button class="pill" data-wgroup="gm">�� GM General</button>
+          <button class="pill" data-wgroup="dre">🔧 DRE Links</button>
+          <button class="pill" data-wgroup="tools">🛠️ Tools</button>
+          <button class="pill" data-wgroup="hr">👥 HR Links</button>
+        </div>
+        <div class="work-subcat-bar" id="work-subcat-bar" style="display:none;"></div>
+        <div id="work-bm-container" style="flex:1; overflow-y:auto;"></div>
       </div>
 
       <!-- NOTES PANEL -->
@@ -2293,6 +2325,68 @@
     <div class="modal-footer">
       <button class="btn" id="bm-cancel">Cancel</button>
       <button class="btn btn-primary" id="bm-save">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Work BM modal -->
+<div class="overlay hidden" id="work-bm-modal">
+  <div class="modal">
+    <div class="modal-title">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+      <span id="wbm-modal-title">Add Work Bookmark</span>
+      <button class="btn-icon modal-close" id="wbm-modal-close"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="fgrp"><label class="flbl">Title</label><input class="fin" id="wbm-name" type="text" placeholder="Bookmark name"></div>
+    <div class="fgrp"><label class="flbl">URL *</label><input class="fin" id="wbm-url" type="url" placeholder="https://…"></div>
+    <div class="fgrp">
+      <label class="flbl">Category</label>
+      <select class="fin" id="wbm-cat">
+        <optgroup label="🏢 GM General Links">
+          <option>GM Core</option>
+          <option>IT &amp; Services</option>
+          <option>Programs</option>
+          <option>GM Documents</option>
+          <option>Vehicles</option>
+          <option>Communication</option>
+          <option>Travel</option>
+          <option>File Transfer</option>
+          <option>Phone &amp; Telecom</option>
+          <option>Tracks</option>
+        </optgroup>
+        <optgroup label="🔧 DRE Links">
+          <option>DRE Core</option>
+          <option>DRE Design</option>
+          <option>DRE Systems</option>
+          <option>Eng Standards</option>
+          <option>Warranty</option>
+        </optgroup>
+        <optgroup label="🛠️ Tools">
+          <option>Eng Tools</option>
+          <option>Config Mgmt</option>
+          <option>Validation</option>
+          <option>Bitbucket</option>
+          <option>Confluence</option>
+          <option>DFSS Quality</option>
+          <option>Val Resources</option>
+          <option>AV Tools</option>
+          <option>UC Project</option>
+          <option>External Tools</option>
+        </optgroup>
+        <optgroup label="👥 HR Links">
+          <option>Benefits</option>
+          <option>Training</option>
+          <option>Career</option>
+          <option>Time &amp; Attend</option>
+          <option>Services</option>
+        </optgroup>
+      </select>
+    </div>
+    <div class="fgrp"><label class="flbl">Description</label><input class="fin" id="wbm-desc" type="text" placeholder="Optional short description"></div>
+    <input type="hidden" id="wbm-edit-id">
+    <div class="modal-footer">
+      <button class="btn" id="wbm-cancel">Cancel</button>
+      <button class="btn btn-primary" id="wbm-save">Save</button>
     </div>
   </div>
 </div>
@@ -4002,79 +4096,200 @@ function renderBookmarks(q='') {
 }
 
 // ─── WORK BOOKMARKS ───────────────────────────────────────────────────────────
+const WORK_CATEGORY_GROUPS = [
+  { id: 'gm',    name: '🏢 GM General Links', color: '#3b82f6',
+    subcats: ['GM Core','IT & Services','Programs','GM Documents','Vehicles','Communication','Travel','File Transfer','Phone & Telecom','Tracks'] },
+  { id: 'dre',   name: '🔧 DRE Links',         color: '#f59e0b',
+    subcats: ['DRE Core','DRE Design','DRE Systems','Eng Standards','Warranty'] },
+  { id: 'tools', name: '🛠️ Tools',             color: '#10b981',
+    subcats: ['Eng Tools','Config Mgmt','Validation','Bitbucket','Confluence','DFSS Quality','Val Resources','AV Tools','UC Project','External Tools'] },
+  { id: 'hr',    name: '👥 HR Links',           color: '#ec4899',
+    subcats: ['Benefits','Training','Career','Time & Attend','Services'] },
+];
+let workBmGroupFilter = 'all';
+let workBmSubcatFilter = 'all';
+
 function renderWorkBookmarks(q='') {
-  const bms = S.workbookmarks.filter(b => {
-    if (!q) return true;
-    const query = q.toLowerCase();
-    return (b.name||'').toLowerCase().includes(query) ||
-           (b.url||'').toLowerCase().includes(query) ||
-           (b.category||'').toLowerCase().includes(query) ||
-           (b.description||'').toLowerCase().includes(query);
+  // Update group filter tab active states
+  document.querySelectorAll('[data-wgroup]').forEach(b => b.classList.toggle('active', b.dataset.wgroup === workBmGroupFilter));
+
+  // Filter bookmarks
+  let bms = S.workbookmarks.filter(b => {
+    if (q) {
+      const query = q.toLowerCase();
+      if (!((b.name||'').toLowerCase().includes(query) ||
+            (b.url||'').toLowerCase().includes(query) ||
+            (b.category||'').toLowerCase().includes(query) ||
+            (b.description||'').toLowerCase().includes(query))) return false;
+    }
+    if (workBmGroupFilter !== 'all') {
+      const group = WORK_CATEGORY_GROUPS.find(g => g.id === workBmGroupFilter);
+      if (!group) return false;
+      if (workBmSubcatFilter !== 'all') {
+        return (b.category||'') === workBmSubcatFilter;
+      }
+      return group.subcats.includes(b.category||'');
+    }
+    return true;
   });
-  
+
   document.getElementById('work-bm-panel-count').textContent = `${bms.length} bookmark${bms.length!==1?'s':''}`;
+
   const c = document.getElementById('work-bm-container');
-  const isGrid = true; // Always use grid for work bookmarks
-  c.className = isGrid ? 'bm-grid' : 'bm-list';
+
+  // Show subcategory pills for selected group
+  const subcatBar = document.getElementById('work-subcat-bar');
+  if (workBmGroupFilter !== 'all' && subcatBar) {
+    const group = WORK_CATEGORY_GROUPS.find(g => g.id === workBmGroupFilter);
+    subcatBar.innerHTML = `
+      <button class="pill ${workBmSubcatFilter==='all'?'active':''}" data-wsub="all">All</button>
+      ${group.subcats.map(s => `<button class="pill ${workBmSubcatFilter===s?'active':''}" data-wsub="${esc(s)}">${esc(s)}</button>`).join('')}
+    `;
+    subcatBar.style.display = '';
+    subcatBar.querySelectorAll('[data-wsub]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        workBmSubcatFilter = btn.dataset.wsub;
+        renderWorkBookmarks(document.getElementById('work-bm-search')?.value||'');
+      });
+    });
+  } else if (subcatBar) {
+    subcatBar.style.display = 'none';
+  }
 
   if (!bms.length) {
-    c.innerHTML = `<div class="empty" style="grid-column:1/-1;">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-      <p>${q?'No results for "'+esc(q)+'"':'No work bookmarks yet. Add some from the main bookmarks tab!'}</p>
-    </div>`;
+    c.innerHTML = `<div class="empty" style="grid-column:1/-1;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><p>${q?'No results for "'+esc(q)+'"':'No work bookmarks found.'}</p></div>`;
     return;
   }
 
-  c.innerHTML = bms.map(b=>{
-    const catColors = {'AI':'#8b5cf6','Work':'#3b82f6','Personal':'#ec4899','Daily':'#10b981','News':'#f59e0b','Shopping':'#f97316','Video':'#ef4444','Learning':'#14b8a6'};
-    const catHex = catColors[b.category];
-    const catColor = catHex || '#7c5cfc';
-    const catBg = catColor + '22';
-    const catBorder = catColor + '44';
-    return `<div class="bm-card" data-id="${b.id}" data-bm-id="${b.id}" data-url="${esc(b.url)}" style="padding-left:17px;position:relative;">
-      <div class="bm-cat-strip" style="background:${catColor};"></div>
-      <div class="bm-actions">
-        <button class="act-btn edit-work-bm" data-id="${b.id}" title="Edit"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
-        <button class="act-btn del del-work-bm" data-id="${b.id}" title="Delete"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
+  // Group by main category
+  let sections;
+  if (workBmGroupFilter !== 'all') {
+    const group = WORK_CATEGORY_GROUPS.find(g => g.id === workBmGroupFilter);
+    sections = [{ group, items: bms }];
+  } else {
+    sections = WORK_CATEGORY_GROUPS.map(group => ({
+      group,
+      items: bms.filter(b => group.subcats.includes(b.category||''))
+    })).filter(s => s.items.length > 0);
+    const knownSubs = WORK_CATEGORY_GROUPS.flatMap(g => g.subcats);
+    const uncategorized = bms.filter(b => !knownSubs.includes(b.category||''));
+    if (uncategorized.length) {
+      sections.push({ group: { id:'other', name:'📎 Other', color:'#64748b' }, items: uncategorized });
+    }
+  }
+
+  c.className = 'work-sections';
+  c.innerHTML = sections.map(({ group, items }) => `
+    <div class="work-section">
+      <div class="work-section-header" style="--grp-color:${group.color}">
+        <span class="work-section-title">${group.name}</span>
+        <span class="work-section-count">${items.length}</span>
       </div>
-      <div class="bm-card-top">
-        <img class="bm-fav" src="${favicon(b.url)}" loading="lazy" onerror="this.style.opacity='0'" alt="" style="width:32px;height:32px;border-radius:8px;flex-shrink:0;background:var(--surface-2);">
-        <div style="flex:1;min-width:0;">
-          <div class="bm-name">${esc(b.name||b.url)}</div>
-          <div class="bm-domain">${esc(domain(b.url))}</div>
-        </div>
+      <div class="bm-grid" style="padding:0 0 8px 0;">
+        ${items.map(b => renderWorkBMCard(b)).join('')}
       </div>
-      ${b.description?`<div class="bm-desc">${esc(b.description)}</div>`:''}
-      <div class="bm-footer">
-        <span class="bm-tag" style="background:${catBg};color:${catColor};border:1px solid ${catBorder};">${esc(b.category||'Work')}</span>
-      </div>
-    </div>`;
-  }).join('');
-  
-  // Attach click handlers
+    </div>
+  `).join('');
+
   c.querySelectorAll('.bm-card').forEach(card => {
     card.addEventListener('click', e => {
       if (!e.target.closest('.act-btn')) window.open(card.dataset.url, '_blank');
     });
   });
-  c.querySelectorAll('.edit-work-bm').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); editWorkBM(btn.dataset.id); }));
+  c.querySelectorAll('.edit-work-bm').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); openEditWorkBM(btn.dataset.id); }));
   c.querySelectorAll('.del-work-bm').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); deleteWorkBM(btn.dataset.id); }));
 }
 
-function editWorkBM(id) {
+function renderWorkBMCard(b) {
+  const group = WORK_CATEGORY_GROUPS.find(g => g.subcats.includes(b.category||''));
+  const catColor = group ? group.color : '#7c5cfc';
+  const catBg = catColor + '22';
+  const catBorder = catColor + '44';
+  return `<div class="bm-card" data-id="${b.id}" data-url="${esc(b.url)}" style="padding-left:17px;position:relative;">
+    <div class="bm-cat-strip" style="background:${catColor};"></div>
+    <div class="bm-actions">
+      <button class="act-btn edit-work-bm" data-id="${b.id}" title="Edit"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+      <button class="act-btn del del-work-bm" data-id="${b.id}" title="Delete"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
+    </div>
+    <div class="bm-card-top">
+      <img class="bm-fav" src="${favicon(b.url)}" loading="lazy" onerror="this.style.opacity='0'" alt="" role="presentation">
+      <div style="flex:1;min-width:0;">
+        <div class="bm-name">${esc(b.name||b.url)}</div>
+        <div class="bm-domain">${esc(domain(b.url))}</div>
+      </div>
+    </div>
+    ${b.description?`<div class="bm-desc">${esc(b.description)}</div>`:''}
+    <div class="bm-footer">
+      <span class="bm-tag" style="background:${catBg};color:${catColor};border:1px solid ${catBorder};">${esc(b.category||'Work')}</span>
+    </div>
+  </div>`;
+}
+
+function openEditWorkBM(id) {
   const bm = S.workbookmarks.find(b => b.id === id);
   if (!bm) return;
-  // Reuse the main bookmark modal for editing
-  openEditBMModal(bm, true); // Pass true to indicate it's a work bookmark
+  document.getElementById('wbm-modal-title').textContent = 'Edit Work Bookmark';
+  document.getElementById('wbm-name').value = bm.name || '';
+  document.getElementById('wbm-url').value = bm.url || '';
+  document.getElementById('wbm-cat').value = bm.category || '';
+  document.getElementById('wbm-desc').value = bm.description || '';
+  document.getElementById('wbm-edit-id').value = id;
+  document.getElementById('work-bm-modal').classList.remove('hidden');
+  setTimeout(() => document.getElementById('wbm-url').focus(), 50);
+}
+
+function openAddWorkBM() {
+  document.getElementById('wbm-modal-title').textContent = 'Add Work Bookmark';
+  document.getElementById('wbm-name').value = '';
+  document.getElementById('wbm-url').value = '';
+  document.getElementById('wbm-cat').value = '';
+  document.getElementById('wbm-desc').value = '';
+  document.getElementById('wbm-edit-id').value = '';
+  document.getElementById('work-bm-modal').classList.remove('hidden');
+  setTimeout(() => document.getElementById('wbm-url').focus(), 50);
+}
+
+function closeWorkBMModal() {
+  document.getElementById('work-bm-modal').classList.add('hidden');
+}
+
+function saveWorkBM() {
+  let name = document.getElementById('wbm-name').value.trim();
+  const url = document.getElementById('wbm-url').value.trim();
+  const cat = document.getElementById('wbm-cat').value.trim() || 'GM Core';
+  const desc = document.getElementById('wbm-desc').value.trim();
+  const eid = document.getElementById('wbm-edit-id').value;
+  if (!url) { toast('URL is required.', 'err'); return; }
+  if (!url.match(/^https?:\/\//i)) { toast('URL must start with http:// or https://', 'err'); return; }
+  if (!name) name = domain(url);
+  if (eid) {
+    const i = S.workbookmarks.findIndex(x => x.id === eid);
+    if (i !== -1) { S.workbookmarks[i] = { ...S.workbookmarks[i], name, url, category: cat, description: desc }; toast('Updated!', 'ok'); }
+  } else {
+    S.workbookmarks.unshift({ id: uid(), name, url, category: cat, description: desc, createdAt: Date.now() });
+    toast('Work bookmark added!', 'ok');
+  }
+  save();
+  renderWorkBookmarks(document.getElementById('work-bm-search')?.value || '');
+  closeWorkBMModal();
+}
+
+function clearWorkBookmarks() {
+  if (!confirm(`Clear all ${S.workbookmarks.length} work bookmarks? This cannot be undone.`)) return;
+  S.workbookmarks = [];
+  save();
+  renderWorkBookmarks();
+  toast('All work bookmarks cleared.', 'inf');
 }
 
 function deleteWorkBM(id) {
   if (!confirm('Delete this work bookmark?')) return;
   S.workbookmarks = S.workbookmarks.filter(b => b.id !== id);
   save();
-  renderWorkBookmarks();
+  renderWorkBookmarks(document.getElementById('work-bm-search')?.value || '');
   toast('Work bookmark deleted', 'ok');
 }
+
 
 // Layout buttons
 document.getElementById('lay-grid').onclick = () => { S.settings.layout='grid'; save(); document.getElementById('lay-grid').classList.add('active'); document.getElementById('lay-list').classList.remove('active'); renderBookmarks(document.getElementById('search-input').value); };
@@ -4554,6 +4769,31 @@ document.getElementById('analytics-modal')?.addEventListener('click', e => {
 // Export buttons
 document.getElementById('export-bookmarks-btn')?.addEventListener('click', exportBookmarks);
 document.getElementById('work-export-btn')?.addEventListener('click', exportWorkBookmarks);
+
+// Work BM panel
+document.getElementById('add-work-bm-btn')?.addEventListener('click', openAddWorkBM);
+document.getElementById('clear-work-bm-btn')?.addEventListener('click', clearWorkBookmarks);
+document.getElementById('wbm-modal-close')?.addEventListener('click', closeWorkBMModal);
+document.getElementById('wbm-cancel')?.addEventListener('click', closeWorkBMModal);
+document.getElementById('wbm-save')?.addEventListener('click', saveWorkBM);
+document.getElementById('work-bm-modal')?.addEventListener('click', e => { if (e.target === e.currentTarget) closeWorkBMModal(); });
+
+// Work BM search
+let workSrchT;
+document.getElementById('work-bm-search')?.addEventListener('input', e => {
+  clearTimeout(workSrchT);
+  workSrchT = setTimeout(() => renderWorkBookmarks(e.target.value), 180);
+});
+
+// Work BM group tabs
+document.querySelectorAll('[data-wgroup]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    workBmGroupFilter = btn.dataset.wgroup;
+    workBmSubcatFilter = 'all';
+    document.querySelectorAll('[data-wgroup]').forEach(b => b.classList.toggle('active', b.dataset.wgroup === workBmGroupFilter));
+    renderWorkBookmarks(document.getElementById('work-bm-search')?.value || '');
+  });
+});
 
 // Import bookmarks
 document.getElementById('import-bookmarks-btn')?.addEventListener('click', () => {
