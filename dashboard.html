@@ -2731,7 +2731,10 @@ const S = {
       days: 30,
       label: 'Ramadan 1447 · Shia',
       nextStartDate: '2027-02-17'
-    }
+    },
+    prayerSettings: { city: '', country: '', method: '2', data: null },
+    focusSettings:  { workMins: 25, breakMins: 5 },
+    countdowns:     []
   })
 };
 
@@ -3297,7 +3300,7 @@ function renderHome() {
     return a + (w.config.habits||[]).filter(h => checks[h.id]).length;
   }, 0);
   const unwatchedVids = (S.videos||[]).filter(v => !v.status || v.status==='unwatched').length;
-  const countdowns    = (S.widgets||[]).filter(w => w.type==='countdown' && w.config?.date).sort((a,b) => new Date(a.config.date)-new Date(b.config.date));
+  const countdowns    = (S.settings.countdowns||[]).filter(c => c.date).sort((a,b) => new Date(a.date)-new Date(b.date));
   const recentBM      = [...(S.bookmarks||[])].sort((a,b) => b.createdAt - a.createdAt).slice(0,6);
   const recentNotes   = Object.entries(S.notes||{}).sort((a,b) => b[0].localeCompare(a[0])).slice(0,5);
   const todayTasks    = (S.tasks||[]).filter(t => t.status !== 'done').slice(0, 7);
@@ -3325,10 +3328,10 @@ function renderHome() {
 
   // ── PRAYER DATA ─────────────────────────────────────────────────────────────
   let nextPrayerName = '', nextPrayerCountdown = '', nextPrayerTime = '', prayerCity = '', prayerTimings = null;
-  const pWidget = (S.widgets||[]).find(w => w.type === 'prayer-times' && w.config?.data?.timings);
-  if (pWidget) {
-    prayerTimings = pWidget.config.data.timings;
-    prayerCity = pWidget.config.city || '';
+  const _prayerCfg = S.settings.prayerSettings || {};
+  if (_prayerCfg.data?.timings) {
+    prayerTimings = _prayerCfg.data.timings;
+    prayerCity = _prayerCfg.city || '';
     const prayerOrder = ['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'];
     const nowMs = Date.now();
     const todayBase = new Date(); todayBase.setHours(0,0,0,0);
@@ -3375,12 +3378,10 @@ function renderHome() {
   const qWidget = (S.widgets||[]).find(w => w.type === 'quran-verse' && w.config?.arabic);
 
   // ── COUNTDOWN DATA ──────────────────────────────────────────────────────────
-  let cdDays = null, cdLabel = '';
-  if (countdowns.length) {
-    const diff = new Date(countdowns[0].config.date + 'T00:00') - new Date();
-    cdDays = Math.max(0, Math.ceil(diff / 86400000));
-    cdLabel = countdowns[0].config.label || countdowns[0].config.date;
-  }
+  const cdItems = countdowns.map(c => {
+    const diff = new Date(c.date + 'T00:00') - new Date();
+    return { days: Math.max(0, Math.ceil(diff / 86400000)), label: c.label || c.date, passed: diff <= 0 };
+  });
 
   container.innerHTML = `<div id="home-inner" class="${editing?'home-editing':''}">
 
@@ -3489,7 +3490,7 @@ function renderHome() {
             ${['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'].filter(p=>prayerTimings[p]).map(p=>`
               <div class="prayer-item${p===nextPrayerName?' next':''}">${p}<br><b>${esc(prayerTimings[p])}</b></div>`).join('')}
           </div>`
-        : `<div class="h-card-sub" style="margin-top:8px;">Add a Prayer Times widget first</div>`}
+        : `<div class="h-card-sub" style="margin-top:8px;cursor:pointer;" onclick="switchTab('settings')">⚙ Configure in Settings →</div>`}
       </div>` : ''}
 
       ${show('weather-mini') ? `
@@ -3563,11 +3564,17 @@ function renderHome() {
       </div>` : ''}
 
       ${show('countdown') ? `
-      <div class="h-card hc-teal hb-1">
-        <div class="h-card-label">⏳ Countdown</div>
-        ${cdDays !== null
-          ? `<div class="h-card-main">${cdDays}</div><div class="h-card-sub">${esc(cdLabel)}</div>`
-          : `<div class="h-card-sub" style="margin-top:8px;">No countdowns set</div>`}
+      <div class="h-card hc-teal ${cdItems.length > 1 ? 'hb-2' : 'hb-1'}">
+        <div class="h-card-label">⏳ Countdowns</div>
+        ${cdItems.length
+          ? `<div class="h-card-body" style="gap:4px;margin-top:4px;">
+              ${cdItems.map(c => `
+                <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.08);">
+                  <span style="font-size:12px;color:rgba(255,255,255,0.8);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;">${esc(c.label)}</span>
+                  <span style="font-size:16px;font-weight:800;flex-shrink:0;">${c.passed ? '🎉' : c.days+'d'}</span>
+                </div>`).join('')}
+            </div>`
+          : `<div class="h-card-sub" style="margin-top:8px;cursor:pointer;" onclick="switchTab('settings')">⚙ Configure in Settings →</div>`}
       </div>` : ''}
 
       ${show('prompts') ? `
@@ -3730,7 +3737,9 @@ function bindHomeEvents() {
     if (!startBtn) return;
 
     // Restore or init timer state
-    if (!S.settings._focusTimer) S.settings._focusTimer = { running: false, seconds: 25*60, mode: 'work' };
+    const _fs = S.settings.focusSettings || { workMins: 25, breakMins: 5 };
+    const _fWork = (_fs.workMins||25)*60, _fBreak = (_fs.breakMins||5)*60;
+    if (!S.settings._focusTimer) S.settings._focusTimer = { running: false, seconds: _fWork, mode: 'work' };
     const ft = S.settings._focusTimer;
 
     function updateDisplay() {
