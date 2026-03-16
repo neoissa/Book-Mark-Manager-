@@ -2385,21 +2385,6 @@
         </div>
       </div>
 
-      <!-- USA CALENDAR PANEL -->
-      <div id="panel-usacalendar" class="panel hidden" style="display:flex;flex-direction:column;height:100%;">
-        <div class="toolbar" style="flex-shrink:0;">
-          <span class="toolbar-title">🇺🇸 USA Calendar</span>
-          <div class="spacer"></div>
-          <a class="btn" href="https://www.timeanddate.com/calendar/" target="_blank" rel="noopener noreferrer" style="font-size:12px;text-decoration:none;">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-            Open in New Tab
-          </a>
-        </div>
-        <div style="flex:1;overflow:hidden;padding:0 12px 12px;">
-          <iframe src="https://www.timeanddate.com/calendar/" style="width:100%;height:100%;border:none;border-radius:8px;" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" referrerpolicy="no-referrer"></iframe>
-        </div>
-      </div>
-
       <!-- SHIA CALENDAR PANEL -->
       <div id="panel-shiacalendar" class="panel hidden" style="display:flex;flex-direction:column;height:100%;">
         <div class="toolbar" style="flex-shrink:0;flex-wrap:wrap;gap:8px;">
@@ -2956,7 +2941,7 @@ const S = {
     homeCards: ['tasks','habits','videos','countdown','pinned','today-tasks','recent-bm','recent-notes','prompts','stats','prayer-mini','quran-mini','weather-mini','ramadan','focus-timer','media-player','today-events'],
     pinnedLinks: [],
     tabReorder: false,
-    tabOrder: ['home','bookmarks','workbookmarks','notes','tasks','apps','widgets','prompts','videos','latmiyat','learning','shopping','games','noor','whiteboard','books','socialmedia','usacalendar','shiacalendar','settings'],
+    tabOrder: ['home','bookmarks','workbookmarks','notes','tasks','apps','widgets','prompts','videos','latmiyat','learning','shopping','games','noor','whiteboard','books','socialmedia','shiacalendar','settings'],
     ramadanSettings: {
       startDate: '2026-02-28',
       days: 30,
@@ -2988,7 +2973,6 @@ const NAV_TABS = {
   whiteboard: { label: 'Whiteboard',     badge: null,                  color: '#06b6d4', icon: '<i class="fa-solid fa-palette tab-icon" aria-hidden="true"></i>' },
   books:      { label: 'Books',          badge: 'books-badge',         color: '#a16207', icon: '<i class="fa-solid fa-book tab-icon" aria-hidden="true"></i>' },
   socialmedia:{ label: 'Social Learning', badge: 'sm-badge',            color: '#e1306c', icon: '<i class="fa-solid fa-share-nodes tab-icon" aria-hidden="true"></i>' },
-  usacalendar:{ label: 'USA Calendar',   badge: null,                  color: '#b45309', icon: '<i class="fa-solid fa-calendar-days tab-icon" aria-hidden="true"></i>' },
   shiacalendar:{ label: 'Shia Calendar', badge: null,                  color: '#7e22ce', icon: '<i class="fa-solid fa-moon tab-icon" aria-hidden="true"></i>' },
   settings:   { label: 'Settings',       badge: null,                  color: '#64748b', icon: '<i class="fa-solid fa-gear tab-icon" aria-hidden="true"></i>' },
 };
@@ -3451,7 +3435,7 @@ tickClock(); setInterval(tickClock, 1000);
 // ─── TAB SWITCHING ────────────────────────────────────────────────────────────
 function switchTab(tab) {
   S.settings.tab = tab; save();
-  ['home','bookmarks','workbookmarks','notes','tasks','apps','widgets','prompts','videos','latmiyat','learning','shopping','games','noor','whiteboard','books','socialmedia','usacalendar','shiacalendar','settings'].forEach(t => {
+  ['home','bookmarks','workbookmarks','notes','tasks','apps','widgets','prompts','videos','latmiyat','learning','shopping','games','noor','whiteboard','books','socialmedia','shiacalendar','settings'].forEach(t => {
     const p = document.getElementById(`panel-${t}`);
     if (p) p.classList.toggle('hidden', t!==tab);
   });
@@ -3475,7 +3459,6 @@ function switchTab(tab) {
   if (tab==='whiteboard')     initWhiteboard();
   if (tab==='books')          renderBooks();
   if (tab==='socialmedia')    renderSocialMedia();
-  if (tab==='usacalendar')    {} // iframe-based, no render needed
   if (tab==='shiacalendar')   {} // iframe-based, no render needed
   if (tab==='settings')       renderSettings();
 }
