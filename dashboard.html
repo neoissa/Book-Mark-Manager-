@@ -188,7 +188,7 @@
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
-      padding: 0 16px;
+      padding: 0 20px; min-height: 58px;
       gap: 12px;
       z-index: 100;
       flex-shrink: 0;
@@ -268,6 +268,9 @@
       box-shadow: 2px 0 12px rgba(0,0,0,0.08);
     }
     .sidebar::-webkit-scrollbar { width: 3px; }
+    .nav-sub-items { display: flex; flex-direction: column; gap: 1px; padding: 2px 0 4px 28px; }
+    .nav-sub-item { background: none; border: none; color: var(--text-3); font-size: 11.5px; font-weight: 500; padding: 3px 8px; border-radius: 6px; cursor: pointer; text-align: left; transition: background 0.12s, color 0.12s; }
+    .nav-sub-item:hover { background: var(--surface-2); color: var(--text); }
     .sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
     .nav-section { padding: 4px 8px; margin-bottom: 2px; }
     .nav-label {
@@ -821,6 +824,7 @@
     .widget-instance[data-type="color-picker"]   { border-left-color: #ec4899; --widget-glow: rgba(236,72,153,0.15); }
     .widget-instance[data-type="text-tools"]     { border-left-color: #84cc16; --widget-glow: rgba(132,204,22,0.15); }
     .widget-instance[data-type="speed-test"]     { border-left-color: #fbbf24; --widget-glow: rgba(251,191,36,0.15); }
+    .widget-instance[data-type="media-control"]  { border-left-color: #1db954; --widget-glow: rgba(29,185,84,0.15); }
     .widget-instance[data-type]:hover {
       box-shadow: 0 8px 32px var(--widget-glow, rgba(124,92,252,0.22)), 0 0 15px rgba(255,255,255,0.06), 0 0 0 1px rgba(255,255,255,0.08) inset;
     }
@@ -1081,6 +1085,25 @@
     .bkl-fav { width: 14px; height: 14px; flex-shrink: 0; border-radius: 3px; }
     .bkl-link { flex: 1; font-size: 13px; color: var(--text); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color 0.12s; }
     .bkl-link:hover { color: var(--accent-light); }
+    /* Media control widget */
+    .mc-wrap { display:flex;flex-direction:column;height:100%;padding:10px 12px;gap:8px; }
+    .mc-now-playing { display:flex;align-items:center;gap:10px;background:var(--surface-2);border-radius:10px;padding:10px;flex-shrink:0; }
+    .mc-art { width:52px;height:52px;border-radius:8px;object-fit:cover;background:var(--surface);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:22px; }
+    .mc-art img { width:100%;height:100%;border-radius:8px;object-fit:cover; }
+    .mc-info { flex:1;min-width:0; }
+    .mc-title { font-size:13px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+    .mc-artist { font-size:11.5px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px; }
+    .mc-state { font-size:10px;color:var(--accent-light);font-weight:700;letter-spacing:0.4px;margin-top:3px; }
+    .mc-controls { display:flex;align-items:center;justify-content:center;gap:8px;flex-shrink:0; }
+    .mc-btn { background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:7px 14px;font-size:13px;cursor:pointer;color:var(--text-2);transition:all 0.15s; }
+    .mc-btn:hover { background:var(--accent-dim);border-color:var(--accent);color:var(--accent-light); }
+    .mc-btn.active { background:var(--accent-dim);border-color:var(--accent);color:var(--accent-light); }
+    .mc-url-row { display:flex;gap:6px;flex-shrink:0; }
+    .mc-url-input { flex:1;background:var(--surface-2);border:1px solid var(--border);border-radius:7px;padding:6px 10px;font-size:12px;color:var(--text);outline:none; }
+    .mc-url-input:focus { border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-dim); }
+    .mc-url-btn { background:var(--accent);border:none;border-radius:7px;padding:6px 12px;font-size:12px;color:#fff;cursor:pointer;font-weight:700; }
+    .mc-url-btn:hover { opacity:0.9; }
+    .mc-idle { text-align:center;padding:16px;color:var(--text-3);font-size:12px; }
     .bkl-del { opacity: 0; background: none; border: none; color: var(--text-3); cursor: pointer; padding: 2px 5px; border-radius: 3px; font-size: 11px; transition: all 0.12s; flex-shrink: 0; }
     .bkl-item:hover .bkl-del { opacity: 1; }
     .bkl-del:hover { color: var(--danger); }
@@ -1272,6 +1295,22 @@
 
     /* ===== SHOPPING PANEL ===== */
     .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; overflow-y: auto; padding-bottom: 16px; align-items: start; }
+    .books-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; padding: 12px 16px; overflow-y: auto; flex: 1; }
+    .book-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px; display: flex; gap: 12px; align-items: flex-start; transition: border-color 0.15s, box-shadow 0.15s; }
+    .book-card:hover { border-color: var(--accent); box-shadow: 0 4px 14px rgba(0,0,0,0.08); }
+    .book-card-thumb { width: 48px; height: 64px; border-radius: 6px; background: var(--surface-2); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 24px; overflow: hidden; }
+    .book-card-thumb img { width: 100%; height: 100%; object-fit: cover; border-radius: 6px; }
+    .book-card-body { flex: 1; min-width: 0; }
+    .book-card-title { font-size: 13.5px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .book-card-domain { font-size: 11.5px; color: var(--text-3); margin-top: 2px; }
+    .book-card-meta { display: flex; align-items: center; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+    .book-status { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; border: none; cursor: pointer; }
+    .book-status.reading { background: rgba(59,130,246,0.15); color: #3b82f6; }
+    .book-status.want    { background: rgba(234,179,8,0.15);  color: #ca8a04; }
+    .book-status.done    { background: rgba(16,185,129,0.15); color: #10b981; }
+    .book-del-btn { background: none; border: none; color: var(--text-3); cursor: pointer; font-size: 13px; padding: 2px 5px; border-radius: 4px; margin-left: auto; }
+    .book-del-btn:hover { color: var(--danger); background: rgba(239,68,68,0.1); }
+    .book-empty { grid-column: 1/-1; text-align: center; padding: 60px 20px; color: var(--text-3); display: flex; flex-direction: column; align-items: center; gap: 10px; }
     .shop-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; cursor: pointer; transition: all 0.15s; position: relative; }
     .shop-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.2); }
     .shop-card-thumb { aspect-ratio: 3/2; background: var(--surface-2); display: flex; align-items: center; justify-content: center; font-size: 36px; position: relative; overflow: hidden; }
@@ -2138,6 +2177,43 @@
         </div>
       </div>
 
+      <!-- BOOKS PANEL -->
+      <div id="panel-books" class="panel hidden" style="display:flex;flex-direction:column;height:100%;">
+        <div class="toolbar" style="flex-shrink:0;flex-wrap:wrap;gap:8px;">
+          <span class="toolbar-title">📚 Books</span>
+          <span class="toolbar-count" id="books-count">0 books</span>
+          <div class="spacer"></div>
+          <button class="pill active" data-bkf="all">All</button>
+          <button class="pill" data-bkf="reading">📖 Reading</button>
+          <button class="pill" data-bkf="want">🔖 Want</button>
+          <button class="pill" data-bkf="done">✅ Done</button>
+          <input class="fin" id="books-search" type="text" placeholder="Search books…" autocomplete="off" style="max-width:160px;padding:5px 10px;font-size:12.5px;">
+          <button class="btn btn-primary" id="add-book-btn">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+            Add Book
+          </button>
+          <button class="btn" id="books-export-btn" title="Export Books" style="font-size:12px;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export
+          </button>
+          <button class="btn" id="books-import-btn" title="Import Books" style="font-size:12px;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Import
+          </button>
+          <input type="file" id="books-import-file" accept=".json" style="display:none;">
+        </div>
+        <div id="book-add-form" class="hidden" style="padding:0 0 12px 0;flex-shrink:0;">
+          <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;">
+            <div style="flex:2;min-width:220px;"><label style="font-size:11px;font-weight:600;color:var(--text-3);margin-bottom:4px;display:block;">URL(s) * <span style="font-weight:400;">(one per line)</span></label><textarea class="fin" id="book-url-in" placeholder="https://...&#10;https://...&#10;Paste book URLs (one per line)" style="width:100%;min-height:80px;resize:vertical;font-family:monospace;font-size:11px;"></textarea></div>
+            <div style="display:flex;gap:6px;flex-shrink:0;align-self:flex-end;">
+              <button class="btn btn-primary" id="book-save-btn" style="font-size:12px;">Save</button>
+              <button class="btn" id="book-cancel-btn" style="font-size:12px;">Cancel</button>
+            </div>
+          </div>
+        </div>
+        <div class="books-grid" id="books-grid"></div>
+      </div>
+
       <!-- WHITEBOARD PANEL -->
       <div id="panel-whiteboard" class="panel hidden" style="display:flex;flex-direction:column;height:100%;">
         <div class="toolbar" style="flex-shrink:0;flex-wrap:wrap;gap:8px;">
@@ -2483,6 +2559,7 @@ const S = {
   learning:   LS.get('mh_learning', []),   // Learning: { id, title, url, category, duration, status, notes, addedAt }
   shopping:   LS.get('mh_shopping', []),   // Shopping: { id, name, url, price, category, status, addedAt }
   games:      LS.get('mh_games', []),      // Games: { id, title, url, category, addedAt, status }
+  books:      LS.get('mh_books', []),      // Books: { id, title, url, author, category, status, addedAt }
   settings:   LS.get('mh_settings', {
     theme: 'dark', layout: 'grid',
     cat: 'all', tab: 'home',
@@ -2490,7 +2567,7 @@ const S = {
     homeCards: ['tasks','habits','videos','countdown','pinned','today-tasks','recent-bm','recent-notes','prompts','stats','prayer-mini','quran-mini','weather-mini','ramadan','focus-timer'],
     pinnedLinks: [],
     tabReorder: false,
-    tabOrder: ['home','bookmarks','workbookmarks','notes','tasks','apps','widgets','prompts','videos','latmiyat','learning','shopping','games','noor','whiteboard','settings']
+    tabOrder: ['home','bookmarks','workbookmarks','notes','tasks','apps','widgets','prompts','videos','latmiyat','learning','shopping','games','noor','whiteboard','books','settings']
   })
 };
 
@@ -2511,9 +2588,19 @@ const NAV_TABS = {
   games:      { label: 'Games',          badge: 'games-badge',         color: '#9b59b6', icon: '<i class="fa-solid fa-gamepad tab-icon" aria-hidden="true"></i>' },
   noor:       { label: 'Noor',           badge: null,                  color: '#f472b6', icon: '<i class="fa-solid fa-language tab-icon" aria-hidden="true"></i>' },
   whiteboard: { label: 'Whiteboard',     badge: null,                  color: '#06b6d4', icon: '<i class="fa-solid fa-palette tab-icon" aria-hidden="true"></i>' },
+  books:      { label: 'Books',          badge: 'books-badge',         color: '#a16207', icon: '<i class="fa-solid fa-book tab-icon" aria-hidden="true"></i>' },
   settings:   { label: 'Settings',       badge: null,                  color: '#64748b', icon: '<i class="fa-solid fa-gear tab-icon" aria-hidden="true"></i>' },
 };
 const DEFAULT_TAB_ORDER = Object.keys(NAV_TABS);
+
+function setPromptFilter(filter) {
+  switchTab('prompts');
+  setTimeout(() => {
+    _promptFilter = filter;
+    document.querySelectorAll('[data-pf]').forEach(b => b.classList.toggle('active', b.dataset.pf === filter));
+    renderPrompts();
+  }, 50);
+}
 
 function renderNav() {
   const container = document.getElementById('nav-tabs-list');
@@ -2532,6 +2619,15 @@ function renderNav() {
     const canUp   = idx > 0;
     const canDown = idx < order.length - 1;
     const colorStyle = def.color ? ` style="--tab-color:${def.color}"` : '';
+    const subItems = (tabId === 'prompts') ? `
+    <div class="nav-sub-items" id="nav-prompt-sub">
+      <button class="nav-sub-item" data-pf-nav="all" title="All prompts">All</button>
+      <button class="nav-sub-item" data-pf-nav="gemini" title="Gemini prompts">Gemini</button>
+      <button class="nav-sub-item" data-pf-nav="claude" title="Claude prompts">Claude</button>
+      <button class="nav-sub-item" data-pf-nav="chatgpt" title="ChatGPT prompts">ChatGPT</button>
+      <button class="nav-sub-item" data-pf-nav="perplexity" title="Perplexity prompts">Perplexity</button>
+      <button class="nav-sub-item" data-pf-nav="other" title="Other prompts">Other</button>
+    </div>` : '';
     return `<div class="nav-item${isActive?' active':''}" data-tab="${tabId}"${colorStyle}>
       ${def.icon}
       ${def.label}
@@ -2540,13 +2636,24 @@ function renderNav() {
         <button class="nav-reorder-btn" title="Move up"   onclick="moveTab('${tabId}',-1)" ${canUp?'':'disabled'}>▲</button>
         <button class="nav-reorder-btn" title="Move down" onclick="moveTab('${tabId}', 1)" ${canDown?'':'disabled'}>▼</button>
       </div>` : ''}
-    </div>`;
+    </div>${subItems}`;
   }).join('');
 
   // Re-attach click handlers
   container.querySelectorAll('[data-tab]').forEach(el =>
     el.addEventListener('click', () => switchTab(el.dataset.tab))
   );
+
+  // Event delegation for prompt platform sub-nav
+  const promptSub = document.getElementById('nav-prompt-sub');
+  if (promptSub) {
+    promptSub.addEventListener('click', e => {
+      const btn = e.target.closest('[data-pf-nav]');
+      if (!btn) return;
+      e.stopPropagation();
+      setPromptFilter(btn.dataset.pfNav);
+    });
+  }
 
   // Populate all badge counts immediately from state
   updateNavBadges();
@@ -2605,6 +2712,7 @@ const WIDGET_TYPES = [
   { type: 'color-picker',   label: 'Color Picker',    icon: '🎨', desc: 'Pick colors & convert hex/rgb/hsl',        defaultSize: 2 },
   { type: 'text-tools',     label: 'Text Tools',      icon: '✏️', desc: 'Word count, case convert, trim text',       defaultSize: 2 },
   { type: 'speed-test',     label: 'Speed Test',      icon: '⚡', desc: 'Test your internet connection speed',      defaultSize: 2 },
+  { type: 'media-control',  label: 'Media Control',   icon: '🎵', desc: 'Play audio & see now-playing from MediaSession', defaultSize: 2 },
 ];
 
 // ─── WIDGET MIGRATION ─────────────────────────────────────────────────────────
@@ -2775,6 +2883,7 @@ function save() {
   LS.set('mh_learning', S.learning);
   LS.set('mh_shopping', S.shopping);
   LS.set('mh_games',    S.games);
+  LS.set('mh_books',    S.books);
   // Keep legacy keys in sync for cloud-compat with older versions
   LS.set('mh_apps',     S.apps);
   LS.set('mh_weather',  S.weather);
@@ -2856,7 +2965,7 @@ tickClock(); setInterval(tickClock, 1000);
 // ─── TAB SWITCHING ────────────────────────────────────────────────────────────
 function switchTab(tab) {
   S.settings.tab = tab; save();
-  ['home','bookmarks','workbookmarks','notes','tasks','apps','widgets','prompts','videos','latmiyat','learning','shopping','games','noor','whiteboard','settings'].forEach(t => {
+  ['home','bookmarks','workbookmarks','notes','tasks','apps','widgets','prompts','videos','latmiyat','learning','shopping','games','noor','whiteboard','books','settings'].forEach(t => {
     const p = document.getElementById(`panel-${t}`);
     if (p) p.classList.toggle('hidden', t!==tab);
   });
@@ -2878,6 +2987,7 @@ function switchTab(tab) {
   if (tab==='games')          renderGames();
   if (tab==='noor')           {} // iframe-based, no render needed
   if (tab==='whiteboard')     initWhiteboard();
+  if (tab==='books')          renderBooks();
   if (tab==='settings')       renderSettings();
 }
 // Note: data-tab click handlers are now attached inside renderNav()
@@ -3007,9 +3117,9 @@ function renderHome() {
   const weatherCity = wWidget?.config?.city || '';
 
   // ── RAMADAN DATA ────────────────────────────────────────────────────────────
-  const RAM_START = new Date('2026-02-28T00:00:00');
-  const RAM_END   = new Date('2026-03-30T00:00:00');
-  const NEXT_RAM  = new Date('2027-02-17T00:00:00');
+  const RAM_START = new Date('2026-03-01T00:00:00');
+  const RAM_END   = new Date('2026-03-31T00:00:00');
+  const NEXT_RAM  = new Date('2027-02-18T00:00:00');
   const todayD = new Date(); todayD.setHours(0,0,0,0);
   const inRamadan  = todayD >= RAM_START && todayD < RAM_END;
   const ramDayNum  = inRamadan ? Math.floor((todayD - RAM_START) / 86400000) + 1 : 0;
@@ -3172,7 +3282,7 @@ function renderHome() {
 
       ${show('ramadan') ? `
       <div class="h-card hc-gold hb-1">
-        <div class="h-card-label">🌙 Ramadan 1447</div>
+        <div class="h-card-label">🌙 Ramadan 1447 · Shia</div>
         ${inRamadan ? `
           <div class="h-card-main">Day ${ramDayNum}</div>
           <div class="h-card-sub">${ramDaysLeft} days remaining</div>
@@ -4770,6 +4880,7 @@ function renderWidgets() {
     if (el.dataset.type === 'text-tools') { bindTextToolsWidget(wid, el); }
     // Speed Test: start test button
     if (el.dataset.type === 'speed-test') { bindSpeedTestWidget(wid, el); }
+    if (el.dataset.type === 'media-control') { bindMediaControlWidget(wid, el); }
   });
 
   // Add widget inline card
@@ -5934,6 +6045,105 @@ function bindTextToolsWidget(wid, el) {
       toast('Failed to copy text', 'err');
     });
   });
+}
+
+// ─── BIND MEDIA CONTROL WIDGET ────────────────────────────────────────────────
+function bindMediaControlWidget(wid, el) {
+  const body = el.querySelector('.widget-body') || el;
+  body.innerHTML = `
+    <div class="mc-wrap">
+      <div class="mc-now-playing" id="mc-np-${wid}">
+        <div class="mc-art" id="mc-art-${wid}">🎵</div>
+        <div class="mc-info">
+          <div class="mc-title" id="mc-title-${wid}">Nothing playing</div>
+          <div class="mc-artist" id="mc-artist-${wid}">–</div>
+          <div class="mc-state" id="mc-state-${wid}"></div>
+        </div>
+      </div>
+      <div class="mc-controls">
+        <button class="mc-btn" id="mc-prev-${wid}" title="Previous">⏮</button>
+        <button class="mc-btn" id="mc-play-${wid}" title="Play/Pause">⏯</button>
+        <button class="mc-btn" id="mc-next-${wid}" title="Next">⏭</button>
+        <button class="mc-btn" id="mc-stop-${wid}" title="Stop">⏹</button>
+      </div>
+      <div class="mc-url-row">
+        <input class="mc-url-input" id="mc-url-${wid}" type="url" placeholder="Paste audio/stream URL and press Play…">
+        <button class="mc-url-btn" id="mc-load-${wid}">▶ Load</button>
+      </div>
+      <audio id="mc-audio-${wid}" style="display:none;"></audio>
+    </div>`;
+
+  const audio    = el.querySelector(`#mc-audio-${wid}`);
+  const titleEl  = el.querySelector(`#mc-title-${wid}`);
+  const artistEl = el.querySelector(`#mc-artist-${wid}`);
+  const stateEl  = el.querySelector(`#mc-state-${wid}`);
+  const artEl    = el.querySelector(`#mc-art-${wid}`);
+  const urlIn    = el.querySelector(`#mc-url-${wid}`);
+  const loadBtn  = el.querySelector(`#mc-load-${wid}`);
+  const playBtn  = el.querySelector(`#mc-play-${wid}`);
+  const prevBtn  = el.querySelector(`#mc-prev-${wid}`);
+  const nextBtn  = el.querySelector(`#mc-next-${wid}`);
+  const stopBtn  = el.querySelector(`#mc-stop-${wid}`);
+
+  function updateUI() {
+    const ms = navigator.mediaSession;
+    const meta = ms && ms.metadata;
+    if (meta) {
+      titleEl.textContent  = meta.title  || 'Unknown Title';
+      artistEl.textContent = meta.artist || meta.album || '–';
+      const art = meta.artwork && meta.artwork.length ? meta.artwork[meta.artwork.length - 1].src : null;
+      if (art) { artEl.innerHTML = `<img src="${art}" alt="">`; }
+      else     { artEl.innerHTML = '🎵'; }
+    } else if (audio.src && audio.src !== window.location.href) {
+      titleEl.textContent  = 'Audio Stream';
+      artistEl.textContent = new URL(audio.src).hostname;
+      artEl.innerHTML = '🎵';
+    } else {
+      titleEl.textContent  = 'Nothing playing';
+      artistEl.textContent = '–';
+      artEl.innerHTML = '🎵';
+    }
+    const playing = audio.src && !audio.paused && !audio.ended;
+    const msState = (ms && ms.playbackState) || (playing ? 'playing' : 'paused');
+    stateEl.textContent = msState === 'playing' ? '▶ PLAYING' : msState === 'paused' ? '⏸ PAUSED' : '';
+    playBtn.classList.toggle('active', msState === 'playing');
+  }
+
+  loadBtn.addEventListener('click', () => {
+    const url = urlIn.value.trim();
+    if (!url) return;
+    audio.src = url;
+    audio.play().catch(() => {});
+  });
+
+  function tryMSAction(action) {
+    try { navigator.mediaSession?.setActionHandler(action, null); } catch(e) { console.warn('MediaSession', action, e); }
+  }
+
+  playBtn.addEventListener('click', () => {
+    if (audio.src && audio.src !== window.location.href) {
+      if (audio.paused) audio.play().catch(()=>{});
+      else audio.pause();
+    } else {
+      tryMSAction('play');
+    }
+  });
+  stopBtn.addEventListener('click', () => {
+    audio.pause(); audio.src = ''; titleEl.textContent = 'Nothing playing'; artistEl.textContent = '–'; stateEl.textContent = ''; artEl.innerHTML = '🎵'; playBtn.classList.remove('active');
+  });
+  prevBtn.addEventListener('click', () => { tryMSAction('previoustrack'); audio.currentTime = Math.max(0, audio.currentTime - 10); });
+  nextBtn.addEventListener('click', () => { tryMSAction('nexttrack'); if (audio.duration) audio.currentTime = Math.min(audio.duration, audio.currentTime + 10); });
+
+  audio.addEventListener('play',  updateUI);
+  audio.addEventListener('pause', updateUI);
+  audio.addEventListener('ended', updateUI);
+
+  // Poll MediaSession metadata every 2s for info from YT embeds etc.
+  const poll = setInterval(updateUI, 2000);
+  // Clean up when widget is removed
+  const obs = new MutationObserver(() => { if (!document.contains(el)) { clearInterval(poll); obs.disconnect(); } });
+  obs.observe(document.body, { childList: true, subtree: true });
+  updateUI();
 }
 
 // ─── BIND SPEED TEST WIDGET ────────────────────────────────────────────────────
@@ -7196,6 +7406,111 @@ async function fetchPageTitle(url) {
   return url;
 }
 
+// ─── BOOKS ────────────────────────────────────────────────────────────────────
+const BOOK_STATUS = { reading: { label: '📖 Reading' }, want: { label: '🔖 Want' }, done: { label: '✅ Done' } };
+let _bookFilter = 'all';
+let _bookSearch = '';
+
+function renderBooks() {
+  const grid = document.getElementById('books-grid');
+  if (!grid) return;
+  const q = _bookSearch.toLowerCase();
+  const all = S.books || [];
+  all.forEach(b => { if (!b.status) b.status = 'want'; });
+  const badge = document.getElementById('books-badge');
+  if (badge) badge.textContent = all.length || '';
+  const count = document.getElementById('books-count');
+  if (count) count.textContent = `${all.length} book${all.length !== 1 ? 's' : ''}`;
+  const list = all.filter(b => {
+    const mq = !q || (b.title||'').toLowerCase().includes(q) || (b.url||'').toLowerCase().includes(q);
+    const mf = _bookFilter === 'all' || b.status === _bookFilter;
+    return mq && mf;
+  }).sort((a,b) => b.addedAt - a.addedAt);
+  if (!list.length) {
+    grid.innerHTML = `<div class="book-empty"><span style="font-size:40px;">📚</span><div style="font-size:14px;font-weight:700;">${_bookFilter !== 'all' ? 'No ' + _bookFilter + ' books' : 'No books yet'}</div><div style="font-size:12.5px;">Add book links to build your reading list</div></div>`;
+    return;
+  }
+  grid.innerHTML = list.map(b => {
+    const st = b.status || 'want';
+    const statusMeta = BOOK_STATUS[st] || BOOK_STATUS.want;
+    return `<div class="book-card" data-bid="${esc(b.id)}">
+      <div class="book-card-thumb">
+        <img src="https://www.google.com/s2/favicons?sz=64&domain_url=${encodeURIComponent(b.url)}" alt="📚" onerror="this.parentElement.innerHTML='📚'">
+      </div>
+      <div class="book-card-body">
+        <div class="book-card-title"><a href="${esc(b.url)}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none;" title="${esc(b.url)}">${esc(b.title)}</a></div>
+        <div class="book-card-domain">${esc(domain(b.url))}</div>
+        <div class="book-card-meta">
+          <button class="book-status ${st}" data-bid="${esc(b.id)}">${statusMeta.label}</button>
+          <button class="book-del-btn" data-bid="${esc(b.id)}" title="Remove">✕</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  grid.querySelectorAll('.book-status').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const bid = btn.dataset.bid;
+      const bk = (S.books||[]).find(b => b.id === bid);
+      if (!bk) return;
+      const states = Object.keys(BOOK_STATUS);
+      bk.status = states[(states.indexOf(bk.status || 'want') + 1) % states.length];
+      save(); renderBooks();
+    });
+  });
+  grid.querySelectorAll('.book-del-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      S.books = (S.books||[]).filter(b => b.id !== btn.dataset.bid);
+      save(); renderBooks();
+    });
+  });
+}
+
+// Books event listeners
+document.getElementById('add-book-btn')?.addEventListener('click', () => {
+  const form = document.getElementById('book-add-form');
+  form.classList.remove('hidden');
+  document.getElementById('book-url-in').focus();
+});
+document.getElementById('book-cancel-btn')?.addEventListener('click', () => {
+  document.getElementById('book-add-form').classList.add('hidden');
+  document.getElementById('book-url-in').value = '';
+});
+document.getElementById('book-save-btn')?.addEventListener('click', async () => {
+  const raw = (document.getElementById('book-url-in').value || '').trim();
+  if (!raw) return;
+  const urls = raw.split('\n').map(u=>u.trim()).filter(Boolean);
+  for (const url of urls) {
+    let finalUrl = url;
+    if (!/^https?:\/\//i.test(finalUrl)) finalUrl = 'https://' + finalUrl;
+    const hostname = finalUrl.replace(/^https?:\/\//,'').split('/')[0];
+    const pathPart = (() => { try { const u = new URL(finalUrl); const p = u.pathname.replace(/\/$/, '').split('/').pop(); return p ? decodeURIComponent(p).replace(/[-_]/g,' ') : ''; } catch { return ''; } })();
+    const title = pathPart || hostname;
+    if (!S.books) S.books = [];
+    S.books.push({ id: uid(), title: hostname, url: finalUrl, status: 'want', addedAt: Date.now() });
+  }
+  save(); renderBooks();
+  document.getElementById('book-add-form').classList.add('hidden');
+  document.getElementById('book-url-in').value = '';
+});
+document.getElementById('books-search')?.addEventListener('input', e => { _bookSearch = e.target.value; renderBooks(); });
+document.querySelectorAll('[data-bkf]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    _bookFilter = btn.dataset.bkf;
+    document.querySelectorAll('[data-bkf]').forEach(b => b.classList.toggle('active', b.dataset.bkf === _bookFilter));
+    renderBooks();
+  });
+});
+document.getElementById('books-export-btn')?.addEventListener('click', () => {
+  exportTabData('books', S.books || []);
+});
+document.getElementById('books-import-btn')?.addEventListener('click', () => {
+  document.getElementById('books-import-file')?.click();
+});
+document.getElementById('books-import-file')?.addEventListener('change', e => {
+  importTabData(e, 'books', (items) => { S.books = (S.books||[]).concat(items); save(); renderBooks(); });
+});
+
 // ─── GAMES ────────────────────────────────────────────────────────────────────
 function renderGames() {
   const grid = document.getElementById('games-grid');
@@ -7604,7 +7919,7 @@ async function pollCloud() {
 setInterval(pollCloud, 10000); // poll every 10 seconds
 
 function buildPayload() {
-  return { version:'2.3', syncedAt:new Date().toISOString(), bookmarks:S.bookmarks, notes:S.notes, tasks:S.tasks, apps:S.apps, widgets:S.widgets, prompts:S.prompts, videos:S.videos, latmiyat:S.latmiyat, learning:S.learning, shopping:S.shopping, games:S.games, settings:S.settings };
+  return { version:'2.3', syncedAt:new Date().toISOString(), bookmarks:S.bookmarks, notes:S.notes, tasks:S.tasks, apps:S.apps, widgets:S.widgets, prompts:S.prompts, videos:S.videos, latmiyat:S.latmiyat, learning:S.learning, shopping:S.shopping, games:S.games, books:S.books, settings:S.settings };
 }
 
 function applyPayload(data) {
@@ -7630,6 +7945,7 @@ function applyPayload(data) {
     if(data.learning)  S.learning  = mergeArr(data.learning,  S.learning);
     if(data.shopping)  S.shopping  = mergeArr(data.shopping,  S.shopping);
     if(data.games)     S.games     = mergeArr(data.games,     S.games);
+    if(data.books)     S.books     = mergeArr(data.books,     S.books);
   } else {
     // Legacy version - map old folder field to flat category
     S.bookmarks = data.bookmarks.map(b=>({id:b.id||uid(),name:b.name||b.title||'',url:b.url||'',category:b.category||b.folder||'Uncategorized',description:b.description||'',createdAt:b.createdAt||Date.now()}));
