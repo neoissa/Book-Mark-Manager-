@@ -2564,7 +2564,7 @@ const S = {
     theme: 'dark', layout: 'grid',
     cat: 'all', tab: 'home',
     noteDate: today(),
-    homeCards: ['tasks','habits','videos','countdown','pinned','today-tasks','recent-bm','recent-notes','prompts','stats','prayer-mini','quran-mini','weather-mini','ramadan','focus-timer'],
+    homeCards: ['tasks','habits','videos','countdown','pinned','today-tasks','recent-bm','recent-notes','prompts','stats','prayer-mini','quran-mini','weather-mini','ramadan','focus-timer','media-player'],
     pinnedLinks: [],
     tabReorder: false,
     tabOrder: ['home','bookmarks','workbookmarks','notes','tasks','apps','widgets','prompts','videos','latmiyat','learning','shopping','games','noor','whiteboard','books','settings']
@@ -3043,7 +3043,7 @@ function filteredBMs(q='') {
 function renderHome() {
   const container = document.getElementById('home-container');
   if (!container) return;
-  const cards = S.settings.homeCards || ['tasks','habits','videos','countdown','pinned','today-tasks','recent-bm','recent-notes','prompts','stats','prayer-mini','quran-mini','weather-mini','ramadan','focus-timer'];
+  const cards = S.settings.homeCards || ['tasks','habits','videos','countdown','pinned','today-tasks','recent-bm','recent-notes','prompts','stats','prayer-mini','quran-mini','weather-mini','ramadan','focus-timer','media-player'];
   const pins  = S.settings.pinnedLinks || [];
   const editing = S.settings._homeEditing || false;
 
@@ -3087,6 +3087,7 @@ function renderHome() {
     {id:'weather-mini',label:'🌤 Weather'},
     {id:'ramadan',     label:'🌙 Ramadan'},
     {id:'focus-timer', label:'⏱ Focus Timer'},
+    {id:'media-player',label:'🎵 Media Player'},
   ];
 
   // ── PRAYER DATA ─────────────────────────────────────────────────────────────
@@ -3365,6 +3366,30 @@ function renderHome() {
         </div>
       </div>` : ''}
 
+      ${show('media-player') ? `
+      <div class="h-card hb-3" style="--hc-color:#1db954;">
+        <div class="h-card-label">🎵 Media Player</div>
+        <div class="mc-now-playing" id="home-mc-np">
+          <div class="mc-art" id="home-mc-art">🎵</div>
+          <div class="mc-info">
+            <div class="mc-title" id="home-mc-title">Nothing playing</div>
+            <div class="mc-artist" id="home-mc-artist">–</div>
+            <div class="mc-state" id="home-mc-state"></div>
+          </div>
+        </div>
+        <div class="mc-controls">
+          <button class="mc-btn" id="home-mc-prev" title="Previous / −10s">⏮</button>
+          <button class="mc-btn" id="home-mc-play" title="Play / Pause">⏯</button>
+          <button class="mc-btn" id="home-mc-next" title="Next / +10s">⏭</button>
+          <button class="mc-btn" id="home-mc-stop" title="Stop">⏹</button>
+        </div>
+        <div class="mc-url-row">
+          <input class="mc-url-input" id="home-mc-url" type="url" placeholder="Paste audio URL and press ▶ Load…" value="${esc(S.settings._homeMediaPlayer?.url || '')}">
+          <button class="mc-url-btn" id="home-mc-load">▶ Load</button>
+        </div>
+        <audio id="home-mc-audio" style="display:none;"></audio>
+      </div>` : ''}
+
     </div><!-- /.home-bento -->
 
   </div>`;
@@ -3537,6 +3562,102 @@ function bindHomeEvents() {
       save(); renderHome();
     });
   })();
+
+  initHomeMediaPlayer();
+}
+
+
+function initHomeMediaPlayer() {
+  const audio    = document.getElementById('home-mc-audio');
+  const titleEl  = document.getElementById('home-mc-title');
+  const artistEl = document.getElementById('home-mc-artist');
+  const stateEl  = document.getElementById('home-mc-state');
+  const artEl    = document.getElementById('home-mc-art');
+  const urlIn    = document.getElementById('home-mc-url');
+  const loadBtn  = document.getElementById('home-mc-load');
+  const playBtn  = document.getElementById('home-mc-play');
+  const prevBtn  = document.getElementById('home-mc-prev');
+  const nextBtn  = document.getElementById('home-mc-next');
+  const stopBtn  = document.getElementById('home-mc-stop');
+  if (!audio) return;
+
+  function updateUI() {
+    const ms   = navigator.mediaSession;
+    const meta = ms && ms.metadata;
+    if (meta && meta.title) {
+      titleEl.textContent  = meta.title  || 'Unknown Title';
+      artistEl.textContent = meta.artist || meta.album || '–';
+      const art = meta.artwork && meta.artwork.length ? meta.artwork[meta.artwork.length - 1].src : null;
+      artEl.innerHTML = art ? `<img src="${art}" alt="">` : '🎵';
+    } else if (audio.src && audio.src !== window.location.href) {
+      titleEl.textContent = 'Audio Stream';
+      try { artistEl.textContent = new URL(audio.src).hostname; } catch(e) { artistEl.textContent = '–'; }
+      artEl.innerHTML = '🎵';
+    } else {
+      titleEl.textContent  = 'Nothing playing';
+      artistEl.textContent = '–';
+      artEl.innerHTML      = '🎵';
+    }
+    const playing = !!(audio.src && audio.src !== window.location.href && !audio.paused && !audio.ended);
+    stateEl.textContent = playing ? '▶ PLAYING' : (audio.src && audio.src !== window.location.href && audio.paused ? '⏸ PAUSED' : '');
+    playBtn.classList.toggle('active', playing);
+  }
+
+  // Restore last URL if saved
+  const savedUrl = S.settings._homeMediaPlayer?.url || '';
+  if (savedUrl && !audio.src) { audio.src = savedUrl; }
+  updateUI();
+
+  loadBtn.addEventListener('click', () => {
+    const url = urlIn.value.trim();
+    if (!url) return;
+    audio.src = url;
+    if (!S.settings._homeMediaPlayer) S.settings._homeMediaPlayer = {};
+    S.settings._homeMediaPlayer.url = url;
+    save();
+    audio.play().catch(() => toast('Could not play audio. Check the URL or autoplay settings.', 'err'));
+  });
+  urlIn.addEventListener('keydown', e => { if (e.key === 'Enter') loadBtn.click(); });
+
+  playBtn.addEventListener('click', () => {
+    if (audio.src && audio.src !== window.location.href) {
+      if (audio.paused || audio.ended) audio.play().catch(() => toast('Could not play audio. Check the URL or autoplay settings.', 'err'));
+      else audio.pause();
+    }
+    updateUI();
+  });
+
+  stopBtn.addEventListener('click', () => {
+    audio.pause(); audio.currentTime = 0; audio.src = '';
+    if (!S.settings._homeMediaPlayer) S.settings._homeMediaPlayer = {};
+    S.settings._homeMediaPlayer.url = '';
+    if (urlIn) urlIn.value = '';
+    save();
+    titleEl.textContent  = 'Nothing playing';
+    artistEl.textContent = '–';
+    stateEl.textContent  = '';
+    artEl.innerHTML      = '🎵';
+    playBtn.classList.remove('active');
+  });
+
+  prevBtn.addEventListener('click', () => {
+    if (audio.src && audio.src !== window.location.href) audio.currentTime = Math.max(0, audio.currentTime - 10);
+  });
+
+  nextBtn.addEventListener('click', () => {
+    if (audio.src && audio.duration) audio.currentTime = Math.min(audio.duration, audio.currentTime + 10);
+  });
+
+  audio.addEventListener('play',  updateUI);
+  audio.addEventListener('pause', updateUI);
+  audio.addEventListener('ended', updateUI);
+
+  // Poll MediaSession for external players (e.g. YouTube iframes)
+  if (window._homeMCPoll) clearInterval(window._homeMCPoll);
+  window._homeMCPoll = setInterval(updateUI, 2000);
+  // Clean up poll when card is removed from DOM
+  const mcObs = new MutationObserver(() => { if (!document.contains(audio)) { clearInterval(window._homeMCPoll); mcObs.disconnect(); } });
+  mcObs.observe(document.body, { childList: true, subtree: true });
 }
 
 
@@ -8828,6 +8949,7 @@ function renderHomeCardToggles() {
     { id: 'weather-mini', label: 'Weather', icon: '🌤️' },
     { id: 'ramadan', label: 'Ramadan', icon: '🌙' },
     { id: 'focus-timer', label: 'Focus Timer', icon: '⏲️' },
+    { id: 'media-player', label: 'Media Player', icon: '🎵' },
   ];
   
   const homeCards = S.settings.homeCards || [];
@@ -8906,7 +9028,7 @@ function attachSettingsListeners() {
     checkbox.onchange = () => {
       const cardId = checkbox.dataset.card;
       if (!S.settings.homeCards) {
-        S.settings.homeCards = ['tasks','habits','videos','countdown','pinned','today-tasks','recent-bm','recent-notes','prompts','stats','prayer-mini','quran-mini','weather-mini','ramadan','focus-timer'];
+        S.settings.homeCards = ['tasks','habits','videos','countdown','pinned','today-tasks','recent-bm','recent-notes','prompts','stats','prayer-mini','quran-mini','weather-mini','ramadan','focus-timer','media-player'];
       }
       
       if (checkbox.checked) {
