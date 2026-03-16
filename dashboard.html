@@ -2900,7 +2900,10 @@ const S = {
       days: 30,
       label: 'Ramadan 1447 · Shia',
       nextStartDate: '2027-02-17'
-    }
+    },
+    prayerSettings: { city: '', country: '', method: '2', data: null },
+    focusSettings:  { workMins: 25, breakMins: 5 },
+    countdowns:     []
   })
 };
 
@@ -3482,7 +3485,7 @@ function renderHome() {
     return a + (w.config.habits||[]).filter(h => checks[h.id]).length;
   }, 0);
   const unwatchedVids = (S.videos||[]).filter(v => !v.status || v.status==='unwatched').length;
-  const countdowns    = (S.widgets||[]).filter(w => w.type==='countdown' && w.config?.date).sort((a,b) => new Date(a.config.date)-new Date(b.config.date));
+  const countdowns    = (S.settings.countdowns||[]).filter(c => c.date).sort((a,b) => new Date(a.date)-new Date(b.date));
   const recentBM      = [...(S.bookmarks||[])].sort((a,b) => b.createdAt - a.createdAt).slice(0,6);
   const recentNotes   = Object.entries(S.notes||{}).sort((a,b) => b[0].localeCompare(a[0])).slice(0,5);
   const todayTasks    = (S.tasks||[]).filter(t => t.status !== 'done').slice(0, 7);
@@ -3510,10 +3513,10 @@ function renderHome() {
 
   // ── PRAYER DATA ─────────────────────────────────────────────────────────────
   let nextPrayerName = '', nextPrayerCountdown = '', nextPrayerTime = '', prayerCity = '', prayerTimings = null;
-  const pWidget = (S.widgets||[]).find(w => w.type === 'prayer-times' && w.config?.data?.timings);
-  if (pWidget) {
-    prayerTimings = pWidget.config.data.timings;
-    prayerCity = pWidget.config.city || '';
+  const _prayerCfg = S.settings.prayerSettings || {};
+  if (_prayerCfg.data?.timings) {
+    prayerTimings = _prayerCfg.data.timings;
+    prayerCity = _prayerCfg.city || '';
     const prayerOrder = ['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'];
     const nowMs = Date.now();
     const todayBase = new Date(); todayBase.setHours(0,0,0,0);
@@ -3552,7 +3555,8 @@ function renderHome() {
   const ramUntil   = todayD < RAM_START ? Math.ceil((RAM_START - todayD)/86400000) : Math.ceil((NEXT_RAM - todayD)/86400000);
 
   // ── FOCUS TIMER DATA ────────────────────────────────────────────────────────
-  const ft = S.settings._focusTimer || { running: false, seconds: 25*60, mode: 'work' };
+  const _ftCfg = S.settings.focusSettings || { workMins: 25, breakMins: 5 };
+  const ft = S.settings._focusTimer || { running: false, seconds: (_ftCfg.workMins||25)*60, mode: 'work' };
   const ftMins = String(Math.floor(ft.seconds / 60)).padStart(2,'0');
   const ftSecs = String(ft.seconds % 60).padStart(2,'0');
 
@@ -3560,12 +3564,10 @@ function renderHome() {
   const qWidget = (S.widgets||[]).find(w => w.type === 'quran-verse' && w.config?.arabic);
 
   // ── COUNTDOWN DATA ──────────────────────────────────────────────────────────
-  let cdDays = null, cdLabel = '';
-  if (countdowns.length) {
-    const diff = new Date(countdowns[0].config.date + 'T00:00') - new Date();
-    cdDays = Math.max(0, Math.ceil(diff / 86400000));
-    cdLabel = countdowns[0].config.label || countdowns[0].config.date;
-  }
+  const cdItems = countdowns.map(c => {
+    const diff = new Date(c.date + 'T00:00') - new Date();
+    return { days: Math.max(0, Math.ceil(diff / 86400000)), label: c.label || c.date, passed: diff <= 0 };
+  });
 
   container.innerHTML = `<div id="home-inner" class="${editing?'home-editing':''}">
 
@@ -3674,7 +3676,7 @@ function renderHome() {
             ${['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'].filter(p=>prayerTimings[p]).map(p=>`
               <div class="prayer-item${p===nextPrayerName?' next':''}">${p}<br><b>${esc(prayerTimings[p])}</b></div>`).join('')}
           </div>`
-        : `<div class="h-card-sub" style="margin-top:8px;">Add a Prayer Times widget first</div>`}
+        : `<div class="h-card-sub" style="margin-top:8px;cursor:pointer;" onclick="switchTab('settings')">⚙ Configure in Settings →</div>`}
       </div>` : ''}
 
       ${show('weather-mini') ? `
@@ -3748,11 +3750,17 @@ function renderHome() {
       </div>` : ''}
 
       ${show('countdown') ? `
-      <div class="h-card hc-teal hb-1">
-        <div class="h-card-label">⏳ Countdown</div>
-        ${cdDays !== null
-          ? `<div class="h-card-main">${cdDays}</div><div class="h-card-sub">${esc(cdLabel)}</div>`
-          : `<div class="h-card-sub" style="margin-top:8px;">No countdowns set</div>`}
+      <div class="h-card hc-teal ${cdItems.length > 1 ? 'hb-2' : 'hb-1'}">
+        <div class="h-card-label">⏳ Countdowns</div>
+        ${cdItems.length
+          ? `<div class="h-card-body" style="gap:4px;margin-top:4px;">
+              ${cdItems.map(c => `
+                <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.08);">
+                  <span style="font-size:12px;color:rgba(255,255,255,0.8);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;">${esc(c.label)}</span>
+                  <span style="font-size:16px;font-weight:800;flex-shrink:0;">${c.passed ? '🎉' : c.days+'d'}</span>
+                </div>`).join('')}
+            </div>`
+          : `<div class="h-card-sub" style="margin-top:8px;cursor:pointer;" onclick="switchTab('settings')">⚙ Configure in Settings →</div>`}
       </div>` : ''}
 
       ${show('prompts') ? `
@@ -3915,7 +3923,9 @@ function bindHomeEvents() {
     if (!startBtn) return;
 
     // Restore or init timer state
-    if (!S.settings._focusTimer) S.settings._focusTimer = { running: false, seconds: 25*60, mode: 'work' };
+    const _fs = S.settings.focusSettings || { workMins: 25, breakMins: 5 };
+    const _fWork = (_fs.workMins||25)*60, _fBreak = (_fs.breakMins||5)*60;
+    if (!S.settings._focusTimer) S.settings._focusTimer = { running: false, seconds: _fWork, mode: 'work' };
     const ft = S.settings._focusTimer;
 
     function updateDisplay() {
@@ -3933,7 +3943,7 @@ function bindHomeEvents() {
           clearInterval(window._focusTimerInterval);
           ft.running = false;
           ft.mode = ft.mode === 'work' ? 'break' : 'work';
-          ft.seconds = ft.mode === 'work' ? 25*60 : 5*60;
+          ft.seconds = ft.mode === 'work' ? _fWork : _fBreak;
           save(); renderHome();
           toast(ft.mode === 'work' ? '☕ Break over — back to work!' : '🧠 Session done — take a break!', 'ok');
           return;
@@ -3955,7 +3965,7 @@ function bindHomeEvents() {
             clearInterval(window._focusTimerInterval);
             ft.running = false;
             ft.mode = ft.mode === 'work' ? 'break' : 'work';
-            ft.seconds = ft.mode === 'work' ? 25*60 : 5*60;
+            ft.seconds = ft.mode === 'work' ? _fWork : _fBreak;
             save(); renderHome();
             toast(ft.mode === 'break' ? '🧠 Session done — take a break!' : '☕ Break over — back to work!', 'ok');
             return;
@@ -3973,7 +3983,7 @@ function bindHomeEvents() {
     resetBtn.addEventListener('click', () => {
       if (window._focusTimerInterval) clearInterval(window._focusTimerInterval);
       ft.running = false;
-      ft.seconds = ft.mode === 'work' ? 25*60 : 5*60;
+      ft.seconds = ft.mode === 'work' ? _fWork : _fBreak;
       save(); renderHome();
     });
 
@@ -3981,7 +3991,7 @@ function bindHomeEvents() {
       if (window._focusTimerInterval) clearInterval(window._focusTimerInterval);
       ft.running = false;
       ft.mode = ft.mode === 'work' ? 'break' : 'work';
-      ft.seconds = ft.mode === 'work' ? 25*60 : 5*60;
+      ft.seconds = ft.mode === 'work' ? _fWork : _fBreak;
       save(); renderHome();
     });
   })();
@@ -5663,6 +5673,32 @@ async function fetchPrayerTimesForWidget(wid, city, country, method) {
     widget.config.data = { timings: d.data.timings, date: d.data.date?.readable || new Date().toLocaleDateString() };
     save(); renderWidgets();
   } catch(e) { toast('Could not fetch prayer times.','err'); }
+}
+
+async function fetchPrayerTimesForSettings() {
+  const city    = (document.getElementById('ps-prayer-city')?.value    || '').trim();
+  const country = (document.getElementById('ps-prayer-country')?.value || '').trim();
+  const method  = document.getElementById('ps-prayer-method')?.value   || '2';
+  if (!city) { toast('Please enter a city.', 'err'); return; }
+  const btn = document.getElementById('ps-prayer-fetch');
+  if (btn) { btn.disabled = true; btn.textContent = 'Fetching…'; }
+  try {
+    toast('Fetching prayer times…', 'inf');
+    const r = await fetch(`https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(city)}&country=${encodeURIComponent(country)}&method=${method}`);
+    const d = await r.json();
+    if (d.code !== 200) { toast('Prayer times not found. Try another city/country.', 'err'); return; }
+    S.settings.prayerSettings = {
+      city, country, method,
+      data: { timings: d.data.timings, date: d.data.date?.readable || new Date().toLocaleDateString() }
+    };
+    save();
+    toast('Prayer times saved ✓', 'ok');
+    if (S.settings.tab === 'home') renderHome();
+  } catch(e) {
+    toast('Could not fetch prayer times.', 'err');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'Fetch & Save'; }
+  }
 }
 
 // ─── AI LAUNCHPAD WIDGET ───────────────────────────────────────────────────────
@@ -9611,6 +9647,7 @@ function renderSettings() {
   const currentLayout = S.settings.layout || 'grid';
   const homeCards = S.settings.homeCards || [];
   const tabOrder = S.settings.tabOrder || DEFAULT_TAB_ORDER;
+  const lastPrayerFetch = S.settings.prayerSettings?.data?.date || '';
   
   // Calculate storage usage
   let storageSize = 0;
@@ -9723,6 +9760,92 @@ function renderSettings() {
         </div>
         <div style="margin-top:14px;">
           <button class="btn btn-primary" id="ram-settings-save" style="font-size:12px;padding:7px 18px;">Save Ramadan Settings</button>
+        </div>
+      </div>
+
+      <!-- Prayer Times Settings -->
+      <div style="background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:20px;">
+        <h3 style="margin:0 0 8px 0;font-size:18px;color:var(--text-1);display:flex;align-items:center;gap:8px;">
+          🕌 Prayer Times Settings
+        </h3>
+        <p style="margin:0 0 16px 0;font-size:13px;color:var(--text-3);">Configure your city to fetch accurate prayer times for the home card.</p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;">
+          <div>
+            <label style="display:block;margin-bottom:6px;font-size:12px;font-weight:600;color:var(--text-2);">City</label>
+            <input type="text" id="ps-prayer-city" class="field-input" value="${esc((S.settings.prayerSettings||{}).city||'')}" placeholder="e.g. London" maxlength="80" style="width:100%;font-size:13px;">
+          </div>
+          <div>
+            <label style="display:block;margin-bottom:6px;font-size:12px;font-weight:600;color:var(--text-2);">Country</label>
+            <input type="text" id="ps-prayer-country" class="field-input" value="${esc((S.settings.prayerSettings||{}).country||'')}" placeholder="e.g. UK" maxlength="80" style="width:100%;font-size:13px;">
+          </div>
+          <div>
+            <label style="display:block;margin-bottom:6px;font-size:12px;font-weight:600;color:var(--text-2);">Calculation Method</label>
+            <select id="ps-prayer-method" class="field-input" style="width:100%;font-size:13px;">
+              <option value="2"  ${((S.settings.prayerSettings||{}).method||'2')==='2' ?'selected':''}>ISNA (North America)</option>
+              <option value="1"  ${((S.settings.prayerSettings||{}).method||'2')==='1' ?'selected':''}>Karachi / HEF</option>
+              <option value="3"  ${((S.settings.prayerSettings||{}).method||'2')==='3' ?'selected':''}>MWL</option>
+              <option value="4"  ${((S.settings.prayerSettings||{}).method||'2')==='4' ?'selected':''}>Mecca / UQM</option>
+              <option value="5"  ${((S.settings.prayerSettings||{}).method||'2')==='5' ?'selected':''}>Egyptian</option>
+              <option value="7"  ${((S.settings.prayerSettings||{}).method||'2')==='7' ?'selected':''}>Institute of Geophysics (Tehran)</option>
+              <option value="8"  ${((S.settings.prayerSettings||{}).method||'2')==='8' ?'selected':''}>Gulf Region</option>
+              <option value="12" ${((S.settings.prayerSettings||{}).method||'2')==='12'?'selected':''}>Union des organisations islamiques de France</option>
+            </select>
+          </div>
+        </div>
+        ${lastPrayerFetch ? `<p style="margin:12px 0 0 0;font-size:12px;color:var(--text-3);">✓ Last fetched: ${esc(lastPrayerFetch)}</p>` : ''}
+        <div style="margin-top:14px;">
+          <button class="btn btn-primary" id="ps-prayer-fetch" style="font-size:12px;padding:7px 18px;">Fetch &amp; Save</button>
+        </div>
+      </div>
+
+      <!-- Focus Timer Settings -->
+      <div style="background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:20px;">
+        <h3 style="margin:0 0 8px 0;font-size:18px;color:var(--text-1);display:flex;align-items:center;gap:8px;">
+          ⏲️ Focus Timer Settings
+        </h3>
+        <p style="margin:0 0 16px 0;font-size:13px;color:var(--text-3);">Set the work and break durations for the Pomodoro-style focus timer on the home page.</p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;">
+          <div>
+            <label style="display:block;margin-bottom:6px;font-size:12px;font-weight:600;color:var(--text-2);">Work Duration (minutes)</label>
+            <input type="number" id="ps-focus-work" class="field-input" value="${(S.settings.focusSettings||{}).workMins||25}" min="1" max="180" style="width:100%;font-size:13px;">
+          </div>
+          <div>
+            <label style="display:block;margin-bottom:6px;font-size:12px;font-weight:600;color:var(--text-2);">Break Duration (minutes)</label>
+            <input type="number" id="ps-focus-break" class="field-input" value="${(S.settings.focusSettings||{}).breakMins||5}" min="1" max="60" style="width:100%;font-size:13px;">
+          </div>
+        </div>
+        <div style="margin-top:14px;">
+          <button class="btn btn-primary" id="ps-focus-save" style="font-size:12px;padding:7px 18px;">Save Focus Settings</button>
+        </div>
+      </div>
+
+      <!-- Countdowns Settings -->
+      <div style="background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:20px;">
+        <h3 style="margin:0 0 8px 0;font-size:18px;color:var(--text-1);display:flex;align-items:center;gap:8px;">
+          ⏳ Countdown Events
+        </h3>
+        <p style="margin:0 0 16px 0;font-size:13px;color:var(--text-3);">Add events to count down to on your home page.</p>
+        <div id="ps-cd-list" style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
+          ${(S.settings.countdowns||[]).length === 0
+            ? `<p style="font-size:13px;color:var(--text-3);margin:0;">No countdowns yet.</p>`
+            : (S.settings.countdowns||[]).map((c,i) => `
+              <div style="display:flex;align-items:center;gap:8px;padding:10px;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;">
+                <span style="flex:1;font-size:13px;color:var(--text-1);font-weight:600;">${esc(c.label||'')}</span>
+                <span style="font-size:12px;color:var(--text-3);">${esc(c.date||'')}</span>
+                <button class="btn ps-cd-del" data-idx="${i}" style="font-size:11px;padding:4px 10px;color:var(--danger);">✕ Remove</button>
+              </div>`).join('')
+          }
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end;">
+          <div>
+            <label style="display:block;margin-bottom:6px;font-size:12px;font-weight:600;color:var(--text-2);">Label</label>
+            <input type="text" id="ps-cd-label" class="field-input" placeholder="e.g. Eid Al-Fitr" maxlength="60" style="width:100%;font-size:13px;">
+          </div>
+          <div>
+            <label style="display:block;margin-bottom:6px;font-size:12px;font-weight:600;color:var(--text-2);">Date</label>
+            <input type="date" id="ps-cd-date" class="field-input" style="width:100%;font-size:13px;">
+          </div>
+          <button class="btn btn-primary" id="ps-cd-add" style="font-size:12px;padding:7px 18px;white-space:nowrap;">Add</button>
         </div>
       </div>
 
@@ -10039,6 +10162,56 @@ function attachSettingsListeners() {
       if (S.settings.tab === 'home') renderHome();
     };
   }
+
+  // Prayer Times settings
+  const prayerFetchBtn = document.getElementById('ps-prayer-fetch');
+  if (prayerFetchBtn) {
+    prayerFetchBtn.onclick = () => fetchPrayerTimesForSettings();
+  }
+
+  // Focus Timer settings
+  const focusSaveBtn = document.getElementById('ps-focus-save');
+  if (focusSaveBtn) {
+    focusSaveBtn.onclick = () => {
+      const cfg = S.settings.focusSettings || { workMins: 25, breakMins: 5 };
+      const workMins  = Math.max(1, parseInt(document.getElementById('ps-focus-work')?.value  || cfg.workMins,  10));
+      const breakMins = Math.max(1, parseInt(document.getElementById('ps-focus-break')?.value || cfg.breakMins, 10));
+      S.settings.focusSettings = { workMins, breakMins };
+      // Reset the running timer so next render picks up new durations
+      delete S.settings._focusTimer;
+      save();
+      toast('Focus timer settings saved ✓', 'ok');
+    };
+  }
+
+  // Countdown settings — add
+  const cdAddBtn = document.getElementById('ps-cd-add');
+  if (cdAddBtn) {
+    cdAddBtn.onclick = () => {
+      const label = (document.getElementById('ps-cd-label')?.value || '').trim();
+      const date  = document.getElementById('ps-cd-date')?.value || '';
+      if (!label) { toast('Please enter a label.', 'err'); return; }
+      if (!date)  { toast('Please pick a date.', 'err'); return; }
+      if (!S.settings.countdowns) S.settings.countdowns = [];
+      S.settings.countdowns.push({ label, date });
+      save();
+      toast('Countdown added ✓', 'ok');
+      renderSettings();
+    };
+  }
+
+  // Countdown settings — remove
+  document.querySelectorAll('.ps-cd-del').forEach(btn => {
+    btn.onclick = () => {
+      const idx = parseInt(btn.dataset.idx, 10);
+      if (!isNaN(idx) && S.settings.countdowns) {
+        S.settings.countdowns.splice(idx, 1);
+        save();
+        toast('Countdown removed.', 'ok');
+        renderSettings();
+      }
+    };
+  });
 }
 
 // ─── INIT ─────────────────────────────────────────────────────────────────────
