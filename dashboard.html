@@ -5246,7 +5246,8 @@ function bindKeepNoteWidget(wid, el) {
     copyNote();
     openKeepWebIntent(noteTitle, noteBody);
     if (hint) {
-      hint.innerHTML = '① Note pre-filled in Keep via Web Intent &nbsp;② Also copied to clipboard — press <kbd style="background:var(--surface-2);padding:1px 4px;border-radius:3px;">Ctrl+V</kbd> if needed';
+      const pasteKey = navigator.platform?.indexOf('Mac') > -1 ? '⌘V' : 'Ctrl+V';
+      hint.innerHTML = `① Note pre-filled in Keep via Web Intent &nbsp;② Also copied to clipboard — press <kbd style="background:var(--surface-2);padding:1px 4px;border-radius:3px;">${pasteKey}</kbd> if needed`;
       hint.style.display = 'block';
       setTimeout(() => { hint.style.display = 'none'; }, 8000);
     }
@@ -6067,11 +6068,12 @@ function bindSpeedTestWidget(wid, el) {
     const startTime = performance.now();
     let totalBytes = 0;
     let iterations = 0;
-    // Generate a 256KB random payload for upload testing
-    const payload = new Blob([new ArrayBuffer(256 * 1024)]);
+    const UPLOAD_PAYLOAD_BYTES = 256 * 1024; // 256KB payload for upload testing
+    const payload = new Blob([new ArrayBuffer(UPLOAD_PAYLOAD_BYTES)]);
     while (performance.now() - startTime < MIN_TEST_DURATION_MS) {
       try {
-        // POST the payload; use no-cors to avoid CORS preflight issues
+        // POST payload using no-cors; while response status can't be read,
+        // the time to transmit data still provides a reasonable upload estimate
         await fetch(server.ping + '?upload=1&t=' + Date.now() + '_' + iterations, {
           method: 'POST', body: payload, mode: 'no-cors', cache: 'no-cache'
         });
@@ -6124,7 +6126,7 @@ function bindSpeedTestWidget(wid, el) {
         } catch { /* skip unreachable servers */ }
       }
       
-      if (serverPings.length === 0) throw new Error('No servers reachable');
+      if (serverPings.length === 0) throw new Error('Unable to reach test servers. Please check your internet connection and try again.');
       
       // Sort by latency (lowest first) and pick top 3
       serverPings.sort((a, b) => a.latency - b.latency);
