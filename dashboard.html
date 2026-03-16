@@ -420,10 +420,12 @@
       background: linear-gradient(135deg, var(--accent) 0%, color-mix(in srgb, var(--accent) 60%, var(--surface-2)) 100%);
       border-radius: 18px; padding: 22px 24px; display: flex; align-items: center;
       justify-content: space-between; gap: 12px; flex-wrap: wrap;
-      box-shadow: 0 4px 24px rgba(99,102,241,0.18);
+      box-shadow: 0 4px 24px rgba(99,102,241,0.18); position: relative;
     }
     .home-hero-greeting { font-size: 24px; font-weight: 800; color: #fff; letter-spacing: -0.3px; }
     .home-hero-date { font-size: 13px; color: rgba(255,255,255,0.75); margin-top: 3px; }
+    .home-hero-events { font-size: 11px; color: rgba(255,255,255,0.7); margin-top: 4px; display: flex; flex-wrap: wrap; gap: 6px; }
+    .home-hero-event-pill { background: rgba(255,255,255,0.12); border-radius: 99px; padding: 2px 8px; white-space: nowrap; }
     .home-hero-actions { display: flex; gap: 6px; }
 
     /* Quick add */
@@ -533,8 +535,8 @@
     .home-section-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-3); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
 
     /* Home edit */
-    .home-edit-btn { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 99px; border: 1px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.15); color: #fff; cursor: pointer; transition: all 0.15s; backdrop-filter: blur(4px); }
-    .home-edit-btn:hover, .home-edit-btn.active { background: rgba(255,255,255,0.3); border-color: rgba(255,255,255,0.6); }
+    .home-edit-btn { position: absolute; top: 10px; right: 12px; width: 26px; height: 26px; padding: 0; font-size: 13px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.35); background: rgba(255,255,255,0.15); color: #fff; cursor: pointer; transition: all 0.15s; backdrop-filter: blur(4px); display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
+    .home-edit-btn:hover, .home-edit-btn.active { background: rgba(255,255,255,0.32); border-color: rgba(255,255,255,0.65); }
     .home-toggle-row { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; }
     .home-toggle-chip { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 99px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text-3); cursor: pointer; user-select: none; transition: all 0.12s; }
     .home-toggle-chip.on { background: var(--accent-dim); color: var(--accent-light); border-color: var(--accent); }
@@ -3128,6 +3130,59 @@ function renderHome() {
   const ramPct     = inRamadan ? Math.round((ramDayNum / 30) * 100) : 0;
   const ramUntil   = todayD < RAM_START ? Math.ceil((RAM_START - todayD)/86400000) : Math.ceil((NEXT_RAM - todayD)/86400000);
 
+  // ── CALENDAR EVENTS ─────────────────────────────────────────────────────────
+  const _calToday = new Date();
+  const _cm = _calToday.getMonth() + 1, _cd = _calToday.getDate(), _cy = _calToday.getFullYear(), _cdow = _calToday.getDay();
+  // US Federal Holidays
+  const _usFixed = {'1/1':'🗽 New Year\'s Day','6/19':'✊ Juneteenth','7/4':'🎆 Independence Day','11/11':'🎖 Veterans Day','12/25':'🎄 Christmas Day'};
+  let usEvent = _usFixed[`${_cm}/${_cd}`] || null;
+  if (!usEvent) {
+    const _nth = Math.floor((_cd - 1) / 7) + 1;
+    if (_cm===1  && _cdow===1 && _nth===3) usEvent = '✊ MLK Day';
+    else if (_cm===2  && _cdow===1 && _nth===3) usEvent = '🏛 Presidents\' Day';
+    else if (_cm===5  && _cdow===1 && _cd>24)   usEvent = '🎖 Memorial Day';
+    else if (_cm===9  && _cdow===1 && _cd<=7)   usEvent = '👷 Labor Day';
+    else if (_cm===10 && _cdow===1 && _nth===2) usEvent = '🧭 Columbus Day';
+    else if (_cm===11 && _cdow===4 && _nth===4) usEvent = '🦃 Thanksgiving';
+  }
+  // Shia Islamic Calendar – Gregorian→Hijri via proleptic Gregorian JDN (Meeus/Jones/Butcher algorithm)
+  function _toHijri(gy, gm, gd) {
+    // Step 1: Gregorian date → Julian Day Number
+    const a=Math.floor((14-gm)/12), y=gy+4800-a, mo=gm+12*a-3;
+    let jd=gd+Math.floor((153*mo+2)/5)+365*y+Math.floor(y/4)-Math.floor(y/100)+Math.floor(y/400)-32045;
+    // Step 2: JDN → Hijri (Fātimid/tabular Islamic calendar)
+    let l=jd-1948440+10632, n=Math.floor((l-1)/10631);
+    l=l-10631*n+354;
+    let j=Math.floor((10985-l)/5316)*Math.floor((50*l)/17719)+Math.floor(l/5670)*Math.floor((43*l)/15238);
+    l=l-Math.floor((30-j)/15)*Math.floor((17719*j)/50)-Math.floor(j/16)*Math.floor((15238*j)/43)+29;
+    const hm=Math.floor((24*l)/709); // Hijri month (1–12)
+    return { y:30*n+j-30, m:hm, d:l-Math.floor((709*hm)/24) };
+  }
+  const _hj = _toHijri(_cy, _cm, _cd);
+  // Key Shia Islamic commemorations keyed by "HijriMonth/HijriDay"
+  const _SHIA = {
+    '1/1': '🌙 Islamic New Year',
+    '1/10':'💔 Ashura – Martyrdom of Imam Husayn (AS)',
+    '2/20':'🕯 Arbaeen – 40th Day of Imam Husayn (AS)',
+    '3/12':'🌟 Mawlid – Birth of Prophet Muhammad (S)',
+    '3/17':'🌟 Birth of Prophet Muhammad (S) – Shia',
+    '6/20':'🌸 Birth of Lady Fatimah al-Zahra (AS)',
+    '7/13':'🌟 Birth of Imam Ali ibn Abi Talib (AS)',
+    '7/27':'✨ Isra wal-Miraj (Night Journey)',
+    '8/3': '🌟 Birth of Imam Husayn (AS)',
+    '8/4': '🌟 Birth of Abbas ibn Ali (AS)',
+    '8/5': '🌟 Birth of Imam Ali al-Sajjad (AS)',
+    '8/15':'🌟 Mid-Sha\'ban – Birth of Imam Mahdi (AF)',
+    '9/19':'✨ Laylat al-Qadr – 19th Night of Ramadan',
+    '9/21':'💔 Martyrdom of Imam Ali (AS) · ✨ Laylat al-Qadr 21st',
+    '9/23':'✨ Laylat al-Qadr – 23rd Night of Ramadan',
+    '9/27':'✨ Laylat al-Qadr – 27th Night of Ramadan',
+    '10/1':'🎉 Eid al-Fitr',
+    '12/10':'🎉 Eid al-Adha',
+    '12/18':'🌟 Eid al-Ghadir – Appointment of Imam Ali (AS)',
+  };
+  const shiaEvent = _SHIA[`${_hj.m}/${_hj.d}`] || null;
+
   // ── FOCUS TIMER DATA ────────────────────────────────────────────────────────
   const ft = S.settings._focusTimer || { running: false, seconds: 25*60, mode: 'work' };
   const ftMins = String(Math.floor(ft.seconds / 60)).padStart(2,'0');
@@ -3151,11 +3206,12 @@ function renderHome() {
       <div>
         <div class="home-hero-greeting">${greeting}, Hassan ${greetingEmoji}</div>
         <div class="home-hero-date">${dateStr} &nbsp;·&nbsp; ${timeStr}</div>
+        ${(usEvent || shiaEvent) ? `<div class="home-hero-events">${usEvent ? `<span class="home-hero-event-pill">${usEvent}</span>` : ''}${shiaEvent ? `<span class="home-hero-event-pill">${shiaEvent}</span>` : ''}</div>` : ''}
       </div>
       <div class="home-hero-actions">
         ${prayerCity ? `<div style="font-size:12px;color:rgba(255,255,255,0.85);display:flex;align-items:center;gap:4px;">📍 ${esc(prayerCity)}</div>` : ''}
-        <button class="home-edit-btn" id="home-edit-btn">${editing ? '✓ Done' : '⚙ Customize'}</button>
       </div>
+      <button class="home-edit-btn" id="home-edit-btn" title="${editing ? 'Done editing' : 'Customize home'}">${editing ? '✓' : '⚙'}</button>
     </div>
 
     <!-- CUSTOMIZE PANEL -->
@@ -3396,7 +3452,7 @@ function renderHome() {
 
   bindHomeEvents();
   const btn = document.getElementById('home-edit-btn');
-  if (btn) { btn.textContent = editing ? '✓ Done' : '⚙ Customize'; btn.classList.toggle('active', editing); }
+  if (btn) { btn.textContent = editing ? '✓' : '⚙'; btn.classList.toggle('active', editing); }
 }
 function bindHomeEvents() {
   // Customize toggle
