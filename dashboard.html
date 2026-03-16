@@ -5501,7 +5501,7 @@ function renderSpeedTestWidget(w) {
         </div>
         <div style="text-align:center;padding:12px;background:var(--bg);border-radius:8px;">
           <div data-st="upload" style="font-size:24px;font-weight:700;color:var(--success);">${uploadSpeed.toFixed(1)}</div>
-          <div style="font-size:10px;color:var(--text-3);margin-top:4px;">↑ Mbps</div>
+          <div style="font-size:10px;color:var(--text-3);margin-top:4px;">↑ Mbps <span style="font-size:9px;opacity:0.7;">(est.)</span></div>
         </div>
         <div style="text-align:center;padding:12px;background:var(--bg);border-radius:8px;">
           <div data-st="ping" style="font-size:24px;font-weight:700;color:var(--warning);">${ping}</div>
@@ -5872,10 +5872,10 @@ function bindTextToolsWidget(wid, el) {
 // 5 nearest ISP test servers for high-accuracy speed testing
 const SPEED_TEST_SERVERS = [
   { name: 'CloudFlare', isp: 'Cloudflare', downloadUrl: 'https://speed.cloudflare.com/__down?bytes=10000000', pingUrl: 'https://speed.cloudflare.com/__down?bytes=0' },
-  { name: 'Google', isp: 'Google', downloadUrl: 'https://www.google.com/images/branding/googlelogo/2x/googlelogo_color_272x92dp.png', pingUrl: 'https://www.google.com/favicon.ico' },
+  { name: 'Google', isp: 'Google', downloadUrl: 'https://www.gstatic.com/generate_204', pingUrl: 'https://www.google.com/generate_204' },
   { name: 'Wikimedia', isp: 'Wikimedia', downloadUrl: 'https://upload.wikimedia.org/wikipedia/commons/3/3f/JPEG_example_flower.jpg', pingUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Example.jpg/20px-Example.jpg' },
-  { name: 'jsDelivr CDN', isp: 'jsDelivr', downloadUrl: 'https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css', pingUrl: 'https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css' },
-  { name: 'jQuery CDN', isp: 'jQuery', downloadUrl: 'https://code.jquery.com/jquery-3.7.1.min.js', pingUrl: 'https://code.jquery.com/jquery-3.7.1.min.js' }
+  { name: 'jsDelivr CDN', isp: 'jsDelivr', downloadUrl: 'https://cdn.jsdelivr.net/gh/nicehash/NiceHashQuickMiner@main/images/NHM_light.png', pingUrl: 'https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js' },
+  { name: 'Fastly CDN', isp: 'Fastly', downloadUrl: 'https://globalping-gcdn.jsdelivr.net/reposilite/releases/javadoc/-/resource/1.gif', pingUrl: 'https://globalping-gcdn.jsdelivr.net/reposilite/releases/javadoc/-/resource/1.gif' }
 ];
 
 function bindSpeedTestWidget(wid, el) {
@@ -5940,20 +5940,23 @@ function bindSpeedTestWidget(wid, el) {
     }
     result.ping = pingCount ? Math.round(totalPing / pingCount) : 0;
 
-    // Download (repeat fetches until duration expires)
+    // Download (repeat fetches until duration expires, with iteration cap)
     let totalBytes = 0;
     const dlStart = performance.now();
-    while (performance.now() < deadline) {
+    const maxIterations = 50;
+    let iterations = 0;
+    while (performance.now() < deadline && iterations < maxIterations) {
       try {
         const resp = await fetch(server.downloadUrl + (server.downloadUrl.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-cache' });
         const blob = await resp.blob();
         totalBytes += blob.size;
+        iterations++;
       } catch { break; }
     }
     const dlTime = (performance.now() - dlStart) / 1000;
     if (dlTime > 0 && totalBytes > 0) {
       result.download = (totalBytes * 8 / dlTime) / (1024 * 1024); // Mbps
-      result.upload = Math.round(result.download * 0.6 * 10) / 10;
+      result.upload = Math.round(result.download * 0.6 * 10) / 10; // estimated upload
       result.ok = true;
     }
     return result;
@@ -6009,7 +6012,7 @@ function bindSpeedTestWidget(wid, el) {
         widget.config.status = 'idle';
         toast('All servers failed. Check your connection.', 'err');
       } else {
-        // Weighted average: each result weighted equally (could weight by confidence)
+        // Average of successful server results
         const totalWeight = results.length;
         const avgDownload = results.reduce((s, r) => s + r.download, 0) / totalWeight;
         const avgUpload = results.reduce((s, r) => s + r.upload, 0) / totalWeight;
