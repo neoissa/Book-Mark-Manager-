@@ -2782,16 +2782,52 @@ if (S.widgets === null) { S.widgets = migrateWidgets(); }
 
 // Top 10 AI platforms — added as default webapp widgets
 const AI_DEFAULTS = [
-  { name: 'Claude',       url: 'https://claude.ai' },
-  { name: 'ChatGPT',      url: 'https://chat.openai.com' },
-  { name: 'Gemini',       url: 'https://gemini.google.com' },
-  { name: 'Perplexity',   url: 'https://www.perplexity.ai' },
-  { name: 'Grok',         url: 'https://grok.com' },
-  { name: 'Copilot',      url: 'https://copilot.microsoft.com' },
-  { name: 'Mistral',      url: 'https://chat.mistral.ai' },
-  { name: 'HuggingChat',  url: 'https://huggingface.co/chat' },
-  { name: 'DeepSeek',     url: 'https://chat.deepseek.com' },
-  { name: 'Poe',          url: 'https://poe.com' },
+  // ── Core AI Chat ──────────────────────────────────────────────────────────
+  { name: 'ChatGPT',              url: 'https://chatgpt.com/' },
+  { name: 'Claude',               url: 'https://claude.ai/new' },
+  { name: 'Gemini',               url: 'https://gemini.google.com/app' },
+  { name: 'Perplexity',           url: 'https://www.perplexity.ai/' },
+  { name: 'Grok',                 url: 'https://grok.com/' },
+  { name: 'DeepSeek',             url: 'https://chat.deepseek.com/' },
+  { name: 'Copilot',              url: 'https://copilot.microsoft.com/' },
+  { name: 'Poe',                  url: 'https://poe.com/' },
+  { name: 'Qwen',                 url: 'https://qwen.ai/home' },
+  { name: 'GlobalGPT',             url: 'https://www.glbgpt.com/home/gemini-3-pro' },
+  // ── Specialist / Niche ────────────────────────────────────────────────────
+  { name: 'Hyder.ai',             url: 'https://www.hyder.ai/en/' },
+  { name: 'GPAI Solver',          url: 'https://gpai.app/solver' },
+  { name: 'GPAI Copilot',         url: 'https://gpai.app/chat' },
+  { name: 'Kimi Code',            url: 'https://www.kimi.com/code' },
+  { name: 'Codex',                url: 'https://chatgpt.com/codex' },
+  // ── Google AI Tools ───────────────────────────────────────────────────────
+  { name: 'NotebookLM',           url: 'https://notebooklm.google.com/' },
+  { name: 'AI Studio',            url: 'https://aistudio.google.com/prompts/new_chat' },
+  { name: 'Gemini GEMS',          url: 'https://gemini.google.com/gems/view' },
+  { name: 'Flow',                 url: 'https://labs.google/fx/tools/flow' },
+  { name: 'Opal',                 url: 'https://opal.google/edit/1HLlSJoQfjRnne0xa3YF8vEzQM_qO7dcA' },
+  { name: 'Stitch',               url: 'https://stitch.withgoogle.com/?pli=1' },
+  // ── TypingMind ────────────────────────────────────────────────────────────
+  { name: 'TypingMind UI',        url: 'https://www.typingmind.com/#plugins' },
+  { name: 'TypingMind Chat',      url: 'https://www.typingmind.com/#chat=DDlKgfzrDK' },
+  // ── Creative / Media AI ───────────────────────────────────────────────────
+  { name: 'Higgsfield Soul',      url: 'https://higgsfield.ai/image/soul' },
+  { name: 'MovieFlow',            url: 'https://www.movieflow.ai/home' },
+  { name: 'Terabox Slides',       url: 'https://www.terabox.com/ai/presentation-maker' },
+  // ── Productivity ─────────────────────────────────────────────────────────
+  { name: 'NinjaTech AI',         url: 'https://super.myninja.ai/dashboard' },
+  { name: 'Z.ai Chat',            url: 'https://chat.z.ai/' },
+  { name: 'Z.ai OCR',             url: 'https://ocr.z.ai/' },
+  { name: 'Z.ai Image',           url: 'https://image.z.ai/' },
+  { name: 'Genspark',             url: 'https://www.genspark.ai/' },
+  // ── Learning ─────────────────────────────────────────────────────────────
+  { name: 'MMWA School',          url: 'https://www.skool.com/mmwa/about' },
+  { name: 'LearnGPT',             url: 'https://learngpt.art/' },
+  { name: 'MetaPrompt',           url: 'https://metaprompt.com/metaprompt/' },
+  // ── Utilities ────────────────────────────────────────────────────────────
+  { name: 'GPTZero',              url: 'https://gptzero.me/' },
+  { name: 'SEOStudio',            url: 'https://seostudio.tools/' },
+  { name: 'Speechnotes',          url: 'https://speechnotes.co/' },
+  { name: 'Luvvoice',             url: 'https://luvvoice.com/' },
 ];
 
 let _suppressAutoSync = false; // must be declared before any save() call below
@@ -4970,6 +5006,13 @@ function renderWidgets() {
       };
       el.querySelector('.ai-lp-add-btn')?.addEventListener('click', doAddAI);
       addUrl?.addEventListener('keydown', e => { if (e.key === 'Enter') doAddAI(); });
+      el.querySelector('.ai-lp-reset-btn')?.addEventListener('click', e => {
+        e.stopPropagation();
+        if (!confirm('Replace all links with the built-in defaults? This cannot be undone.')) return;
+        const widget = w(); if (!widget) return;
+        widget.config.links = structuredClone(AI_DEFAULTS);
+        save(); renderWidgets();
+      });
     }
     // Bookmarks list: gear → rename; add link + delete link + auto-name
     if (el.dataset.type === 'bookmarks-list') {
@@ -5170,7 +5213,7 @@ async function fetchPrayerTimesForWidget(wid, city, country, method) {
 // ─── AI LAUNCHPAD WIDGET ───────────────────────────────────────────────────────
 function renderAILaunchpadWidget(w) {
   // Use per-widget custom links, falling back to AI_DEFAULTS on first render
-  if (!w.config.links) { w.config.links = AI_DEFAULTS.map(a => ({...a})); save(); }
+  if (!w.config.links) { w.config.links = structuredClone(AI_DEFAULTS); save(); }
   const links   = w.config.links || [];
   const editing = w.config._editing || false;
 
@@ -5191,6 +5234,9 @@ function renderAILaunchpadWidget(w) {
       <input class="wth-in ai-lp-add-name" placeholder="Name" style="flex:1;min-width:0;font-size:12px;padding:5px 7px;">
       <input class="wth-in ai-lp-add-url"  placeholder="https://…" style="flex:2;min-width:0;font-size:12px;padding:5px 7px;">
       <button class="btn btn-primary ai-lp-add-btn" style="font-size:11px;padding:5px 8px;flex-shrink:0;">+</button>
+    </div>
+    <div style="margin-top:4px;">
+      <button class="btn ai-lp-reset-btn" style="font-size:10px;padding:3px 8px;opacity:0.75;" title="Replace all links with the built-in defaults" aria-label="Reset to Defaults">↺ Reset to Defaults</button>
     </div>` : '';
 
   return `<div class="widget-instance" data-size="${w.size}" data-id="${w.id}" data-type="ai-launchpad">
