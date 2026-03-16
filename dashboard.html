@@ -741,18 +741,18 @@
     .stat-num { font-size: 20px; font-weight: 800; color: var(--accent-light); }
     .stat-lbl { font-size: 11px; color: var(--text-3); margin-top: 2px; }
 
-    /* ===== WIDGET SYSTEM ===== */
+    /* ===== WIDGET SYSTEM — Glassmorphic Command Center ===== */
     /* Unified widget grid */
     .widgets-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
       grid-auto-rows: auto;
-      gap: 16px;
+      gap: 18px;
       align-items: stretch;
       align-content: start;
       overflow-y: auto;
       overflow-x: hidden;
-      padding: 18px 20px 28px;
+      padding: 22px 24px 32px;
       flex: 1;
       min-height: 0;
     }
@@ -763,58 +763,67 @@
     .widget-instance[data-size="2"] { grid-column: span 2; }
     .widget-instance[data-size="3"] { grid-column: span 3; }
     .widget-instance[data-size="4"] { grid-column: span 4; }
-    /* Widget card — clean flat design with dynamic borders */
+    /* Widget card — Glassmorphic translucent card */
     .widget-instance {
-      background: var(--surface); border: 1px solid var(--border);
-      border-left: 5px solid var(--accent); border-radius: 14px;
-      position: relative; transition: all 0.25s cubic-bezier(.4,0,.2,1); min-width: 0;
+      background: rgba(255,255,255,0.06);
+      -webkit-backdrop-filter: blur(16px) saturate(1.4);
+      backdrop-filter: blur(16px) saturate(1.4);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-left: 4px solid var(--accent);
+      border-radius: 20px;
+      position: relative; transition: all 0.3s cubic-bezier(.4,0,.2,1); min-width: 0;
       display: flex; flex-direction: column;
       overflow: hidden;
-      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+      box-shadow: 0 4px 24px rgba(0,0,0,0.18), 0 0 0 1px rgba(255,255,255,0.04) inset;
     }
     .widget-instance:hover { 
       border-color: var(--accent); 
-      box-shadow: 0 6px 24px rgba(124,92,252,0.18), 0 0 0 3px rgba(124,92,252,0.10); 
-      transform: translateY(-3px);
+      box-shadow: 0 8px 32px rgba(124,92,252,0.22), 0 0 15px rgba(255,255,255,0.08), 0 0 0 1px rgba(255,255,255,0.08) inset;
+      transform: translateY(-4px) scale(1.008);
       z-index: 10; 
     }
     .widget-instance:focus-within {
       border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(124,92,252,0.15);
+      box-shadow: 0 0 0 3px rgba(124,92,252,0.18), 0 4px 24px rgba(0,0,0,0.18);
     }
     /* Ensure interactive elements inside widgets receive events */
     .widget-instance input, .widget-instance textarea, .widget-instance button,
     .widget-instance select, .widget-instance a, .widget-instance label {
       position: relative; z-index: 2;
     }
-    /* Per-type accent colors on left border */
-    .widget-instance[data-type="clock"]          { border-left-color: #7c5cfc; }
-    .widget-instance[data-type="weather"]        { border-left-color: #3b82f6; }
-    .widget-instance[data-type="prayer-times"]   { border-left-color: #10b981; }
-    .widget-instance[data-type="habit-tracker"]  { border-left-color: #f59e0b; }
-    .widget-instance[data-type="countdown"]      { border-left-color: #ef4444; }
-    .widget-instance[data-type="quick-note"]     { border-left-color: #f97316; }
-    .widget-instance[data-type="quran-verse"]    { border-left-color: #10b981; }
-    .widget-instance[data-type="mini-calendar"]  { border-left-color: #8b5cf6; }
-    .widget-instance[data-type="pomodoro"]       { border-left-color: #ef4444; }
-    .widget-instance[data-type="currency"]       { border-left-color: #22c55e; }
-    .widget-instance[data-type="ai-launchpad"]   { border-left-color: #6366f1; }
-    .widget-instance[data-type="webapp"]         { border-left-color: #f59e0b; background: linear-gradient(135deg, var(--surface) 0%, rgba(245, 158, 11, 0.05) 100%); }
-    .widget-instance[data-type="keep-note"]      { border-left-color: #eab308; }
-    .widget-instance[data-type="quote-of-day"]   { border-left-color: #a855f7; }
-    .widget-instance[data-type="rss-feed"]       { border-left-color: #f97316; }
-    .widget-instance[data-type="bookmarks-list"] { border-left-color: #0ea5e9; }
-    .widget-instance[data-type="calculator"]     { border-left-color: #14b8a6; }
-    .widget-instance[data-type="unit-converter"] { border-left-color: #06b6d4; }
-    .widget-instance[data-type="color-picker"]   { border-left-color: #ec4899; }
-    .widget-instance[data-type="text-tools"]     { border-left-color: #84cc16; }
-    .widget-instance[data-type="speed-test"]     { border-left-color: #fbbf24; }
-    /* Widget header — clean separator, no heavy accent bar */
+    /* Per-type accent colors on left border + subtle type glow */
+    .widget-instance[data-type="clock"]          { border-left-color: #7c5cfc; --widget-glow: rgba(124,92,252,0.15); }
+    .widget-instance[data-type="weather"]        { border-left-color: #3b82f6; --widget-glow: rgba(59,130,246,0.15); }
+    .widget-instance[data-type="prayer-times"]   { border-left-color: #10b981; --widget-glow: rgba(16,185,129,0.15); }
+    .widget-instance[data-type="habit-tracker"]  { border-left-color: #f59e0b; --widget-glow: rgba(245,158,11,0.15); }
+    .widget-instance[data-type="countdown"]      { border-left-color: #ef4444; --widget-glow: rgba(239,68,68,0.15); }
+    .widget-instance[data-type="quick-note"]     { border-left-color: #f97316; --widget-glow: rgba(249,115,22,0.15); }
+    .widget-instance[data-type="quran-verse"]    { border-left-color: #10b981; --widget-glow: rgba(16,185,129,0.15); }
+    .widget-instance[data-type="mini-calendar"]  { border-left-color: #8b5cf6; --widget-glow: rgba(139,92,246,0.15); }
+    .widget-instance[data-type="pomodoro"]       { border-left-color: #ef4444; --widget-glow: rgba(239,68,68,0.15); }
+    .widget-instance[data-type="currency"]       { border-left-color: #22c55e; --widget-glow: rgba(34,197,94,0.15); }
+    .widget-instance[data-type="ai-launchpad"]   { border-left-color: #6366f1; --widget-glow: rgba(99,102,241,0.18); }
+    .widget-instance[data-type="webapp"]         { border-left-color: #f59e0b; --widget-glow: rgba(245,158,11,0.15); background: linear-gradient(135deg, rgba(255,255,255,0.06) 0%, rgba(245,158,11,0.04) 100%); }
+    .widget-instance[data-type="keep-note"]      { border-left-color: #eab308; --widget-glow: rgba(234,179,8,0.15); }
+    .widget-instance[data-type="quote-of-day"]   { border-left-color: #a855f7; --widget-glow: rgba(168,85,247,0.15); }
+    .widget-instance[data-type="rss-feed"]       { border-left-color: #f97316; --widget-glow: rgba(249,115,22,0.15); }
+    .widget-instance[data-type="bookmarks-list"] { border-left-color: #0ea5e9; --widget-glow: rgba(14,165,233,0.15); }
+    .widget-instance[data-type="calculator"]     { border-left-color: #14b8a6; --widget-glow: rgba(20,184,166,0.15); }
+    .widget-instance[data-type="unit-converter"] { border-left-color: #06b6d4; --widget-glow: rgba(6,182,212,0.15); }
+    .widget-instance[data-type="color-picker"]   { border-left-color: #ec4899; --widget-glow: rgba(236,72,153,0.15); }
+    .widget-instance[data-type="text-tools"]     { border-left-color: #84cc16; --widget-glow: rgba(132,204,22,0.15); }
+    .widget-instance[data-type="speed-test"]     { border-left-color: #fbbf24; --widget-glow: rgba(251,191,36,0.15); }
+    .widget-instance[data-type]:hover {
+      box-shadow: 0 8px 32px var(--widget-glow, rgba(124,92,252,0.22)), 0 0 15px rgba(255,255,255,0.06), 0 0 0 1px rgba(255,255,255,0.08) inset;
+    }
+    /* Widget header — Glassmorphic separator */
     .widget-header {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 10px 12px 9px 14px; border-bottom: 1px solid var(--border);
-      background: var(--surface-2); border-radius: 11px 11px 0 0; flex-shrink: 0;
+      padding: 10px 14px 9px 16px; border-bottom: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.04); border-radius: 18px 18px 0 0; flex-shrink: 0;
       cursor: grab;
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
     }
     .widget-header:active { cursor: grabbing; }
     .widget-title {
@@ -823,12 +832,12 @@
       text-shadow: 0 1px 2px rgba(0,0,0,0.08);
     }
     .widget-controls { display: flex; align-items: center; gap: 3px; }
-    .widget-resize-ctrl { display: flex; align-items: center; background: var(--surface-3); border: 1px solid var(--border); border-radius: 6px; padding: 1px 2px; gap: 1px; }
+    .widget-resize-ctrl { display: flex; align-items: center; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 1px 2px; gap: 1px; }
     .widget-sz-btn { background: none; border: none; color: var(--text-3); cursor: pointer; font-size: 8px; padding: 2px 5px; border-radius: 4px; transition: all 0.12s; line-height: 1.4; }
     .widget-sz-btn:hover:not(:disabled) { background: var(--accent); color: #fff; }
     .widget-sz-btn:disabled { opacity: 0.2; cursor: default; }
     .widget-sz-lbl { font-size: 9px; font-weight: 800; color: var(--accent-light); min-width: 18px; text-align: center; }
-    .widget-del-btn { width: 20px; height: 20px; border-radius: 5px; border: 1px solid var(--border); background: var(--surface-3); color: var(--text-3); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.12s; }
+    .widget-del-btn { width: 22px; height: 22px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.05); color: var(--text-3); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
     .widget-del-btn:hover { background: rgba(255,90,101,0.15); color: var(--danger); border-color: rgba(255,90,101,0.4); }
     /* Widget body area — all non-header direct children fill the card */
     .widget-instance > *:not(.widget-header) {
@@ -883,11 +892,11 @@
     .wth-extra { font-size: 11px; color: var(--text-3); margin-top: 4px; display: flex; gap: 10px; }
     .wth-input-row { display: flex; gap: 6px; margin-top: 8px; }
     .wth-in {
-      flex: 1; background: var(--surface-2); border: 1px solid var(--border);
-      border-radius: 6px; padding: 6px 10px; color: var(--text); font-size: 12.5px; outline: none;
+      flex: 1; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 8px; padding: 6px 10px; color: var(--text); font-size: 12.5px; outline: none;
       font-family: inherit; transition: border-color 0.2s;
     }
-    .wth-in:focus { border-color: var(--accent); }
+    .wth-in:focus { border-color: var(--accent); box-shadow: 0 0 8px rgba(124,92,252,0.15); }
 
     /* Widget body containers — padding comes from the parent .widget-instance > * rule */
     .pt-body { }
@@ -905,11 +914,18 @@
     }
     .ai-lp-card {
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-      aspect-ratio: 1 / 1; border-radius: 12px; text-decoration: none;
-      background: var(--surface-2); border: 1px solid var(--border);
-      transition: all 0.15s; cursor: pointer; overflow: hidden;
+      aspect-ratio: 1 / 1; border-radius: 14px; text-decoration: none;
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+      transition: all 0.25s cubic-bezier(.4,0,.2,1); cursor: pointer; overflow: hidden;
     }
-    .ai-lp-card:hover { border-color: var(--accent); background: var(--surface); transform: scale(1.05); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+    .ai-lp-card:hover { 
+      border-color: var(--accent); 
+      background: rgba(255,255,255,0.1); 
+      transform: translateY(-4px) scale(1.05); 
+      box-shadow: 0 8px 20px rgba(99,102,241,0.2), 0 0 12px rgba(255,255,255,0.06); 
+    }
     .ai-lp-card img { width: 24px; height: 24px; border-radius: 6px; flex-shrink: 0; }
     .ai-lp-name { font-size: 9.5px; font-weight: 700; color: var(--text-2); text-align: center; line-height: 1.1; padding: 0 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
     .ai-lp-add-row { display: flex; gap: 4px; margin-top: 6px; }
@@ -922,9 +938,18 @@
     .bkl-lp-card:hover .bkl-del { opacity: 0.85; }
     .bkl-lp-card .bkl-del:hover { opacity: 1 !important; transform: scale(1.15); }
 
-    /* Drag-and-drop reordering */
-    .widget-instance.drag-over { border: 2px dashed var(--accent); opacity: 0.7; }
-    .widget-instance.dragging { opacity: 0.35; cursor: grabbing; }
+    /* Drag-and-drop reordering — Glassmorphic feedback */
+    .widget-instance.drag-over { 
+      border: 2px dashed var(--accent); 
+      opacity: 0.8;
+      box-shadow: 0 0 20px rgba(124,92,252,0.25), 0 0 0 1px rgba(255,255,255,0.1) inset;
+      background: rgba(124,92,252,0.08);
+    }
+    .widget-instance.dragging { 
+      opacity: 0.3; 
+      cursor: grabbing; 
+      transform: scale(0.97);
+    }
     .widget-drag-handle {
       display: inline-flex; align-items: center; padding: 2px 3px; margin-right: 4px;
       color: var(--text-3); cursor: grab; border-radius: 4px; opacity: 0.4; transition: opacity 0.15s;
@@ -1116,14 +1141,21 @@
     .rss-meta { font-size: 10.5px; color: var(--text-3); margin-top: 1px; }
     .rss-empty { font-size: 12px; color: var(--text-3); padding: 8px 4px; text-align: center; }
 
-    /* Add widget placeholder card */
+    /* Add widget placeholder card — Glassmorphic */
     .add-widget-card {
-      background: var(--surface-2); border: 1px dashed var(--border); border-radius: 12px;
-      padding: 20px 14px; cursor: pointer; transition: all 0.15s;
+      background: rgba(255,255,255,0.04); border: 1px dashed rgba(255,255,255,0.12); border-radius: 20px;
+      padding: 20px 14px; cursor: pointer; transition: all 0.25s cubic-bezier(.4,0,.2,1);
       display: flex; flex-direction: column; align-items: center; gap: 8px;
       color: var(--text-3); justify-content: center; min-height: 90px;
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
     }
-    .add-widget-card:hover { border-color: var(--accent); color: var(--accent-light); background: var(--accent-dim); box-shadow: 0 0 0 3px rgba(124,92,252,0.1); }
+    .add-widget-card:hover { 
+      border-color: var(--accent); color: var(--accent-light); 
+      background: rgba(124,92,252,0.08); 
+      box-shadow: 0 0 20px rgba(124,92,252,0.15), 0 0 0 1px rgba(255,255,255,0.06) inset;
+      transform: translateY(-2px);
+    }
     /* App cards in standalone Apps tab */
     .app-card {
       background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
@@ -1472,6 +1504,45 @@
     }
     .analytics-list-value {
       font-size:14px; font-weight:700; color:var(--accent);
+    }
+
+    /* ===== Glassmorphism light-theme adjustments ===== */
+    :root[data-theme="light"] .widget-instance {
+      background: rgba(255,255,255,0.6);
+      border-color: rgba(0,0,0,0.1);
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08), 0 0 0 1px rgba(255,255,255,0.7) inset;
+    }
+    :root[data-theme="light"] .widget-instance:hover {
+      box-shadow: 0 8px 32px rgba(124,92,252,0.18), 0 0 0 1px rgba(255,255,255,0.8) inset;
+    }
+    :root[data-theme="light"] .widget-header {
+      background: rgba(255,255,255,0.4);
+      border-bottom-color: rgba(0,0,0,0.06);
+    }
+    :root[data-theme="light"] .widget-resize-ctrl {
+      background: rgba(0,0,0,0.04);
+      border-color: rgba(0,0,0,0.08);
+    }
+    :root[data-theme="light"] .widget-del-btn {
+      background: rgba(0,0,0,0.04);
+      border-color: rgba(0,0,0,0.08);
+    }
+    :root[data-theme="light"] .widget-instance.drag-over {
+      background: rgba(124,92,252,0.06);
+    }
+    :root[data-theme="light"] .add-widget-card {
+      background: rgba(255,255,255,0.4);
+      border-color: rgba(0,0,0,0.12);
+    }
+    :root[data-theme="light"] .add-widget-card:hover {
+      background: rgba(124,92,252,0.06);
+    }
+    :root[data-theme="light"] .ai-lp-card {
+      background: rgba(255,255,255,0.45);
+      border-color: rgba(0,0,0,0.08);
+    }
+    :root[data-theme="light"] .ai-lp-card:hover {
+      background: rgba(255,255,255,0.65);
     }
 
     /* ===== RESPONSIVE — Widget grid spans ===== */
