@@ -1199,6 +1199,7 @@
       color: var(--text-3); justify-content: center; min-height: 140px;
     }
     .add-app-card:hover { border-color: var(--accent); color: var(--accent-light); background: var(--accent-dim); box-shadow: 0 0 0 3px rgba(124,92,252,0.1); }
+    .apps-group-header { grid-column: 1/-1; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-3); padding: 6px 2px 4px; margin-top: 4px; border-bottom: 1px solid var(--border); }
     /* Widget gallery modal */
     .widget-gallery { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-top: 14px; }
     .widget-type-card {
@@ -2747,6 +2748,46 @@ let _suppressAutoSync = false; // must be declared before any save() call below
   if (added) save();
 })();
 
+// ─── PRELOAD GOOGLE APPS ──────────────────────────────────────────────────────
+(function ensureGoogleApps() {
+  const googleApps = [
+    // ── Google Services ──────────────────────────────────────────────────────
+    { name: 'YouTube Music',    url: 'https://music.youtube.com/',                              group: 'Google' },
+    { name: 'NotebookLM',       url: 'https://notebooklm.google.com/',                          group: 'Google' },
+    { name: 'Google Voice',     url: 'https://voice.google.com/',                               group: 'Google' },
+    { name: 'Diagrams.net',     url: 'https://app.diagrams.net/?mode=google',                   group: 'Google' },
+    { name: 'Google Chat',      url: 'https://chat.google.com/',                                group: 'Google' },
+    { name: 'Google One',       url: 'https://one.google.com/',                                 group: 'Google' },
+    { name: 'Google Shopping',  url: 'https://www.google.com/shopping',                         group: 'Google' },
+    { name: 'Google Sheets',    url: 'https://docs.google.com/spreadsheets/',                   group: 'Google' },
+    { name: 'Google Docs',      url: 'https://docs.google.com/document/',                       group: 'Google' },
+    { name: 'Google Slides',    url: 'https://docs.google.com/presentation/',                   group: 'Google' },
+    { name: 'Google Meet',      url: 'https://meet.google.com/',                                group: 'Google' },
+    { name: 'Google Wallet',    url: 'https://wallet.google.com/',                              group: 'Google' },
+    { name: 'Google Vids',      url: 'https://vids.google.com/',                                group: 'Google' },
+    // ── Google Labs & AI Tools ───────────────────────────────────────────────
+    { name: 'Stitch',           url: 'https://stitch.withgoogle.com/',                          group: 'Google Labs' },
+    { name: 'ImageFX',          url: 'https://labs.google/fx/tools/image-fx',                   group: 'Google Labs' },
+    { name: 'Jules',            url: 'https://jules.google.com/',                               group: 'Google Labs' },
+    { name: 'Flow',             url: 'https://labs.google/fx/tools/flow',                       group: 'Google Labs' },
+    { name: 'Project Astra',    url: 'https://deepmind.google/models/project-astra/',           group: 'Google Labs' },
+    { name: 'Google for Windows', url: 'https://labs.google.com/search/experiment/40',          group: 'Google Labs' },
+    { name: 'Learn About',      url: 'https://learning.google.com/experiments/learn-about/signup', group: 'Google Labs' },
+    { name: 'TextFX',           url: 'https://labs.google/fx/tools/textfx',                     group: 'Google Labs' },
+    { name: 'Disco',            url: 'https://labs.google/disco',                               group: 'Google Labs' },
+    { name: 'Google Labs',      url: 'https://labs.google/',                                    group: 'Google Labs' },
+    { name: 'Mixboard',         url: 'https://labs.google.com/mixboard/welcome',                group: 'Google Labs' },
+  ];
+  const existingUrls = new Set(S.widgets.filter(w => w.type === 'webapp').map(w => w.config?.url));
+  let added = false;
+  googleApps.forEach(a => {
+    if (!existingUrls.has(a.url)) {
+      S.widgets.push({ id: uid(), type: 'webapp', size: 1, config: { name: a.name, url: a.url, group: a.group } });
+      added = true;
+    }
+  });
+  if (added) save();
+})();
 
 // ─── PRELOAD IMPORTED BOOKMARKS (only when S.bookmarks is empty) ──────────────
 (function importDefaultBookmarks() {
@@ -4428,15 +4469,7 @@ function renderApps() {
   const cnt = document.getElementById('apps-count');
   if (cnt) cnt.textContent = `${apps.length} app${apps.length!==1?'s':''}`;
 
-  let html = '';
-  if (!apps.length) {
-    html = `<div style="grid-column:1/-1;text-align:center;padding:40px 20px;color:var(--text-3);">
-      <div style="font-size:36px;margin-bottom:10px;">🚀</div>
-      <div style="font-size:14px;font-weight:700;margin-bottom:4px;">No apps yet</div>
-      <div style="font-size:12.5px;">Click "Add App" to add web apps to your dashboard</div>
-    </div>`;
-  } else {
-    html = apps.map(w => `
+  const renderCard = (w) => `
       <div class="app-card" data-app-id="${esc(w.id)}">
         <button class="app-card-edit" data-app-id="${esc(w.id)}" title="Edit">⚙</button>
         <button class="app-card-del" data-app-id="${esc(w.id)}" title="Remove">✕</button>
@@ -4445,8 +4478,30 @@ function renderApps() {
         </div>
         <div class="app-card-name" title="${esc(w.config.name)}">${esc(w.config.name)}</div>
         <div class="app-card-domain">${esc(domain(w.config.url))}</div>
-      </div>
-    `).join('');
+      </div>`;
+
+  let html = '';
+  if (!apps.length) {
+    html = `<div style="grid-column:1/-1;text-align:center;padding:40px 20px;color:var(--text-3);">
+      <div style="font-size:36px;margin-bottom:10px;">🚀</div>
+      <div style="font-size:14px;font-weight:700;margin-bottom:4px;">No apps yet</div>
+      <div style="font-size:12.5px;">Click "Add App" to add web apps to your dashboard</div>
+    </div>`;
+  } else {
+    // Separate apps into named groups and ungrouped
+    const grouped = {};
+    const ungrouped = [];
+    apps.forEach(w => {
+      const grp = (w.config.group || '').trim();
+      if (grp) { if (!grouped[grp]) grouped[grp] = []; grouped[grp].push(w); }
+      else ungrouped.push(w);
+    });
+    // Render named groups first (alphabetical), then ungrouped
+    Object.keys(grouped).sort((a, b) => a.localeCompare(b)).forEach(grpName => {
+      html += `<div class="apps-group-header">${esc(grpName)}</div>`;
+      html += grouped[grpName].map(renderCard).join('');
+    });
+    if (ungrouped.length) html += ungrouped.map(renderCard).join('');
   }
   html += `<div class="add-app-card" id="add-app-card-inline">
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
@@ -6217,9 +6272,11 @@ const WCM_CONFIG = {
       <label class="field-label">Name</label>
       <input class="field-input" id="wcm-wa-name" placeholder="e.g. Claude, Notion…" maxlength="40">
       <label class="field-label" style="margin-top:10px;">URL</label>
-      <input class="field-input" id="wcm-wa-url" placeholder="https://…" type="url">`,
-    populate: (w) => { document.getElementById('wcm-wa-name').value = w.config.name||''; document.getElementById('wcm-wa-url').value = w.config.url||''; },
-    getConfig: () => ({ name: document.getElementById('wcm-wa-name').value.trim(), url: document.getElementById('wcm-wa-url').value.trim() }),
+      <input class="field-input" id="wcm-wa-url" placeholder="https://…" type="url">
+      <label class="field-label" style="margin-top:10px;">Group <span style="opacity:0.55;font-weight:400;">(optional)</span></label>
+      <input class="field-input" id="wcm-wa-group" placeholder="e.g. Google, Work, AI…" maxlength="40">`,
+    populate: (w) => { document.getElementById('wcm-wa-name').value = w.config.name||''; document.getElementById('wcm-wa-url').value = w.config.url||''; document.getElementById('wcm-wa-group').value = w.config.group||''; },
+    getConfig: () => ({ name: document.getElementById('wcm-wa-name').value.trim(), url: document.getElementById('wcm-wa-url').value.trim(), group: document.getElementById('wcm-wa-group').value.trim() }),
     validate: () => {
       const name = document.getElementById('wcm-wa-name').value.trim();
       const url  = document.getElementById('wcm-wa-url').value.trim();
