@@ -2530,6 +2530,110 @@
 <script>
 'use strict';
 
+// ─── GLOBAL MEDIA STATE MANAGER ──────────────────────────────────────────────
+// Centralized store for tracking media playing in any UI tab (Latmiyat, Videos).
+// Components register/unregister themselves; the home card subscribes for updates.
+// This avoids polling navigator.mediaSession across UI tab switches.
+const _mhMedia = (() => {
+  let _state = { title: '', artist: '', artUrl: '', playbackState: 'stopped', sourceType: 'none' };
+  let _activeIframe = null;   // active YouTube iframe element (if any)
+  let _activeAudio  = null;   // active native <audio> element (if any)
+  const _subs = [];
+
+  function _notify() { _subs.forEach(fn => { try { fn({ ..._state }); } catch(e) { console.warn('[_mhMedia] subscriber error:', e); } }); }
+
+  function _iframeCmd(func) {
+    if (_activeIframe && _activeIframe.contentWindow) {
+      try { _activeIframe.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args: '' }), 'https://www.youtube.com'); } catch(e) {}
+    }
+  }
+
+  return {
+    /** Subscribe to state changes. fn is called with a state snapshot. Returns unsubscribe function. */
+    subscribe(fn) { _subs.push(fn); return () => { const i = _subs.indexOf(fn); if (i !== -1) _subs.splice(i, 1); }; },
+
+    /** Register an active YouTube iframe as the current media source. */
+    registerIframe(iframe, meta) {
+      _activeIframe = iframe;
+      _activeAudio  = null;
+      _state = {
+        title:         meta.title  || '',
+        artist:        meta.artist || '',
+        artUrl:        meta.artUrl || '',
+        playbackState: 'playing',
+        sourceType:    'iframe',
+      };
+      _notify();
+    },
+
+    /** Register a native <audio> element as the current media source. */
+    registerAudio(audioEl, meta) {
+      _activeAudio  = audioEl;
+      _activeIframe = null;
+      _state = {
+        title:         meta.title  || '',
+        artist:        meta.artist || '',
+        artUrl:        meta.artUrl || '',
+        playbackState: audioEl.paused ? 'paused' : 'playing',
+        sourceType:    'audio',
+      };
+      _notify();
+    },
+
+    /** Unregister the current source (e.g. when the player is closed). */
+    unregister() {
+      _activeIframe = null;
+      _activeAudio  = null;
+      _state = { title: '', artist: '', artUrl: '', playbackState: 'stopped', sourceType: 'none' };
+      _notify();
+    },
+
+    /** Update playback state only (play/pause) without changing meta. */
+    setPlaybackState(ps) {
+      _state = { ..._state, playbackState: ps };
+      _notify();
+    },
+
+    /** Return a snapshot of current state. */
+    getState() { return { ..._state }; },
+
+    // ── Control methods ──────────────────────────────────────────────────────
+
+    play() {
+      if (_activeIframe) { _iframeCmd('playVideo'); this.setPlaybackState('playing'); }
+      else if (_activeAudio) { _activeAudio.play().catch(() => {}); }
+    },
+
+    pause() {
+      if (_activeIframe) { _iframeCmd('pauseVideo'); this.setPlaybackState('paused'); }
+      else if (_activeAudio) { _activeAudio.pause(); }
+    },
+
+    togglePlay() {
+      if (_state.playbackState === 'playing') this.pause();
+      else this.play();
+    },
+
+    stop() {
+      if (_activeIframe) { _iframeCmd('stopVideo'); }
+      else if (_activeAudio) { _activeAudio.pause(); _activeAudio.currentTime = 0; _activeAudio.src = ''; }
+      _activeIframe = null;
+      _activeAudio  = null;
+      _state = { title: '', artist: '', artUrl: '', playbackState: 'stopped', sourceType: 'none' };
+      _notify();
+    },
+
+    seekBack(secs) {
+      if (_activeAudio) _activeAudio.currentTime = Math.max(0, _activeAudio.currentTime - (secs || 10));
+    },
+
+    seekForward(secs) {
+      if (_activeAudio && _activeAudio.duration)
+        _activeAudio.currentTime = Math.min(_activeAudio.duration, _activeAudio.currentTime + (secs || 10));
+    },
+  };
+})();
+
 // ─── LOCAL STORAGE ────────────────────────────────────────────────────────────
 const LS = {
   get(k, d = null) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
@@ -3581,44 +3685,59 @@ function initHomeMediaPlayer() {
   const stopBtn  = document.getElementById('home-mc-stop');
   if (!audio) return;
 
-  // Send a postMessage command to all active YouTube iframes (requires enablejsapi=1)
-  function ytCmd(func, args) {
-    document.querySelectorAll('iframe[src*="youtube.com/embed"]').forEach(f => {
-      try { f.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args: args || '' }), '*'); } catch(e) {}
-    });
-  }
-
-  function updateUI() {
-    const ms   = navigator.mediaSession;
-    const meta = ms && ms.metadata;
-    if (meta && meta.title) {
-      titleEl.textContent  = meta.title  || 'Unknown Title';
-      artistEl.textContent = meta.artist || meta.album || '–';
-      const art = meta.artwork && meta.artwork.length ? meta.artwork[meta.artwork.length - 1].src : null;
-      artEl.innerHTML = art ? `<img src="${art}" alt="">` : '🎵';
-    } else if (audio.src && audio.src !== window.location.href) {
-      titleEl.textContent = 'Audio Stream';
-      try { artistEl.textContent = new URL(audio.src).hostname; } catch(e) { artistEl.textContent = '–'; }
-      artEl.innerHTML = '🎵';
-    } else {
+  // ── Render state snapshot into the card UI ──────────────────────────────────
+  function applyState(st) {
+    if (st.sourceType === 'none' && !(audio.src && audio.src !== window.location.href)) {
       titleEl.textContent  = 'Nothing playing';
       artistEl.textContent = '–';
       artEl.innerHTML      = '🎵';
+      stateEl.textContent  = '';
+      playBtn.classList.remove('active');
+      return;
     }
-    const localPlaying = !!(audio.src && audio.src !== window.location.href && !audio.paused && !audio.ended);
-    const msState = ms && ms.playbackState;
-    const ytPlaying = msState === 'playing' && !localPlaying;
-    const playing = localPlaying || ytPlaying;
-    const paused  = (!localPlaying && msState === 'paused') || (audio.src && audio.src !== window.location.href && audio.paused);
-    stateEl.textContent = playing ? '▶ PLAYING' : (paused ? '⏸ PAUSED' : '');
-    playBtn.classList.toggle('active', playing);
+    titleEl.textContent  = st.title  || 'Now Playing';
+    artistEl.textContent = st.artist || '–';
+    artEl.innerHTML      = st.artUrl ? `<img src="${esc(st.artUrl)}" alt="${esc(st.title || 'Album art')}">` : '🎵';
+    const ps = st.playbackState;
+    stateEl.textContent  = ps === 'playing' ? '▶ PLAYING' : ps === 'paused' ? '⏸ PAUSED' : '';
+    playBtn.classList.toggle('active', ps === 'playing');
   }
 
-  // Restore last URL if saved
-  const savedUrl = S.settings._homeMediaPlayer?.url || '';
-  if (savedUrl && !audio.src) { audio.src = savedUrl; }
-  updateUI();
+  // ── Subscribe to global state changes ───────────────────────────────────────
+  const unsub = _mhMedia.subscribe(applyState);
+  applyState(_mhMedia.getState());
 
+  // ── Keep audio element state in sync with global store ──────────────────────
+  audio.addEventListener('play',  () => {
+    _mhMedia.setPlaybackState('playing');
+    applyState(_mhMedia.getState());
+  });
+  audio.addEventListener('pause', () => {
+    const st = _mhMedia.getState();
+    if (st.sourceType === 'audio') { _mhMedia.setPlaybackState('paused'); applyState(_mhMedia.getState()); }
+  });
+  audio.addEventListener('ended', () => {
+    if (audio.src && audio.src !== window.location.href) {
+      titleEl.textContent  = 'Nothing playing';
+      artistEl.textContent = '–';
+      stateEl.textContent  = '';
+      artEl.innerHTML      = '🎵';
+      playBtn.classList.remove('active');
+    }
+  });
+
+  // ── Restore persisted audio URL ──────────────────────────────────────────────
+  const savedUrl = S.settings._homeMediaPlayer?.url || '';
+  if (savedUrl) {
+    audio.src = savedUrl;
+    _mhMedia.registerAudio(audio, {
+      title:  'Audio Stream',
+      artist: (() => { try { return new URL(savedUrl).hostname; } catch(e) { return ''; } })(),
+      artUrl: '',
+    });
+  }
+
+  // ── Load URL button ──────────────────────────────────────────────────────────
   loadBtn.addEventListener('click', () => {
     const url = urlIn.value.trim();
     if (!url) return;
@@ -3626,55 +3745,31 @@ function initHomeMediaPlayer() {
     if (!S.settings._homeMediaPlayer) S.settings._homeMediaPlayer = {};
     S.settings._homeMediaPlayer.url = url;
     save();
+    _mhMedia.registerAudio(audio, {
+      title:  'Audio Stream',
+      artist: (() => { try { return new URL(url).hostname; } catch(e) { return ''; } })(),
+      artUrl: '',
+    });
     audio.play().catch(() => toast('Could not play audio. Check the URL or autoplay settings.', 'err'));
   });
   urlIn.addEventListener('keydown', e => { if (e.key === 'Enter') loadBtn.click(); });
 
-  playBtn.addEventListener('click', () => {
-    if (audio.src && audio.src !== window.location.href) {
-      if (audio.paused || audio.ended) audio.play().catch(() => toast('Could not play audio. Check the URL or autoplay settings.', 'err'));
-      else audio.pause();
-    } else {
-      // No local audio — toggle playback on any active YouTube iframe
-      const msState = navigator.mediaSession?.playbackState;
-      if (msState === 'playing') ytCmd('pauseVideo');
-      else ytCmd('playVideo');
-    }
-    updateUI();
-  });
+  // ── Playback controls → dispatch through global state manager ───────────────
+  playBtn.addEventListener('click', () => { _mhMedia.togglePlay(); });
 
   stopBtn.addEventListener('click', () => {
-    audio.pause(); audio.currentTime = 0; audio.src = '';
-    // Also stop any active YouTube iframes
-    ytCmd('stopVideo');
+    _mhMedia.stop();
     if (!S.settings._homeMediaPlayer) S.settings._homeMediaPlayer = {};
     S.settings._homeMediaPlayer.url = '';
     if (urlIn) urlIn.value = '';
     save();
-    titleEl.textContent  = 'Nothing playing';
-    artistEl.textContent = '–';
-    stateEl.textContent  = '';
-    artEl.innerHTML      = '🎵';
-    playBtn.classList.remove('active');
   });
 
-  prevBtn.addEventListener('click', () => {
-    if (audio.src && audio.src !== window.location.href) audio.currentTime = Math.max(0, audio.currentTime - 10);
-  });
+  prevBtn.addEventListener('click', () => { _mhMedia.seekBack(10); });
+  nextBtn.addEventListener('click', () => { _mhMedia.seekForward(10); });
 
-  nextBtn.addEventListener('click', () => {
-    if (audio.src && audio.duration) audio.currentTime = Math.min(audio.duration, audio.currentTime + 10);
-  });
-
-  audio.addEventListener('play',  updateUI);
-  audio.addEventListener('pause', updateUI);
-  audio.addEventListener('ended', updateUI);
-
-  // Poll MediaSession for external players (e.g. YouTube iframes)
-  if (window._homeMCPoll) clearInterval(window._homeMCPoll);
-  window._homeMCPoll = setInterval(updateUI, 2000);
-  // Clean up poll when card is removed from DOM
-  const mcObs = new MutationObserver(() => { if (!document.contains(audio)) { clearInterval(window._homeMCPoll); mcObs.disconnect(); } });
+  // ── Unsubscribe when card is removed from DOM ────────────────────────────────
+  const mcObs = new MutationObserver(() => { if (!document.contains(audio)) { unsub(); mcObs.disconnect(); } });
   mcObs.observe(document.body, { childList: true, subtree: true });
 }
 
@@ -6902,7 +6997,14 @@ function openYTPlayer(video) {
       save();
     };
   }
-  document.getElementById('yt-iframe').src = ytEmbed(video.videoId);
+  const iframeEl = document.getElementById('yt-iframe');
+  iframeEl.src = ytEmbed(video.videoId);
+  // Register with global media state manager
+  _mhMedia.registerIframe(iframeEl, {
+    title:  video.title  || '',
+    artist: video.channel || '',
+    artUrl: ytThumb(video.videoId),
+  });
 }
 function closeYTPlayer() {
   document.getElementById('yt-iframe').src = '';
@@ -6910,6 +7012,7 @@ function closeYTPlayer() {
   document.getElementById('yt-player-wrap').style.display = 'none';
   document.getElementById('yt-library-wrap').style.display = 'flex';
   document.getElementById('yt-library-wrap').style.flexDirection = 'column';
+  _mhMedia.unregister();
 }
 document.getElementById('yt-back-btn').addEventListener('click', closeYTPlayer);
 
@@ -7074,7 +7177,14 @@ function openLatPlayer(item) {
   pw.classList.remove('hidden'); pw.style.display = 'flex';
   document.getElementById('lat-player-title').textContent = item.title;
   document.getElementById('lat-open-tab').href = ytUrl(item.videoId);
-  document.getElementById('lat-iframe').src = ytEmbed(item.videoId);
+  const iframeEl = document.getElementById('lat-iframe');
+  iframeEl.src = ytEmbed(item.videoId);
+  // Register with global media state manager
+  _mhMedia.registerIframe(iframeEl, {
+    title:  item.title  || '',
+    artist: item.channel || '',
+    artUrl: ytThumb(item.videoId),
+  });
 }
 function closeLatPlayer() {
   const lif = document.getElementById('lat-iframe'); if (lif) lif.src = '';
@@ -7082,6 +7192,7 @@ function closeLatPlayer() {
   if (pw) { pw.classList.add('hidden'); pw.style.display = 'none'; }
   const lw = document.getElementById('lat-library-wrap');
   if (lw) { lw.style.display = 'flex'; lw.style.flexDirection = 'column'; }
+  _mhMedia.unregister();
 }
 document.getElementById('lat-back-btn')?.addEventListener('click', closeLatPlayer);
 document.getElementById('add-latmiyat-btn')?.addEventListener('click', () => {
