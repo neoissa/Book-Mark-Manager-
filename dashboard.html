@@ -703,6 +703,7 @@
     .plat-perplexity  { background: rgba(32,201,151,0.18); color: #14b896; }
     .plat-copilot     { background: rgba(0,120,212,0.18);  color: #0078d4; }
     .plat-grok        { background: rgba(180,180,180,0.18); color: #aaa; }
+    .plat-gem         { background: rgba(138,43,226,0.18);  color: #8a2be2; }
     .plat-other       { background: rgba(150,150,150,0.18); color: var(--text-3); }
     .prompt-desc {
       font-size: 12.5px; color: var(--text-2); line-height: 1.5;
@@ -2002,6 +2003,7 @@
           <button class="pill" data-pf="chatgpt">ChatGPT</button>
           <button class="pill" data-pf="gemini">Gemini</button>
           <button class="pill" data-pf="perplexity">Perplexity</button>
+          <button class="pill" data-pf="gem">Gem</button>
           <button class="pill" data-pf="other">Other</button>
           <input class="fin prompt-search" id="prompts-search" type="text" placeholder="Search prompts…" autocomplete="off" style="max-width:200px;padding:5px 10px;font-size:12.5px;">
           <button class="btn btn-primary" id="add-prompt-btn">
@@ -2622,6 +2624,7 @@
           <option value="perplexity">🩵 Perplexity</option>
           <option value="copilot">🔷 Copilot (Microsoft)</option>
           <option value="grok">⚪ Grok (xAI)</option>
+          <option value="gem">💜 Gem</option>
           <option value="other">🔘 Other / Universal</option>
         </select>
       </div>
@@ -2937,7 +2940,7 @@ const NAV_TABS = {
   home:       { label: 'Home',           badge: null,                  color: '#3b82f6', icon: '<i class="fa-solid fa-house tab-icon" aria-hidden="true"></i>' },
   bookmarks:  { label: 'Bookmarks',      badge: 'bm-total',            color: '#22c55e', icon: '<i class="fa-solid fa-bookmark tab-icon" aria-hidden="true"></i>' },
   workbookmarks: { label: 'Work',        badge: 'work-bm-total',       color: '#8b5cf6', icon: '<i class="fa-solid fa-briefcase tab-icon" aria-hidden="true"></i>' },
-  notes:      { label: 'Daily Notes',    badge: null,                  color: '#f59e0b', icon: '<i class="fa-solid fa-note-sticky tab-icon" aria-hidden="true"></i>' },
+  notes:      { label: 'Daily Notes',    badge: 'notes-badge',         color: '#f59e0b', icon: '<i class="fa-solid fa-note-sticky tab-icon" aria-hidden="true"></i>' },
   tasks:      { label: 'Tasks',          badge: 'tasks-badge',         color: '#ef4444', icon: '<i class="fa-solid fa-list-check tab-icon" aria-hidden="true"></i>' },
   apps:       { label: 'Apps',           badge: 'apps-badge',          color: '#f59e0b', icon: '<i class="fa-solid fa-rocket tab-icon" aria-hidden="true"></i>' },
   widgets:    { label: 'Widgets',        badge: null,                  color: '#7c5cfc', icon: '<i class="fa-solid fa-th-large tab-icon" aria-hidden="true"></i>' },
@@ -3028,6 +3031,7 @@ function updateNavBadges() {
   }
   setBadge('bm-total',       S.bookmarks.length || '');
   setBadge('work-bm-total',  S.workbookmarks.length || '');
+  setBadge('notes-badge',    Object.keys(S.notes||{}).length || '');
   setBadge('tasks-badge',    (S.tasks||[]).filter(t => !t.done).length || '');
   setBadge('apps-badge',     (S.widgets||[]).filter(w => w.type === 'webapp').length || '');
   setBadge('videos-badge',   (S.videos||[]).length   || '');
@@ -3654,6 +3658,18 @@ function renderHome() {
       </div>
     </div>
 
+    <!-- CALENDARS -->
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+      <a href="https://www.timeanddate.com/calendar/usa.html" target="_blank" rel="noopener noreferrer"
+         style="display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;background:rgba(59,130,246,0.15);border:1px solid rgba(59,130,246,0.3);color:var(--text);text-decoration:none;font-size:12.5px;font-weight:600;transition:background .15s;">
+        🇺🇸 US Official Calendar
+      </a>
+      <a href="https://www.islamicfinder.org/islamic-calendar/" target="_blank" rel="noopener noreferrer"
+         style="display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.3);color:var(--text);text-decoration:none;font-size:12.5px;font-weight:600;transition:background .15s;">
+        ☪️ Shi'a Official Calendar
+      </a>
+    </div>
+
     <!-- CUSTOMIZE PANEL -->
     ${editing ? `
     <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px;">
@@ -3698,6 +3714,7 @@ function renderHome() {
       <div class="home-stat-chip" onclick="switchTab('learning')">📚 <span class="home-stat-chip-num">${(S.learning||[]).filter(r=>r.status==='in-progress').length}</span> Learning</div>
       <div class="home-stat-chip" onclick="switchTab('shopping')">🛍 <span class="home-stat-chip-num">${(S.shopping||[]).filter(s=>s.status==='want').length}</span> Shopping</div>
       <div class="home-stat-chip" onclick="switchTab('latmiyat')">🎵 <span class="home-stat-chip-num">${(S.latmiyat||[]).length}</span> Latmiyat</div>
+      <div class="home-stat-chip" onclick="switchTab('socialmedia')">📲 <span class="home-stat-chip-num">${(S.socialmedia||[]).length}</span> Social</div>
     </div>` : ''}
 
     <!-- PINNED QUICK LINKS -->
@@ -8828,6 +8845,7 @@ const PLATFORM_META = {
   perplexity:  { label: 'Perplexity',  cls: 'plat-perplexity' },
   copilot:     { label: 'Copilot',     cls: 'plat-copilot'    },
   grok:        { label: 'Grok',        cls: 'plat-grok'       },
+  gem:         { label: 'Gem',         cls: 'plat-gem'        },
   other:       { label: 'Universal',   cls: 'plat-other'      },
 };
 
@@ -9148,6 +9166,7 @@ function applyPayload(data) {
     if(data.games)     S.games     = mergeArr(data.games,     S.games);
     if(data.books)       S.books       = mergeArr(data.books,       S.books);
     if(data.socialmedia) S.socialmedia = mergeArr(data.socialmedia, S.socialmedia);
+    if(data.settings && Array.isArray(data.settings.tabOrder)) S.settings.tabOrder = data.settings.tabOrder;
   } else {
     // Legacy version - map old folder field to flat category
     S.bookmarks = data.bookmarks.map(b=>({id:b.id||uid(),name:b.name||b.title||'',url:b.url||'',category:b.category||b.folder||'Uncategorized',description:b.description||'',createdAt:b.createdAt||Date.now()}));
