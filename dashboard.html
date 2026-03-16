@@ -2725,7 +2725,11 @@ const S = {
     homeCards: ['tasks','habits','videos','countdown','pinned','today-tasks','recent-bm','recent-notes','prompts','stats','prayer-mini','quran-mini','weather-mini','ramadan','focus-timer','media-player'],
     pinnedLinks: [],
     tabReorder: false,
-    tabOrder: ['home','bookmarks','workbookmarks','notes','tasks','apps','widgets','prompts','videos','latmiyat','learning','shopping','games','noor','whiteboard','books','settings']
+    tabOrder: ['home','bookmarks','workbookmarks','notes','tasks','apps','widgets','prompts','videos','latmiyat','learning','shopping','games','noor','whiteboard','books','settings'],
+    userName: 'Hassan',
+    ramadan: { label: '1447 · Shia', start: '2026-02-18', end: '2026-03-20', next: '2027-02-07' },
+    focusWork: 25,
+    focusBreak: 5
   })
 };
 
@@ -3345,9 +3349,10 @@ function renderHome() {
   const weatherCity = wWidget?.config?.city || '';
 
   // ── RAMADAN DATA ────────────────────────────────────────────────────────────
-  const RAM_START = new Date('2026-03-01T00:00:00');
-  const RAM_END   = new Date('2026-03-31T00:00:00');
-  const NEXT_RAM  = new Date('2027-02-18T00:00:00');
+  const ramCfg  = S.settings.ramadan || { label: '1447 · Shia', start: '2026-02-18', end: '2026-03-20', next: '2027-02-07' };
+  const RAM_START = new Date(ramCfg.start + 'T00:00:00');
+  const RAM_END   = new Date(ramCfg.end   + 'T00:00:00');
+  const NEXT_RAM  = new Date(ramCfg.next  + 'T00:00:00');
   const todayD = new Date(); todayD.setHours(0,0,0,0);
   const inRamadan  = todayD >= RAM_START && todayD < RAM_END;
   const ramDayNum  = inRamadan ? Math.floor((todayD - RAM_START) / 86400000) + 1 : 0;
@@ -3356,7 +3361,7 @@ function renderHome() {
   const ramUntil   = todayD < RAM_START ? Math.ceil((RAM_START - todayD)/86400000) : Math.ceil((NEXT_RAM - todayD)/86400000);
 
   // ── FOCUS TIMER DATA ────────────────────────────────────────────────────────
-  const ft = S.settings._focusTimer || { running: false, seconds: 25*60, mode: 'work' };
+  const ft = S.settings._focusTimer || { running: false, seconds: (S.settings.focusWork||25)*60, mode: 'work' };
   const ftMins = String(Math.floor(ft.seconds / 60)).padStart(2,'0');
   const ftSecs = String(ft.seconds % 60).padStart(2,'0');
 
@@ -3376,7 +3381,7 @@ function renderHome() {
     <!-- HERO -->
     <div class="home-hero" style="margin-bottom:14px;">
       <div>
-        <div class="home-hero-greeting">${greeting}, Hassan ${greetingEmoji}</div>
+        <div class="home-hero-greeting">${greeting}, ${esc(S.settings.userName || 'Hassan')} ${greetingEmoji}</div>
         <div class="home-hero-date">${dateStr} &nbsp;·&nbsp; ${timeStr}</div>
       </div>
       <div class="home-hero-actions">
@@ -3510,7 +3515,7 @@ function renderHome() {
 
       ${show('ramadan') ? `
       <div class="h-card hc-gold hb-1">
-        <div class="h-card-label">🌙 Ramadan 1447 · Shia</div>
+        <div class="h-card-label">🌙 Ramadan ${esc(ramCfg.label)}</div>
         ${inRamadan ? `
           <div class="h-card-main">Day ${ramDayNum}</div>
           <div class="h-card-sub">${ramDaysLeft} days remaining</div>
@@ -3719,7 +3724,9 @@ function bindHomeEvents() {
     if (!startBtn) return;
 
     // Restore or init timer state
-    if (!S.settings._focusTimer) S.settings._focusTimer = { running: false, seconds: 25*60, mode: 'work' };
+    const fwSecs = (S.settings.focusWork  || 25) * 60;
+    const fbSecs = (S.settings.focusBreak || 5)  * 60;
+    if (!S.settings._focusTimer) S.settings._focusTimer = { running: false, seconds: fwSecs, mode: 'work' };
     const ft = S.settings._focusTimer;
 
     function updateDisplay() {
@@ -3737,7 +3744,7 @@ function bindHomeEvents() {
           clearInterval(window._focusTimerInterval);
           ft.running = false;
           ft.mode = ft.mode === 'work' ? 'break' : 'work';
-          ft.seconds = ft.mode === 'work' ? 25*60 : 5*60;
+          ft.seconds = ft.mode === 'work' ? fwSecs : fbSecs;
           save(); renderHome();
           toast(ft.mode === 'work' ? '☕ Break over — back to work!' : '🧠 Session done — take a break!', 'ok');
           return;
@@ -3759,7 +3766,7 @@ function bindHomeEvents() {
             clearInterval(window._focusTimerInterval);
             ft.running = false;
             ft.mode = ft.mode === 'work' ? 'break' : 'work';
-            ft.seconds = ft.mode === 'work' ? 25*60 : 5*60;
+            ft.seconds = ft.mode === 'work' ? fwSecs : fbSecs;
             save(); renderHome();
             toast(ft.mode === 'break' ? '🧠 Session done — take a break!' : '☕ Break over — back to work!', 'ok');
             return;
@@ -3777,7 +3784,7 @@ function bindHomeEvents() {
     resetBtn.addEventListener('click', () => {
       if (window._focusTimerInterval) clearInterval(window._focusTimerInterval);
       ft.running = false;
-      ft.seconds = ft.mode === 'work' ? 25*60 : 5*60;
+      ft.seconds = ft.mode === 'work' ? fwSecs : fbSecs;
       save(); renderHome();
     });
 
@@ -3785,7 +3792,7 @@ function bindHomeEvents() {
       if (window._focusTimerInterval) clearInterval(window._focusTimerInterval);
       ft.running = false;
       ft.mode = ft.mode === 'work' ? 'break' : 'work';
-      ft.seconds = ft.mode === 'work' ? 25*60 : 5*60;
+      ft.seconds = ft.mode === 'work' ? fwSecs : fbSecs;
       save(); renderHome();
     });
   })();
@@ -9182,6 +9189,72 @@ function renderSettings() {
         </div>
       </div>
       
+      <!-- Home Widget Settings -->
+      <div style="background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:20px;">
+        <h3 style="margin:0 0 8px 0;font-size:18px;color:var(--text-1);display:flex;align-items:center;gap:8px;">
+          ⚙ Widget Settings
+        </h3>
+        <p style="margin:0 0 16px 0;font-size:13px;color:var(--text-3);">Configure settings for individual home widgets</p>
+
+        <!-- Greeting -->
+        <div style="margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid var(--border);">
+          <div style="font-size:14px;font-weight:700;color:var(--text-1);margin-bottom:10px;">👋 Greeting Name</div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input type="text" id="settings-username" value="${esc(S.settings.userName || 'Hassan')}" placeholder="Your name" maxlength="40"
+              style="flex:1;padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text-1);font-size:13px;">
+            <button class="btn btn-primary" id="settings-username-save" style="font-size:12px;padding:8px 14px;">Save</button>
+          </div>
+        </div>
+
+        <!-- Ramadan Widget -->
+        <div style="margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid var(--border);">
+          <div style="font-size:14px;font-weight:700;color:var(--text-1);margin-bottom:10px;">🌙 Ramadan Widget</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;">
+            <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--text-2);">
+              Label (e.g. 1447 · Shia)
+              <input type="text" id="settings-ram-label" value="${esc((S.settings.ramadan||{}).label||'1447 · Shia')}" placeholder="e.g. 1447 · Shia" maxlength="40"
+                style="padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text-1);font-size:13px;">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--text-2);">
+              Start Date
+              <input type="date" id="settings-ram-start" value="${esc((S.settings.ramadan||{}).start||'2026-02-18')}"
+                style="padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text-1);font-size:13px;">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--text-2);">
+              End Date
+              <input type="date" id="settings-ram-end" value="${esc((S.settings.ramadan||{}).end||'2026-03-20')}"
+                style="padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text-1);font-size:13px;">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--text-2);">
+              Next Ramadan Date
+              <input type="date" id="settings-ram-next" value="${esc((S.settings.ramadan||{}).next||'2027-02-07')}"
+                style="padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text-1);font-size:13px;">
+            </label>
+          </div>
+          <button class="btn btn-primary" id="settings-ram-save" style="margin-top:10px;font-size:12px;padding:8px 14px;">Save Ramadan Settings</button>
+          <div style="margin-top:8px;font-size:11px;color:var(--text-3);">💡 Shia 1447: ~Feb 18 – Mar 20, 2026 &nbsp;|&nbsp; Sunni 1447: ~Mar 2 – Apr 1, 2026</div>
+        </div>
+
+        <!-- Focus Timer Widget -->
+        <div>
+          <div style="font-size:14px;font-weight:700;color:var(--text-1);margin-bottom:10px;">⏱ Focus Timer</div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;">
+            <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--text-2);">
+              Work Duration (minutes)
+              <input type="number" id="settings-focus-work" value="${S.settings.focusWork||25}" min="1" max="120"
+                style="width:100px;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text-1);font-size:13px;">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--text-2);">
+              Break Duration (minutes)
+              <input type="number" id="settings-focus-break" value="${S.settings.focusBreak||5}" min="1" max="60"
+                style="width:100px;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text-1);font-size:13px;">
+            </label>
+            <button class="btn btn-primary" id="settings-focus-save" style="font-size:12px;padding:8px 14px;align-self:flex-end;">Save Timer Settings</button>
+          </div>
+          <div style="margin-top:8px;font-size:11px;color:var(--text-3);">Changes take effect on the next timer reset.</div>
+        </div>
+      </div>
+
       <!-- Tab Management -->
       <div style="background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:20px;">
         <h3 style="margin:0 0 8px 0;font-size:18px;color:var(--text-1);display:flex;align-items:center;gap:8px;">
@@ -9480,7 +9553,55 @@ function attachSettingsListeners() {
     save();
     toast('Settings saved ✓', 'ok');
   };
-}
+
+  // Greeting username save
+  const usernameSaveBtn = document.getElementById('settings-username-save');
+  if (usernameSaveBtn) {
+    usernameSaveBtn.onclick = () => {
+      const val = (document.getElementById('settings-username').value || '').trim();
+      S.settings.userName = val || 'Hassan';
+      save();
+      toast('Greeting name saved ✓', 'ok');
+    };
+  }
+
+  // Ramadan widget settings save
+  const ramSaveBtn = document.getElementById('settings-ram-save');
+  if (ramSaveBtn) {
+    ramSaveBtn.onclick = () => {
+      const label = (document.getElementById('settings-ram-label').value || '').trim() || '1447 · Shia';
+      const start = document.getElementById('settings-ram-start').value;
+      const end   = document.getElementById('settings-ram-end').value;
+      const next  = document.getElementById('settings-ram-next').value;
+      if (!start || !end || !next) { toast('Please fill in all date fields', 'err'); return; }
+      if (new Date(start) >= new Date(end)) { toast('Start date must be before end date', 'err'); return; }
+      if (new Date(next) <= new Date(end)) { toast('Next Ramadan date must be after current end date', 'err'); return; }
+      S.settings.ramadan = { label, start, end, next };
+      save();
+      toast('Ramadan settings saved ✓', 'ok');
+    };
+  }
+
+  // Focus Timer settings save
+  const focusSaveBtn = document.getElementById('settings-focus-save');
+  if (focusSaveBtn) {
+    focusSaveBtn.onclick = () => {
+      const work  = parseInt(document.getElementById('settings-focus-work').value, 10);
+      const brk   = parseInt(document.getElementById('settings-focus-break').value, 10);
+      if (!work || work < 1 || !brk || brk < 1) { toast('Durations must be at least 1 minute', 'err'); return; }
+      S.settings.focusWork  = work;
+      S.settings.focusBreak = brk;
+      // Stop any running timer and reset to use the new durations
+      if (window._focusTimerInterval) clearInterval(window._focusTimerInterval);
+      if (S.settings._focusTimer) {
+        S.settings._focusTimer.running = false;
+        S.settings._focusTimer.seconds = S.settings._focusTimer.mode === 'work' ? work * 60 : brk * 60;
+      }
+      save();
+      renderHome();
+      toast('Focus timer settings saved ✓', 'ok');
+    };
+  }
 
 // ─── INIT ─────────────────────────────────────────────────────────────────────
 function init() {
