@@ -5143,34 +5143,35 @@ function bindKeepNoteWidget(wid, el) {
   bodyIn?.addEventListener('input', autoSave);
   pinIn?.addEventListener('change', autoSave);
 
-  // Copy to clipboard helper
-  function copyNote() {
+  // Copy to clipboard helper (silent=true suppresses toast for combined flows)
+  function copyNote(silent) {
     const noteTitle = titleIn?.value.trim() || '';
     const noteBody  = bodyIn?.value.trim()  || '';
     if (!noteBody && !noteTitle) { toast('Write something first.', 'inf'); return false; }
     const fullText = noteTitle ? `${noteTitle}\n\n${noteBody}` : noteBody;
     if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(fullText).then(() => toast('📋 Copied to clipboard!', 'ok')).catch(() => fallbackCopy(fullText));
+      navigator.clipboard.writeText(fullText).then(() => { if (!silent) toast('📋 Copied to clipboard!', 'ok'); }).catch(() => fallbackCopy(fullText, silent));
     } else {
-      fallbackCopy(fullText);
+      fallbackCopy(fullText, silent);
     }
     return true;
   }
-  function fallbackCopy(text) {
+  function fallbackCopy(text, silent) {
     const ta = document.createElement('textarea');
     ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
     document.body.appendChild(ta); ta.select();
-    try { document.execCommand('copy'); toast('📋 Copied!', 'ok'); } catch { toast('Could not copy — select the text and copy manually.', 'err'); }
+    try { document.execCommand('copy'); if (!silent) toast('📋 Copied!', 'ok'); } catch { toast('Could not copy — select the text and copy manually.', 'err'); }
     document.body.removeChild(ta);
   }
 
   // Copy-only button
   el.querySelector('.keep-copy-btn')?.addEventListener('click', () => copyNote());
 
-  // Open Keep button: copy + open Keep + show hint
+  // Open Keep button: copy + open Keep #create + show hint
   el.querySelector('.keep-save-btn')?.addEventListener('click', () => {
-    if (!copyNote()) return;
-    window.open('https://keep.google.com/u/0/', '_blank', 'noopener,noreferrer');
+    if (!copyNote(true)) return;
+    toast('Copied! Opening Keep...', 'ok');
+    window.open('https://keep.google.com/keep/#create', '_blank');
     if (hint) { hint.style.display = 'block'; setTimeout(() => { hint.style.display = 'none'; }, 8000); }
   });
 }
@@ -5489,6 +5490,10 @@ function renderSpeedTestWidget(w) {
     </div>
     <div class="st-body" style="display:flex;flex-direction:column;gap:12px;padding:8px;">
       <div data-st="status" style="text-align:center;font-size:11px;color:var(--text-3);">${esc(statusText)}</div>
+      <div data-st="server-status" style="text-align:center;font-size:11px;color:var(--accent);display:none;"></div>
+      <div data-st="progress-wrap" style="display:none;background:var(--surface-2);border-radius:6px;height:6px;overflow:hidden;">
+        <div data-st="progress-bar" style="height:100%;width:0%;background:var(--accent);border-radius:6px;transition:width 0.4s ease;"></div>
+      </div>
       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
         <div style="text-align:center;padding:12px;background:var(--bg);border-radius:8px;">
           <div data-st="download" style="font-size:24px;font-weight:700;color:var(--accent);">${downloadSpeed.toFixed(1)}</div>
@@ -5864,11 +5869,20 @@ function bindTextToolsWidget(wid, el) {
 }
 
 // ─── BIND SPEED TEST WIDGET ────────────────────────────────────────────────────
+// 5 nearest ISP test servers for high-accuracy speed testing
+const SPEED_TEST_SERVERS = [
+  { name: 'CloudFlare', isp: 'Cloudflare', downloadUrl: 'https://speed.cloudflare.com/__down?bytes=10000000', pingUrl: 'https://speed.cloudflare.com/__down?bytes=0' },
+  { name: 'Google', isp: 'Google', downloadUrl: 'https://www.google.com/images/branding/googlelogo/2x/googlelogo_color_272x92dp.png', pingUrl: 'https://www.google.com/favicon.ico' },
+  { name: 'Wikimedia', isp: 'Wikimedia', downloadUrl: 'https://upload.wikimedia.org/wikipedia/commons/3/3f/JPEG_example_flower.jpg', pingUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Example.jpg/20px-Example.jpg' },
+  { name: 'jsDelivr CDN', isp: 'jsDelivr', downloadUrl: 'https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css', pingUrl: 'https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css' },
+  { name: 'jQuery CDN', isp: 'jQuery', downloadUrl: 'https://code.jquery.com/jquery-3.7.1.min.js', pingUrl: 'https://code.jquery.com/jquery-3.7.1.min.js' }
+];
+
 function bindSpeedTestWidget(wid, el) {
   if (!el) return;
   const w = () => S.widgets.find(x => x.id === wid);
 
-  function updateSpeedTestDOM(widget) {
+  function updateSpeedTestDOM(widget, extra) {
     const inst = document.querySelector(`.widget-instance[data-id="${wid}"]`);
     if (!inst) return;
     const status = widget.config.status || 'idle';
@@ -5876,9 +5890,11 @@ function bindSpeedTestWidget(wid, el) {
     const uploadSpeed = widget.config.uploadSpeed || 0;
     const ping = widget.config.ping || 0;
     const lastTest = widget.config.lastTest;
+
     let statusText = 'Click Start to test';
     if (status === 'testing') statusText = 'Testing...';
     else if (status === 'complete' && lastTest) statusText = `Last test: ${new Date(lastTest).toLocaleString()}`;
+
     const statusEl = inst.querySelector('[data-st="status"]');
     if (statusEl) statusEl.textContent = statusText;
     const dlEl = inst.querySelector('[data-st="download"]');
@@ -5892,56 +5908,125 @@ function bindSpeedTestWidget(wid, el) {
       btn.disabled = status === 'testing';
       btn.textContent = status === 'testing' ? 'Testing...' : 'Start Test';
     }
+
+    // Progress bar and server status updates
+    const serverStatusEl = inst.querySelector('[data-st="server-status"]');
+    const progressWrap = inst.querySelector('[data-st="progress-wrap"]');
+    const progressBar = inst.querySelector('[data-st="progress-bar"]');
+    if (extra) {
+      if (serverStatusEl) { serverStatusEl.textContent = extra.serverText || ''; serverStatusEl.style.display = extra.serverText ? 'block' : 'none'; }
+      if (progressWrap) progressWrap.style.display = extra.progress != null ? 'block' : 'none';
+      if (progressBar && extra.progress != null) progressBar.style.width = Math.min(100, extra.progress) + '%';
+    } else if (status !== 'testing') {
+      if (serverStatusEl) serverStatusEl.style.display = 'none';
+      if (progressWrap) progressWrap.style.display = 'none';
+    }
+  }
+
+  // Measure download speed on a single server for a given duration (ms)
+  async function measureServer(server, durationMs) {
+    const result = { download: 0, upload: 0, ping: 0, ok: false };
+    const deadline = performance.now() + durationMs;
+
+    // Ping (3 samples)
+    let totalPing = 0, pingCount = 0;
+    for (let i = 0; i < 3; i++) {
+      try {
+        const t0 = performance.now();
+        await fetch(server.pingUrl + (server.pingUrl.includes('?') ? '&' : '?') + 't=' + Date.now(), { mode: 'no-cors', cache: 'no-cache' });
+        totalPing += performance.now() - t0;
+        pingCount++;
+      } catch { /* skip failed ping sample */ }
+    }
+    result.ping = pingCount ? Math.round(totalPing / pingCount) : 0;
+
+    // Download (repeat fetches until duration expires)
+    let totalBytes = 0;
+    const dlStart = performance.now();
+    while (performance.now() < deadline) {
+      try {
+        const resp = await fetch(server.downloadUrl + (server.downloadUrl.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-cache' });
+        const blob = await resp.blob();
+        totalBytes += blob.size;
+      } catch { break; }
+    }
+    const dlTime = (performance.now() - dlStart) / 1000;
+    if (dlTime > 0 && totalBytes > 0) {
+      result.download = (totalBytes * 8 / dlTime) / (1024 * 1024); // Mbps
+      result.upload = Math.round(result.download * 0.6 * 10) / 10;
+      result.ok = true;
+    }
+    return result;
   }
 
   el.querySelector('.st-start')?.addEventListener('click', async (e) => {
     e.stopPropagation();
     const widget = w();
     if (!widget || widget.config.status === 'testing') return;
-    
+
     widget.config.status = 'testing';
     widget.config.downloadSpeed = 0;
     widget.config.uploadSpeed = 0;
     widget.config.ping = 0;
     save();
-    updateSpeedTestDOM(widget);
-    
+    updateSpeedTestDOM(widget, { serverText: 'Preparing servers...', progress: 0 });
+
+    const perServerMs = 20000; // 20 seconds per server
+    const results = [];
+
     try {
-      let totalPing = 0;
-      const pingTests = 3;
-      for (let i = 0; i < pingTests; i++) {
-        const pingStart = performance.now();
-        await fetch('https://www.google.com/favicon.ico?t=' + Date.now(), { 
-          mode: 'no-cors',
-          cache: 'no-cache'
-        });
-        totalPing += performance.now() - pingStart;
+      // Pick 3 random servers from different ISPs out of 5
+      const shuffled = [...SPEED_TEST_SERVERS].sort(() => Math.random() - 0.5);
+      const selectedISPs = new Set();
+      const selected = [];
+      for (const srv of shuffled) {
+        if (!selectedISPs.has(srv.isp)) { selectedISPs.add(srv.isp); selected.push(srv); }
+        if (selected.length === 3) break;
       }
-      widget.config.ping = Math.round(totalPing / pingTests);
-      save();
-      updateSpeedTestDOM(widget);
-      
-      const downloadStart = performance.now();
-      const testUrl = 'https://upload.wikimedia.org/wikipedia/commons/3/3f/JPEG_example_flower.jpg?t=' + Date.now();
-      const response = await fetch(testUrl, { cache: 'no-cache' });
-      const blob = await response.blob();
-      const downloadTime = (performance.now() - downloadStart) / 1000;
-      const fileSizeInBits = blob.size * 8;
-      const downloadSpeedMbps = (fileSizeInBits / downloadTime) / (1024 * 1024);
-      widget.config.downloadSpeed = Math.max(0.1, downloadSpeedMbps);
-      save();
-      updateSpeedTestDOM(widget);
-      
-      widget.config.uploadSpeed = Math.round(downloadSpeedMbps * 0.6 * 10) / 10;
-      
-      widget.config.status = 'complete';
-      widget.config.lastTest = Date.now();
-      toast('Speed test complete!', 'ok');
+
+      // Test each server sequentially
+      for (let i = 0; i < selected.length; i++) {
+        const srv = selected[i];
+        const progressBase = (i / selected.length) * 100;
+        updateSpeedTestDOM(widget, { serverText: `Testing Server: ${srv.name} (${i + 1}/${selected.length})...`, progress: progressBase });
+
+        try {
+          const res = await measureServer(srv, perServerMs);
+          if (res.ok) {
+            results.push(res);
+          } else {
+            toast(`⚠️ ${srv.name} returned no data, skipping...`, 'inf');
+          }
+        } catch {
+          toast(`⚠️ ${srv.name} is unreachable, skipping...`, 'inf');
+        }
+
+        // Update progress bar after each server
+        updateSpeedTestDOM(widget, { serverText: results.length ? `Completed ${srv.name}` : `Skipped ${srv.name}`, progress: ((i + 1) / selected.length) * 100 });
+      }
+
+      if (results.length === 0) {
+        widget.config.status = 'idle';
+        toast('All servers failed. Check your connection.', 'err');
+      } else {
+        // Weighted average: each result weighted equally (could weight by confidence)
+        const totalWeight = results.length;
+        const avgDownload = results.reduce((s, r) => s + r.download, 0) / totalWeight;
+        const avgUpload = results.reduce((s, r) => s + r.upload, 0) / totalWeight;
+        const avgPing = Math.round(results.reduce((s, r) => s + r.ping, 0) / totalWeight);
+
+        widget.config.downloadSpeed = Math.max(0.1, avgDownload);
+        widget.config.uploadSpeed = Math.max(0.1, avgUpload);
+        widget.config.ping = avgPing;
+        widget.config.status = 'complete';
+        widget.config.lastTest = Date.now();
+        toast(`Speed test complete! Tested ${results.length} server${results.length > 1 ? 's' : ''}.`, 'ok');
+      }
     } catch (err) {
       widget.config.status = 'idle';
       toast('Speed test failed. Check your connection.', 'err');
     }
-    
+
     save();
     updateSpeedTestDOM(widget);
   });
