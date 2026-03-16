@@ -1270,6 +1270,9 @@
     .yt-del-btn { background: none; border: none; cursor: pointer; color: var(--text-3); padding: 2px 4px; border-radius: 4px; opacity: 0; transition: opacity 0.15s; font-size: 12px; }
     .yt-card:hover .yt-del-btn { opacity: 1; }
     .yt-del-btn:hover { color: var(--danger); background: rgba(255,90,101,0.12); }
+    .yt-edit-btn { background: none; border: none; cursor: pointer; color: var(--text-3); padding: 2px 4px; border-radius: 4px; opacity: 0; transition: opacity 0.15s; font-size: 12px; }
+    .yt-card:hover .yt-edit-btn { opacity: 1; }
+    .yt-edit-btn:hover { color: var(--accent); background: rgba(99,102,241,0.12); }
     /* Watch status */
     .yt-status-badge {
       display: inline-flex; align-items: center; gap: 3px;
@@ -2480,6 +2483,29 @@
     <div class="modal-footer">
       <button class="btn" id="bkl-edit-cancel">Cancel</button>
       <button class="btn btn-primary" id="bkl-edit-save">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Video / Latmiyat Modal -->
+<div class="overlay hidden" id="yt-edit-modal">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-title">
+      <span style="font-size:16px;line-height:1;margin-right:4px;" aria-hidden="true">✏️</span>
+      <span id="yt-edit-modal-heading">Edit Entry</span>
+      <button class="btn-icon modal-close" id="yt-edit-close"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div style="margin-top:8px;display:flex;flex-direction:column;gap:8px;">
+      <label for="yt-edit-title" style="font-size:12px;color:var(--text-2);">Title
+        <input class="fin" id="yt-edit-title" placeholder="Title" style="display:block;margin-top:3px;width:100%;box-sizing:border-box;">
+      </label>
+      <label for="yt-edit-url" style="font-size:12px;color:var(--text-2);">URL
+        <input class="fin" id="yt-edit-url" placeholder="https://…" style="display:block;margin-top:3px;width:100%;box-sizing:border-box;font-family:monospace;font-size:11px;">
+      </label>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" id="yt-edit-cancel">Cancel</button>
+      <button class="btn btn-primary" id="yt-edit-save">Save</button>
     </div>
   </div>
 </div>
@@ -6933,6 +6959,7 @@ function renderVideos() {
         <div class="yt-card-meta" style="gap:4px;">
           ${!isLink ? `<button class="yt-status-badge ${st}" data-vid="${esc(v.id)}" title="Click to change status">${YT_STATUS[st].label}</button>` : `<a href="${esc(v.url)}" target="_blank" rel="noopener noreferrer" class="yt-status-badge link" style="text-decoration:none;cursor:pointer;">🔗 Open</a>`}
           ${addedDate ? `<span style="font-size:10px;color:var(--text-3);margin-left:auto;">${addedDate}</span>` : ''}
+          <button class="yt-edit-btn" data-vid="${esc(v.id)}" title="Edit" aria-label="Edit video">✏</button>
           <button class="yt-del-btn" data-vid="${esc(v.id)}" title="Remove">✕</button>
         </div>
       </div>
@@ -6945,13 +6972,17 @@ function renderVideos() {
     const video = S.videos.find(v => v.id === vid);
     if (!video) return;
     card.addEventListener('click', e => {
-      if (e.target.closest('.yt-del-btn') || e.target.closest('.yt-status-badge')) return;
+      if (e.target.closest('.yt-del-btn') || e.target.closest('.yt-status-badge') || e.target.closest('.yt-edit-btn')) return;
       openYTPlayer(video);
     });
     card.querySelector('.yt-del-btn')?.addEventListener('click', e => {
       e.stopPropagation();
       S.videos = S.videos.filter(v => v.id !== vid);
       save(); renderVideos();
+    });
+    card.querySelector('.yt-edit-btn')?.addEventListener('click', e => {
+      e.stopPropagation();
+      openYTEditModal(vid, 'videos');
     });
     card.querySelector('.yt-status-badge')?.addEventListener('click', e => {
       e.stopPropagation();
@@ -7128,6 +7159,7 @@ function renderLatmiyat() {
         ${v.channel ? `<div style="font-size:11px;color:var(--text-3);margin-bottom:3px;">📺 ${esc(v.channel)}</div>` : ''}
         <div class="yt-card-meta" style="gap:4px;">
           ${isLink ? `<a href="${esc(v.url)}" target="_blank" rel="noopener noreferrer" class="yt-status-badge link" style="text-decoration:none;cursor:pointer;">🔗 Open</a>` : `<span style="font-size:10px;color:var(--text-3);">🎵 Latmiyat</span>`}
+          <button class="yt-edit-btn" data-latid="${esc(v.id)}" title="Edit" aria-label="Edit latmiyat">✏</button>
           <button class="yt-del-btn" data-latid="${esc(v.id)}" title="Remove">✕</button>
         </div>
       </div>
@@ -7138,7 +7170,7 @@ function renderLatmiyat() {
     const item = S.latmiyat.find(v => v.id === vid);
     if (!item) return;
     card.addEventListener('click', e => {
-      if (e.target.closest('.yt-del-btn')) return;
+      if (e.target.closest('.yt-del-btn') || e.target.closest('.yt-edit-btn')) return;
       if (item.type && item.type !== 'video') { window.open(item.url, '_blank'); return; }
       openLatPlayer(item);
     });
@@ -7146,6 +7178,10 @@ function renderLatmiyat() {
       e.stopPropagation();
       S.latmiyat = S.latmiyat.filter(v => v.id !== vid);
       save(); renderLatmiyat();
+    });
+    card.querySelector('.yt-edit-btn')?.addEventListener('click', e => {
+      e.stopPropagation();
+      openYTEditModal(vid, 'latmiyat');
     });
   });
 }
@@ -7231,6 +7267,59 @@ document.getElementById('latmiyat-import-btn')?.addEventListener('click', () => 
 });
 document.getElementById('latmiyat-import-file')?.addEventListener('change', (e) => {
   importTabData(e, 'latmiyat', (items) => { S.latmiyat = S.latmiyat.concat(items); save(); renderLatmiyat(); });
+});
+
+// ─── VIDEO / LATMIYAT EDIT MODAL ─────────────────────────────────────────────
+let _ytEditId = null, _ytEditTab = null;
+
+function openYTEditModal(id, tab) {
+  const arr = tab === 'videos' ? S.videos : S.latmiyat;
+  const item = arr.find(v => v.id === id);
+  if (!item) return;
+  _ytEditId = id; _ytEditTab = tab;
+  document.getElementById('yt-edit-modal-heading').textContent = tab === 'videos' ? 'Edit Video' : 'Edit Latmiyat';
+  document.getElementById('yt-edit-title').value = item.title || '';
+  document.getElementById('yt-edit-url').value = item.url || '';
+  document.getElementById('yt-edit-modal').classList.remove('hidden');
+  document.getElementById('yt-edit-title').focus();
+}
+
+function closeYTEditModal() {
+  document.getElementById('yt-edit-modal').classList.add('hidden');
+  _ytEditId = null; _ytEditTab = null;
+}
+
+document.getElementById('yt-edit-close')?.addEventListener('click', closeYTEditModal);
+document.getElementById('yt-edit-cancel')?.addEventListener('click', closeYTEditModal);
+document.getElementById('yt-edit-modal')?.addEventListener('click', e => { if (e.target === e.currentTarget) closeYTEditModal(); });
+
+document.getElementById('yt-edit-save')?.addEventListener('click', () => {
+  const title = document.getElementById('yt-edit-title').value.trim();
+  const url   = document.getElementById('yt-edit-url').value.trim();
+  if (!title) { toast('Title is required.', 'err'); return; }
+  if (!url)   { toast('URL is required.',   'err'); return; }
+
+  const arr  = _ytEditTab === 'videos' ? S.videos : S.latmiyat;
+  const item = arr.find(v => v.id === _ytEditId);
+  if (!item) return;
+
+  item.title = title;
+  if (url !== item.url) {
+    item.url     = url;
+    item.videoId = parseYouTubeId(url) || null;
+    try {
+      const u = new URL(url);
+      if (u.pathname.startsWith('/channel/') || u.pathname.startsWith('/c/') || u.pathname.startsWith('/@')) item.type = 'channel';
+      else if (u.pathname === '/results' || u.searchParams.has('search_query')) item.type = 'search';
+      else if (u.searchParams.has('list') && !u.searchParams.has('v')) item.type = 'playlist';
+      else item.type = item.videoId ? 'video' : 'link';
+    } catch { item.type = item.videoId ? 'video' : 'link'; }
+  }
+
+  save();
+  if (_ytEditTab === 'videos') renderVideos(); else renderLatmiyat();
+  closeYTEditModal();
+  toast('Updated!', 'ok');
 });
 
 // ─── GENERIC TAB EXPORT / IMPORT HELPERS ─────────────────────────────────────
