@@ -269,10 +269,6 @@
       box-shadow: 2px 0 12px rgba(0,0,0,0.08);
     }
     .sidebar::-webkit-scrollbar { width: 3px; }
-    .nav-sub-items { display: flex; flex-direction: column; gap: 1px; padding: 2px 0 4px 28px; }
-    .nav-sub-item { background: none; border: none; color: var(--text-3); font-size: 11.5px; font-weight: 500; padding: 3px 8px; border-radius: 6px; cursor: pointer; text-align: left; transition: background 0.12s, color 0.12s; display: flex; align-items: center; justify-content: space-between; width: 100%; }
-    .nav-sub-item:hover { background: var(--surface-2); color: var(--text); }
-    .nav-sub-badge { font-size: 10px; background: var(--surface-2); color: var(--text-3); padding: 1px 5px; border-radius: 99px; flex-shrink: 0; margin-left: 4px; min-width: 14px; text-align: center; }
     .sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
     .nav-section { padding: 4px 8px; margin-bottom: 2px; }
     .nav-label {
@@ -712,8 +708,20 @@
       transition: border-color 0.15s, box-shadow 0.15s;
     }
     .prompt-card:hover { border-color: var(--accent); box-shadow: 0 4px 18px rgba(0,0,0,0.15); }
-    .prompt-card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .prompt-card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; cursor: pointer; user-select: none; }
     .prompt-card-title { font-size: 14px; font-weight: 700; color: var(--text); line-height: 1.3; flex: 1; }
+    .prompt-card-toggle {
+      width: 22px; height: 22px; border-radius: 5px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text-3); cursor: pointer;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      transition: background 0.13s, border-color 0.13s, transform 0.2s; padding: 0; font-size: 10px;
+    }
+    .prompt-card-toggle:hover { border-color: var(--accent); color: var(--accent-light); background: var(--accent-dim); }
+    .prompt-card-toggle svg { transition: transform 0.2s; }
+    .prompt-card.collapsed .prompt-card-toggle svg { transform: rotate(-90deg); }
+    .prompt-card-body { display: flex; flex-direction: column; gap: 10px; }
+    .prompt-card.collapsed .prompt-card-body { display: none; }
+    .prompt-card.collapsed { gap: 0; }
     .platform-badge {
       font-size: 10px; font-weight: 700; padding: 3px 9px; border-radius: 99px;
       white-space: nowrap; flex-shrink: 0; letter-spacing: 0.03em;
@@ -3092,16 +3100,6 @@ function renderNav() {
     const canUp   = idx > 0;
     const canDown = idx < order.length - 1;
     const colorStyle = def.color ? ` style="--tab-color:${def.color}"` : '';
-    const subItems = (tabId === 'prompts') ? `
-    <div class="nav-sub-items" id="nav-prompt-sub">
-      <button class="nav-sub-item" data-pf-nav="all" title="All prompts">All<span class="nav-sub-badge" id="pf-badge-all"></span></button>
-      <button class="nav-sub-item" data-pf-nav="gemini" title="Gemini prompts">Gemini<span class="nav-sub-badge" id="pf-badge-gemini"></span></button>
-      <button class="nav-sub-item" data-pf-nav="gem" title="Gem prompts">Gem<span class="nav-sub-badge" id="pf-badge-gem"></span></button>
-      <button class="nav-sub-item" data-pf-nav="claude" title="Claude prompts">Claude<span class="nav-sub-badge" id="pf-badge-claude"></span></button>
-      <button class="nav-sub-item" data-pf-nav="chatgpt" title="ChatGPT prompts">ChatGPT<span class="nav-sub-badge" id="pf-badge-chatgpt"></span></button>
-      <button class="nav-sub-item" data-pf-nav="perplexity" title="Perplexity prompts">Perplexity<span class="nav-sub-badge" id="pf-badge-perplexity"></span></button>
-      <button class="nav-sub-item" data-pf-nav="other" title="Other prompts">Other<span class="nav-sub-badge" id="pf-badge-other"></span></button>
-    </div>` : '';
     return `<div class="nav-item${isActive?' active':''}" data-tab="${tabId}"${colorStyle}>
       ${def.icon}
       ${def.label}
@@ -3110,24 +3108,13 @@ function renderNav() {
         <button class="nav-reorder-btn" title="Move up"   onclick="moveTab('${tabId}',-1)" ${canUp?'':'disabled'}>▲</button>
         <button class="nav-reorder-btn" title="Move down" onclick="moveTab('${tabId}', 1)" ${canDown?'':'disabled'}>▼</button>
       </div>` : ''}
-    </div>${subItems}`;
+    </div>`;
   }).join('');
 
   // Re-attach click handlers
   container.querySelectorAll('[data-tab]').forEach(el =>
     el.addEventListener('click', () => switchTab(el.dataset.tab))
   );
-
-  // Event delegation for prompt platform sub-nav
-  const promptSub = document.getElementById('nav-prompt-sub');
-  if (promptSub) {
-    promptSub.addEventListener('click', e => {
-      const btn = e.target.closest('[data-pf-nav]');
-      if (!btn) return;
-      e.stopPropagation();
-      setPromptFilter(btn.dataset.pfNav);
-    });
-  }
 
   // Populate all badge counts immediately from state
   updateNavBadges();
@@ -3150,12 +3137,6 @@ function updateNavBadges() {
   setBadge('learning-badge', (S.learning||[]).length || '');
   setBadge('shopping-badge', (S.shopping||[]).length || '');
   setBadge('sm-badge',       (S.socialmedia||[]).length || '');
-  // Prompt filter sub-badges
-  const prompts = S.prompts || [];
-  setBadge('pf-badge-all',        prompts.length || '');
-  ['gemini','gem','claude','chatgpt','perplexity','other'].forEach(pf => {
-    setBadge('pf-badge-' + pf, prompts.filter(p => (p.platform || 'other') === pf).length || '');
-  });
 }
 
 function moveTab(tabId, dir) {
@@ -9477,25 +9458,38 @@ function renderPrompts() {
       <div class="prompt-card-header">
         <div class="prompt-card-title">${esc(p.title)}</div>
         ${platBadge(p.platform || 'other')}
+        <button class="prompt-card-toggle" data-pid="${p.id}" title="Collapse/Expand" aria-label="Toggle prompt details">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
       </div>
-      ${p.desc ? `<div class="prompt-desc">${esc(p.desc)}</div>` : ''}
-      <div class="prompt-preview">${esc(preview)}</div>
-      <div class="prompt-actions">
-        <button class="prompt-copy-btn" data-pid="${p.id}">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-          Copy Prompt
-        </button>
-        <button class="prompt-act-btn edit-prompt" data-pid="${p.id}" title="Edit">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-        </button>
-        <button class="prompt-act-btn del del-prompt" data-pid="${p.id}" title="Delete">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
-        </button>
+      <div class="prompt-card-body">
+        ${p.desc ? `<div class="prompt-desc">${esc(p.desc)}</div>` : ''}
+        <div class="prompt-preview">${esc(preview)}</div>
+        <div class="prompt-actions">
+          <button class="prompt-copy-btn" data-pid="${p.id}">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+            Copy Prompt
+          </button>
+          <button class="prompt-act-btn edit-prompt" data-pid="${p.id}" title="Edit">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </button>
+          <button class="prompt-act-btn del del-prompt" data-pid="${p.id}" title="Delete">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+          </button>
+        </div>
       </div>
     </div>`;
   }).join('');
 
   // Bind events
+  container.querySelectorAll('.prompt-card-header').forEach(header => {
+    header.addEventListener('click', e => {
+      // Only skip toggle if a non-toggle action button was clicked
+      if (e.target.closest('.prompt-act-btn') || e.target.closest('.prompt-copy-btn')) return;
+      const card = header.closest('.prompt-card');
+      if (card) card.classList.toggle('collapsed');
+    });
+  });
   container.querySelectorAll('.prompt-copy-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       const p = S.prompts.find(x => x.id === btn.dataset.pid);
