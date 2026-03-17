@@ -1405,6 +1405,9 @@
     .sm-del-btn { background: none; border: none; cursor: pointer; color: var(--text-3); padding: 2px 4px; border-radius: 4px; opacity: 0; transition: opacity .15s; font-size: 12px; margin-left: auto; }
     .sm-card:hover .sm-del-btn { opacity: 1; }
     .sm-del-btn:hover { color: var(--danger); }
+    .sm-edit-btn { background: none; border: none; cursor: pointer; color: var(--text-3); padding: 2px 4px; border-radius: 4px; opacity: 0; transition: opacity .15s; font-size: 12px; }
+    .sm-card:hover .sm-edit-btn { opacity: 1; }
+    .sm-edit-btn:hover { color: var(--accent); }
     .sm-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: var(--text-3); padding: 60px 20px; text-align: center; grid-column: 1/-1; }
     .sm-empty svg { opacity: .3; }
 
@@ -2716,6 +2719,56 @@
     <div class="modal-footer">
       <button class="btn" id="bkl-edit-cancel">Cancel</button>
       <button class="btn btn-primary" id="bkl-edit-save">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Social Media Item Modal -->
+<div class="overlay hidden" id="sm-edit-modal">
+  <div class="modal" style="max-width:440px;">
+    <div class="modal-title">
+      <span style="font-size:16px;line-height:1;margin-right:4px;" aria-hidden="true">✏️</span>
+      <span>Edit Social Media Item</span>
+      <button class="btn-icon modal-close" id="sm-edit-close"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div style="margin-top:8px;display:flex;flex-direction:column;gap:8px;">
+      <label style="font-size:12px;color:var(--text-2);">Title
+        <input class="fin" id="sm-edit-title" placeholder="Title" style="display:block;margin-top:3px;width:100%;box-sizing:border-box;">
+      </label>
+      <label style="font-size:12px;color:var(--text-2);">URL
+        <div style="display:flex;gap:6px;margin-top:3px;">
+          <input class="fin" id="sm-edit-url" placeholder="https://…" style="flex:1;box-sizing:border-box;font-family:monospace;font-size:11px;">
+          <button class="btn" id="sm-edit-refetch" title="Re-fetch title &amp; thumbnail from URL" style="font-size:11px;flex-shrink:0;">🔄 Fetch</button>
+        </div>
+      </label>
+      <label style="font-size:12px;color:var(--text-2);">Thumbnail URL <span style="font-weight:400;color:var(--text-3)">(optional — auto-filled on fetch)</span>
+        <input class="fin" id="sm-edit-thumb" placeholder="https://…/image.jpg" style="display:block;margin-top:3px;width:100%;box-sizing:border-box;font-family:monospace;font-size:11px;">
+      </label>
+      <div id="sm-edit-thumb-preview" style="display:none;margin-top:2px;border-radius:8px;overflow:hidden;max-height:120px;background:var(--surface-2);line-height:0;">
+        <img id="sm-edit-thumb-img" src="" alt="thumbnail preview" style="width:100%;max-height:120px;object-fit:cover;" onerror="document.getElementById('sm-edit-thumb-preview').style.display='none'">
+      </div>
+      <div style="display:flex;gap:8px;">
+        <label style="font-size:12px;color:var(--text-2);flex:1;">Type
+          <select class="fin" id="sm-edit-type" style="display:block;margin-top:3px;width:100%;font-size:12px;">
+            <option value="video">▶️ Watch Later (video / post)</option>
+            <option value="profile">👤 Teacher Profile</option>
+          </select>
+        </label>
+        <label style="font-size:12px;color:var(--text-2);flex:1;" id="sm-edit-status-wrap">Status
+          <select class="fin" id="sm-edit-status" style="display:block;margin-top:3px;width:100%;font-size:12px;">
+            <option value="to-watch">🔴 To Watch</option>
+            <option value="watching">🟡 Watching</option>
+            <option value="watched">🟢 Watched</option>
+          </select>
+        </label>
+      </div>
+      <label style="font-size:12px;color:var(--text-2);">Notes
+        <textarea class="fin" id="sm-edit-notes" placeholder="Optional notes…" style="display:block;margin-top:3px;width:100%;box-sizing:border-box;min-height:56px;resize:vertical;font-size:12px;"></textarea>
+      </label>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" id="sm-edit-cancel">Cancel</button>
+      <button class="btn btn-primary" id="sm-edit-save">Save</button>
     </div>
   </div>
 </div>
@@ -8087,6 +8140,101 @@ function openYTEditModal(id, tab) {
   document.getElementById('yt-edit-title').focus();
 }
 
+// ─── SOCIAL MEDIA EDIT MODAL ────────────────────────────────────────────────
+let _smEditId = null;
+
+function openSMEditModal(id) {
+  const item = (S.socialmedia || []).find(r => r.id === id);
+  if (!item) return;
+  _smEditId = id;
+  document.getElementById('sm-edit-title').value  = item.title  || '';
+  document.getElementById('sm-edit-url').value    = item.url    || '';
+  document.getElementById('sm-edit-thumb').value  = item.thumb  || '';
+  document.getElementById('sm-edit-notes').value  = item.notes  || '';
+  document.getElementById('sm-edit-type').value   = item.type   || 'video';
+  const statusWrap = document.getElementById('sm-edit-status-wrap');
+  const statusSel  = document.getElementById('sm-edit-status');
+  if (item.type === 'profile') {
+    statusWrap.style.display = 'none';
+  } else {
+    statusWrap.style.display = '';
+    statusSel.value = item.status || 'to-watch';
+  }
+  const thumbPreview = document.getElementById('sm-edit-thumb-preview');
+  const thumbImg     = document.getElementById('sm-edit-thumb-img');
+  if (item.thumb) {
+    thumbImg.src = item.thumb;
+    thumbPreview.style.display = '';
+  } else {
+    thumbPreview.style.display = 'none';
+  }
+  document.getElementById('sm-edit-modal').classList.remove('hidden');
+  setTimeout(() => document.getElementById('sm-edit-title').focus(), 60);
+}
+
+function closeSMEditModal() {
+  document.getElementById('sm-edit-modal').classList.add('hidden');
+  _smEditId = null;
+}
+
+document.getElementById('sm-edit-type')?.addEventListener('change', function() {
+  document.getElementById('sm-edit-status-wrap').style.display = this.value === 'profile' ? 'none' : '';
+});
+
+document.getElementById('sm-edit-thumb')?.addEventListener('input', function() {
+  const thumbPreview = document.getElementById('sm-edit-thumb-preview');
+  const thumbImg     = document.getElementById('sm-edit-thumb-img');
+  const val = this.value.trim();
+  if (val) { thumbImg.src = val; thumbPreview.style.display = ''; }
+  else { thumbPreview.style.display = 'none'; }
+});
+
+document.getElementById('sm-edit-refetch')?.addEventListener('click', async function() {
+  const url = document.getElementById('sm-edit-url').value.trim();
+  if (!url || !url.match(/^https?:\/\//i)) { toast('Enter a valid URL first.', 'err'); return; }
+  this.textContent = '⏳'; this.disabled = true;
+  try {
+    const meta = await fetchSMVideoMeta(url);
+    if (meta.title) document.getElementById('sm-edit-title').value = meta.title;
+    if (meta.thumb) {
+      document.getElementById('sm-edit-thumb').value = meta.thumb;
+      document.getElementById('sm-edit-thumb-img').src = meta.thumb;
+      document.getElementById('sm-edit-thumb-preview').style.display = '';
+    }
+    toast('Metadata fetched!', 'ok');
+  } catch(e) {
+    toast('Could not fetch metadata.', 'err');
+  }
+  this.textContent = '🔄 Fetch'; this.disabled = false;
+});
+
+document.getElementById('sm-edit-close')?.addEventListener('click', closeSMEditModal);
+document.getElementById('sm-edit-cancel')?.addEventListener('click', closeSMEditModal);
+document.getElementById('sm-edit-modal')?.addEventListener('click', e => { if (e.target === e.currentTarget) closeSMEditModal(); });
+
+document.getElementById('sm-edit-save')?.addEventListener('click', () => {
+  const title = document.getElementById('sm-edit-title').value.trim();
+  const url   = document.getElementById('sm-edit-url').value.trim();
+  const thumb = document.getElementById('sm-edit-thumb').value.trim();
+  const notes = document.getElementById('sm-edit-notes').value.trim();
+  const type  = document.getElementById('sm-edit-type').value;
+  const status = type === 'profile' ? 'saved' : document.getElementById('sm-edit-status').value;
+  if (!url) { toast('URL is required.', 'err'); return; }
+  if (!url.match(/^https?:\/\//i)) { toast('URL must start with http:// or https://', 'err'); return; }
+  const item = (S.socialmedia || []).find(r => r.id === _smEditId);
+  if (!item) return;
+  item.title  = title;
+  item.platform = smPlatform(url);
+  item.url    = url;
+  item.thumb  = thumb;
+  item.notes  = notes;
+  item.type   = type;
+  item.status = status;
+  save(); renderSocialMedia();
+  toast('Updated!', 'ok');
+  closeSMEditModal();
+});
+
 function closeYTEditModal() {
   document.getElementById('yt-edit-modal').classList.add('hidden');
   _ytEditId = null; _ytEditTab = null;
@@ -8491,6 +8639,7 @@ function renderSocialMedia() {
             ? `<button class="sm-status ${st}" data-smid="${esc(r.id)}">${SM_VIDEO_STATUS[st]?.label || st}</button>`
             : `<span class="sm-status saved">👤 Saved</span>`}
           ${addedDate ? `<span style="font-size:10px;color:var(--text-3);margin-left:auto;">${addedDate}</span>` : ''}
+          <button class="sm-edit-btn" data-smid="${esc(r.id)}" title="Edit">✏</button>
           <button class="sm-del-btn" data-smid="${esc(r.id)}" title="Remove">✕</button>
         </div>
         ${!isProfile ? `<div class="sm-progress-bar"><div class="sm-progress-fill" style="width:${progressPct}%"></div></div>` : ''}
@@ -8502,7 +8651,7 @@ function renderSocialMedia() {
     const item = S.socialmedia.find(r => r.id === id);
     if (!item) return;
     card.addEventListener('click', e => {
-      if (e.target.closest('.sm-del-btn') || e.target.closest('.sm-status')) return;
+      if (e.target.closest('.sm-del-btn') || e.target.closest('.sm-status') || e.target.closest('.sm-edit-btn')) return;
       window.open(item.url, '_blank', 'noopener,noreferrer');
     });
     card.querySelector('.sm-status')?.addEventListener('click', e => {
@@ -8510,6 +8659,10 @@ function renderSocialMedia() {
       if (item.type === 'profile') return;
       item.status = SM_VIDEO_STATUS[item.status || 'to-watch'].next;
       save(); renderSocialMedia();
+    });
+    card.querySelector('.sm-edit-btn')?.addEventListener('click', e => {
+      e.stopPropagation();
+      openSMEditModal(id);
     });
     card.querySelector('.sm-del-btn')?.addEventListener('click', e => {
       e.stopPropagation();
