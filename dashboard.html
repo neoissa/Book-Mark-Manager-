@@ -269,10 +269,6 @@
       box-shadow: 2px 0 12px rgba(0,0,0,0.08);
     }
     .sidebar::-webkit-scrollbar { width: 3px; }
-    .nav-sub-items { display: flex; flex-direction: column; gap: 1px; padding: 2px 0 4px 28px; }
-    .nav-sub-item { background: none; border: none; color: var(--text-3); font-size: 11.5px; font-weight: 500; padding: 3px 8px; border-radius: 6px; cursor: pointer; text-align: left; transition: background 0.12s, color 0.12s; display: flex; align-items: center; justify-content: space-between; width: 100%; }
-    .nav-sub-item:hover { background: var(--surface-2); color: var(--text); }
-    .nav-sub-badge { font-size: 10px; background: var(--surface-2); color: var(--text-3); padding: 1px 5px; border-radius: 99px; flex-shrink: 0; margin-left: 4px; min-width: 14px; text-align: center; }
     .sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
     .nav-section { padding: 4px 8px; margin-bottom: 2px; }
     .nav-label {
@@ -3092,16 +3088,6 @@ function renderNav() {
     const canUp   = idx > 0;
     const canDown = idx < order.length - 1;
     const colorStyle = def.color ? ` style="--tab-color:${def.color}"` : '';
-    const subItems = (tabId === 'prompts') ? `
-    <div class="nav-sub-items" id="nav-prompt-sub">
-      <button class="nav-sub-item" data-pf-nav="all" title="All prompts">All<span class="nav-sub-badge" id="pf-badge-all"></span></button>
-      <button class="nav-sub-item" data-pf-nav="gemini" title="Gemini prompts">Gemini<span class="nav-sub-badge" id="pf-badge-gemini"></span></button>
-      <button class="nav-sub-item" data-pf-nav="gem" title="Gem prompts">Gem<span class="nav-sub-badge" id="pf-badge-gem"></span></button>
-      <button class="nav-sub-item" data-pf-nav="claude" title="Claude prompts">Claude<span class="nav-sub-badge" id="pf-badge-claude"></span></button>
-      <button class="nav-sub-item" data-pf-nav="chatgpt" title="ChatGPT prompts">ChatGPT<span class="nav-sub-badge" id="pf-badge-chatgpt"></span></button>
-      <button class="nav-sub-item" data-pf-nav="perplexity" title="Perplexity prompts">Perplexity<span class="nav-sub-badge" id="pf-badge-perplexity"></span></button>
-      <button class="nav-sub-item" data-pf-nav="other" title="Other prompts">Other<span class="nav-sub-badge" id="pf-badge-other"></span></button>
-    </div>` : '';
     return `<div class="nav-item${isActive?' active':''}" data-tab="${tabId}"${colorStyle}>
       ${def.icon}
       ${def.label}
@@ -3110,24 +3096,13 @@ function renderNav() {
         <button class="nav-reorder-btn" title="Move up"   onclick="moveTab('${tabId}',-1)" ${canUp?'':'disabled'}>▲</button>
         <button class="nav-reorder-btn" title="Move down" onclick="moveTab('${tabId}', 1)" ${canDown?'':'disabled'}>▼</button>
       </div>` : ''}
-    </div>${subItems}`;
+    </div>`;
   }).join('');
 
   // Re-attach click handlers
   container.querySelectorAll('[data-tab]').forEach(el =>
     el.addEventListener('click', () => switchTab(el.dataset.tab))
   );
-
-  // Event delegation for prompt platform sub-nav
-  const promptSub = document.getElementById('nav-prompt-sub');
-  if (promptSub) {
-    promptSub.addEventListener('click', e => {
-      const btn = e.target.closest('[data-pf-nav]');
-      if (!btn) return;
-      e.stopPropagation();
-      setPromptFilter(btn.dataset.pfNav);
-    });
-  }
 
   // Populate all badge counts immediately from state
   updateNavBadges();
@@ -3150,12 +3125,6 @@ function updateNavBadges() {
   setBadge('learning-badge', (S.learning||[]).length || '');
   setBadge('shopping-badge', (S.shopping||[]).length || '');
   setBadge('sm-badge',       (S.socialmedia||[]).length || '');
-  // Prompt filter sub-badges
-  const prompts = S.prompts || [];
-  setBadge('pf-badge-all',        prompts.length || '');
-  ['gemini','gem','claude','chatgpt','perplexity','other'].forEach(pf => {
-    setBadge('pf-badge-' + pf, prompts.filter(p => (p.platform || 'other') === pf).length || '');
-  });
 }
 
 function moveTab(tabId, dir) {
