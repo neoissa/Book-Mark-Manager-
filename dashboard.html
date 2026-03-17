@@ -819,11 +819,6 @@
     .widget-instance[data-type="currency"]       { border-left-color: #22c55e; --widget-glow: rgba(34,197,94,0.15); }
     .widget-instance[data-type="ai-launchpad"]   { border-left-color: #6366f1; --widget-glow: rgba(99,102,241,0.18); }
     .widget-instance[data-type="webapp"]         { border-left-color: #f59e0b; --widget-glow: rgba(245,158,11,0.15); background: linear-gradient(135deg, rgba(255,255,255,0.06) 0%, rgba(245,158,11,0.04) 100%); }
-    .widget-instance[data-type="keep-note"]      { border-left-color: #eab308; --widget-glow: rgba(234,179,8,0.15); }
-    .keep-status-dot { font-size: 9px; margin-left: 4px; vertical-align: middle; }
-    .keep-status-ok   { color: #3ecf8e; }
-    .keep-status-off  { color: #ffa737; }
-    .keep-status-none { color: var(--text-3); }
     .widget-instance[data-type="quote-of-day"]   { border-left-color: #a855f7; --widget-glow: rgba(168,85,247,0.15); }
     .widget-instance[data-type="rss-feed"]       { border-left-color: #f97316; --widget-glow: rgba(249,115,22,0.15); }
     .widget-instance[data-type="bookmarks-list"] { border-left-color: #0ea5e9; --widget-glow: rgba(14,165,233,0.15); }
@@ -3158,7 +3153,6 @@ const WIDGET_TYPES = [
   { type: 'habit-tracker',  label: 'Habit Tracker',   icon: '✅', desc: 'Track daily habits with streaks',       defaultSize: 2 },
   { type: 'mini-calendar',  label: 'Mini Calendar',   icon: '📅', desc: 'Month view calendar at a glance',       defaultSize: 2 },
   { type: 'currency',       label: 'Currency',        icon: '💱', desc: 'Convert between currencies live',       defaultSize: 2 },
-  { type: 'keep-note',      label: 'Google Keep',     icon: '📌', desc: 'Write a note and save it directly to Google Keep', defaultSize: 2, needsConfig: true },
   { type: 'quote-of-day',   label: 'Quote of Day',    icon: '💬', desc: 'Daily inspirational quote, refreshes on click', defaultSize: 2 },
   { type: 'quran-verse',    label: 'Quran Verse',     icon: '🕌', desc: 'Random Quran ayah with Arabic + English',    defaultSize: 2 },
   { type: 'rss-feed',       label: 'RSS Feed',        icon: '📡', desc: 'Latest headlines from any RSS feed URL',     defaultSize: 2, needsConfig: true },
@@ -5610,7 +5604,6 @@ function renderWidgets() {
     if (w.type === 'habit-tracker')  return renderHabitTrackerWidget(w);
     if (w.type === 'mini-calendar')  return renderMiniCalendarWidget(w);
     if (w.type === 'currency')       return renderCurrencyWidget(w);
-    if (w.type === 'keep-note')      return renderKeepNoteWidget(w);
     if (w.type === 'quote-of-day')   return renderQuoteWidget(w);
     if (w.type === 'quran-verse')    return renderQuranWidget(w);
     if (w.type === 'rss-feed')       return renderRSSWidget(w);
@@ -5855,8 +5848,6 @@ function renderWidgets() {
     }
     // Pomodoro: bind start/pause + reset
     if (el.dataset.type === 'pomodoro') { bindPomodoroWidget(wid, el); }
-    // Google Keep: bind autosave + save button
-    if (el.dataset.type === 'keep-note') { bindKeepNoteWidget(wid, el); }
     // Habit tracker: check/uncheck + add/delete habits
     if (el.dataset.type === 'habit-tracker') { bindHabitTrackerWidget(wid, el); }
     // Currency: input change → convert
@@ -6327,225 +6318,6 @@ function renderPomodoroWidget(w) {
       </div>
     </div></div>`;
 }
-
-// ─── GOOGLE KEEP WIDGET ───────────────────────────────────────────────────────
-// In-memory token store (never persisted to localStorage for security)
-// Each entry: { token: string, expiresAt: number (ms timestamp) }
-const _keepTokens = {};
-
-function _keepIsConnected(wid) {
-  const entry = _keepTokens[wid];
-  if (!entry) return false;
-  if (Date.now() >= entry.expiresAt) { delete _keepTokens[wid]; return false; }
-  return !!(S.widgets.find(x => x.id === wid)?.config?.clientId);
-}
-
-function renderKeepNoteWidget(w) {
-  const text      = w.config.text   || '';
-  const title     = w.config.title  || '';
-  const pinned    = w.config.pinned || false;
-  const clientId  = w.config.clientId || '';
-  const connected = !!(clientId && _keepIsConnected(w.id));
-  const statusDot = clientId
-    ? (connected
-        ? `<span class="keep-status-dot keep-status-ok" title="Connected to Google Keep — notes save directly via API">●</span>`
-        : `<span class="keep-status-dot keep-status-off" title="API not connected — click 🔑 to authenticate">●</span>`)
-    : `<span class="keep-status-dot keep-status-none" title="No API key — using Share / clipboard fallback">●</span>`;
-  return `<div class="widget-instance" data-size="${w.size}" data-id="${w.id}" data-type="keep-note">
-    <div class="widget-header">
-      <span class="widget-title">📌 Google Keep ${statusDot}</span>
-      <div style="display:flex;align-items:center;gap:3px;">
-        <button class="widget-gear-btn keep-cfg-btn" title="Configure Google OAuth Client ID (optional — enables direct save)">⚙</button>
-        ${widgetControls(w)}
-      </div>
-    </div>
-    <div style="display:flex;flex-direction:column;gap:6px;padding:2px 0;">
-      <input class="wth-in keep-title-in" placeholder="Note title…" value="${esc(title)}" style="font-size:13px;font-weight:600;padding:5px 8px;">
-      <textarea class="wth-in keep-body-in" placeholder="Write your note…" style="font-size:12.5px;padding:6px 8px;min-height:70px;resize:vertical;">${esc(text)}</textarea>
-      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-        <label style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text-2);cursor:pointer;">
-          <input type="checkbox" class="keep-pin-in" ${pinned?'checked':''} style="cursor:pointer;"> 📌 Pin
-        </label>
-        <button class="btn keep-copy-btn" style="font-size:11px;padding:4px 8px;border:1px solid var(--border);">📋 Copy</button>
-        ${connected
-          ? `<button class="btn btn-primary keep-save-btn" style="margin-left:auto;font-size:12px;">💾 Save to Keep</button>`
-          : clientId
-            ? `<button class="btn keep-connect-btn" style="font-size:11px;padding:4px 8px;background:var(--accent);color:#fff;border:none;border-radius:6px;cursor:pointer;">🔑 Connect</button>
-               <button class="btn btn-primary keep-share-btn" style="margin-left:auto;font-size:12px;">📤 Send to Keep</button>`
-            : `<button class="btn btn-primary keep-share-btn" style="margin-left:auto;font-size:12px;">📤 Send to Keep</button>`}
-      </div>
-      <div class="keep-hint" style="font-size:11px;color:var(--text-3);line-height:1.4;display:none;"></div>
-    </div>
-  </div>`;
-}
-
-function bindKeepNoteWidget(wid, el) {
-  const w = () => S.widgets.find(x => x.id === wid);
-  let kTimer = null;
-  const titleIn = el.querySelector('.keep-title-in');
-  const bodyIn  = el.querySelector('.keep-body-in');
-  const pinIn   = el.querySelector('.keep-pin-in');
-  const hint    = el.querySelector('.keep-hint');
-
-  function showHint(msg, ms = 7000) {
-    if (!hint) return;
-    hint.textContent = msg;
-    hint.style.display = 'block';
-    setTimeout(() => { hint.style.display = 'none'; }, ms);
-  }
-
-  const autoSave = () => {
-    clearTimeout(kTimer);
-    kTimer = setTimeout(() => {
-      const widget = w();
-      if (widget) { widget.config.title = titleIn?.value||''; widget.config.text = bodyIn?.value||''; widget.config.pinned = pinIn?.checked||false; save(); }
-    }, 800);
-  };
-  titleIn?.addEventListener('input', autoSave);
-  bodyIn?.addEventListener('input', autoSave);
-  pinIn?.addEventListener('change', autoSave);
-
-  // Gear → open widget config modal for Client ID
-  el.querySelector('.keep-cfg-btn')?.addEventListener('click', e => {
-    e.stopPropagation(); openWidgetConfigModal('keep-note', wid);
-  });
-
-  // Copy to clipboard helper
-  function copyNote() {
-    const noteTitle = titleIn?.value.trim() || '';
-    const noteBody  = bodyIn?.value.trim()  || '';
-    if (!noteBody && !noteTitle) { toast('Write something first.', 'inf'); return false; }
-    const fullText = noteTitle ? `${noteTitle}\n\n${noteBody}` : noteBody;
-    if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(fullText).then(() => toast('📋 Copied to clipboard!', 'ok')).catch(() => fallbackCopy(fullText));
-    } else {
-      fallbackCopy(fullText);
-    }
-    return true;
-  }
-  function fallbackCopy(text) {
-    const ta = document.createElement('textarea');
-    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
-    document.body.appendChild(ta); ta.select();
-    try { document.execCommand('copy'); toast('📋 Copied!', 'ok'); } catch { toast('Could not copy — select the text and copy manually.', 'err'); }
-    document.body.removeChild(ta);
-  }
-
-  // Copy-only button
-  el.querySelector('.keep-copy-btn')?.addEventListener('click', () => copyNote());
-
-  // "Send to Keep" button: tries Web Share API first, falls back to clipboard + open Keep
-  el.querySelector('.keep-share-btn')?.addEventListener('click', async () => {
-    const noteTitle = titleIn?.value.trim() || '';
-    const noteBody  = bodyIn?.value.trim()  || '';
-    if (!noteBody && !noteTitle) { toast('Write something first.', 'inf'); return; }
-    // Try Web Share API — on Chrome/Edge/Safari and mobile devices this opens
-    // the native share sheet where users can pick Google Keep directly.
-    if (navigator.share) {
-      try {
-        const shareData = {};
-        if (noteTitle) shareData.title = noteTitle;
-        if (noteBody)  shareData.text  = noteBody;
-        await navigator.share(shareData);
-        // If share succeeded (no AbortError) the note is on its way to Keep (or whichever app the user chose)
-        return;
-      } catch (err) {
-        // User dismissed the share sheet — respect their decision, don't fall back to clipboard
-        if (err.name === 'AbortError') return;
-        // Any other error (e.g. share not allowed without user gesture) — fall through to clipboard
-      }
-    }
-    // Clipboard + open Keep fallback
-    if (!copyNote()) return;
-    window.open('https://keep.google.com/u/0/', '_blank', 'noopener,noreferrer');
-    showHint('① Note copied — ② In Keep, press Ctrl+V (or ⌘V) to paste into a new note');
-  });
-
-  // Connect Google button: load GIS and request OAuth token
-  el.querySelector('.keep-connect-btn')?.addEventListener('click', e => {
-    e.stopPropagation();
-    const widget = w(); if (!widget?.config?.clientId) { toast('Enter a Google Client ID in ⚙ settings first.','inf'); return; }
-    _keepRequestToken(wid, widget.config.clientId, () => { renderWidgets(); });
-  });
-
-  // Save to Keep button: direct API call (OAuth connected)
-  el.querySelector('.keep-save-btn')?.addEventListener('click', () => {
-    const noteTitle = titleIn?.value.trim() || '';
-    const noteBody  = bodyIn?.value.trim()  || '';
-    if (!noteBody && !noteTitle) { toast('Write something first.', 'inf'); return; }
-    const entry = _keepTokens[wid];
-    if (!entry || Date.now() >= entry.expiresAt) {
-      delete _keepTokens[wid];
-      renderWidgets();
-      toast('Session expired — please reconnect to Google.', 'inf');
-      return;
-    }
-    _keepCreateNote(wid, noteTitle, noteBody, entry.token);
-  });
-}
-
-// Load GIS library once and request an access token for Keep scope
-function _keepRequestToken(wid, clientId, onSuccess) {
-  function initTokenClient() {
-    const client = google.accounts.oauth2.initTokenClient({
-      client_id: clientId,
-      scope: 'https://www.googleapis.com/auth/keep',
-      callback: (resp) => {
-        if (resp.error) { toast('Google sign-in failed: ' + resp.error, 'err'); return; }
-        const expiresIn = (resp.expires_in || 3600) * 1000;
-        _keepTokens[wid] = { token: resp.access_token, expiresAt: Date.now() + expiresIn };
-        toast('✅ Connected to Google Keep!', 'ok');
-        if (onSuccess) onSuccess();
-      },
-    });
-    client.requestAccessToken({ prompt: '' });
-  }
-
-  if (window.google?.accounts?.oauth2) {
-    initTokenClient();
-  } else {
-    // Dynamically load GIS (no SRI: Google updates this script frequently with no fixed hash)
-    const s = document.createElement('script');
-    s.src = 'https://accounts.google.com/gsi/client';
-    s.onload = initTokenClient;
-    s.onerror = () => toast('Failed to load Google Sign-In library. Check your internet connection.', 'err');
-    document.head.appendChild(s);
-  }
-}
-
-// POST a new note to the Google Keep API
-async function _keepCreateNote(wid, title, body, token) {
-  const payload = { title: title || 'Untitled' };
-  if (body) payload.body = { text: { text: body } };
-  try {
-    const res = await fetch('https://keep.googleapis.com/v1/notes', {
-      method: 'POST',
-      headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
-    if (res.status === 401) {
-      // Token expired or revoked
-      delete _keepTokens[wid];
-      renderWidgets();
-      toast('Session expired — please reconnect to Google.', 'err');
-      return;
-    }
-    if (!res.ok) {
-      const errData = await res.json().catch(() => ({}));
-      const msg = errData?.error?.message || `HTTP ${res.status}`;
-      toast(`Keep API error: ${msg}`, 'err');
-      return;
-    }
-    toast('📌 Note saved to Google Keep!', 'ok');
-    // Clear the note fields after saving
-    const widget = S.widgets.find(x => x.id === wid);
-    if (widget) { widget.config.title = ''; widget.config.text = ''; save(); renderWidgets(); }
-  } catch (err) {
-    toast('Network error saving to Keep. Try again.', 'err');
-  }
-}
-
-
 // ─── QUOTE OF THE DAY WIDGET ──────────────────────────────────────────────────
 const FALLBACK_QUOTES = [
   { text: 'The best of people are those who bring most benefit to others.', author: 'Prophet Muhammad ﷺ' },
@@ -7675,24 +7447,6 @@ const WCM_CONFIG = {
     populate: (w) => { document.getElementById('wcm-cd-label').value=w.config.label||w.config.event||''; document.getElementById('wcm-cd-date').value=w.config.date||''; },
     getConfig: () => ({ label: document.getElementById('wcm-cd-label').value.trim()||'Countdown', date: document.getElementById('wcm-cd-date').value }),
     validate: () => { if (!document.getElementById('wcm-cd-date').value) { toast('Target date is required.','err'); return false; } return true; },
-    defaultSize: 2,
-  },
-  'keep-note': {
-    icon: '📌', title: 'Google Keep Settings',
-    btnLabel: (isEdit) => isEdit ? 'Save Changes' : 'Add Widget',
-    fields: () => `
-      <div style="font-size:12px;color:var(--text-2);line-height:1.6;margin-bottom:10px;padding:8px 10px;background:var(--surface-2);border-radius:8px;border-left:3px solid var(--accent);">
-        <strong>📤 Works out of the box</strong> — the widget uses your browser's native Share feature to send notes directly to the <strong>Google Keep</strong> app on mobile, or copies to clipboard on desktop.<br>
-        <strong>💾 Optional: direct save via API</strong> — enter a Google OAuth Client ID below to enable one-click save without leaving the page.
-      </div>
-      <label class="field-label">Google OAuth Client ID <span style="font-weight:400;color:var(--text-3)">(optional)</span></label>
-      <input class="field-input" id="wcm-kn-clientid" placeholder="xxxxxxxxxxxx-xxxx.apps.googleusercontent.com" style="font-size:11.5px;">
-      <div style="margin-top:8px;font-size:11px;color:var(--text-3);line-height:1.6;">
-        To set up direct API save: <a href="https://console.cloud.google.com/" target="_blank" style="color:var(--accent);">Google Cloud Console</a> → New project → Enable <strong>Google Keep API</strong> → Credentials → <strong>OAuth 2.0 Client ID</strong> (Web application) → add this page's origin → paste Client ID above.
-      </div>`,
-    populate: (w) => { document.getElementById('wcm-kn-clientid').value = w.config.clientId||''; },
-    getConfig: (existing) => ({ clientId: document.getElementById('wcm-kn-clientid').value.trim(), title: existing?.config?.title||'', text: existing?.config?.text||'', pinned: existing?.config?.pinned||false }),
-    validate: () => true,
     defaultSize: 2,
   },
 };
