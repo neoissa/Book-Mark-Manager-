@@ -170,6 +170,44 @@
       --shadow: 0 4px 24px rgba(0,0,0,0.35);
     }
 
+    /* COLORFUL THEME */
+    :root[data-theme="colorful"] {
+      --bg: #0c0c1e;
+      --surface: #17173a;
+      --surface-2: #1f1f4d;
+      --surface-3: #272760;
+      --border: #4040a0;
+      --accent: #f472b6;
+      --accent-light: #fb7ef5;
+      --accent-dim: rgba(244,114,182,0.15);
+      --text: #ffffff;
+      --text-2: #c7d2fe;
+      --text-3: #818cf8;
+      --danger: #ff4d6a;
+      --success: #4ade80;
+      --warning: #fbbf24;
+      --shadow: 0 4px 24px rgba(244,114,182,0.18);
+    }
+
+    /* MATERIAL THEME */
+    :root[data-theme="material"] {
+      --bg: #fffbfe;
+      --surface: #ffffff;
+      --surface-2: #f3eff7;
+      --surface-3: #ece6f0;
+      --border: #cac4d0;
+      --accent: #6750a4;
+      --accent-light: #7965af;
+      --accent-dim: rgba(103,80,164,0.12);
+      --text: #1c1b1f;
+      --text-2: #49454f;
+      --text-3: #79747e;
+      --danger: #b3261e;
+      --success: #386a20;
+      --warning: #7e5700;
+      --shadow: 0 4px 24px rgba(0,0,0,0.1);
+    }
+
     /* ===== RESET ===== */
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
     body {
@@ -3603,13 +3641,15 @@ function applyTheme(t) {
     cyberpunk: '<path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>',
     sunset: '<circle cx="12" cy="12" r="5"/><path d="M3 17h18M5.5 14.5l1-1M18.5 14.5l-1-1"/>',
     nord: '<path d="M12 2l3 7h7l-5.5 4.5 2 7L12 16l-6.5 4.5 2-7L2 9h7z"/>',
-    dracula: '<path d="M12 2a10 10 0 0 0-7.07 17.07l2.54-2.54a7 7 0 0 1 0-9.9L12 2zM12 2a10 10 0 0 1 7.07 17.07l-2.54-2.54a7 7 0 0 0 0-9.9L12 2z"/><circle cx="9" cy="10" r="1.5"/><circle cx="15" cy="10" r="1.5"/>'
+    dracula: '<path d="M12 2a10 10 0 0 0-7.07 17.07l2.54-2.54a7 7 0 0 1 0-9.9L12 2zM12 2a10 10 0 0 1 7.07 17.07l-2.54-2.54a7 7 0 0 0 0-9.9L12 2z"/><circle cx="9" cy="10" r="1.5"/><circle cx="15" cy="10" r="1.5"/>',
+    colorful: '<circle cx="12" cy="12" r="4" fill="none"/><path d="M12 2a10 10 0 1 0 0 20A10 10 0 0 0 12 2z"/><path d="M8 12a4 4 0 0 1 4-4M12 8a4 4 0 0 1 4 4M12 16a4 4 0 0 1-4-4"/>',
+    material: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'
   };
   ic.innerHTML = themeIcons[t] || themeIcons['dark'];
   save();
 }
 
-const themeOrder = ['dark', 'light', 'blue', 'green', 'rose', 'cyberpunk', 'sunset', 'nord', 'dracula'];
+const themeOrder = ['dark', 'light', 'blue', 'green', 'rose', 'cyberpunk', 'sunset', 'nord', 'dracula', 'colorful', 'material'];
 document.getElementById('theme-btn').onclick = () => {
   const currentIndex = themeOrder.indexOf(S.settings.theme);
   const nextIndex = (currentIndex + 1) % themeOrder.length;
@@ -11102,6 +11142,12 @@ function renderSettings() {
             </button>
             <button class="theme-select-btn ${currentTheme==='dracula'?'active':''}" data-theme="dracula" style="padding:12px;border:2px solid ${currentTheme==='dracula'?'var(--accent)':'var(--border)'};border-radius:10px;background:var(--surface-2);cursor:pointer;transition:all 0.2s;font-size:13px;font-weight:600;color:var(--text-1);">
               🧛 Dracula
+            </button>
+            <button class="theme-select-btn ${currentTheme==='colorful'?'active':''}" data-theme="colorful" style="padding:12px;border:2px solid ${currentTheme==='colorful'?'var(--accent)':'var(--border)'};border-radius:10px;background:var(--surface-2);cursor:pointer;transition:all 0.2s;font-size:13px;font-weight:600;color:var(--text-1);">
+              🌈 Colorful
+            </button>
+            <button class="theme-select-btn ${currentTheme==='material'?'active':''}" data-theme="material" style="padding:12px;border:2px solid ${currentTheme==='material'?'var(--accent)':'var(--border)'};border-radius:10px;background:var(--surface-2);cursor:pointer;transition:all 0.2s;font-size:13px;font-weight:600;color:var(--text-1);">
+              🎨 Material
             </button>
           </div>
         </div>
