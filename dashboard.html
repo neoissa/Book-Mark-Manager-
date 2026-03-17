@@ -438,12 +438,16 @@
     .home-quick-type.active { background: var(--accent); color: #fff; border-color: var(--accent); }
 
     /* Bento grid — main layout */
-    .home-bento { display: grid; grid-template-columns: repeat(12, 1fr); gap: 12px; }
+    .home-bento { display: grid; grid-template-columns: repeat(12, 1fr); grid-auto-rows: 160px; gap: 12px; }
     .hb-1  { grid-column: span 3; }
     .hb-2  { grid-column: span 4; }
     .hb-3  { grid-column: span 6; }
     .hb-4  { grid-column: span 8; }
     .hb-full { grid-column: 1 / -1; }
+    /* Row-span helpers for home bento cards */
+    .hr-1 { grid-row: span 1; }
+    .hr-2 { grid-row: span 2; }
+    .hr-3 { grid-row: span 3; }
     @media (max-width: 1200px) {
       .hb-1 { grid-column: span 4; }
       .hb-2 { grid-column: span 6; }
@@ -462,7 +466,7 @@
     .h-card {
       background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
       padding: 16px 18px; display: flex; flex-direction: column; gap: 8px;
-      transition: all 0.22s ease; min-height: 100px; position: relative; overflow: hidden;
+      transition: all 0.22s ease; min-height: 80px; position: relative; overflow: hidden;
       box-shadow: 0 2px 8px rgba(0,0,0,0.06);
     }
     .h-card::before {
@@ -532,7 +536,7 @@
     .home-section-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-3); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
 
     /* Home edit */
-    .home-edit-btn { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 99px; border: 1px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.15); color: #fff; cursor: pointer; transition: all 0.15s; backdrop-filter: blur(4px); }
+    .home-edit-btn { font-size: 11px; font-weight: 700; padding: 5px 8px; border-radius: 99px; border: 1px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.15); color: #fff; cursor: pointer; transition: all 0.15s; backdrop-filter: blur(4px); display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 28px; }
     .home-edit-btn:hover, .home-edit-btn.active { background: rgba(255,255,255,0.3); border-color: rgba(255,255,255,0.6); }
     .home-toggle-row { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; }
     .home-toggle-chip { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 99px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text-3); cursor: pointer; user-select: none; transition: all 0.12s; }
@@ -543,6 +547,17 @@
     .h-card.hb-dragging { opacity: 0.4 !important; transform: scale(0.97) !important; box-shadow: none !important; }
     .h-card.hb-drag-over { border-color: var(--accent) !important; box-shadow: 0 0 0 2px var(--accent), 0 8px 28px rgba(0,0,0,0.15) !important; transform: scale(1.025) translateY(-2px) !important; }
     .home-editing .h-card[draggable="true"]::after { content: '⠿'; position: absolute; top: 9px; right: 11px; font-size: 15px; color: var(--text-3); opacity: 0.45; pointer-events: none; line-height: 1; }
+    /* Home card resize controls (visible on hover while editing) */
+    .h-card-edit-ctrl { position: absolute; bottom: 0; left: 0; right: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; padding: 6px 8px; background: rgba(0,0,0,0.62); border-radius: 0 0 16px 16px; backdrop-filter: blur(6px); opacity: 0; transition: opacity 0.18s; pointer-events: none; z-index: 5; }
+    .home-editing .h-card[draggable="true"]:hover .h-card-edit-ctrl { opacity: 1; pointer-events: auto; }
+    .h-card-edit-row { display: flex; align-items: center; gap: 3px; }
+    .h-card-edit-sep { width: 1px; height: 14px; background: rgba(255,255,255,0.22); margin: 0 3px; }
+    .h-card-sz-btn { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25); color: #fff; cursor: pointer; font-size: 11px; padding: 2px 7px; border-radius: 5px; line-height: 1.4; transition: background 0.12s; }
+    .h-card-sz-btn:hover:not(:disabled) { background: rgba(255,255,255,0.28); }
+    .h-card-sz-btn:disabled { opacity: 0.3; cursor: default; }
+    .h-card-sz-lbl { font-size: 10px; font-weight: 800; color: rgba(255,255,255,0.9); min-width: 30px; text-align: center; letter-spacing: .4px; }
+    .h-card-cfg-btn { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25); color: #fff; cursor: pointer; font-size: 11px; padding: 2px 6px; border-radius: 5px; line-height: 1.4; transition: background 0.12s; margin-left: 4px; }
+    .h-card-cfg-btn:hover { background: rgba(255,255,255,0.28); }
 
     /* Prayer schedule row */
     .prayer-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
@@ -791,7 +806,7 @@
     .widgets-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      grid-auto-rows: auto;
+      grid-auto-rows: 200px;
       gap: 18px;
       align-items: stretch;
       align-content: start;
@@ -803,13 +818,15 @@
     }
     .widgets-grid::-webkit-scrollbar { width: 5px; }
     .widgets-grid::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
-    /* Widget size — grid column spans + min-heights to prevent flex-body collapse.
-       XL (4-col) is intentionally shorter: wider widgets fit more icons per row
-       so fewer rows are needed. L/M need more rows in narrower columns. */
-    .widget-instance[data-size="1"] { grid-column: span 1; min-height: 180px; }
-    .widget-instance[data-size="2"] { grid-column: span 2; min-height: 300px; }
-    .widget-instance[data-size="3"] { grid-column: span 3; min-height: 300px; }
-    .widget-instance[data-size="4"] { grid-column: span 4; min-height: 220px; }
+    /* Widget size — grid column spans. Row height is 200px base (grid-auto-rows).
+       data-rows controls grid-row span: 1 row = 200px, 2 rows = ~418px, 3 rows = ~636px. */
+    .widget-instance[data-size="1"] { grid-column: span 1; }
+    .widget-instance[data-size="2"] { grid-column: span 2; }
+    .widget-instance[data-size="3"] { grid-column: span 3; }
+    .widget-instance[data-size="4"] { grid-column: span 4; }
+    .widget-instance[data-rows="1"]  { grid-row: span 1; }
+    .widget-instance[data-rows="2"]  { grid-row: span 2; }
+    .widget-instance[data-rows="3"]  { grid-row: span 3; }
     /* Widget card — Glassmorphic translucent card */
     .widget-instance {
       background: rgba(255,255,255,0.06);
@@ -887,6 +904,7 @@
     }
     .widget-controls { display: flex; align-items: center; gap: 3px; }
     .widget-resize-ctrl { display: flex; align-items: center; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 1px 2px; gap: 1px; }
+    .widget-row-ctrl  { display: flex; align-items: center; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 1px 2px; gap: 1px; }
     .widget-sz-btn { background: none; border: none; color: var(--text-3); cursor: pointer; font-size: 8px; padding: 2px 5px; border-radius: 4px; transition: all 0.12s; line-height: 1.4; }
     .widget-sz-btn:hover:not(:disabled) { background: var(--accent); color: #fff; }
     .widget-sz-btn:disabled { opacity: 0.2; cursor: default; }
@@ -3759,6 +3777,16 @@ function updateBMSortUI() {
 }
 
 // ─── HOME PANEL ───────────────────────────────────────────────────────────────
+// Default column spans (out of 12) for each home card
+const HOME_CARD_DEFAULT_SPANS = {
+  'stats': 12, 'pinned': 12,
+  'today-tasks': 6, 'prayer-mini': 3, 'weather-mini': 4, 'quran-mini': 6,
+  'ramadan': 3, 'focus-timer': 4, 'tasks': 3, 'habits': 3, 'videos': 3,
+  'countdown': 4, 'prompts': 3, 'recent-bm': 6, 'recent-work-bm': 6,
+  'recent-notes': 6, 'media-player': 6, 'today-events': 6,
+};
+function getHomeCardDefaultSpan(id) { return HOME_CARD_DEFAULT_SPANS[id] || 4; }
+
 function renderHome() {
   const container = document.getElementById('home-container');
   if (!container) return;
@@ -3907,10 +3935,17 @@ function renderHome() {
   });
 
   // Helper: generate common attributes for bento grid cards (drag-and-drop + order)
+  const cardSizes = S.settings.homeCardSizes || {};
+  const cardRows  = S.settings.homeCardRows  || {};
   const cardAttrs = (id, extra = '') => {
     const ord = cards.indexOf(id);
     const orderPart = ord >= 0 ? `order:${ord};` : '';
-    return `data-card-id="${id}"${editing ? ' draggable="true"' : ''}${orderPart || extra ? ` style="${orderPart}${extra}"` : ''}`;
+    const customSpan = cardSizes[id];
+    const customRows = cardRows[id];
+    const spanPart = customSpan ? `grid-column:span ${customSpan};` : '';
+    const rowPart  = customRows ? `grid-row:span ${customRows};` : '';
+    const style = `${orderPart}${spanPart}${rowPart}${extra}`;
+    return `data-card-id="${id}"${editing ? ' draggable="true"' : ''}${style ? ` style="${style}"` : ''}`;
   };
 
   container.innerHTML = `<div id="home-inner" class="${editing?'home-editing':''}">
@@ -3923,7 +3958,7 @@ function renderHome() {
       </div>
       <div class="home-hero-actions">
         ${prayerCity ? `<div style="font-size:12px;color:rgba(255,255,255,0.85);display:flex;align-items:center;gap:4px;">📍 ${esc(prayerCity)}</div>` : ''}
-        <button class="home-edit-btn" id="home-edit-btn">${editing ? '✓ Done' : '⚙ Customize'}</button>
+        <button class="home-edit-btn" id="home-edit-btn" title="${editing ? 'Done customizing' : 'Customize home screen'}">${editing ? '✓ Done' : `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/></svg>`}</button>
       </div>
     </div>
 
@@ -3946,7 +3981,11 @@ function renderHome() {
         <span style="font-size:10px;font-weight:800;color:var(--text-3);text-transform:uppercase;letter-spacing:.6px;margin-right:6px;align-self:center;">Show:</span>
         ${ALL_CARDS.map(c=>`<span class="home-toggle-chip${cards.includes(c.id)?' on':''}" data-card="${c.id}">${c.label}</span>`).join('')}
       </div>
-      <div style="font-size:11px;color:var(--text-3);padding:2px 4px;">💡 Drag any card in the grid below to reorder it</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--text-3);padding:4px 6px;align-items:center;">
+        <span>💡 <b>Drag</b> any card to reorder &nbsp;·&nbsp; <b>Hover</b> a card then use <b>◀ ▶</b> to adjust width and <b>▲ ▼</b> to adjust height &nbsp;·&nbsp; ↺ resets to default</span>
+        <button class="btn" id="home-reset-card-sizes-btn" style="font-size:10px;padding:3px 9px;margin-left:auto;" aria-label="Reset all card sizes to default">↺ Reset All Sizes</button>
+        <button class="btn" id="home-go-settings-btn" style="font-size:10px;padding:3px 9px;" aria-label="Go to Settings">⚙ Settings →</button>
+      </div>
       <div class="h-card" style="--hc-color:var(--accent);">
         <div class="h-card-label">📌 Pinned Quick Links &nbsp;<span style="font-weight:400;text-transform:none;opacity:.7;font-size:10px;">click ✕ to remove</span></div>
         <div class="home-pinned-grid home-editing" id="home-pin-edit-grid" style="margin-top:6px;">
@@ -4002,7 +4041,7 @@ function renderHome() {
             <img src="https://www.google.com/s2/favicons?sz=32&domain_url=${encodeURIComponent(p.url)}" width="22" height="22" onerror="this.style.display='none'">
             <span class="home-pin-name">${esc(p.name)}</span>
           </a>`).join('')
-        : `<div style="grid-column:1/-1;font-size:12px;color:var(--text-3);">No pinned links — click ⚙ Customize to add some</div>`}
+        : `<div style="grid-column:1/-1;font-size:12px;color:var(--text-3);">No pinned links — click the ⚙ gear button to add some</div>`}
       </div>
     </div>` : ''}
 
@@ -4240,9 +4279,11 @@ function renderHome() {
 
   bindHomeEvents();
   const btn = document.getElementById('home-edit-btn');
-  if (btn) { btn.textContent = editing ? '✓ Done' : '⚙ Customize'; btn.classList.toggle('active', editing); }
+  if (btn) { btn.innerHTML = editing ? '✓ Done' : `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/></svg>`; btn.classList.toggle('active', editing); }
 }
 function bindHomeEvents() {
+  const _editing = S.settings._homeEditing || false;
+
   // Customize toggle
   document.getElementById('home-edit-btn')?.addEventListener('click', () => {
     S.settings._homeEditing = !S.settings._homeEditing;
@@ -4258,6 +4299,16 @@ function bindHomeEvents() {
       if (idx === -1) cards.push(id); else cards.splice(idx, 1);
       S.settings.homeCards = cards; save(); renderHome();
     });
+  });
+
+  // Customize panel action buttons
+  document.getElementById('home-reset-card-sizes-btn')?.addEventListener('click', () => {
+    if (confirm('Reset all card sizes and heights to default?')) {
+      S.settings.homeCardSizes = {}; S.settings.homeCardRows = {}; save(); renderHome();
+    }
+  });
+  document.getElementById('home-go-settings-btn')?.addEventListener('click', () => {
+    switchTab('settings');
   });
 
   // Home card drag-and-drop reorder (only active while editing)
@@ -4446,6 +4497,74 @@ function bindHomeEvents() {
   })();
 
   initHomeMediaPlayer();
+
+  // ── HOME CARD RESIZE CONTROLS (editing mode only) ─────────────────────────
+  if (_editing) {
+    document.querySelectorAll('.home-bento .h-card[data-card-id]').forEach(card => {
+      const id = card.dataset.cardId;
+      const sizes = S.settings.homeCardSizes || {};
+      const rows  = S.settings.homeCardRows  || {};
+      const curSpan = sizes[id] || getHomeCardDefaultSpan(id);
+      const curRows = rows[id]  || 1;
+      const ctrl = document.createElement('div');
+      ctrl.className = 'h-card-edit-ctrl';
+      ctrl.innerHTML =
+        // Width row
+        `<div class="h-card-edit-row">` +
+          `<span class="h-card-sz-lbl" style="font-size:9px;opacity:.7;min-width:0;margin-right:2px;">W</span>` +
+          `<button class="h-card-sz-btn h-card-sz-dec" title="Make narrower" aria-label="Make card narrower"${curSpan <= 2 ? ' disabled' : ''}>◀</button>` +
+          `<span class="h-card-sz-lbl">${curSpan}/12</span>` +
+          `<button class="h-card-sz-btn h-card-sz-inc" title="Make wider" aria-label="Make card wider"${curSpan >= 12 ? ' disabled' : ''}>▶</button>` +
+        `</div>` +
+        `<div class="h-card-edit-sep"></div>` +
+        // Height row
+        `<div class="h-card-edit-row">` +
+          `<span class="h-card-sz-lbl" style="font-size:9px;opacity:.7;min-width:0;margin-right:2px;">H</span>` +
+          `<button class="h-card-sz-btn h-card-row-dec" title="Shorter" aria-label="Make card shorter"${curRows <= 1 ? ' disabled' : ''}>▲</button>` +
+          `<span class="h-card-sz-lbl">${curRows}r</span>` +
+          `<button class="h-card-sz-btn h-card-row-inc" title="Taller" aria-label="Make card taller"${curRows >= 3 ? ' disabled' : ''}>▼</button>` +
+        `</div>` +
+        `<button class="h-card-cfg-btn h-card-reset-btn" title="Reset to default size" aria-label="Reset card to default size">↺</button>`;
+      card.appendChild(ctrl);
+
+      // Width controls
+      ctrl.querySelector('.h-card-sz-dec')?.addEventListener('click', e => {
+        e.stopPropagation();
+        const s = S.settings.homeCardSizes || {};
+        s[id] = Math.max(2, (s[id] || getHomeCardDefaultSpan(id)) - 1);
+        S.settings.homeCardSizes = s; save(); renderHome();
+      });
+      ctrl.querySelector('.h-card-sz-inc')?.addEventListener('click', e => {
+        e.stopPropagation();
+        const s = S.settings.homeCardSizes || {};
+        s[id] = Math.min(12, (s[id] || getHomeCardDefaultSpan(id)) + 1);
+        S.settings.homeCardSizes = s; save(); renderHome();
+      });
+      // Height controls
+      ctrl.querySelector('.h-card-row-dec')?.addEventListener('click', e => {
+        e.stopPropagation();
+        const r = S.settings.homeCardRows || {};
+        r[id] = Math.max(1, (r[id] || 1) - 1);
+        S.settings.homeCardRows = r; save(); renderHome();
+      });
+      ctrl.querySelector('.h-card-row-inc')?.addEventListener('click', e => {
+        e.stopPropagation();
+        const r = S.settings.homeCardRows || {};
+        r[id] = Math.min(3, (r[id] || 1) + 1);
+        S.settings.homeCardRows = r; save(); renderHome();
+      });
+      // Reset
+      ctrl.querySelector('.h-card-reset-btn')?.addEventListener('click', e => {
+        e.stopPropagation();
+        const s = S.settings.homeCardSizes || {};
+        const r = S.settings.homeCardRows  || {};
+        delete s[id]; delete r[id];
+        S.settings.homeCardSizes = s;
+        S.settings.homeCardRows  = r;
+        save(); renderHome();
+      });
+    });
+  }
 }
 
 
@@ -5951,13 +6070,21 @@ const RESVG = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" strok
 function widgetControls(w) {
   const sizeLabels = ['','S','M','L','XL'];
   const label = sizeLabels[w.size] || w.size;
-  const canShrink = w.size > 1;
-  const canGrow   = w.size < 4;
+  const canShrink  = w.size > 1;
+  const canGrow    = w.size < 4;
+  const rows       = w.rows || 1;
+  const canShorter = rows > 1;
+  const canTaller  = rows < 3;
   return `<div class="widget-controls">
-    <div class="widget-resize-ctrl">
-      <button class="widget-sz-btn widget-sz-dec" title="Shrink" ${canShrink ? '' : 'disabled'}>◀</button>
+    <div class="widget-resize-ctrl" title="Width (columns)">
+      <button class="widget-sz-btn widget-sz-dec" title="Narrower" aria-label="Make widget narrower" ${canShrink ? '' : 'disabled'}>◀</button>
       <span class="widget-sz-lbl">${label}</span>
-      <button class="widget-sz-btn widget-sz-inc" title="Expand" ${canGrow ? '' : 'disabled'}>▶</button>
+      <button class="widget-sz-btn widget-sz-inc" title="Wider" aria-label="Make widget wider" ${canGrow ? '' : 'disabled'}>▶</button>
+    </div>
+    <div class="widget-row-ctrl" title="Height (rows)">
+      <button class="widget-sz-btn widget-row-dec" title="Shorter" aria-label="Make widget shorter" ${canShorter ? '' : 'disabled'}>▲</button>
+      <span class="widget-sz-lbl">${rows}r</span>
+      <button class="widget-sz-btn widget-row-inc" title="Taller" aria-label="Make widget taller" ${canTaller ? '' : 'disabled'}>▼</button>
     </div>
     <button class="widget-del-btn" title="Remove">${XSVG}</button>
   </div>`;
@@ -5972,7 +6099,7 @@ function widgetDragHandle() {
 function renderClockWidget(w) {
   const label = w.config.label || 'Clock';
   const tz    = w.config.timezone || '';
-  return `<div class="widget-instance" data-size="${w.size}" data-id="${w.id}" data-type="clock">
+  return `<div class="widget-instance" data-size="${w.size}" data-rows="${w.rows||1}" data-id="${w.id}" data-type="clock">
     <div class="widget-header">
       <span class="widget-title"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> ${esc(label)}</span>
       <div style="display:flex;align-items:center;gap:3px;">
@@ -5998,7 +6125,7 @@ function renderWeatherWidget(w) {
     <div class="wth-extra"><span>💧 ${d.hum}%</span><span>💨 ${d.wind} km/h</span></div>
     <div class="wth-input-row"><input class="wth-in wth-city-in" type="text" placeholder="Change city…" autocomplete="off"><button class="btn btn-primary wth-go-btn">Go</button></div>`;
   }
-  return `<div class="widget-instance" data-size="${w.size}" data-id="${w.id}" data-type="weather">
+  return `<div class="widget-instance" data-size="${w.size}" data-rows="${w.rows||1}" data-id="${w.id}" data-type="weather">
     <div class="widget-header">
       <span class="widget-title"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg> Weather</span>
       <div style="display:flex;align-items:center;gap:3px;">
@@ -6012,7 +6139,7 @@ function renderWeatherWidget(w) {
 
 function renderWebAppWidget(w) {
   const thumbnailUrl = w.config.thumbnail || `https://api.apiflash.com/v1/urltoimage?access_key=demo&url=${encodeURIComponent(w.config.url)}&thumbnail_width=320`;
-  return `<div class="widget-instance" data-size="${w.size}" data-id="${w.id}" data-type="webapp">
+  return `<div class="widget-instance" data-size="${w.size}" data-rows="${w.rows||1}" data-id="${w.id}" data-type="webapp">
     <div class="widget-header">
       <span class="widget-title">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="#f59e0b" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -6186,7 +6313,7 @@ function renderWidgets() {
       S.widgets = S.widgets.filter(x => x.id !== wid);
       save(); renderWidgets();
     });
-    // Resize buttons (◀ / ▶)
+    // Resize buttons (◀ / ▶) — column width
     el.querySelector('.widget-sz-dec')?.addEventListener('click', e => {
       e.stopPropagation();
       const widget = w(); if (!widget) return;
@@ -6197,6 +6324,19 @@ function renderWidgets() {
       e.stopPropagation();
       const widget = w(); if (!widget) return;
       widget.size = Math.min(4, widget.size + 1);
+      save(); renderWidgets();
+    });
+    // Row-height buttons (▲ / ▼)
+    el.querySelector('.widget-row-dec')?.addEventListener('click', e => {
+      e.stopPropagation();
+      const widget = w(); if (!widget) return;
+      widget.rows = Math.max(1, (widget.rows || 1) - 1);
+      save(); renderWidgets();
+    });
+    el.querySelector('.widget-row-inc')?.addEventListener('click', e => {
+      e.stopPropagation();
+      const widget = w(); if (!widget) return;
+      widget.rows = Math.min(3, (widget.rows || 1) + 1);
       save(); renderWidgets();
     });
     // Clock: gear button → open config modal
@@ -6489,7 +6629,7 @@ function renderPrayerTimesWidget(w) {
       }).join('')}</div>
       <button class="btn pt-fetch-btn" style="font-size:11px;width:100%;margin-top:8px;">↺ Refresh</button>`;
   }
-  return `<div class="widget-instance" data-size="${w.size}" data-id="${w.id}" data-type="prayer-times">
+  return `<div class="widget-instance" data-size="${w.size}" data-rows="${w.rows||1}" data-id="${w.id}" data-type="prayer-times">
     <div class="widget-header">
       <span class="widget-title">🕌 Prayer Times</span>
       <div style="display:flex;align-items:center;gap:3px;">
@@ -6566,7 +6706,7 @@ function renderAILaunchpadWidget(w) {
       <button class="btn ai-lp-reset-btn" style="font-size:10px;padding:3px 8px;opacity:0.75;" title="Replace all links with the built-in defaults" aria-label="Reset to Defaults">↺ Reset to Defaults</button>
     </div>` : '';
 
-  return `<div class="widget-instance" data-size="${w.size}" data-id="${w.id}" data-type="ai-launchpad">
+  return `<div class="widget-instance" data-size="${w.size}" data-rows="${w.rows||1}" data-id="${w.id}" data-type="ai-launchpad">
     <div class="widget-header">
       <span class="widget-title">🤖 AI Launchpad</span>
       <div style="display:flex;align-items:center;gap:3px;">
@@ -6606,7 +6746,7 @@ function renderBookmarksListWidget(w) {
       ).join('')
     : `<div style="font-size:12px;color:var(--text-3);padding:6px 4px;grid-column:1/-1;">No links yet — add one below.</div>`;
 
-  return `<div class="widget-instance" data-size="${w.size}" data-id="${w.id}" data-type="bookmarks-list">
+  return `<div class="widget-instance" data-size="${w.size}" data-rows="${w.rows||1}" data-id="${w.id}" data-type="bookmarks-list">
     <div class="widget-header">
       <span class="widget-title">🔖 ${esc(title)}</span>
       <div style="display:flex;align-items:center;gap:3px;">
@@ -6628,7 +6768,7 @@ function renderBookmarksListWidget(w) {
 
 // ─── QUICK NOTE WIDGET ─────────────────────────────────────────────────────────
 function renderQuickNoteWidget(w) {
-  return `<div class="widget-instance" data-size="${w.size}" data-id="${w.id}" data-type="quick-note">
+  return `<div class="widget-instance" data-size="${w.size}" data-rows="${w.rows||1}" data-id="${w.id}" data-type="quick-note">
     <div class="widget-header"><span class="widget-title">📝 Quick Note</span>${widgetControls(w)}</div>
     <textarea class="qn-ta" placeholder="Type a note… auto-saved.">${esc(w.config.text||'')}</textarea></div>`;
 }
@@ -6665,7 +6805,7 @@ function renderCountdownWidget(w) {
       </div>`;
     }
   }
-  return `<div class="widget-instance" data-size="${w.size}" data-id="${w.id}" data-type="countdown">
+  return `<div class="widget-instance" data-size="${w.size}" data-rows="${w.rows||1}" data-id="${w.id}" data-type="countdown">
     <div class="widget-header"><span class="widget-title">⏳ Countdown</span>${widgetControls(w)}</div>${body}</div>`;
 }
 // Auto-refresh countdown widgets every minute
@@ -6689,7 +6829,7 @@ function renderHabitTrackerWidget(w) {
       }).join('')
     : `<div style="font-size:12px;color:var(--text-3);padding:6px 2px;">No habits yet — add one below.</div>`;
   const todayCount = habits.filter(h => checks[today] && checks[today][h.id]).length;
-  return `<div class="widget-instance" data-size="${w.size}" data-id="${w.id}" data-type="habit-tracker">
+  return `<div class="widget-instance" data-size="${w.size}" data-rows="${w.rows||1}" data-id="${w.id}" data-type="habit-tracker">
     <div class="widget-header">
       <span class="widget-title">✅ Habits
         ${habits.length ? `<span style="font-size:10px;font-weight:600;color:var(--accent);margin-left:4px;">${todayCount}/${habits.length}</span>` : ''}
@@ -6761,7 +6901,7 @@ function renderMiniCalendarWidget(w) {
     const isToday = isCurrentMonth && d2 === today.getDate();
     cells += `<div class="mcal-cell${isToday?' mcal-today':''}">${d2}</div>`;
   }
-  return `<div class="widget-instance" data-size="${w.size}" data-id="${w.id}" data-type="mini-calendar">
+  return `<div class="widget-instance" data-size="${w.size}" data-rows="${w.rows||1}" data-id="${w.id}" data-type="mini-calendar">
     <div class="widget-header">
       <span class="widget-title">📅 Calendar</span>
       ${widgetControls(w)}
@@ -6803,7 +6943,7 @@ function renderCurrencyWidget(w) {
   const opts = CURRENCIES.map(c => `<option value="${c}" ${c===from?'selected':''}>${c}</option>`).join('');
   const opts2 = CURRENCIES.map(c => `<option value="${c}" ${c===to?'selected':''}>${c}</option>`).join('');
   const updated = w.config.updatedAt ? `<div style="font-size:10px;color:var(--text-3);margin-top:6px;text-align:right;">Updated ${w.config.updatedAt}</div>` : '';
-  return `<div class="widget-instance" data-size="${w.size}" data-id="${w.id}" data-type="currency">
+  return `<div class="widget-instance" data-size="${w.size}" data-rows="${w.rows||1}" data-id="${w.id}" data-type="currency">
     <div class="widget-header"><span class="widget-title">💱 Currency</span>${widgetControls(w)}</div>
     <div class="cur-body">
       <div class="cur-row">
@@ -6860,7 +7000,7 @@ function renderPomodoroWidget(w) {
   const ss = String(s.left%60).padStart(2,'0');
   const total = s.mode==='work' ? s.workMin*60 : s.breakMin*60;
   const pct = Math.round((1 - s.left/total)*100);
-  return `<div class="widget-instance" data-size="${w.size}" data-id="${w.id}" data-type="pomodoro">
+  return `<div class="widget-instance" data-size="${w.size}" data-rows="${w.rows||1}" data-id="${w.id}" data-type="pomodoro">
     <div class="widget-header">
       <span class="widget-title">🍅 ${s.mode==='work'?'Focus':'Break'}</span>${widgetControls(w)}
     </div>
@@ -6888,7 +7028,7 @@ function renderQuoteWidget(w) {
   const q = w.config.quote || '';
   const a = w.config.author || '';
   const loading = w.config._loading;
-  return `<div class="widget-instance" data-size="${w.size}" data-id="${w.id}" data-type="quote-of-day">
+  return `<div class="widget-instance" data-size="${w.size}" data-rows="${w.rows||1}" data-id="${w.id}" data-type="quote-of-day">
     <div class="widget-header">
       <span class="widget-title">💬 Quote of the Day</span>
       <div style="display:flex;align-items:center;gap:3px;">
@@ -6922,7 +7062,7 @@ function renderQuranWidget(w) {
   const trans  = w.config.trans  || '';
   const ref    = w.config.ref    || '';
   const loading = w.config._loading;
-  return `<div class="widget-instance" data-size="${w.size}" data-id="${w.id}" data-type="quran-verse">
+  return `<div class="widget-instance" data-size="${w.size}" data-rows="${w.rows||1}" data-id="${w.id}" data-type="quran-verse">
     <div class="widget-header">
       <span class="widget-title">🕌 Quran Verse</span>
       <div style="display:flex;align-items:center;gap:3px;">
@@ -6974,7 +7114,7 @@ function renderRSSWidget(w) {
           ${it.date ? `<div class="rss-meta">${esc(it.date)}</div>` : ''}</div>
         </a>`).join('')
     : `<div class="rss-empty">${source ? 'Click ↻ to load' : 'Enter a feed URL below'}</div>`;
-  return `<div class="widget-instance" data-size="${w.size}" data-id="${w.id}" data-type="rss-feed">
+  return `<div class="widget-instance" data-size="${w.size}" data-rows="${w.rows||1}" data-id="${w.id}" data-type="rss-feed">
     <div class="widget-header">
       <span class="widget-title">📡 ${esc(w.config.title || 'RSS Feed')}</span>
       <div style="display:flex;align-items:center;gap:3px;">
@@ -7022,7 +7162,7 @@ function renderCalculatorWidget(w) {
   const historyHtml = history.slice(-3).reverse().map(h => 
     `<div style="font-size:11px;color:var(--text-3);padding:2px 0;">${esc(h)}</div>`
   ).join('');
-  return `<div class="widget-instance" data-size="${w.size}" data-id="${w.id}" data-type="calculator">
+  return `<div class="widget-instance" data-size="${w.size}" data-rows="${w.rows||1}" data-id="${w.id}" data-type="calculator">
     <div class="widget-header">
       <span class="widget-title">🔢 Calculator</span>${widgetControls(w)}
     </div>
@@ -7082,7 +7222,7 @@ function renderUnitConverterWidget(w) {
   const unitOpts = units.map(u => `<option value="${u}">${u.replace('_', ' ')}</option>`).join('');
   const unitOpts2 = units.map(u => `<option value="${u}">${u.replace('_', ' ')}</option>`).join('');
   
-  return `<div class="widget-instance" data-size="${w.size}" data-id="${w.id}" data-type="unit-converter">
+  return `<div class="widget-instance" data-size="${w.size}" data-rows="${w.rows||1}" data-id="${w.id}" data-type="unit-converter">
     <div class="widget-header">
       <span class="widget-title">📏 Unit Converter</span>${widgetControls(w)}
     </div>
@@ -7109,7 +7249,7 @@ function renderColorPickerWidget(w) {
   const color = w.config.color || '#3b82f6';
   const rgb = hexToRgb(color);
   const hsl = rgbToHsl(rgb.r, rgb.g, rgb.b);
-  return `<div class="widget-instance" data-size="${w.size}" data-id="${w.id}" data-type="color-picker">
+  return `<div class="widget-instance" data-size="${w.size}" data-rows="${w.rows||1}" data-id="${w.id}" data-type="color-picker">
     <div class="widget-header">
       <span class="widget-title">🎨 Color Picker</span>${widgetControls(w)}
     </div>
@@ -7147,7 +7287,7 @@ function renderTextToolsWidget(w) {
   const words = text.trim() ? text.trim().split(/\s+/).length : 0;
   const chars = text.length;
   const lines = text ? text.split('\n').length : 0;
-  return `<div class="widget-instance" data-size="${w.size}" data-id="${w.id}" data-type="text-tools">
+  return `<div class="widget-instance" data-size="${w.size}" data-rows="${w.rows||1}" data-id="${w.id}" data-type="text-tools">
     <div class="widget-header">
       <span class="widget-title">✏️ Text Tools</span>${widgetControls(w)}
     </div>
@@ -7192,7 +7332,7 @@ function renderSpeedTestWidget(w) {
 
   const btnLabel = testing ? '⏳ Testing…' : complete ? '↺ Re-test' : '▶ Start Test';
 
-  return `<div class="widget-instance" data-size="${w.size}" data-id="${w.id}" data-type="speed-test">
+  return `<div class="widget-instance" data-size="${w.size}" data-rows="${w.rows||1}" data-id="${w.id}" data-type="speed-test">
     <div class="widget-header">
       <span class="widget-title">⚡ Speed Test</span>${widgetControls(w)}
     </div>
