@@ -1741,6 +1741,11 @@
         <span class="sync-dot" id="sync-status-dot"></span>
       </button>
 
+      <button class="btn" id="hdr-force-sync-btn" title="Force Sync from Cloud — pull latest data from the server, discarding any local pending changes" style="display:none;font-size:11.5px;gap:5px;">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+        Force Sync
+      </button>
+
       <button class="btn" id="global-search-btn" title="Search (Ctrl+K)" style="font-size:12px;gap:5px;">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
         Search
@@ -9851,6 +9856,49 @@ async function cloudPull() {
   }
 }
 
+// Force Sync: discard any pending local changes, fetch latest cloud data and apply it unconditionally.
+// Useful when returning to a PC after being away and wanting to start from the server state.
+async function forceSync() {
+  if(!CLOUD.isConfigured()){ toast('Set up cloud sync first.','err'); return; }
+  if(!confirm('Force sync from cloud?\n\nThis will replace your local data with the latest data from the cloud server.\nAny unsynced local changes will be lost.')) return;
+  // Cancel any pending auto-sync — don't let a stale push overwrite the server after we pull
+  clearTimeout(_autoSyncTimer);
+  _autoSyncTimer = null;
+  const btn = document.getElementById('cloud-force-sync-btn');
+  if(btn){ btn.textContent='Syncing…'; btn.disabled=true; }
+  setSyncDot('syncing');
+  try {
+    // Fetch without If-None-Match so we always get fresh data, bypassing the ETag cache
+    const res = await fetch(`${GH_API}/gists/${CLOUD.gistId}`, {
+      headers: { 'Authorization':`token ${CLOUD.token}`, 'Accept':'application/vnd.github+json' }
+    });
+    if(!res.ok){ const e=await res.json(); throw new Error(e.message||`HTTP ${res.status}`); }
+    const newEtag = res.headers.get('ETag');
+    if(newEtag) CLOUD.etag = newEtag;
+    const gist = await res.json();
+    const raw = gist.files[GIST_FILE]?.content;
+    if(!raw) throw new Error('myhub-data.json not found in gist');
+    const cloudData = JSON.parse(raw);
+    _suppressAutoSync = true;
+    applyPayload(cloudData);
+    _suppressAutoSync = false;
+    CLOUD.lastSync     = new Date().toLocaleString();
+    CLOUD.lastSyncedAt = cloudData.syncedAt || '';
+    setSyncDot('ok');
+    renderCloudPanel();
+    document.getElementById('sync-modal').classList.add('hidden');
+    toast(`✓ Force sync complete! ${S.bookmarks.length} bookmarks loaded from cloud.`,'ok');
+    setTimeout(()=>setSyncDot('idle'), 3000);
+  } catch(err){
+    setSyncDot('err');
+    toast('Force sync failed: '+err.message,'err');
+    console.error('Force sync error:', err);
+    setTimeout(()=>setSyncDot('idle'), 5000);
+  } finally {
+    if(btn){ btn.textContent='🔄 Force Sync from Cloud'; btn.disabled=false; }
+  }
+}
+
 function cloudDisconnect() {
   if(!confirm('Disconnect cloud sync? Your local data is not affected.')) return;
   localStorage.removeItem('mh_gh_token');
@@ -9897,6 +9945,9 @@ function importBackup(e) {
 function renderCloudPanel() {
   const el = document.getElementById('cloud-setup-area');
   if(!el) return;
+  // Show or hide the header Force Sync button based on whether cloud is configured
+  const hdrFsBtn = document.getElementById('hdr-force-sync-btn');
+  if(hdrFsBtn) hdrFsBtn.style.display = CLOUD.isConfigured() ? '' : 'none';
 
   // file:// protocol blocks external API calls — must serve from localhost
   if(location.protocol === 'file:') {
@@ -9938,6 +9989,13 @@ function renderCloudPanel() {
         </p>
       </div>
       <div style="display:flex;flex-direction:column;gap:6px;">
+        <button class="btn btn-primary" id="cloud-force-sync-btn" style="justify-content:center;font-weight:700;">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+          🔄 Force Sync from Cloud
+        </button>
+        <div style="font-size:11px;color:var(--text-3);line-height:1.5;padding:0 2px 4px;">
+          Discards pending local changes and replaces your data with the latest version from the cloud. Use this when returning to this PC after a while.
+        </div>
         <button class="btn" id="cloud-pull-btn" style="justify-content:center;">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 16 12 21 17 16"/><line x1="12" y1="21" x2="12" y2="9"/><path d="M21 9V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v4"/></svg>
           ⬇ Pull from Cloud (load on this new device)
@@ -9956,6 +10014,7 @@ function renderCloudPanel() {
           <input type="file" id="cloud-import-btn" accept=".json" style="display:none;">
         </label>
       </div>`;
+    document.getElementById('cloud-force-sync-btn').onclick = forceSync;
     document.getElementById('cloud-push-btn').onclick = cloudPush;
     document.getElementById('cloud-pull-btn').onclick = cloudPull;
     document.getElementById('cloud-disconnect-btn').onclick = cloudDisconnect;
@@ -10064,6 +10123,7 @@ function importAll(file) {
   }; r.readAsText(file);
 }
 document.getElementById('sync-btn').onclick=openSync;
+document.getElementById('hdr-force-sync-btn').onclick=forceSync;
 document.getElementById('sync-modal-close').onclick=()=>document.getElementById('sync-modal').classList.add('hidden');
 document.getElementById('sync-modal').onclick=e=>{ if(e.target===e.currentTarget) document.getElementById('sync-modal').classList.add('hidden'); };
 document.getElementById('exp-btn').onclick=exportAll;
@@ -10991,6 +11051,12 @@ function init() {
   renderBookmarks();
   renderTasks();
   switchTab(S.settings.tab||'bookmarks');
+
+  // Show Force Sync button in header immediately if cloud is already configured
+  if(CLOUD.isConfigured()) {
+    const hdrFsBtn = document.getElementById('hdr-force-sync-btn');
+    if(hdrFsBtn) hdrFsBtn.style.display = '';
+  }
 
   // Auto-load bookmarks if none saved locally
   if(!S.bookmarks.length) {
