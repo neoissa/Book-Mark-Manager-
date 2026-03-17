@@ -832,10 +832,10 @@
     /* Speed Test gauge */
     .st-gauge-wrap { position:relative; display:flex; align-items:center; justify-content:center; margin:2px auto; width:120px; height:120px; }
     .st-gauge-ring { position:absolute; inset:0; border-radius:50%; background:conic-gradient(var(--accent) 0deg, var(--border) 0deg); transition:background 0.4s ease; }
-    .st-gauge-ring::before { content:''; position:absolute; inset:14px; border-radius:50%; background:var(--widget-bg,var(--bg-2)); }
+    .st-gauge-ring::before { content:''; position:absolute; inset:18px; border-radius:50%; background:var(--bg-2,#1a1a2e); z-index:0; }
     .st-gauge-center { position:relative; z-index:1; text-align:center; pointer-events:none; }
-    .st-progress-wrap { height:4px; background:var(--border); border-radius:4px; overflow:hidden; }
-    .st-progress-bar { height:100%; background:linear-gradient(90deg,var(--accent),var(--success)); border-radius:4px; transition:width 0.4s ease; }
+    .st-progress-wrap { height:6px; background:var(--border); border-radius:6px; overflow:hidden; }
+    .st-progress-bar { height:100%; background:linear-gradient(90deg,var(--accent),var(--success)); border-radius:6px; transition:width 0.3s ease; }
     .widget-instance[data-type]:hover {
       box-shadow: 0 8px 32px var(--widget-glow, rgba(124,92,252,0.22)), 0 0 15px rgba(255,255,255,0.06), 0 0 0 1px rgba(255,255,255,0.08) inset;
     }
@@ -7221,14 +7221,15 @@ function bindSpeedTestWidget(wid, el) {
   if (!el) return;
   const w = () => S.widgets.find(x => x.id === wid);
 
-  // Max speed used to scale the conic-gradient ring (cap at 1000 Mbps visually)
-  const MAX_RING_MBPS = 1000;
+  // Ring scale: starts at 200 Mbps and is updated dynamically after download measurement
+  // so the gauge stays proportional for any connection speed (gigabit → ringMax adjusts up)
+  let ringMaxMbps = 200;
 
   function setRing(inst, mbps) {
     if (!inst) return;
     const ring = inst.querySelector('[data-st="ring"]');
     if (!ring) return;
-    const pct = Math.min(mbps / MAX_RING_MBPS, 1);
+    const pct = Math.min(mbps / ringMaxMbps, 1);
     const deg = Math.round(pct * 360);
     ring.style.background = `conic-gradient(var(--accent) ${deg}deg, var(--border) ${deg}deg)`;
   }
@@ -7279,6 +7280,8 @@ function bindSpeedTestWidget(wid, el) {
     if (pingEl) pingEl.textContent = complete ? String(ping) : '–';
 
     if (complete) {
+      // Restore ring scale from saved speed so the ring looks the same after page reload
+      ringMaxMbps = Math.max(200, Math.ceil(downloadSpeed / 50) * 50);
       setLive(inst, downloadSpeed);
       setRing(inst, downloadSpeed);
       const progressWrap = inst.querySelector('.st-progress-wrap');
@@ -7338,8 +7341,8 @@ function bindSpeedTestWidget(wid, el) {
       setPhase(inst, '⬇ Testing download…');
       setLive(inst, '0.0');
 
-      // Use 25 MB for a meaningful measurement; Cloudflare endpoint streams bytes on-demand
-      const DL_BYTES = 25_000_000;
+      // Use 100 MB for a meaningful measurement on fast connections; Cloudflare endpoint streams bytes on-demand
+      const DL_BYTES = 100_000_000;
       const dlResp = await fetch(`${CF_BASE}/__down?bytes=${DL_BYTES}&_t=${Date.now()}`, { cache: 'no-cache' });
       const reader = dlResp.body.getReader();
       let dlReceived = 0;
@@ -7367,6 +7370,9 @@ function bindSpeedTestWidget(wid, el) {
       const downloadMbps = (dlReceived * MBPS) / dlElapsed;
       widget.config.downloadSpeed = Math.max(0.01, Math.round(downloadMbps * 10) / 10);
       save();
+      // Dynamically scale ring max so the gauge stays proportional at any speed:
+      // round up to the next 50 Mbps boundary above measured speed (min 200 Mbps)
+      ringMaxMbps = Math.max(200, Math.ceil(downloadMbps / 50) * 50);
       if (inst) inst.querySelector('[data-st="download"]').textContent = widget.config.downloadSpeed.toFixed(1);
       setLive(inst, widget.config.downloadSpeed);
       setRing(inst, widget.config.downloadSpeed);
@@ -7375,10 +7381,13 @@ function bindSpeedTestWidget(wid, el) {
       // ── Phase 3: Upload speed ──────────────────────────────────────────────
       setPhase(inst, '⬆ Testing upload…');
 
-      const UL_BYTES = 5_000_000; // 5 MB
-      // Non-repeating byte pattern (prime multiplier + offset) resists HTTP compression
+      const UL_BYTES = 20_000_000; // 20 MB
+      // Build payload using crypto.getRandomValues in 64 KB chunks (faster than per-byte loop, resists compression)
       const payload = new Uint8Array(UL_BYTES);
-      for (let i = 0; i < UL_BYTES; i++) payload[i] = (i * 7 + 13) & 0xff;
+      const RAND_CHUNK = 65536;
+      for (let off = 0; off < UL_BYTES; off += RAND_CHUNK) {
+        crypto.getRandomValues(payload.subarray(off, Math.min(off + RAND_CHUNK, UL_BYTES)));
+      }
 
       let uploadMbps = 0;
       await new Promise((resolve) => {
