@@ -532,7 +532,7 @@
     .home-section-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-3); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
 
     /* Home edit */
-    .home-edit-btn { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 99px; border: 1px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.15); color: #fff; cursor: pointer; transition: all 0.15s; backdrop-filter: blur(4px); }
+    .home-edit-btn { font-size: 11px; font-weight: 700; padding: 5px 8px; border-radius: 99px; border: 1px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.15); color: #fff; cursor: pointer; transition: all 0.15s; backdrop-filter: blur(4px); display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 28px; }
     .home-edit-btn:hover, .home-edit-btn.active { background: rgba(255,255,255,0.3); border-color: rgba(255,255,255,0.6); }
     .home-toggle-row { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; }
     .home-toggle-chip { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 99px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text-3); cursor: pointer; user-select: none; transition: all 0.12s; }
@@ -543,6 +543,15 @@
     .h-card.hb-dragging { opacity: 0.4 !important; transform: scale(0.97) !important; box-shadow: none !important; }
     .h-card.hb-drag-over { border-color: var(--accent) !important; box-shadow: 0 0 0 2px var(--accent), 0 8px 28px rgba(0,0,0,0.15) !important; transform: scale(1.025) translateY(-2px) !important; }
     .home-editing .h-card[draggable="true"]::after { content: '⠿'; position: absolute; top: 9px; right: 11px; font-size: 15px; color: var(--text-3); opacity: 0.45; pointer-events: none; line-height: 1; }
+    /* Home card resize controls (visible on hover while editing) */
+    .h-card-edit-ctrl { position: absolute; bottom: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 5px 8px; background: rgba(0,0,0,0.55); border-radius: 0 0 16px 16px; backdrop-filter: blur(6px); opacity: 0; transition: opacity 0.18s; pointer-events: none; z-index: 5; }
+    .home-editing .h-card[draggable="true"]:hover .h-card-edit-ctrl { opacity: 1; pointer-events: auto; }
+    .h-card-sz-btn { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25); color: #fff; cursor: pointer; font-size: 11px; padding: 2px 7px; border-radius: 5px; line-height: 1.4; transition: background 0.12s; }
+    .h-card-sz-btn:hover:not(:disabled) { background: rgba(255,255,255,0.28); }
+    .h-card-sz-btn:disabled { opacity: 0.3; cursor: default; }
+    .h-card-sz-lbl { font-size: 10px; font-weight: 800; color: rgba(255,255,255,0.9); min-width: 26px; text-align: center; letter-spacing: .4px; }
+    .h-card-cfg-btn { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25); color: #fff; cursor: pointer; font-size: 11px; padding: 2px 6px; border-radius: 5px; line-height: 1.4; transition: background 0.12s; margin-left: 6px; }
+    .h-card-cfg-btn:hover { background: rgba(255,255,255,0.28); }
 
     /* Prayer schedule row */
     .prayer-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
@@ -3696,6 +3705,16 @@ function updateBMSortUI() {
 }
 
 // ─── HOME PANEL ───────────────────────────────────────────────────────────────
+// Default column spans (out of 12) for each home card
+const HOME_CARD_DEFAULT_SPANS = {
+  'stats': 12, 'pinned': 12,
+  'today-tasks': 6, 'prayer-mini': 3, 'weather-mini': 4, 'quran-mini': 6,
+  'ramadan': 3, 'focus-timer': 4, 'tasks': 3, 'habits': 3, 'videos': 3,
+  'countdown': 4, 'prompts': 3, 'recent-bm': 6, 'recent-work-bm': 6,
+  'recent-notes': 6, 'media-player': 6, 'today-events': 6,
+};
+function getHomeCardDefaultSpan(id) { return HOME_CARD_DEFAULT_SPANS[id] || 4; }
+
 function renderHome() {
   const container = document.getElementById('home-container');
   if (!container) return;
@@ -3844,10 +3863,14 @@ function renderHome() {
   });
 
   // Helper: generate common attributes for bento grid cards (drag-and-drop + order)
+  const cardSizes = S.settings.homeCardSizes || {};
   const cardAttrs = (id, extra = '') => {
     const ord = cards.indexOf(id);
     const orderPart = ord >= 0 ? `order:${ord};` : '';
-    return `data-card-id="${id}"${editing ? ' draggable="true"' : ''}${orderPart || extra ? ` style="${orderPart}${extra}"` : ''}`;
+    const customSpan = cardSizes[id];
+    const spanPart = customSpan ? `grid-column:span ${customSpan};` : '';
+    const style = `${orderPart}${spanPart}${extra}`;
+    return `data-card-id="${id}"${editing ? ' draggable="true"' : ''}${style ? ` style="${style}"` : ''}`;
   };
 
   container.innerHTML = `<div id="home-inner" class="${editing?'home-editing':''}">
@@ -3860,7 +3883,7 @@ function renderHome() {
       </div>
       <div class="home-hero-actions">
         ${prayerCity ? `<div style="font-size:12px;color:rgba(255,255,255,0.85);display:flex;align-items:center;gap:4px;">📍 ${esc(prayerCity)}</div>` : ''}
-        <button class="home-edit-btn" id="home-edit-btn">${editing ? '✓ Done' : '⚙ Customize'}</button>
+        <button class="home-edit-btn" id="home-edit-btn" title="${editing ? 'Done customizing' : 'Customize home screen'}">${editing ? '✓ Done' : `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/></svg>`}</button>
       </div>
     </div>
 
@@ -3883,7 +3906,11 @@ function renderHome() {
         <span style="font-size:10px;font-weight:800;color:var(--text-3);text-transform:uppercase;letter-spacing:.6px;margin-right:6px;align-self:center;">Show:</span>
         ${ALL_CARDS.map(c=>`<span class="home-toggle-chip${cards.includes(c.id)?' on':''}" data-card="${c.id}">${c.label}</span>`).join('')}
       </div>
-      <div style="font-size:11px;color:var(--text-3);padding:2px 4px;">💡 Drag any card in the grid below to reorder it</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--text-3);padding:4px 6px;align-items:center;">
+        <span>💡 <b>Drag</b> any card to reorder &nbsp;·&nbsp; <b>Hover &amp; use ◀ ▶</b> on a card to resize it &nbsp;·&nbsp; ↺ resets to default size</span>
+        <button class="btn" id="home-reset-card-sizes-btn" style="font-size:10px;padding:3px 9px;margin-left:auto;" aria-label="Reset all card sizes to default">↺ Reset All Sizes</button>
+        <button class="btn" id="home-go-settings-btn" style="font-size:10px;padding:3px 9px;" aria-label="Go to Settings">⚙ Settings →</button>
+      </div>
       <div class="h-card" style="--hc-color:var(--accent);">
         <div class="h-card-label">📌 Pinned Quick Links &nbsp;<span style="font-weight:400;text-transform:none;opacity:.7;font-size:10px;">click ✕ to remove</span></div>
         <div class="home-pinned-grid home-editing" id="home-pin-edit-grid" style="margin-top:6px;">
@@ -3939,7 +3966,7 @@ function renderHome() {
             <img src="https://www.google.com/s2/favicons?sz=32&domain_url=${encodeURIComponent(p.url)}" width="22" height="22" onerror="this.style.display='none'">
             <span class="home-pin-name">${esc(p.name)}</span>
           </a>`).join('')
-        : `<div style="grid-column:1/-1;font-size:12px;color:var(--text-3);">No pinned links — click ⚙ Customize to add some</div>`}
+        : `<div style="grid-column:1/-1;font-size:12px;color:var(--text-3);">No pinned links — click the ⚙ gear button to add some</div>`}
       </div>
     </div>` : ''}
 
@@ -4177,9 +4204,11 @@ function renderHome() {
 
   bindHomeEvents();
   const btn = document.getElementById('home-edit-btn');
-  if (btn) { btn.textContent = editing ? '✓ Done' : '⚙ Customize'; btn.classList.toggle('active', editing); }
+  if (btn) { btn.innerHTML = editing ? '✓ Done' : `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/></svg>`; btn.classList.toggle('active', editing); }
 }
 function bindHomeEvents() {
+  const _editing = S.settings._homeEditing || false;
+
   // Customize toggle
   document.getElementById('home-edit-btn')?.addEventListener('click', () => {
     S.settings._homeEditing = !S.settings._homeEditing;
@@ -4195,6 +4224,16 @@ function bindHomeEvents() {
       if (idx === -1) cards.push(id); else cards.splice(idx, 1);
       S.settings.homeCards = cards; save(); renderHome();
     });
+  });
+
+  // Customize panel action buttons
+  document.getElementById('home-reset-card-sizes-btn')?.addEventListener('click', () => {
+    if (confirm('Reset all card sizes to default?')) {
+      S.settings.homeCardSizes = {}; save(); renderHome();
+    }
+  });
+  document.getElementById('home-go-settings-btn')?.addEventListener('click', () => {
+    switchTab('settings');
   });
 
   // Home card drag-and-drop reorder (only active while editing)
@@ -4383,6 +4422,41 @@ function bindHomeEvents() {
   })();
 
   initHomeMediaPlayer();
+
+  // ── HOME CARD RESIZE CONTROLS (editing mode only) ─────────────────────────
+  if (_editing) {
+    document.querySelectorAll('.home-bento .h-card[data-card-id]').forEach(card => {
+      const id = card.dataset.cardId;
+      const sizes = S.settings.homeCardSizes || {};
+      const curSpan = sizes[id] || getHomeCardDefaultSpan(id);
+      const ctrl = document.createElement('div');
+      ctrl.className = 'h-card-edit-ctrl';
+      ctrl.innerHTML =
+        `<button class="h-card-sz-btn h-card-sz-dec" title="Make narrower" aria-label="Make card narrower"${curSpan <= 2 ? ' disabled' : ''}>◀</button>` +
+        `<span class="h-card-sz-lbl">${curSpan}/12</span>` +
+        `<button class="h-card-sz-btn h-card-sz-inc" title="Make wider" aria-label="Make card wider"${curSpan >= 12 ? ' disabled' : ''}>▶</button>` +
+        `<button class="h-card-cfg-btn h-card-reset-btn" title="Reset to default size" aria-label="Reset card to default size">↺</button>`;
+      card.appendChild(ctrl);
+      ctrl.querySelector('.h-card-sz-dec')?.addEventListener('click', e => {
+        e.stopPropagation();
+        const s = S.settings.homeCardSizes || {};
+        s[id] = Math.max(2, (s[id] || getHomeCardDefaultSpan(id)) - 1);
+        S.settings.homeCardSizes = s; save(); renderHome();
+      });
+      ctrl.querySelector('.h-card-sz-inc')?.addEventListener('click', e => {
+        e.stopPropagation();
+        const s = S.settings.homeCardSizes || {};
+        s[id] = Math.min(12, (s[id] || getHomeCardDefaultSpan(id)) + 1);
+        S.settings.homeCardSizes = s; save(); renderHome();
+      });
+      ctrl.querySelector('.h-card-reset-btn')?.addEventListener('click', e => {
+        e.stopPropagation();
+        const s = S.settings.homeCardSizes || {};
+        delete s[id];
+        S.settings.homeCardSizes = s; save(); renderHome();
+      });
+    });
+  }
 }
 
 
