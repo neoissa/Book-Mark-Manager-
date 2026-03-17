@@ -3158,7 +3158,7 @@ const WIDGET_TYPES = [
   { type: 'habit-tracker',  label: 'Habit Tracker',   icon: '✅', desc: 'Track daily habits with streaks',       defaultSize: 2 },
   { type: 'mini-calendar',  label: 'Mini Calendar',   icon: '📅', desc: 'Month view calendar at a glance',       defaultSize: 2 },
   { type: 'currency',       label: 'Currency',        icon: '💱', desc: 'Convert between currencies live',       defaultSize: 2 },
-  { type: 'keep-note',      label: 'Google Keep',     icon: '📌', desc: 'Write a note and save it to Google Keep', defaultSize: 2 },
+  { type: 'keep-note',      label: 'Google Keep',     icon: '📌', desc: 'Write a note and save it directly to Google Keep', defaultSize: 2, needsConfig: true },
   { type: 'quote-of-day',   label: 'Quote of Day',    icon: '💬', desc: 'Daily inspirational quote, refreshes on click', defaultSize: 2 },
   { type: 'quran-verse',    label: 'Quran Verse',     icon: '🕌', desc: 'Random Quran ayah with Arabic + English',    defaultSize: 2 },
   { type: 'rss-feed',       label: 'RSS Feed',        icon: '📡', desc: 'Latest headlines from any RSS feed URL',     defaultSize: 2, needsConfig: true },
@@ -6348,31 +6348,31 @@ function renderKeepNoteWidget(w) {
   const connected = !!(clientId && _keepIsConnected(w.id));
   const statusDot = clientId
     ? (connected
-        ? `<span class="keep-status-dot keep-status-ok" title="Connected to Google Keep">●</span>`
-        : `<span class="keep-status-dot keep-status-off" title="Not connected — click Connect">●</span>`)
-    : `<span class="keep-status-dot keep-status-none" title="No Client ID — click ⚙ to configure">●</span>`;
+        ? `<span class="keep-status-dot keep-status-ok" title="Connected to Google Keep — notes save directly via API">●</span>`
+        : `<span class="keep-status-dot keep-status-off" title="API not connected — click 🔑 to authenticate">●</span>`)
+    : `<span class="keep-status-dot keep-status-none" title="No API key — using Share / clipboard fallback">●</span>`;
   return `<div class="widget-instance" data-size="${w.size}" data-id="${w.id}" data-type="keep-note">
     <div class="widget-header">
       <span class="widget-title">📌 Google Keep ${statusDot}</span>
       <div style="display:flex;align-items:center;gap:3px;">
-        <button class="widget-gear-btn keep-cfg-btn" title="Configure Google Client ID">⚙</button>
+        <button class="widget-gear-btn keep-cfg-btn" title="Configure Google OAuth Client ID (optional — enables direct save)">⚙</button>
         ${widgetControls(w)}
       </div>
     </div>
     <div style="display:flex;flex-direction:column;gap:6px;padding:2px 0;">
-      <input class="wth-in keep-title-in" placeholder="Title…" value="${esc(title)}" style="font-size:13px;font-weight:600;padding:5px 8px;">
-      <textarea class="wth-in keep-body-in" placeholder="Write a note…" style="font-size:12.5px;padding:6px 8px;min-height:70px;resize:vertical;">${esc(text)}</textarea>
+      <input class="wth-in keep-title-in" placeholder="Note title…" value="${esc(title)}" style="font-size:13px;font-weight:600;padding:5px 8px;">
+      <textarea class="wth-in keep-body-in" placeholder="Write your note…" style="font-size:12.5px;padding:6px 8px;min-height:70px;resize:vertical;">${esc(text)}</textarea>
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
         <label style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text-2);cursor:pointer;">
           <input type="checkbox" class="keep-pin-in" ${pinned?'checked':''} style="cursor:pointer;"> 📌 Pin
         </label>
         <button class="btn keep-copy-btn" style="font-size:11px;padding:4px 8px;border:1px solid var(--border);">📋 Copy</button>
-        ${clientId && !connected
-          ? `<button class="btn keep-connect-btn" style="font-size:11px;padding:4px 8px;background:var(--accent);color:#fff;border:none;border-radius:6px;cursor:pointer;">🔑 Connect Google</button>`
-          : ''}
         ${connected
           ? `<button class="btn btn-primary keep-save-btn" style="margin-left:auto;font-size:12px;">💾 Save to Keep</button>`
-          : `<button class="btn btn-primary keep-open-btn" style="margin-left:auto;font-size:12px;">Open Keep ↗</button>`}
+          : clientId
+            ? `<button class="btn keep-connect-btn" style="font-size:11px;padding:4px 8px;background:var(--accent);color:#fff;border:none;border-radius:6px;cursor:pointer;">🔑 Connect</button>
+               <button class="btn btn-primary keep-share-btn" style="margin-left:auto;font-size:12px;">📤 Send to Keep</button>`
+            : `<button class="btn btn-primary keep-share-btn" style="margin-left:auto;font-size:12px;">📤 Send to Keep</button>`}
       </div>
       <div class="keep-hint" style="font-size:11px;color:var(--text-3);line-height:1.4;display:none;"></div>
     </div>
@@ -6434,21 +6434,41 @@ function bindKeepNoteWidget(wid, el) {
   // Copy-only button
   el.querySelector('.keep-copy-btn')?.addEventListener('click', () => copyNote());
 
-  // Open Keep button (fallback): copy + open Keep + show hint
-  el.querySelector('.keep-open-btn')?.addEventListener('click', () => {
+  // "Send to Keep" button: tries Web Share API first, falls back to clipboard + open Keep
+  el.querySelector('.keep-share-btn')?.addEventListener('click', async () => {
+    const noteTitle = titleIn?.value.trim() || '';
+    const noteBody  = bodyIn?.value.trim()  || '';
+    if (!noteBody && !noteTitle) { toast('Write something first.', 'inf'); return; }
+    // Try Web Share API — on Chrome/Edge/Safari and mobile devices this opens
+    // the native share sheet where users can pick Google Keep directly.
+    if (navigator.share) {
+      try {
+        const shareData = {};
+        if (noteTitle) shareData.title = noteTitle;
+        if (noteBody)  shareData.text  = noteBody;
+        await navigator.share(shareData);
+        // If share succeeded (no AbortError) the note is on its way to Keep (or whichever app the user chose)
+        return;
+      } catch (err) {
+        // User dismissed the share sheet — respect their decision, don't fall back to clipboard
+        if (err.name === 'AbortError') return;
+        // Any other error (e.g. share not allowed without user gesture) — fall through to clipboard
+      }
+    }
+    // Clipboard + open Keep fallback
     if (!copyNote()) return;
     window.open('https://keep.google.com/u/0/', '_blank', 'noopener,noreferrer');
-    showHint('① Note copied to clipboard ② Keep opened → press Ctrl+V to paste into a new note');
+    showHint('① Note copied — ② In Keep, press Ctrl+V (or ⌘V) to paste into a new note');
   });
 
-  // Connect Google button: load GIS and request token
+  // Connect Google button: load GIS and request OAuth token
   el.querySelector('.keep-connect-btn')?.addEventListener('click', e => {
     e.stopPropagation();
     const widget = w(); if (!widget?.config?.clientId) { toast('Enter a Google Client ID in ⚙ settings first.','inf'); return; }
     _keepRequestToken(wid, widget.config.clientId, () => { renderWidgets(); });
   });
 
-  // Save to Keep button: direct API call
+  // Save to Keep button: direct API call (OAuth connected)
   el.querySelector('.keep-save-btn')?.addEventListener('click', () => {
     const noteTitle = titleIn?.value.trim() || '';
     const noteBody  = bodyIn?.value.trim()  || '';
@@ -7659,19 +7679,16 @@ const WCM_CONFIG = {
   },
   'keep-note': {
     icon: '📌', title: 'Google Keep Settings',
-    btnLabel: (isEdit) => isEdit ? 'Save Changes' : 'Add Google Keep',
+    btnLabel: (isEdit) => isEdit ? 'Save Changes' : 'Add Widget',
     fields: () => `
-      <label class="field-label">Google OAuth Client ID</label>
-      <input class="field-input" id="wcm-kn-clientid" placeholder="xxxxxxxxxxxx-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.apps.googleusercontent.com" style="font-size:11.5px;">
+      <div style="font-size:12px;color:var(--text-2);line-height:1.6;margin-bottom:10px;padding:8px 10px;background:var(--surface-2);border-radius:8px;border-left:3px solid var(--accent);">
+        <strong>📤 Works out of the box</strong> — the widget uses your browser's native Share feature to send notes directly to the <strong>Google Keep</strong> app on mobile, or copies to clipboard on desktop.<br>
+        <strong>💾 Optional: direct save via API</strong> — enter a Google OAuth Client ID below to enable one-click save without leaving the page.
+      </div>
+      <label class="field-label">Google OAuth Client ID <span style="font-weight:400;color:var(--text-3)">(optional)</span></label>
+      <input class="field-input" id="wcm-kn-clientid" placeholder="xxxxxxxxxxxx-xxxx.apps.googleusercontent.com" style="font-size:11.5px;">
       <div style="margin-top:8px;font-size:11px;color:var(--text-3);line-height:1.6;">
-        To enable direct save to Google Keep:<br>
-        1. Go to <a href="https://console.cloud.google.com/" target="_blank" style="color:var(--accent);">Google Cloud Console</a><br>
-        2. Create a project → Enable <strong>Keep API</strong><br>
-        3. Create an <strong>OAuth 2.0 Client ID</strong> (Web App)<br>
-        4. Add this page's origin to <strong>Authorised JavaScript origins</strong><br>
-        5. Paste the Client ID above<br>
-        <br>
-        Leave blank to use clipboard + Open Keep fallback.
+        To set up direct API save: <a href="https://console.cloud.google.com/" target="_blank" style="color:var(--accent);">Google Cloud Console</a> → New project → Enable <strong>Google Keep API</strong> → Credentials → <strong>OAuth 2.0 Client ID</strong> (Web application) → add this page's origin → paste Client ID above.
       </div>`,
     populate: (w) => { document.getElementById('wcm-kn-clientid').value = w.config.clientId||''; },
     getConfig: (existing) => ({ clientId: document.getElementById('wcm-kn-clientid').value.trim(), title: existing?.config?.title||'', text: existing?.config?.text||'', pinned: existing?.config?.pinned||false }),
