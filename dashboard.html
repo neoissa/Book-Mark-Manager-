@@ -655,6 +655,18 @@
     }
     .pill:hover { color: var(--text); border-color: var(--accent); }
     .pill.active { background: var(--accent-dim); color: var(--accent-light); border-color: var(--accent); }
+    /* Category pill action buttons (rename / delete) */
+    .pill-cat { position: relative; display: inline-flex; align-items: center; gap: 4px; padding-right: 6px; }
+    .pill-cat-actions { display: none; align-items: center; gap: 1px; margin-left: 2px; }
+    .pill-cat:hover .pill-cat-actions { display: inline-flex; }
+    .pill-cat-btn {
+      background: none; border: none; cursor: pointer; padding: 1px 3px;
+      color: var(--text-3); font-size: 11px; line-height: 1; border-radius: 3px;
+      transition: all 0.12s; flex-shrink: 0;
+    }
+    .pill-cat-btn:hover { background: var(--surface-2); }
+    .pill-cat-btn.del:hover { color: var(--danger); background: rgba(255,90,101,0.15); }
+    .pill-cat-btn.ren:hover { color: var(--accent-light); background: var(--accent-dim); }
     .add-task-row { display: flex; gap: 6px; margin-bottom: 18px; }
     .task-in {
       flex: 1; background: var(--surface); border: 1px solid var(--border);
@@ -3615,15 +3627,28 @@ function renderBMCatPills() {
   const cur = S.settings.cat;
   pills.innerHTML = `
     <button class="pill ${cur==='all'?'active':''}" data-bmcat="all">All <span style="font-size:10px;opacity:0.7;">${S.bookmarks.length}</span></button>
-    ${cats.map(([c,n])=>`<button class="pill ${cur===c?'active':''}" data-bmcat="${esc(c)}">${esc(c)} <span style="font-size:10px;opacity:0.7;">${n}</span></button>`).join('')}
+    ${cats.map(([c,n])=>`
+      <span class="pill pill-cat ${cur===c?'active':''}" data-bmcat="${esc(c)}">
+        ${esc(c)} <span style="font-size:10px;opacity:0.7;">${n}</span>
+        <span class="pill-cat-actions">
+          <button class="pill-cat-btn ren" data-cat-ren="${esc(c)}" title="Rename label">✏</button>
+          <button class="pill-cat-btn del" data-cat-del="${esc(c)}" data-cat-count="${n}" title="Delete all ${n} bookmark${n!==1?'s':''} in this label">×</button>
+        </span>
+      </span>`).join('')}
   `;
-  pills.querySelectorAll('[data-bmcat]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      S.settings.cat = btn.dataset.bmcat;
+  pills.querySelectorAll('[data-bmcat]').forEach(el => {
+    el.addEventListener('click', () => {
+      S.settings.cat = el.dataset.bmcat;
       save();
       renderSidebar();
       renderBookmarks();
     });
+  });
+  pills.querySelectorAll('[data-cat-ren]').forEach(btn => {
+    btn.addEventListener('click', e => { e.stopPropagation(); renameCategory(btn.dataset.catRen); });
+  });
+  pills.querySelectorAll('[data-cat-del]').forEach(btn => {
+    btn.addEventListener('click', e => { e.stopPropagation(); deleteCategory(btn.dataset.catDel, Number(btn.dataset.catCount)); });
   });
 }
 
@@ -4861,6 +4886,23 @@ function deleteCategory(cat, count) {
   if (S.settings.cat === cat) S.settings.cat = 'all';
   save(); renderSidebar(); renderBookmarks();
   toast(`🗑 Deleted "${cat}" — ${count} bookmark${count!==1?'s':''} removed`, 'inf');
+}
+
+function renameCategory(oldCat) {
+  const trimmedOld = (oldCat || '').trim();
+  const newCat = prompt(`Rename label "${trimmedOld}" to:`, trimmedOld);
+  if (!newCat || newCat === trimmedOld) return;
+  const trimmedNew = newCat.trim();
+  if (!trimmedNew) { toast('Label name cannot be empty', 'err'); return; }
+  const existingCats = getCats().map(([c]) => c);
+  if (existingCats.includes(trimmedNew) && !confirm(`A label named "${trimmedNew}" already exists.\n\nMerging will move all "${trimmedOld}" bookmarks into "${trimmedNew}".\n\nContinue?`)) return;
+  let updatedCount = 0;
+  S.bookmarks.forEach(b => {
+    if ((b.category||'Uncategorized').trim() === trimmedOld) { b.category = trimmedNew; updatedCount++; }
+  });
+  if ((S.settings.cat || '').trim() === trimmedOld) S.settings.cat = trimmedNew;
+  save(); renderSidebar(); renderBookmarks();
+  toast(`✏ Renamed "${trimmedOld}" → "${trimmedNew}" (${updatedCount} bookmark${updatedCount!==1?'s':''})`, 'ok');
 }
 
 // ─── TAG MANAGEMENT ───────────────────────────────────────────────────────────
