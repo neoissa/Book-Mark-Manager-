@@ -4004,6 +4004,7 @@ function renderHome() {
 
       ${show('recent-bm') ? `
       <div class="h-card hc-blue hb-3" ${cardAttrs('recent-bm')}>
+        <div class="h-card-label">🔖 Recent Personal Bookmarks
           <button type="button" onclick="switchTab('bookmarks')" class="home-card-view-all">View all →</button>
         </div>
         <div class="home-pinned-grid" style="margin-top:6px;">
@@ -4018,6 +4019,7 @@ function renderHome() {
 
       ${show('recent-work-bm') ? `
       <div class="h-card hc-purple hb-3" ${cardAttrs('recent-work-bm')}>
+        <div class="h-card-label">💼 Recent Work Bookmarks
           <button type="button" onclick="switchTab('workbookmarks')" class="home-card-view-all">View all →</button>
         </div>
         <div class="home-pinned-grid" style="margin-top:6px;">
@@ -4124,6 +4126,42 @@ function bindHomeEvents() {
       const idx = cards.indexOf(id);
       if (idx === -1) cards.push(id); else cards.splice(idx, 1);
       S.settings.homeCards = cards; save(); renderHome();
+    });
+  });
+
+  // Home card drag-and-drop reorder (only active while editing)
+  let _homeDragSrc = null;
+  document.querySelectorAll('.home-bento [data-card-id][draggable="true"]').forEach(card => {
+    card.addEventListener('dragstart', e => {
+      _homeDragSrc = card.dataset.cardId;
+      card.classList.add('hb-dragging');
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', _homeDragSrc);
+    });
+    card.addEventListener('dragend', () => {
+      card.classList.remove('hb-dragging');
+      document.querySelectorAll('.hb-drag-over').forEach(el => el.classList.remove('hb-drag-over'));
+      _homeDragSrc = null;
+    });
+    card.addEventListener('dragover', e => {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      if (card.dataset.cardId !== _homeDragSrc) card.classList.add('hb-drag-over');
+    });
+    card.addEventListener('dragleave', () => card.classList.remove('hb-drag-over'));
+    card.addEventListener('drop', e => {
+      e.preventDefault(); e.stopPropagation();
+      card.classList.remove('hb-drag-over');
+      const targetId = card.dataset.cardId;
+      if (!_homeDragSrc || _homeDragSrc === targetId) return;
+      const homeCards = S.settings.homeCards || [];
+      const srcIdx = homeCards.indexOf(_homeDragSrc);
+      const tgtIdx = homeCards.indexOf(targetId);
+      if (srcIdx < 0 || tgtIdx < 0) return;
+      const [moved] = homeCards.splice(srcIdx, 1);
+      homeCards.splice(tgtIdx, 0, moved);
+      S.settings.homeCards = homeCards;
+      save(); renderHome();
     });
   });
 
