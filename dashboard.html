@@ -3161,7 +3161,7 @@ const S = {
     theme: 'dark', layout: 'grid',
     cat: 'all', tab: 'home',
     noteDate: today(),
-    homeCards: ['today-tasks','prayer-mini','weather-mini','quran-mini','ramadan','focus-timer','tasks','habits','videos','countdown','prompts','recent-bm','recent-work-bm','recent-notes','media-player','today-events','stats','pinned'],
+    homeCards: ['today-tasks','prayer-mini','weather-mini','quran-mini','ramadan','focus-timer','tasks','habits','videos','countdown','prompts','recent-bm','recent-work-bm','recent-used-bm','recent-notes','media-player','today-events','stats','pinned'],
     pinnedLinks: [],
     tabReorder: false,
     tabOrder: ['home','bookmarks','workbookmarks','notes','tasks','apps','widgets','prompts','videos','latmiyat','learning','shopping','games','noor','whiteboard','books','socialmedia','shiacalendar','settings'],
@@ -3783,14 +3783,14 @@ const HOME_CARD_DEFAULT_SPANS = {
   'today-tasks': 6, 'prayer-mini': 3, 'weather-mini': 4, 'quran-mini': 6,
   'ramadan': 3, 'focus-timer': 4, 'tasks': 3, 'habits': 3, 'videos': 3,
   'countdown': 4, 'prompts': 3, 'recent-bm': 6, 'recent-work-bm': 6,
-  'recent-notes': 6, 'media-player': 6, 'today-events': 6,
+  'recent-used-bm': 6, 'recent-notes': 6, 'media-player': 6, 'today-events': 6,
 };
 function getHomeCardDefaultSpan(id) { return HOME_CARD_DEFAULT_SPANS[id] || 4; }
 
 function renderHome() {
   const container = document.getElementById('home-container');
   if (!container) return;
-  const cards = S.settings.homeCards || ['today-tasks','prayer-mini','weather-mini','quran-mini','ramadan','focus-timer','tasks','habits','videos','countdown','prompts','recent-bm','recent-work-bm','recent-notes','media-player','today-events','stats','pinned'];
+  const cards = S.settings.homeCards || ['today-tasks','prayer-mini','weather-mini','quran-mini','ramadan','focus-timer','tasks','habits','videos','countdown','prompts','recent-bm','recent-work-bm','recent-used-bm','recent-notes','media-player','today-events','stats','pinned'];
   const pins  = S.settings.pinnedLinks || [];
   const editing = S.settings._homeEditing || false;
 
@@ -3814,6 +3814,7 @@ function renderHome() {
   const countdowns    = (S.settings.countdowns||[]).filter(c => c.date).sort((a,b) => new Date(a.date)-new Date(b.date));
   const recentBM      = [...(S.bookmarks||[])].sort((a,b) => b.createdAt - a.createdAt).slice(0,8);
   const recentWorkBM  = [...(S.workbookmarks||[])].sort((a,b) => b.createdAt - a.createdAt).slice(0,8);
+  const recentUsedBM  = [...(S.bookmarks||[])].filter(b => b.lastUsedAt).sort((a,b) => b.lastUsedAt - a.lastUsedAt).slice(0,8);
   const recentNotes   = Object.entries(S.notes||{}).sort((a,b) => b[0].localeCompare(a[0])).slice(0,5);
   const todayTasks    = (S.tasks||[]).filter(t => t.status !== 'done').slice(0, 7);
 
@@ -3865,6 +3866,7 @@ function renderHome() {
     {id:'countdown',   label:'⏳ Countdowns'},
     {id:'recent-bm',     label:'🔖 Personal Bookmarks'},
     {id:'recent-work-bm',label:'💼 Work Bookmarks'},
+    {id:'recent-used-bm',label:'⏱ Recently Used Bookmarks'},
     {id:'recent-notes',label:'📝 Notes'},
     {id:'prompts',     label:'💬 Prompts'},
     {id:'prayer-mini', label:'🕌 Prayer Times'},
@@ -4179,7 +4181,7 @@ function renderHome() {
         </div>
         <div class="home-pinned-grid" style="margin-top:6px;">
           ${recentBM.length ? recentBM.map(b=>`
-            <a href="${esc(b.url)}" target="_blank" rel="noopener noreferrer" class="home-pin-card" title="${esc(b.name)}">
+            <a href="${esc(b.url)}" target="_blank" rel="noopener noreferrer" class="home-pin-card" title="${esc(b.name)}" onclick="trackBookmarkUsage('${b.id}')">
               <img src="https://www.google.com/s2/favicons?sz=32&domain_url=${encodeURIComponent(b.url)}" width="22" height="22" onerror="this.style.display='none'">
               <span class="home-pin-name">${esc(b.name)}</span>
             </a>`).join('')
@@ -4194,11 +4196,26 @@ function renderHome() {
         </div>
         <div class="home-pinned-grid" style="margin-top:6px;">
           ${recentWorkBM.length ? recentWorkBM.map(b=>`
-            <a href="${esc(b.url)}" target="_blank" rel="noopener noreferrer" class="home-pin-card" title="${esc(b.name)}">
+            <a href="${esc(b.url)}" target="_blank" rel="noopener noreferrer" class="home-pin-card" title="${esc(b.name)}" onclick="trackBookmarkUsage('${b.id}', true)">
               <img src="https://www.google.com/s2/favicons?sz=32&domain_url=${encodeURIComponent(b.url)}" width="22" height="22" onerror="this.style.display='none'">
               <span class="home-pin-name">${esc(b.name)}</span>
             </a>`).join('')
           : `<div style="grid-column:1/-1;font-size:12px;color:var(--text-3);padding:4px;">No work bookmarks yet</div>`}
+        </div>
+      </div>` : ''}
+
+      ${show('recent-used-bm') ? `
+      <div class="h-card hc-teal hb-3" ${cardAttrs('recent-used-bm')}>
+        <div class="h-card-label">⏱ Recently Used Bookmarks
+          <button type="button" onclick="switchTab('bookmarks')" class="home-card-view-all">View all →</button>
+        </div>
+        <div class="home-pinned-grid" style="margin-top:6px;">
+          ${recentUsedBM.length ? recentUsedBM.map(b=>`
+            <a href="${esc(b.url)}" target="_blank" rel="noopener noreferrer" class="home-pin-card" title="${esc(b.name)}" onclick="trackBookmarkUsage('${b.id}')">
+              <img src="https://www.google.com/s2/favicons?sz=32&domain_url=${encodeURIComponent(b.url)}" width="22" height="22" onerror="this.style.display='none'">
+              <span class="home-pin-name">${esc(b.name)}</span>
+            </a>`).join('')
+          : `<div style="grid-column:1/-1;font-size:12px;color:var(--text-3);padding:4px;">No recently used bookmarks yet. Click any bookmark to start tracking usage.</div>`}
         </div>
       </div>` : ''}
 
@@ -4754,6 +4771,7 @@ function renderBookmarks(q='') {
       if (batchMode && !e.target.closest('.act-btn') && !e.target.classList.contains('bm-checkbox')) {
         toggleBookmarkSelection(el.dataset.id, e);
       } else if (!batchMode && !e.target.closest('.act-btn') && !e.target.classList.contains('bm-checkbox')) {
+        trackBookmarkUsage(el.dataset.id);
         window.open(el.dataset.url, '_blank');
       }
     });
@@ -4876,7 +4894,7 @@ function renderWorkBookmarks(q='') {
     card.addEventListener('click', e => {
       if (e.target.closest('.act-btn')) return;
       if (workBatchMode && !e.target.classList.contains('bm-checkbox')) { toggleWorkSelection(card.dataset.workBmId, e); }
-      else if (!workBatchMode) { window.open(card.dataset.url, '_blank'); }
+      else if (!workBatchMode) { trackBookmarkUsage(card.dataset.workBmId, true); window.open(card.dataset.url, '_blank'); }
     });
   });
   c.querySelectorAll('.open-all-in-group').forEach(btn => btn.addEventListener('click', e => {
@@ -5120,6 +5138,11 @@ function saveBM() {
 function deleteBM(id) {
   if(!confirm('Delete this bookmark?')) return;
   S.bookmarks=S.bookmarks.filter(b=>b.id!==id); save(); renderSidebar(); renderBookmarks(); toast('Deleted.','inf');
+}
+function trackBookmarkUsage(id, isWork=false) {
+  const list = isWork ? S.workbookmarks : S.bookmarks;
+  const bm = list.find(b => b.id === id);
+  if (bm) { bm.lastUsedAt = Date.now(); save(); }
 }
 
 // ─── EXPORT BOOKMARKS ─────────────────────────────────────────────────────────
@@ -11376,6 +11399,7 @@ function renderHomeCardToggles() {
     { id: 'today-tasks', label: 'Today Tasks', icon: '📅' },
     { id: 'recent-bm', label: 'Recent Personal Bookmarks', icon: '🔖' },
     { id: 'recent-work-bm', label: 'Recent Work Bookmarks', icon: '💼' },
+    { id: 'recent-used-bm', label: 'Recently Used Bookmarks', icon: '⏱' },
     { id: 'recent-notes', label: 'Recent Notes', icon: '📝' },
     { id: 'prompts', label: 'AI Prompts', icon: '🤖' },
     { id: 'stats', label: 'Statistics', icon: '📊' },
@@ -11463,7 +11487,7 @@ function attachSettingsListeners() {
     checkbox.onchange = () => {
       const cardId = checkbox.dataset.card;
       if (!S.settings.homeCards) {
-        S.settings.homeCards = ['tasks','habits','videos','countdown','pinned','today-tasks','recent-bm','recent-work-bm','recent-notes','prompts','stats','prayer-mini','quran-mini','weather-mini','ramadan','focus-timer','media-player','today-events'];
+        S.settings.homeCards = ['tasks','habits','videos','countdown','pinned','today-tasks','recent-bm','recent-work-bm','recent-used-bm','recent-notes','prompts','stats','prayer-mini','quran-mini','weather-mini','ramadan','focus-timer','media-player','today-events'];
       }
       
       if (checkbox.checked) {
