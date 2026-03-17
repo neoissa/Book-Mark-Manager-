@@ -585,6 +585,10 @@
     .search-item-title { font-size: 13px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .search-item-sub { font-size: 11px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .search-empty { padding: 32px 16px; text-align: center; color: var(--text-3); font-size: 13px; }
+    .search-highlight { background: rgba(99,102,241,0.25); color: var(--accent); border-radius: 2px; padding: 0 1px; font-weight: 700; }
+    .search-item-badge { font-size: 9px; font-weight: 800; padding: 1px 5px; border-radius: 99px; background: var(--surface-2); color: var(--text-3); margin-left: auto; flex-shrink: 0; }
+    .bm-dup-badge { position: absolute; top: 6px; left: 18px; font-size: 9px; font-weight: 800; background: rgba(245,158,11,0.2); color: #f59e0b; border: 1px solid rgba(245,158,11,0.3); border-radius: 99px; padding: 1px 6px; z-index: 1; pointer-events: none; }
+    .work-batch-toolbar { background: var(--surface-2); border-bottom: 1px solid var(--border); padding: 8px 16px; display: flex; align-items: center; gap: 8px; }
 
     /* ===== RECURRING TASKS ===== */
     .task-repeat-badge { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 10px; background: rgba(99,102,241,0.15); color: #818cf8; margin-left: 4px; }
@@ -1788,6 +1792,10 @@
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
             Tags
           </button>
+          <button class="btn" id="find-dup-bm-btn" title="Find Duplicate Bookmarks" style="font-size:12px;padding:4px 10px;">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/><path d="M8 11h6M11 8v6"/></svg>
+            Duplicates
+          </button>
           <button class="btn" id="analytics-btn" title="View Analytics" style="font-size:12px;padding:4px 10px;">
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
             Stats
@@ -1822,6 +1830,7 @@
           <div class="spacer"></div>
           <button class="btn" id="batch-add-tags-btn" style="font-size:12px;" disabled>Add Tags</button>
           <button class="btn" id="batch-move-category-btn" style="font-size:12px;" disabled>Move to Category</button>
+          <button class="btn" id="batch-open-btn" style="font-size:12px;" disabled>Open All Selected</button>
           <button class="btn btn-danger" id="batch-delete-btn" style="font-size:12px;" disabled>Delete Selected</button>
           <button class="btn" id="exit-batch-btn" style="font-size:12px;">Exit Batch Mode</button>
         </div>
@@ -1849,6 +1858,14 @@
           <span class="toolbar-title" id="work-bm-panel-title">Work Bookmarks</span>
           <span class="toolbar-count" id="work-bm-panel-count">0 bookmarks</span>
           <div class="spacer"></div>
+          <button class="btn" id="find-dup-work-btn" title="Find Duplicate Work Bookmarks" style="font-size:12px;padding:4px 10px;">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/><path d="M8 11h6M11 8v6"/></svg>
+            Duplicates
+          </button>
+          <button class="btn" id="work-batch-mode-btn" title="Batch Operations" style="font-size:12px;padding:4px 10px;">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11H3v9h6v-9zM18 3h-6v18h6V3z"/></svg>
+            Batch
+          </button>
           <button class="btn btn-primary" id="add-work-bm-btn" title="Add Work Bookmark" style="font-size:12px;padding:4px 10px;">
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
             Add
@@ -1869,6 +1886,16 @@
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
             </button>
           </div>
+        </div>
+        <!-- Work Batch Operations Toolbar (hidden by default) -->
+        <div id="work-batch-toolbar" class="work-batch-toolbar hidden">
+          <button class="btn" id="work-select-all-btn" style="font-size:12px;">Select All</button>
+          <button class="btn" id="work-deselect-all-btn" style="font-size:12px;">Deselect All</button>
+          <span style="color:var(--text-2);font-size:12px;margin-left:8px;" id="work-selected-count">0 selected</span>
+          <div class="spacer"></div>
+          <button class="btn" id="work-batch-open-btn" style="font-size:12px;" disabled>Open All Selected</button>
+          <button class="btn btn-danger" id="work-batch-delete-btn" style="font-size:12px;" disabled>Delete Selected</button>
+          <button class="btn" id="work-exit-batch-btn" style="font-size:12px;">Exit Batch Mode</button>
         </div>
         <div style="padding:8px 16px 4px; border-bottom:1px solid var(--border);">
           <input class="fin" id="work-bm-search" type="search" placeholder="Search work bookmarks…" aria-label="Search work bookmarks" style="width:100%;font-size:13px;">
@@ -2810,6 +2837,20 @@
       <kbd style="font-size:11px;color:var(--text-3);background:var(--surface-2);border:1px solid var(--border);border-radius:4px;padding:2px 6px;">ESC</kbd>
     </div>
     <div id="search-results" style="max-height:420px;overflow-y:auto;padding:8px 0;"></div>
+  </div>
+</div>
+
+<!-- Duplicates Modal -->
+<div class="overlay hidden" id="dup-modal">
+  <div class="modal" style="max-width:700px;">
+    <div class="modal-title">
+      🔍 Find Duplicates
+      <button class="btn-icon modal-close" id="dup-modal-close"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div id="dup-modal-body" style="max-height:500px;overflow-y:auto;padding:8px 0;"></div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" id="dup-modal-done">Done</button>
+    </div>
   </div>
 </div>
 
@@ -4453,6 +4494,10 @@ function renderBookmarks(q='') {
     </div>`; return;
   }
 
+  const _urlCounts = {};
+  (S.bookmarks||[]).forEach(b => { const k = (b.url||'').replace(/\/$/,'').toLowerCase(); _urlCounts[k] = (_urlCounts[k]||0) + 1; });
+  const dupUrls = new Set(Object.keys(_urlCounts).filter(k => _urlCounts[k] > 1));
+
   if (isGrid) {
     c.innerHTML = bms.map(b=>{
       const ageMs = Date.now() - (b.createdAt||0);
@@ -4467,7 +4512,9 @@ function renderBookmarks(q='') {
       return `<div class="bm-card${selectedClass}" data-id="${b.id}" data-bm-id="${b.id}" data-url="${esc(b.url)}" style="padding-left:17px;position:relative;">
         <div class="bm-checkbox${isSelected ? ' checked' : ''}" onclick="toggleBookmarkSelection('${b.id}', event)"></div>
         <div class="bm-cat-strip" style="background:${catColor};"></div>
+        ${dupUrls.has(b.url.replace(/\/$/,'').toLowerCase()) ? `<span class="bm-dup-badge">⚠️ Duplicate</span>` : ''}
         <div class="bm-actions">
+          <button class="act-btn copy-bm-url" data-url="${esc(b.url)}" title="Copy URL"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button>
           <button class="act-btn edit-bm" data-id="${b.id}" title="Edit"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
           <button class="act-btn del del-bm" data-id="${b.id}" title="Delete"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
         </div>
@@ -4513,6 +4560,7 @@ function renderBookmarks(q='') {
       }
     });
   });
+  c.querySelectorAll('.copy-bm-url').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); navigator.clipboard?.writeText(btn.dataset.url).then(() => toast('URL copied!', 'ok')).catch(() => toast('Copy failed', 'err')); }));
   c.querySelectorAll('.edit-bm').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); openEditBM(btn.dataset.id); }));
   c.querySelectorAll('.del-bm').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); deleteBM(btn.dataset.id); }));
 }
@@ -4608,36 +4656,52 @@ function renderWorkBookmarks(q='') {
     }
   }
 
+  const _workUrlCounts = {};
+  (S.workbookmarks||[]).forEach(b => { const k = (b.url||'').replace(/\/$/,'').toLowerCase(); _workUrlCounts[k] = (_workUrlCounts[k]||0) + 1; });
+  const workDupUrls = new Set(Object.keys(_workUrlCounts).filter(k => _workUrlCounts[k] > 1));
+
   c.className = 'work-sections';
   c.innerHTML = sections.map(({ group, items }) => `
     <div class="work-section">
       <div class="work-section-header" style="--grp-color:${group.color}">
         <span class="work-section-title">${group.name}</span>
         <span class="work-section-count">${items.length}</span>
+        <button class="act-btn open-all-in-group" data-urls="${esc(items.map(b=>b.url).join('|'))}" title="Open all in group" style="margin-left:auto;opacity:0.7;width:auto;padding:2px 8px;font-size:10px;gap:4px;"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg> Open All</button>
       </div>
       <div class="bm-grid" style="padding:0 0 8px 0;">
-        ${items.map(b => renderWorkBMCard(b)).join('')}
+        ${items.map(b => renderWorkBMCard(b, workDupUrls.has((b.url||'').replace(/\/$/,'').toLowerCase()))).join('')}
       </div>
     </div>
   `).join('');
 
   c.querySelectorAll('.bm-card').forEach(card => {
     card.addEventListener('click', e => {
-      if (!e.target.closest('.act-btn')) window.open(card.dataset.url, '_blank');
+      if (e.target.closest('.act-btn')) return;
+      if (workBatchMode && !e.target.classList.contains('bm-checkbox')) { toggleWorkSelection(card.dataset.workBmId, e); }
+      else if (!workBatchMode) { window.open(card.dataset.url, '_blank'); }
     });
   });
+  c.querySelectorAll('.open-all-in-group').forEach(btn => btn.addEventListener('click', e => {
+    e.stopPropagation();
+    const urls = btn.dataset.urls.split('|').filter(Boolean);
+    if (urls.length > BATCH_OPEN_MAX && !confirm(`Open ${urls.length} tabs?`)) return;
+    urls.forEach(u => window.open(u, '_blank'));
+  }));
+  c.querySelectorAll('.copy-work-url').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); navigator.clipboard?.writeText(btn.dataset.url).then(() => toast('URL copied!', 'ok')).catch(() => toast('Copy failed', 'err')); }));
   c.querySelectorAll('.edit-work-bm').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); openEditWorkBM(btn.dataset.id); }));
   c.querySelectorAll('.del-work-bm').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); deleteWorkBM(btn.dataset.id); }));
 }
 
-function renderWorkBMCard(b) {
+function renderWorkBMCard(b, isDup) {
   const group = WORK_CATEGORY_GROUPS.find(g => g.subcats.includes(b.category||''));
   const catColor = group ? group.color : '#7c5cfc';
   const catBg = catColor + '22';
   const catBorder = catColor + '44';
-  return `<div class="bm-card" data-id="${b.id}" data-url="${esc(b.url)}" style="padding-left:17px;position:relative;">
+  return `<div class="bm-card" data-id="${b.id}" data-url="${esc(b.url)}" data-work-bm-id="${b.id}" style="padding-left:17px;position:relative;">
+    ${isDup ? `<span class="bm-dup-badge">⚠️ Duplicate</span>` : ''}
     <div class="bm-cat-strip" style="background:${catColor};"></div>
     <div class="bm-actions">
+      <button class="act-btn copy-work-url" data-url="${esc(b.url)}" title="Copy URL"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button>
       <button class="act-btn edit-work-bm" data-id="${b.id}" title="Edit"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
       <button class="act-btn del del-work-bm" data-id="${b.id}" title="Delete"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
     </div>
@@ -4696,6 +4760,9 @@ function saveWorkBM() {
     const i = S.workbookmarks.findIndex(x => x.id === eid);
     if (i !== -1) { S.workbookmarks[i] = { ...S.workbookmarks[i], name, url, category: cat, description: desc }; toast('Updated!', 'ok'); }
   } else {
+    const normUrl = url.replace(/\/$/,'').toLowerCase();
+    const dupBM = S.workbookmarks.find(b => b.url.replace(/\/$/,'').toLowerCase() === normUrl);
+    if (dupBM && !confirm(`⚠️ Duplicate URL detected!\n\nA work bookmark named "${dupBM.name}" already points to this URL.\n\nAdd anyway?`)) return;
     S.workbookmarks.unshift({ id: uid(), name, url, category: cat, description: desc, createdAt: Date.now() });
     toast('Work bookmark added!', 'ok');
   }
@@ -4805,7 +4872,12 @@ function saveBM() {
   if(!url.match(/^https?:\/\//i)){ toast('URL must start with http:// or https://','err'); return; }
   if(!name) name = domain(url);
   if(eid){ const i=S.bookmarks.findIndex(x=>x.id===eid); if(i!==-1){ S.bookmarks[i]={...S.bookmarks[i],name,url,category:cat,description:desc,tags}; toast('Updated!','ok'); } }
-  else { S.bookmarks.unshift({id:uid(),name,url,category:cat,description:desc,tags,createdAt:Date.now()}); toast('Bookmark added!','ok'); }
+  else {
+    const normUrl = url.replace(/\/$/,'').toLowerCase();
+    const dupBM = S.bookmarks.find(b => b.url.replace(/\/$/,'').toLowerCase() === normUrl);
+    if (dupBM && !confirm(`⚠️ Duplicate URL detected!\n\nA bookmark named "${dupBM.name}" already points to this URL.\n\nAdd anyway?`)) return;
+    S.bookmarks.unshift({id:uid(),name,url,category:cat,description:desc,tags,createdAt:Date.now()}); toast('Bookmark added!','ok');
+  }
   save(); renderSidebar(); renderBookmarks(); closeBMModal();
 }
 function deleteBM(id) {
@@ -4946,6 +5018,54 @@ function deleteTag(tag) {
   toast(`Deleted tag "${tag}" from ${updated} bookmarks`, 'inf');
 }
 
+// ─── FIND DUPLICATES ─────────────────────────────────────────────────────────
+const BATCH_OPEN_MAX = 10; // Confirm before opening more than this many tabs
+function openDupModal(sourceKey, label) {
+  const items = S[sourceKey] || [];
+  const byUrl = {};
+  items.forEach(b => {
+    const k = (b.url||'').replace(/\/$/,'').toLowerCase();
+    if (!byUrl[k]) byUrl[k] = [];
+    byUrl[k].push(b);
+  });
+  const groups = Object.values(byUrl).filter(g => g.length > 1);
+  const body = document.getElementById('dup-modal-body');
+  if (!groups.length) {
+    body.innerHTML = `<div class="search-empty" style="padding:40px 16px;">🎉 No duplicate URLs found in ${label}!</div>`;
+  } else {
+    body.innerHTML = `<div style="padding:8px 16px 4px;font-size:12px;color:var(--text-2);">Found <b>${groups.length}</b> URL${groups.length!==1?'s':''} with duplicates (${groups.reduce((s,g)=>s+g.length,0)} total bookmarks).</div>` +
+      groups.map(group => `
+        <div style="margin:8px 16px;border:1px solid rgba(245,158,11,0.3);border-radius:10px;overflow:hidden;">
+          <div style="background:rgba(245,158,11,0.1);padding:6px 12px;font-size:11px;font-weight:700;color:#f59e0b;display:flex;align-items:center;gap:6px;">
+            ⚠️ ${esc(group[0].url)} <span style="margin-left:auto;opacity:0.7;">${group.length} duplicates</span>
+          </div>
+          ${group.map(b => `<div style="display:flex;align-items:center;gap:10px;padding:7px 12px;border-top:1px solid var(--border);">
+            <img src="${favicon(b.url)}" style="width:18px;height:18px;border-radius:4px;flex-shrink:0;" onerror="this.style.display='none'" alt="">
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:12px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(b.name||b.url)}</div>
+              <div style="font-size:10px;color:var(--text-3);">${esc(b.category||'Uncategorized')} · ${b.createdAt ? new Date(b.createdAt).toLocaleDateString() : 'Unknown date'}</div>
+            </div>
+            <button class="act-btn del" onclick="deleteDupItem('${sourceKey}','${b.id}')" title="Delete this duplicate" style="flex-shrink:0;">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+            </button>
+          </div>`).join('')}
+        </div>
+      `).join('');
+  }
+  document.getElementById('dup-modal').classList.remove('hidden');
+}
+function deleteDupItem(sourceKey, id) {
+  S[sourceKey] = (S[sourceKey]||[]).filter(b => b.id !== id);
+  save();
+  if (sourceKey === 'bookmarks') { renderSidebar(); renderBookmarks(); }
+  else { renderWorkBookmarks(document.getElementById('work-bm-search')?.value||''); }
+  // refresh modal
+  const label = sourceKey === 'bookmarks' ? 'Bookmarks' : 'Work Bookmarks';
+  openDupModal(sourceKey, label);
+  toast('Deleted duplicate', 'ok');
+}
+function closeDupModal() { document.getElementById('dup-modal').classList.add('hidden'); }
+
 // ─── BATCH OPERATIONS ─────────────────────────────────────────────────────────
 let batchMode = false;
 let selectedBookmarks = new Set();
@@ -4982,6 +5102,8 @@ function updateBatchToolbar() {
   document.getElementById('batch-add-tags-btn').disabled = !hasSelection;
   document.getElementById('batch-move-category-btn').disabled = !hasSelection;
   document.getElementById('batch-delete-btn').disabled = !hasSelection;
+  const openBtn = document.getElementById('batch-open-btn');
+  if (openBtn) openBtn.disabled = !hasSelection;
 }
 
 function toggleBookmarkSelection(id, event) {
@@ -5088,6 +5210,84 @@ function batchDelete() {
   renderBookmarks();
   updateBatchToolbar();
   toast(`Deleted ${count} bookmarks`, 'inf');
+}
+
+// ─── BATCH OPEN ──────────────────────────────────────────────────────────────
+function batchOpenSelected() {
+  if (selectedBookmarks.size === 0) return;
+  const bms = S.bookmarks.filter(b => selectedBookmarks.has(b.id));
+  if (bms.length > BATCH_OPEN_MAX && !confirm(`Open ${bms.length} tabs?`)) return;
+  bms.forEach(b => window.open(b.url, '_blank'));
+}
+
+// ─── WORK BATCH OPERATIONS ────────────────────────────────────────────────────
+let workBatchMode = false;
+let selectedWorkBookmarks = new Set();
+
+function toggleWorkBatchMode() {
+  workBatchMode = !workBatchMode;
+  selectedWorkBookmarks.clear();
+  const toolbar = document.getElementById('work-batch-toolbar');
+  const btn = document.getElementById('work-batch-mode-btn');
+  if (workBatchMode) {
+    toolbar.classList.remove('hidden');
+    if (btn) { btn.style.background = 'var(--accent)'; btn.style.color = 'white'; }
+  } else {
+    toolbar.classList.add('hidden');
+    if (btn) { btn.style.background = ''; btn.style.color = ''; }
+  }
+  updateWorkBatchToolbar();
+  renderWorkBookmarks(document.getElementById('work-bm-search')?.value||'');
+}
+
+function updateWorkBatchToolbar() {
+  const count = selectedWorkBookmarks.size;
+  document.getElementById('work-selected-count').textContent = `${count} selected`;
+  const hasSelection = count > 0;
+  document.getElementById('work-batch-open-btn').disabled = !hasSelection;
+  document.getElementById('work-batch-delete-btn').disabled = !hasSelection;
+}
+
+function toggleWorkSelection(id, event) {
+  if (!workBatchMode) return;
+  event?.stopPropagation();
+  if (selectedWorkBookmarks.has(id)) selectedWorkBookmarks.delete(id);
+  else selectedWorkBookmarks.add(id);
+  updateWorkBatchToolbar();
+  const card = document.querySelector(`[data-work-bm-id="${id}"]`);
+  if (card) card.classList.toggle('selected', selectedWorkBookmarks.has(id));
+}
+
+function selectAllWorkBookmarks() {
+  const q = document.getElementById('work-bm-search')?.value||'';
+  (S.workbookmarks||[]).forEach(b => selectedWorkBookmarks.add(b.id));
+  updateWorkBatchToolbar();
+  renderWorkBookmarks(q);
+}
+
+function deselectAllWorkBookmarks() {
+  selectedWorkBookmarks.clear();
+  updateWorkBatchToolbar();
+  renderWorkBookmarks(document.getElementById('work-bm-search')?.value||'');
+}
+
+function batchOpenWork() {
+  if (selectedWorkBookmarks.size === 0) return;
+  const bms = S.workbookmarks.filter(b => selectedWorkBookmarks.has(b.id));
+  if (bms.length > BATCH_OPEN_MAX && !confirm(`Open ${bms.length} tabs?`)) return;
+  bms.forEach(b => window.open(b.url, '_blank'));
+}
+
+function batchDeleteWork() {
+  if (selectedWorkBookmarks.size === 0) return;
+  if (!confirm(`Delete ${selectedWorkBookmarks.size} selected work bookmarks?\n\nThis cannot be undone.`)) return;
+  const count = selectedWorkBookmarks.size;
+  S.workbookmarks = S.workbookmarks.filter(b => !selectedWorkBookmarks.has(b.id));
+  selectedWorkBookmarks.clear();
+  save();
+  renderWorkBookmarks();
+  updateWorkBatchToolbar();
+  toast(`Deleted ${count} work bookmarks`, 'inf');
 }
 
 // ─── ANALYTICS ────────────────────────────────────────────────────────────────
@@ -5308,6 +5508,20 @@ document.getElementById('deselect-all-btn')?.addEventListener('click', deselectA
 document.getElementById('batch-add-tags-btn')?.addEventListener('click', batchAddTags);
 document.getElementById('batch-move-category-btn')?.addEventListener('click', batchMoveCategory);
 document.getElementById('batch-delete-btn')?.addEventListener('click', batchDelete);
+document.getElementById('batch-open-btn')?.addEventListener('click', batchOpenSelected);
+// Find Duplicates
+document.getElementById('find-dup-bm-btn')?.addEventListener('click', () => openDupModal('bookmarks', 'Bookmarks'));
+document.getElementById('find-dup-work-btn')?.addEventListener('click', () => openDupModal('workbookmarks', 'Work Bookmarks'));
+document.getElementById('dup-modal-close')?.addEventListener('click', closeDupModal);
+document.getElementById('dup-modal-done')?.addEventListener('click', closeDupModal);
+document.getElementById('dup-modal')?.addEventListener('click', e => { if (e.target === e.currentTarget) closeDupModal(); });
+// Work Batch Operations
+document.getElementById('work-batch-mode-btn')?.addEventListener('click', toggleWorkBatchMode);
+document.getElementById('work-exit-batch-btn')?.addEventListener('click', toggleWorkBatchMode);
+document.getElementById('work-select-all-btn')?.addEventListener('click', selectAllWorkBookmarks);
+document.getElementById('work-deselect-all-btn')?.addEventListener('click', deselectAllWorkBookmarks);
+document.getElementById('work-batch-open-btn')?.addEventListener('click', batchOpenWork);
+document.getElementById('work-batch-delete-btn')?.addEventListener('click', batchDeleteWork);
 
 document.getElementById('bm-desc').addEventListener('keydown', e=>{ if(e.key==='Enter') saveBM(); });
 document.getElementById('bm-url').addEventListener('keydown', e=>{ if(e.key==='Enter') document.getElementById('bm-name').focus(); });
@@ -10105,44 +10319,73 @@ function openSearch() {
 function closeSearch() {
   document.getElementById('search-modal').classList.add('hidden');
 }
+function hlSearch(text, query) {
+  if (!query || !text) return esc(text||'');
+  // `safe` is HTML-escaped, so match `m` can only contain HTML-safe characters
+  const safe = esc(text);
+  const safeQ = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return safe.replace(new RegExp(safeQ.replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>'), 'gi'), m => `<mark class="search-highlight">${m}</mark>`);
+}
 function renderSearchResults(q) {
   const el = document.getElementById('search-results');
   if (!el) return;
   const query = q.toLowerCase().trim();
   if (!query) { el.innerHTML = '<div class="search-empty">Start typing to search bookmarks, notes, tasks, prompts and videos…</div>'; return; }
   const results = [];
-  // Bookmarks
-  (S.bookmarks||[]).filter(b => b.name.toLowerCase().includes(query) || (b.url||'').toLowerCase().includes(query) || (b.description||'').toLowerCase().includes(query))
-    .slice(0,5).forEach(b => results.push({ type:'bookmark', icon:'🔖', title:b.name, sub:b.url, tab:'bookmarks' }));
+  // Bookmarks (personal)
+  (S.bookmarks||[]).filter(b =>
+    (b.name||'').toLowerCase().includes(query) ||
+    (b.url||'').toLowerCase().includes(query) ||
+    (b.description||'').toLowerCase().includes(query) ||
+    (b.category||'').toLowerCase().includes(query) ||
+    (b.tags||[]).some(t => t.toLowerCase().includes(query))
+  ).slice(0,6).forEach(b => results.push({ type:'bookmark', icon:'🔖', title:b.name||b.url, sub:b.url, badge:b.category||'', tab:'bookmarks' }));
+  // Work Bookmarks
+  (S.workbookmarks||[]).filter(b =>
+    (b.name||'').toLowerCase().includes(query) ||
+    (b.url||'').toLowerCase().includes(query) ||
+    (b.description||'').toLowerCase().includes(query) ||
+    (b.category||'').toLowerCase().includes(query)
+  ).slice(0,6).forEach(b => results.push({ type:'workbookmark', icon:'💼', title:b.name||b.url, sub:b.url, badge:b.category||'', tab:'workbookmarks' }));
   // Tasks
-  (S.tasks||[]).filter(t => t.text.toLowerCase().includes(query))
-    .slice(0,5).forEach(t => results.push({ type:'task', icon:'✅', title:t.text, sub: t.status==='done'?'Done':'Pending', tab:'tasks' }));
+  (S.tasks||[]).filter(t => (t.text||'').toLowerCase().includes(query))
+    .slice(0,5).forEach(t => results.push({ type:'task', icon:'✅', title:t.text, sub: t.status==='done'?'Done':'Pending', badge:'', tab:'tasks' }));
   // Notes
   Object.entries(S.notes||{}).filter(([d,n]) => d.includes(query) || (n.text||'').toLowerCase().includes(query))
-    .slice(0,4).forEach(([d,n]) => results.push({ type:'note', icon:'📝', title:d, sub:(n.text||'').slice(0,60), tab:'notes' }));
+    .slice(0,4).forEach(([d,n]) => results.push({ type:'note', icon:'📝', title:d, sub:(n.text||'').slice(0,60), badge:'', tab:'notes' }));
   // Prompts
-  (S.prompts||[]).filter(p => p.title.toLowerCase().includes(query) || (p.prompt||'').toLowerCase().includes(query))
-    .slice(0,5).forEach(p => results.push({ type:'prompt', icon:'💬', title:p.title, sub:p.platform||'', tab:'prompts' }));
+  (S.prompts||[]).filter(p => (p.title||'').toLowerCase().includes(query) || (p.prompt||'').toLowerCase().includes(query))
+    .slice(0,5).forEach(p => results.push({ type:'prompt', icon:'💬', title:p.title, sub:p.platform||'', badge:'', tab:'prompts' }));
   // Videos
-  (S.videos||[]).filter(v => v.title.toLowerCase().includes(query))
-    .slice(0,5).forEach(v => results.push({ type:'video', icon:'▶️', title:v.title, sub:v.status||'unwatched', tab:'videos' }));
+  (S.videos||[]).filter(v => (v.title||'').toLowerCase().includes(query))
+    .slice(0,5).forEach(v => results.push({ type:'video', icon:'▶️', title:v.title, sub:v.status||'unwatched', badge:'', tab:'videos' }));
   if (!results.length) { el.innerHTML = '<div class="search-empty">No results found.</div>'; return; }
   const grouped = {};
   results.forEach(r => { if (!grouped[r.type]) grouped[r.type] = []; grouped[r.type].push(r); });
-  const typeLabels = { bookmark:'Bookmarks', task:'Tasks', note:'Notes', prompt:'AI Prompts', video:'Videos' };
+  const typeLabels = { bookmark:'Bookmarks', workbookmark:'Work Bookmarks', task:'Tasks', note:'Notes', prompt:'AI Prompts', video:'Videos' };
   el.innerHTML = Object.entries(grouped).map(([type, items]) => `
-    <div class="search-group">${typeLabels[type]}</div>
-    ${items.map((r,i) => `<div class="search-item" data-tab="${r.tab}" data-idx="${i}" data-type="${r.type}">
+    <div class="search-group">${typeLabels[type]} <span style="font-weight:400;opacity:0.6;">(${items.length})</span></div>
+    ${items.map((r,i) => `<div class="search-item" data-tab="${r.tab}" data-idx="${i}" data-type="${r.type}" data-url="${r.type==='bookmark'||r.type==='workbookmark' ? esc(r.sub) : ''}">
       <span class="search-item-icon">${r.icon}</span>
       <div class="search-item-text">
-        <div class="search-item-title">${esc(r.title)}</div>
-        ${r.sub ? `<div class="search-item-sub">${esc(r.sub)}</div>` : ''}
+        <div class="search-item-title">${hlSearch(r.title, query)}</div>
+        ${r.sub ? `<div class="search-item-sub">${hlSearch(r.sub, query)}</div>` : ''}
       </div>
+      ${r.badge ? `<span class="search-item-badge">${esc(r.badge)}</span>` : ''}
+      ${(r.type==='bookmark'||r.type==='workbookmark') ? `<button class="act-btn" title="Copy URL" onclick="event.stopPropagation();copySearchUrl('${esc(r.sub)}')" style="flex-shrink:0;opacity:0.7;"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button>` : ''}
     </div>`).join('')}
   `).join('');
   el.querySelectorAll('.search-item').forEach(item => {
-    item.addEventListener('click', () => { switchTab(item.dataset.tab); closeSearch(); });
+    item.addEventListener('click', e => {
+      if (e.target.closest('.act-btn')) return;
+      const url = item.dataset.url;
+      if (url) { window.open(url, '_blank'); closeSearch(); }
+      else { switchTab(item.dataset.tab); closeSearch(); }
+    });
   });
+}
+function copySearchUrl(url) {
+  navigator.clipboard?.writeText(url).then(() => toast('URL copied!', 'ok')).catch(() => toast('Copy failed', 'err'));
 }
 document.getElementById('search-input-modal')?.addEventListener('input', e => renderSearchResults(e.target.value));
 document.getElementById('search-modal')?.addEventListener('click', e => { if (e.target === e.currentTarget) closeSearch(); });
