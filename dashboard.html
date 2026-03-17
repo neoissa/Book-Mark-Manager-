@@ -540,6 +540,12 @@
     .home-toggle-row { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; }
     .home-toggle-chip { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 99px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text-3); cursor: pointer; user-select: none; transition: all 0.12s; }
     .home-toggle-chip.on { background: var(--accent-dim); color: var(--accent-light); border-color: var(--accent); }
+    /* Home card drag-and-drop reorder */
+    .home-editing .h-card[draggable="true"] { cursor: grab; }
+    .home-editing .h-card[draggable="true"]:active { cursor: grabbing !important; }
+    .h-card.hb-dragging { opacity: 0.4 !important; transform: scale(0.97) !important; box-shadow: none !important; }
+    .h-card.hb-drag-over { border-color: var(--accent) !important; box-shadow: 0 0 0 2px var(--accent), 0 8px 28px rgba(0,0,0,0.15) !important; transform: scale(1.025) translateY(-2px) !important; }
+    .home-editing .h-card[draggable="true"]::after { content: '⠿'; position: absolute; top: 9px; right: 11px; font-size: 15px; color: var(--text-3); opacity: 0.45; pointer-events: none; line-height: 1; }
 
     /* Prayer schedule row */
     .prayer-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
@@ -3002,7 +3008,7 @@ const S = {
     theme: 'dark', layout: 'grid',
     cat: 'all', tab: 'home',
     noteDate: today(),
-    homeCards: ['tasks','habits','videos','countdown','pinned','today-tasks','recent-bm','recent-work-bm','recent-notes','prompts','stats','prayer-mini','quran-mini','weather-mini','ramadan','focus-timer','media-player','today-events'],
+    homeCards: ['today-tasks','prayer-mini','weather-mini','quran-mini','ramadan','focus-timer','tasks','habits','videos','countdown','prompts','recent-bm','recent-work-bm','recent-notes','media-player','today-events','stats','pinned'],
     pinnedLinks: [],
     tabReorder: false,
     tabOrder: ['home','bookmarks','workbookmarks','notes','tasks','apps','widgets','prompts','videos','latmiyat','learning','shopping','games','noor','whiteboard','books','socialmedia','shiacalendar','settings'],
@@ -3632,7 +3638,7 @@ function updateBMSortUI() {
 function renderHome() {
   const container = document.getElementById('home-container');
   if (!container) return;
-  const cards = S.settings.homeCards || ['tasks','habits','videos','countdown','pinned','today-tasks','recent-bm','recent-work-bm','recent-notes','prompts','stats','prayer-mini','quran-mini','weather-mini','ramadan','focus-timer','media-player','today-events'];
+  const cards = S.settings.homeCards || ['today-tasks','prayer-mini','weather-mini','quran-mini','ramadan','focus-timer','tasks','habits','videos','countdown','prompts','recent-bm','recent-work-bm','recent-notes','media-player','today-events','stats','pinned'];
   const pins  = S.settings.pinnedLinks || [];
   const editing = S.settings._homeEditing || false;
 
@@ -3776,6 +3782,13 @@ function renderHome() {
     return { days: Math.max(0, Math.ceil(diff / 86400000)), label: c.label || c.date, passed: diff <= 0 };
   });
 
+  // Helper: generate common attributes for bento grid cards (drag-and-drop + order)
+  const cardAttrs = (id, extra = '') => {
+    const ord = cards.indexOf(id);
+    const orderPart = ord >= 0 ? `order:${ord};` : '';
+    return `data-card-id="${id}"${editing ? ' draggable="true"' : ''}${orderPart || extra ? ` style="${orderPart}${extra}"` : ''}`;
+  };
+
   container.innerHTML = `<div id="home-inner" class="${editing?'home-editing':''}">
 
     <!-- HERO -->
@@ -3809,6 +3822,7 @@ function renderHome() {
         <span style="font-size:10px;font-weight:800;color:var(--text-3);text-transform:uppercase;letter-spacing:.6px;margin-right:6px;align-self:center;">Show:</span>
         ${ALL_CARDS.map(c=>`<span class="home-toggle-chip${cards.includes(c.id)?' on':''}" data-card="${c.id}">${c.label}</span>`).join('')}
       </div>
+      <div style="font-size:11px;color:var(--text-3);padding:2px 4px;">💡 Drag any card in the grid below to reorder it</div>
       <div class="h-card" style="--hc-color:var(--accent);">
         <div class="h-card-label">📌 Pinned Quick Links &nbsp;<span style="font-weight:400;text-transform:none;opacity:.7;font-size:10px;">click ✕ to remove</span></div>
         <div class="home-pinned-grid home-editing" id="home-pin-edit-grid" style="margin-top:6px;">
@@ -3872,7 +3886,7 @@ function renderHome() {
     <div class="home-bento">
 
       ${show('today-tasks') ? `
-      <div class="h-card hc-purple hb-3">
+      <div class="h-card hc-purple hb-3" ${cardAttrs('today-tasks')}>
         <div class="h-card-label">✅ Today's Tasks
           <span style="font-weight:500;opacity:.65;text-transform:none;margin-left:4px;letter-spacing:0;">${pendingTasks.length} pending</span>
         </div>
@@ -3892,7 +3906,7 @@ function renderHome() {
       </div>` : ''}
 
       ${show('prayer-mini') ? `
-      <div class="h-card hc-teal hb-1">
+      <div class="h-card hc-teal hb-1" ${cardAttrs('prayer-mini')}>
         <div class="h-card-label">🕌 Prayer Times${prayerCity ? ' · '+esc(prayerCity) : ''}</div>
         ${prayerTimings ? `
           <div class="h-card-main">${esc(nextPrayerName)}</div>
@@ -3905,7 +3919,7 @@ function renderHome() {
       </div>` : ''}
 
       ${show('weather-mini') ? `
-      <div class="h-card hc-blue hb-2">
+      <div class="h-card hc-blue hb-2" ${cardAttrs('weather-mini')}>
         <div class="h-card-label">🌤 Weather${weatherCity ? ' · '+esc(weatherCity) : ''}</div>
         ${weatherData ? `
           <div style="display:flex;align-items:center;gap:10px;margin-top:6px;">
@@ -3922,7 +3936,7 @@ function renderHome() {
       </div>` : ''}
 
       ${show('quran-mini') ? `
-      <div class="h-card hc-green hb-3" ${qWidget?`style="cursor:pointer;" onclick="switchTab('apps')"`:``}>
+      <div class="h-card hc-green hb-3" ${cardAttrs('quran-mini', !editing && qWidget ? 'cursor:pointer;' : '')} ${!editing && qWidget ? `onclick="switchTab('apps')"` : ''}>
         <div class="h-card-label">📖 Quran Verse</div>
         ${qWidget ? `
           <div class="h-quran-arabic">${esc(qWidget.config.arabic)}</div>
@@ -3932,7 +3946,7 @@ function renderHome() {
       </div>` : ''}
 
       ${show('ramadan') ? `
-      <div class="h-card hc-gold hb-1">
+      <div class="h-card hc-gold hb-1" ${cardAttrs('ramadan')}>
         <div class="h-card-label">🌙 ${esc(ramLabel)}</div>
         ${inRamadan ? `
           <div class="h-card-main">Day ${ramDayNum}</div>
@@ -3943,7 +3957,7 @@ function renderHome() {
       </div>` : ''}
 
       ${show('focus-timer') ? `
-      <div class="h-card hc-red hb-2" id="home-focus-card">
+      <div class="h-card hc-red hb-2" id="home-focus-card" ${cardAttrs('focus-timer')}>
         <div class="h-card-label">⏱ Focus Timer &nbsp;·&nbsp; <span id="home-focus-mode" style="font-weight:700;color:inherit;text-transform:none;letter-spacing:0;">${ft.mode==='work'?'Work 🧠':'Break ☕'}</span></div>
         <div class="home-focus-display" id="home-focus-display">${ftMins}:${ftSecs}</div>
         <div class="home-focus-btns">
@@ -3954,28 +3968,28 @@ function renderHome() {
       </div>` : ''}
 
       ${show('tasks') ? `
-      <div class="h-card hc-purple hb-1" style="cursor:pointer;" onclick="switchTab('tasks')">
+      <div class="h-card hc-purple hb-1" ${cardAttrs('tasks', !editing ? 'cursor:pointer;' : '')} ${!editing ? `onclick="switchTab('tasks')"` : ''}>
         <div class="h-card-label">🗂 Tasks</div>
         <div class="h-card-main">${pendingTasks.length}</div>
         <div class="h-card-sub">${doneTasks.length} done</div>
       </div>` : ''}
 
       ${show('habits') ? `
-      <div class="h-card hc-orange hb-1">
+      <div class="h-card hc-orange hb-1" ${cardAttrs('habits')}>
         <div class="h-card-label">🔥 Habits</div>
         <div class="h-card-main">${doneHabits}<span style="font-size:16px;font-weight:600;color:var(--text-3);">/${totalHabits}</span></div>
         <div class="h-card-sub">${totalHabits ? Math.round(doneHabits/totalHabits*100)+'% today' : 'No habits set'}</div>
       </div>` : ''}
 
       ${show('videos') ? `
-      <div class="h-card hc-blue hb-1" style="cursor:pointer;" onclick="switchTab('videos')">
+      <div class="h-card hc-blue hb-1" ${cardAttrs('videos', !editing ? 'cursor:pointer;' : '')} ${!editing ? `onclick="switchTab('videos')"` : ''}>
         <div class="h-card-label">🎬 Videos</div>
         <div class="h-card-main">${unwatchedVids}</div>
         <div class="h-card-sub">unwatched</div>
       </div>` : ''}
 
       ${show('countdown') ? `
-      <div class="h-card hc-teal ${cdItems.length > 1 ? 'hb-2' : 'hb-1'}">
+      <div class="h-card hc-teal ${cdItems.length > 1 ? 'hb-2' : 'hb-1'}" ${cardAttrs('countdown')}>
         <div class="h-card-label">⏳ Countdowns</div>
         ${cdItems.length
           ? `<div class="h-card-body" style="gap:4px;margin-top:4px;">
@@ -3989,14 +4003,14 @@ function renderHome() {
       </div>` : ''}
 
       ${show('prompts') ? `
-      <div class="h-card hc-pink hb-1" style="cursor:pointer;" onclick="switchTab('prompts')">
+      <div class="h-card hc-pink hb-1" ${cardAttrs('prompts', !editing ? 'cursor:pointer;' : '')} ${!editing ? `onclick="switchTab('prompts')"` : ''}>
         <div class="h-card-label">💬 Prompts</div>
         <div class="h-card-main">${(S.prompts||[]).length}</div>
         <div class="h-card-sub">saved</div>
       </div>` : ''}
 
       ${show('recent-bm') ? `
-      <div class="h-card hc-blue hb-3">
+      <div class="h-card hc-blue hb-3" ${cardAttrs('recent-bm')}>
         <div class="h-card-label">🔖 Recent Personal Bookmarks
           <button type="button" onclick="switchTab('bookmarks')" class="home-card-view-all">View all →</button>
         </div>
@@ -4011,7 +4025,7 @@ function renderHome() {
       </div>` : ''}
 
       ${show('recent-work-bm') ? `
-      <div class="h-card hc-purple hb-3">
+      <div class="h-card hc-purple hb-3" ${cardAttrs('recent-work-bm')}>
         <div class="h-card-label">💼 Recent Work Bookmarks
           <button type="button" onclick="switchTab('workbookmarks')" class="home-card-view-all">View all →</button>
         </div>
@@ -4026,7 +4040,7 @@ function renderHome() {
       </div>` : ''}
 
       ${show('recent-notes') ? `
-      <div class="h-card hc-green hb-3" style="cursor:pointer;" onclick="switchTab('notes')">
+      <div class="h-card hc-green hb-3" ${cardAttrs('recent-notes', !editing ? 'cursor:pointer;' : '')} ${!editing ? `onclick="switchTab('notes')"` : ''}>
         <div class="h-card-label">📝 Recent Notes</div>
         <div class="h-card-body" style="gap:0;">
           ${recentNotes.length ? recentNotes.map(([d,n])=>`
@@ -4040,7 +4054,7 @@ function renderHome() {
       </div>` : ''}
 
       ${show('media-player') ? `
-      <div class="h-card hb-3" style="--hc-color:#1db954;">
+      <div class="h-card hb-3" ${cardAttrs('media-player', '--hc-color:#1db954;')}>
         <div class="h-card-label">🎵 Media Player</div>
         <div class="mc-now-playing" id="home-mc-np">
           <div class="mc-art" id="home-mc-art">🎵</div>
@@ -4064,7 +4078,7 @@ function renderHome() {
       </div>` : ''}
 
       ${show('today-events') ? `
-      <div class="h-card hb-3" style="--hc-color:#b45309;">
+      <div class="h-card hb-3" ${cardAttrs('today-events', '--hc-color:#b45309;')}>
         <div class="h-card-label">📅 Today's Events
           <span style="font-weight:500;opacity:.65;text-transform:none;margin-left:4px;letter-spacing:0;">${_evtDay} ${now.toLocaleString('en-US',{month:'short'})}</span>
         </div>
@@ -4119,6 +4133,42 @@ function bindHomeEvents() {
       const idx = cards.indexOf(id);
       if (idx === -1) cards.push(id); else cards.splice(idx, 1);
       S.settings.homeCards = cards; save(); renderHome();
+    });
+  });
+
+  // Home card drag-and-drop reorder (only active while editing)
+  let _homeDragSrc = null;
+  document.querySelectorAll('.home-bento [data-card-id][draggable="true"]').forEach(card => {
+    card.addEventListener('dragstart', e => {
+      _homeDragSrc = card.dataset.cardId;
+      card.classList.add('hb-dragging');
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', _homeDragSrc);
+    });
+    card.addEventListener('dragend', () => {
+      card.classList.remove('hb-dragging');
+      document.querySelectorAll('.hb-drag-over').forEach(el => el.classList.remove('hb-drag-over'));
+      _homeDragSrc = null;
+    });
+    card.addEventListener('dragover', e => {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      if (card.dataset.cardId !== _homeDragSrc) card.classList.add('hb-drag-over');
+    });
+    card.addEventListener('dragleave', () => card.classList.remove('hb-drag-over'));
+    card.addEventListener('drop', e => {
+      e.preventDefault(); e.stopPropagation();
+      card.classList.remove('hb-drag-over');
+      const targetId = card.dataset.cardId;
+      if (!_homeDragSrc || _homeDragSrc === targetId) return;
+      const homeCards = S.settings.homeCards || [];
+      const srcIdx = homeCards.indexOf(_homeDragSrc);
+      const tgtIdx = homeCards.indexOf(targetId);
+      if (srcIdx < 0 || tgtIdx < 0) return;
+      const [moved] = homeCards.splice(srcIdx, 1);
+      homeCards.splice(tgtIdx, 0, moved);
+      S.settings.homeCards = homeCards;
+      save(); renderHome();
     });
   });
 
