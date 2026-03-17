@@ -829,6 +829,13 @@
     .widget-instance[data-type="text-tools"]     { border-left-color: #84cc16; --widget-glow: rgba(132,204,22,0.15); }
     .widget-instance[data-type="speed-test"]     { border-left-color: #fbbf24; --widget-glow: rgba(251,191,36,0.15); }
     .widget-instance[data-type="media-control"]  { border-left-color: #1db954; --widget-glow: rgba(29,185,84,0.15); }
+    /* Speed Test gauge */
+    .st-gauge-wrap { position:relative; display:flex; align-items:center; justify-content:center; margin:2px auto; width:120px; height:120px; }
+    .st-gauge-ring { position:absolute; inset:0; border-radius:50%; background:conic-gradient(var(--accent) 0deg, var(--border) 0deg); transition:background 0.4s ease; }
+    .st-gauge-ring::before { content:''; position:absolute; inset:14px; border-radius:50%; background:var(--widget-bg,var(--bg-2)); }
+    .st-gauge-center { position:relative; z-index:1; text-align:center; pointer-events:none; }
+    .st-progress-wrap { height:4px; background:var(--border); border-radius:4px; overflow:hidden; }
+    .st-progress-bar { height:100%; background:linear-gradient(90deg,var(--accent),var(--success)); border-radius:4px; transition:width 0.4s ease; }
     .widget-instance[data-type]:hover {
       box-shadow: 0 8px 32px var(--widget-glow, rgba(124,92,252,0.22)), 0 0 15px rgba(255,255,255,0.06), 0 0 0 1px rgba(255,255,255,0.08) inset;
     }
@@ -6704,33 +6711,54 @@ function renderSpeedTestWidget(w) {
   const uploadSpeed = w.config.uploadSpeed || 0;
   const ping = w.config.ping || 0;
   const lastTest = w.config.lastTest || null;
-  
-  let statusText = 'Click Start to test';
-  if (status === 'testing') statusText = 'Testing...';
-  else if (status === 'complete' && lastTest) statusText = `Last test: ${new Date(lastTest).toLocaleString()}`;
-  
+
+  const idle = status === 'idle';
+  const testing = status === 'testing';
+  const complete = status === 'complete';
+
+  let phaseText = 'Click Start to test';
+  if (testing) phaseText = 'Testing…';
+  else if (complete && lastTest) phaseText = `Last test: ${new Date(lastTest).toLocaleTimeString()}`;
+
+  const dlDisplay = complete ? downloadSpeed.toFixed(1) : '–';
+  const ulDisplay = complete ? uploadSpeed.toFixed(1) : '–';
+  const pingDisplay = complete ? String(ping) : '–';
+  const liveDisplay = complete ? downloadSpeed.toFixed(1) : '–';
+
+  const btnLabel = testing ? '⏳ Testing…' : complete ? '↺ Re-test' : '▶ Start Test';
+
   return `<div class="widget-instance" data-size="${w.size}" data-id="${w.id}" data-type="speed-test">
     <div class="widget-header">
       <span class="widget-title">⚡ Speed Test</span>${widgetControls(w)}
     </div>
-    <div class="st-body" style="display:flex;flex-direction:column;gap:12px;padding:8px;">
-      <div data-st="status" style="text-align:center;font-size:11px;color:var(--text-3);">${esc(statusText)}</div>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
-        <div style="text-align:center;padding:12px;background:var(--bg);border-radius:8px;">
-          <div data-st="download" style="font-size:24px;font-weight:700;color:var(--accent);">${downloadSpeed.toFixed(1)}</div>
-          <div style="font-size:10px;color:var(--text-3);margin-top:4px;">↓ Mbps</div>
-        </div>
-        <div style="text-align:center;padding:12px;background:var(--bg);border-radius:8px;">
-          <div data-st="upload" style="font-size:24px;font-weight:700;color:var(--success);">${uploadSpeed.toFixed(1)}</div>
-          <div style="font-size:10px;color:var(--text-3);margin-top:4px;">↑ Mbps</div>
-        </div>
-        <div style="text-align:center;padding:12px;background:var(--bg);border-radius:8px;">
-          <div data-st="ping" style="font-size:24px;font-weight:700;color:var(--warning);">${ping}</div>
-          <div style="font-size:10px;color:var(--text-3);margin-top:4px;">ms</div>
+    <div class="st-body" style="display:flex;flex-direction:column;gap:8px;padding:8px;">
+      <div class="st-gauge-wrap">
+        <div class="st-gauge-ring" data-st="ring"></div>
+        <div class="st-gauge-center">
+          <div data-st="live-speed" style="font-size:26px;font-weight:700;color:var(--accent);line-height:1.1;">${esc(liveDisplay)}</div>
+          <div style="font-size:10px;color:var(--text-3);">Mbps</div>
+          <div data-st="phase" style="font-size:10px;color:var(--text-2);margin-top:3px;">${esc(phaseText)}</div>
         </div>
       </div>
-      <button class="btn btn-primary st-start" style="width:100%;" ${status === 'testing' ? 'disabled' : ''}>
-        ${status === 'testing' ? 'Testing...' : 'Start Test'}
+      <div class="st-progress-wrap" style="${testing ? '' : 'visibility:hidden;'}">
+        <div class="st-progress-bar" data-st="progress" style="width:0%;"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
+        <div style="text-align:center;padding:8px 4px;background:var(--bg);border-radius:8px;">
+          <div data-st="download" style="font-size:17px;font-weight:700;color:var(--accent);">${dlDisplay}</div>
+          <div style="font-size:10px;color:var(--text-3);margin-top:2px;">↓ Download</div>
+        </div>
+        <div style="text-align:center;padding:8px 4px;background:var(--bg);border-radius:8px;">
+          <div data-st="upload" style="font-size:17px;font-weight:700;color:var(--success);">${ulDisplay}</div>
+          <div style="font-size:10px;color:var(--text-3);margin-top:2px;">↑ Upload</div>
+        </div>
+        <div style="text-align:center;padding:8px 4px;background:var(--bg);border-radius:8px;">
+          <div data-st="ping" style="font-size:17px;font-weight:700;color:var(--warning);">${pingDisplay}</div>
+          <div style="font-size:10px;color:var(--text-3);margin-top:2px;">ms Ping</div>
+        </div>
+      </div>
+      <button class="btn btn-primary st-start" style="width:100%;" ${testing ? 'disabled' : ''}>
+        ${btnLabel}
       </button>
     </div>
   </div>`;
@@ -7193,6 +7221,38 @@ function bindSpeedTestWidget(wid, el) {
   if (!el) return;
   const w = () => S.widgets.find(x => x.id === wid);
 
+  // Max speed used to scale the conic-gradient ring (cap at 1000 Mbps visually)
+  const MAX_RING_MBPS = 1000;
+
+  function setRing(inst, mbps) {
+    if (!inst) return;
+    const ring = inst.querySelector('[data-st="ring"]');
+    if (!ring) return;
+    const pct = Math.min(mbps / MAX_RING_MBPS, 1);
+    const deg = Math.round(pct * 360);
+    ring.style.background = `conic-gradient(var(--accent) ${deg}deg, var(--border) ${deg}deg)`;
+  }
+
+  function setProgress(inst, pct) {
+    if (!inst) return;
+    const bar = inst.querySelector('[data-st="progress"]');
+    if (bar) bar.style.width = `${Math.min(100, Math.round(pct * 100))}%`;
+    const wrap = bar?.parentElement;
+    if (wrap) wrap.style.visibility = 'visible';
+  }
+
+  function setPhase(inst, text) {
+    if (!inst) return;
+    const el = inst.querySelector('[data-st="phase"]');
+    if (el) el.textContent = text;
+  }
+
+  function setLive(inst, val) {
+    if (!inst) return;
+    const el = inst.querySelector('[data-st="live-speed"]');
+    if (el) el.textContent = typeof val === 'number' ? val.toFixed(1) : val;
+  }
+
   function updateSpeedTestDOM(widget) {
     const inst = document.querySelector(`.widget-instance[data-id="${wid}"]`);
     if (!inst) return;
@@ -7201,21 +7261,37 @@ function bindSpeedTestWidget(wid, el) {
     const uploadSpeed = widget.config.uploadSpeed || 0;
     const ping = widget.config.ping || 0;
     const lastTest = widget.config.lastTest;
-    let statusText = 'Click Start to test';
-    if (status === 'testing') statusText = 'Testing...';
-    else if (status === 'complete' && lastTest) statusText = `Last test: ${new Date(lastTest).toLocaleString()}`;
-    const statusEl = inst.querySelector('[data-st="status"]');
-    if (statusEl) statusEl.textContent = statusText;
+
+    const complete = status === 'complete';
+    const testing = status === 'testing';
+
+    let phaseText = 'Click Start to test';
+    if (testing) phaseText = 'Testing…';
+    else if (complete && lastTest) phaseText = `Last test: ${new Date(lastTest).toLocaleTimeString()}`;
+
+    setPhase(inst, phaseText);
+
     const dlEl = inst.querySelector('[data-st="download"]');
-    if (dlEl) dlEl.textContent = downloadSpeed.toFixed(1);
+    if (dlEl) dlEl.textContent = complete ? downloadSpeed.toFixed(1) : '–';
     const ulEl = inst.querySelector('[data-st="upload"]');
-    if (ulEl) ulEl.textContent = uploadSpeed.toFixed(1);
+    if (ulEl) ulEl.textContent = complete ? uploadSpeed.toFixed(1) : '–';
     const pingEl = inst.querySelector('[data-st="ping"]');
-    if (pingEl) pingEl.textContent = ping;
+    if (pingEl) pingEl.textContent = complete ? String(ping) : '–';
+
+    if (complete) {
+      setLive(inst, downloadSpeed);
+      setRing(inst, downloadSpeed);
+      const progressWrap = inst.querySelector('.st-progress-wrap');
+      if (progressWrap) progressWrap.style.visibility = 'hidden';
+    } else if (!testing) {
+      setLive(inst, '–');
+      setRing(inst, 0);
+    }
+
     const btn = inst.querySelector('.st-start');
     if (btn) {
-      btn.disabled = status === 'testing';
-      btn.textContent = status === 'testing' ? 'Testing...' : 'Start Test';
+      btn.disabled = testing;
+      btn.textContent = testing ? '⏳ Testing…' : complete ? '↺ Re-test' : '▶ Start Test';
     }
   }
 
@@ -7223,52 +7299,135 @@ function bindSpeedTestWidget(wid, el) {
     e.stopPropagation();
     const widget = w();
     if (!widget || widget.config.status === 'testing') return;
-    
+
+    const inst = document.querySelector(`.widget-instance[data-id="${wid}"]`);
+
     widget.config.status = 'testing';
     widget.config.downloadSpeed = 0;
     widget.config.uploadSpeed = 0;
     widget.config.ping = 0;
     save();
     updateSpeedTestDOM(widget);
-    
+
+    // ── Primary test server: Cloudflare speed test CDN (CORS-enabled)
+    const CF_BASE = 'https://speed.cloudflare.com';
+    const MBPS = 8 / (1_024 * 1_024); // bytes/s → Mbps: multiply bytes by MBPS / elapsed_secs
+    const UPLOAD_FALLBACK_RATIO = 0.5;
+
     try {
-      let totalPing = 0;
-      const pingTests = 3;
-      for (let i = 0; i < pingTests; i++) {
-        const pingStart = performance.now();
-        await fetch('https://www.google.com/favicon.ico?t=' + Date.now(), { 
-          mode: 'no-cors',
-          cache: 'no-cache'
-        });
-        totalPing += performance.now() - pingStart;
+      // ── Phase 1: Latency (ping) ────────────────────────────────────────────
+      setPhase(inst, '📶 Measuring latency…');
+      setProgress(inst, 0.05);
+
+      const PING_ROUNDS = 5;
+      const pingTimes = [];
+      for (let i = 0; i < PING_ROUNDS; i++) {
+        const t0 = performance.now();
+        await fetch(`${CF_BASE}/__down?bytes=0&_t=${Date.now()}`, { cache: 'no-cache' });
+        pingTimes.push(performance.now() - t0);
       }
-      widget.config.ping = Math.round(totalPing / pingTests);
+      // Use median of sorted times (discard min/max outliers if possible)
+      pingTimes.sort((a, b) => a - b);
+      const midPing = pingTimes[Math.floor(PING_ROUNDS / 2)];
+      widget.config.ping = Math.round(midPing);
       save();
-      updateSpeedTestDOM(widget);
-      
-      const downloadStart = performance.now();
-      const testUrl = 'https://upload.wikimedia.org/wikipedia/commons/3/3f/JPEG_example_flower.jpg?t=' + Date.now();
-      const response = await fetch(testUrl, { cache: 'no-cache' });
-      const blob = await response.blob();
-      const downloadTime = (performance.now() - downloadStart) / 1000;
-      const fileSizeInBits = blob.size * 8;
-      const downloadSpeedMbps = (fileSizeInBits / downloadTime) / (1024 * 1024);
-      widget.config.downloadSpeed = Math.max(0.1, downloadSpeedMbps);
+      if (inst) inst.querySelector('[data-st="ping"]').textContent = widget.config.ping;
+      setProgress(inst, 0.15);
+
+      // ── Phase 2: Download speed (streaming, real-time updates) ─────────────
+      setPhase(inst, '⬇ Testing download…');
+      setLive(inst, '0.0');
+
+      // Use 25 MB for a meaningful measurement; Cloudflare endpoint streams bytes on-demand
+      const DL_BYTES = 25_000_000;
+      const dlResp = await fetch(`${CF_BASE}/__down?bytes=${DL_BYTES}&_t=${Date.now()}`, { cache: 'no-cache' });
+      const reader = dlResp.body.getReader();
+      let dlReceived = 0;
+      const dlStart = performance.now();
+      let lastLiveUpdate = dlStart;
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        dlReceived += value.length;
+        const now = performance.now();
+        // Throttle live display to ~10 fps
+        if (now - lastLiveUpdate > 100) {
+          const elapsed = (now - dlStart) / 1000;
+          const liveMbps = (dlReceived * MBPS) / elapsed;
+          setLive(inst, liveMbps);
+          setRing(inst, liveMbps);
+          const progress = 0.15 + 0.55 * (dlReceived / DL_BYTES);
+          setProgress(inst, progress);
+          lastLiveUpdate = now;
+        }
+      }
+
+      const dlElapsed = (performance.now() - dlStart) / 1000;
+      const downloadMbps = (dlReceived * MBPS) / dlElapsed;
+      widget.config.downloadSpeed = Math.max(0.01, Math.round(downloadMbps * 10) / 10);
       save();
-      updateSpeedTestDOM(widget);
-      
-      widget.config.uploadSpeed = Math.round(downloadSpeedMbps * 0.6 * 10) / 10;
-      
+      if (inst) inst.querySelector('[data-st="download"]').textContent = widget.config.downloadSpeed.toFixed(1);
+      setLive(inst, widget.config.downloadSpeed);
+      setRing(inst, widget.config.downloadSpeed);
+      setProgress(inst, 0.70);
+
+      // ── Phase 3: Upload speed ──────────────────────────────────────────────
+      setPhase(inst, '⬆ Testing upload…');
+
+      const UL_BYTES = 5_000_000; // 5 MB
+      // Non-repeating byte pattern (prime multiplier + offset) resists HTTP compression
+      const payload = new Uint8Array(UL_BYTES);
+      for (let i = 0; i < UL_BYTES; i++) payload[i] = (i * 7 + 13) & 0xff;
+
+      let uploadMbps = 0;
+      await new Promise((resolve) => {
+        const xhr = new XMLHttpRequest();
+        const ulStart = performance.now();
+        xhr.upload.onprogress = (ev) => {
+          if (!ev.lengthComputable) return;
+          const elapsed = (performance.now() - ulStart) / 1000;
+          if (elapsed > 0) {
+            const liveMbps = (ev.loaded * MBPS) / elapsed;
+            setLive(inst, liveMbps);
+            setRing(inst, liveMbps);
+            const progress = 0.70 + 0.28 * (ev.loaded / ev.total);
+            setProgress(inst, progress);
+          }
+        };
+        xhr.onload = () => {
+          const elapsed = (performance.now() - ulStart) / 1000;
+          uploadMbps = (UL_BYTES * MBPS) / elapsed;
+          resolve();
+        };
+        xhr.onerror = () => {
+          // Upload failed – estimate from download (common with restrictive networks)
+          uploadMbps = downloadMbps * UPLOAD_FALLBACK_RATIO;
+          resolve();
+        };
+        xhr.ontimeout = () => { uploadMbps = downloadMbps * UPLOAD_FALLBACK_RATIO; resolve(); };
+        xhr.timeout = 15000;
+        xhr.open('POST', `${CF_BASE}/__up`);
+        xhr.setRequestHeader('Content-Type', 'application/octet-stream');
+        xhr.send(payload);
+      });
+
+      widget.config.uploadSpeed = Math.max(0.01, Math.round(uploadMbps * 10) / 10);
       widget.config.status = 'complete';
       widget.config.lastTest = Date.now();
+      save();
+
+      // Final DOM update
+      setProgress(inst, 1);
+      setTimeout(() => updateSpeedTestDOM(widget), 400);
       toast('Speed test complete!', 'ok');
+
     } catch (err) {
       widget.config.status = 'idle';
+      save();
+      updateSpeedTestDOM(widget);
       toast('Speed test failed. Check your connection.', 'err');
     }
-    
-    save();
-    updateSpeedTestDOM(widget);
   });
 }
 
