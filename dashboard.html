@@ -516,6 +516,7 @@
     .home-editing .home-pin-del { display: flex; }
     .home-pin-add { border: 2px dashed var(--border); background: transparent; color: var(--text-3); font-size: 20px; }
     .home-pin-add:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
+    .home-card-view-all { margin-left: auto; font-size: 10px; font-weight: 600; color: var(--accent-light); cursor: pointer; background: none; border: none; padding: 0; letter-spacing: 0; text-transform: none; }
 
     /* Task items */
     .home-task-item { display: flex; align-items: flex-start; gap: 9px; padding: 7px 0; border-bottom: 1px solid var(--border); }
@@ -3646,8 +3647,8 @@ function renderHome() {
   }, 0);
   const unwatchedVids = (S.videos||[]).filter(v => !v.status || v.status==='unwatched').length;
   const countdowns    = (S.settings.countdowns||[]).filter(c => c.date).sort((a,b) => new Date(a.date)-new Date(b.date));
-  const recentBM      = [...(S.bookmarks||[])].sort((a,b) => b.createdAt - a.createdAt).slice(0,6);
-  const recentWorkBM  = [...(S.workbookmarks||[])].sort((a,b) => b.createdAt - a.createdAt).slice(0,6);
+  const recentBM      = [...(S.bookmarks||[])].sort((a,b) => b.createdAt - a.createdAt).slice(0,8);
+  const recentWorkBM  = [...(S.workbookmarks||[])].sort((a,b) => b.createdAt - a.createdAt).slice(0,8);
   const recentNotes   = Object.entries(S.notes||{}).sort((a,b) => b[0].localeCompare(a[0])).slice(0,5);
   const todayTasks    = (S.tasks||[]).filter(t => t.status !== 'done').slice(0, 7);
 
@@ -3988,28 +3989,32 @@ function renderHome() {
       </div>` : ''}
 
       ${show('recent-bm') ? `
-      <div class="h-card hc-blue hb-3" style="cursor:pointer;" onclick="switchTab('bookmarks')">
-        <div class="h-card-label">🔖 Recent Personal Bookmarks</div>
-        <div class="h-card-body" style="gap:0;">
+      <div class="h-card hc-blue hb-3">
+        <div class="h-card-label">🔖 Recent Personal Bookmarks
+          <button type="button" onclick="switchTab('bookmarks')" class="home-card-view-all">View all →</button>
+        </div>
+        <div class="home-pinned-grid" style="margin-top:6px;">
           ${recentBM.length ? recentBM.map(b=>`
-            <div class="home-list-item">
-              <img src="https://www.google.com/s2/favicons?sz=16&domain_url=${encodeURIComponent(b.url)}" width="13" height="13" style="border-radius:3px;flex-shrink:0;" onerror="this.style.display='none'">
-              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;">${esc(b.name)}</span>
-            </div>`).join('')
-          : `<div style="font-size:12px;color:var(--text-3);padding:4px;">No bookmarks yet</div>`}
+            <a href="${esc(b.url)}" target="_blank" rel="noopener noreferrer" class="home-pin-card" title="${esc(b.name)}">
+              <img src="https://www.google.com/s2/favicons?sz=32&domain_url=${encodeURIComponent(b.url)}" width="22" height="22" onerror="this.style.display='none'">
+              <span class="home-pin-name">${esc(b.name)}</span>
+            </a>`).join('')
+          : `<div style="grid-column:1/-1;font-size:12px;color:var(--text-3);padding:4px;">No bookmarks yet</div>`}
         </div>
       </div>` : ''}
 
       ${show('recent-work-bm') ? `
-      <div class="h-card hc-purple hb-3" style="cursor:pointer;" onclick="switchTab('workbookmarks')">
-        <div class="h-card-label">💼 Recent Work Bookmarks</div>
-        <div class="h-card-body" style="gap:0;">
+      <div class="h-card hc-purple hb-3">
+        <div class="h-card-label">💼 Recent Work Bookmarks
+          <button type="button" onclick="switchTab('workbookmarks')" class="home-card-view-all">View all →</button>
+        </div>
+        <div class="home-pinned-grid" style="margin-top:6px;">
           ${recentWorkBM.length ? recentWorkBM.map(b=>`
-            <div class="home-list-item">
-              <img src="https://www.google.com/s2/favicons?sz=16&domain_url=${encodeURIComponent(b.url)}" width="13" height="13" style="border-radius:3px;flex-shrink:0;" onerror="this.style.display='none'">
-              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;">${esc(b.name)}</span>
-            </div>`).join('')
-          : `<div style="font-size:12px;color:var(--text-3);padding:4px;">No work bookmarks yet</div>`}
+            <a href="${esc(b.url)}" target="_blank" rel="noopener noreferrer" class="home-pin-card" title="${esc(b.name)}">
+              <img src="https://www.google.com/s2/favicons?sz=32&domain_url=${encodeURIComponent(b.url)}" width="22" height="22" onerror="this.style.display='none'">
+              <span class="home-pin-name">${esc(b.name)}</span>
+            </a>`).join('')
+          : `<div style="grid-column:1/-1;font-size:12px;color:var(--text-3);padding:4px;">No work bookmarks yet</div>`}
         </div>
       </div>` : ''}
 
