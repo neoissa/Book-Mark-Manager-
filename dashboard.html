@@ -826,7 +826,6 @@
     .widget-instance[data-type="currency"]       { border-left-color: #22c55e; --widget-glow: rgba(34,197,94,0.15); }
     .widget-instance[data-type="ai-launchpad"]   { border-left-color: #6366f1; --widget-glow: rgba(99,102,241,0.18); }
     .widget-instance[data-type="webapp"]         { border-left-color: #f59e0b; --widget-glow: rgba(245,158,11,0.15); background: linear-gradient(135deg, rgba(255,255,255,0.06) 0%, rgba(245,158,11,0.04) 100%); }
-    .widget-instance[data-type="keep-note"]      { border-left-color: #eab308; --widget-glow: rgba(234,179,8,0.15); }
     .widget-instance[data-type="quote-of-day"]   { border-left-color: #a855f7; --widget-glow: rgba(168,85,247,0.15); }
     .widget-instance[data-type="rss-feed"]       { border-left-color: #f97316; --widget-glow: rgba(249,115,22,0.15); }
     .widget-instance[data-type="bookmarks-list"] { border-left-color: #0ea5e9; --widget-glow: rgba(14,165,233,0.15); }
@@ -3169,7 +3168,6 @@ const WIDGET_TYPES = [
   { type: 'habit-tracker',  label: 'Habit Tracker',   icon: '✅', desc: 'Track daily habits with streaks',       defaultSize: 2 },
   { type: 'mini-calendar',  label: 'Mini Calendar',   icon: '📅', desc: 'Month view calendar at a glance',       defaultSize: 2 },
   { type: 'currency',       label: 'Currency',        icon: '💱', desc: 'Convert between currencies live',       defaultSize: 2 },
-  { type: 'keep-note',      label: 'Google Keep',     icon: '📌', desc: 'Write a note and save it to Google Keep', defaultSize: 2 },
   { type: 'quote-of-day',   label: 'Quote of Day',    icon: '💬', desc: 'Daily inspirational quote, refreshes on click', defaultSize: 2 },
   { type: 'quran-verse',    label: 'Quran Verse',     icon: '🕌', desc: 'Random Quran ayah with Arabic + English',    defaultSize: 2 },
   { type: 'rss-feed',       label: 'RSS Feed',        icon: '📡', desc: 'Latest headlines from any RSS feed URL',     defaultSize: 2, needsConfig: true },
@@ -5684,7 +5682,6 @@ function renderWidgets() {
     if (w.type === 'habit-tracker')  return renderHabitTrackerWidget(w);
     if (w.type === 'mini-calendar')  return renderMiniCalendarWidget(w);
     if (w.type === 'currency')       return renderCurrencyWidget(w);
-    if (w.type === 'keep-note')      return renderKeepNoteWidget(w);
     if (w.type === 'quote-of-day')   return renderQuoteWidget(w);
     if (w.type === 'quran-verse')    return renderQuranWidget(w);
     if (w.type === 'rss-feed')       return renderRSSWidget(w);
@@ -5929,8 +5926,6 @@ function renderWidgets() {
     }
     // Pomodoro: bind start/pause + reset
     if (el.dataset.type === 'pomodoro') { bindPomodoroWidget(wid, el); }
-    // Google Keep: bind autosave + save button
-    if (el.dataset.type === 'keep-note') { bindKeepNoteWidget(wid, el); }
     // Habit tracker: check/uncheck + add/delete habits
     if (el.dataset.type === 'habit-tracker') { bindHabitTrackerWidget(wid, el); }
     // Currency: input change → convert
@@ -6401,85 +6396,6 @@ function renderPomodoroWidget(w) {
       </div>
     </div></div>`;
 }
-
-// ─── GOOGLE KEEP WIDGET ───────────────────────────────────────────────────────
-function renderKeepNoteWidget(w) {
-  const text   = w.config.text  || '';
-  const title  = w.config.title || '';
-  const pinned = w.config.pinned || false;
-  return `<div class="widget-instance" data-size="${w.size}" data-id="${w.id}" data-type="keep-note">
-    <div class="widget-header">
-      <span class="widget-title">📌 Google Keep</span>
-      ${widgetControls(w)}
-    </div>
-    <div style="display:flex;flex-direction:column;gap:6px;">
-      <input class="wth-in keep-title-in" placeholder="Title…" value="${esc(title)}" style="font-size:13px;font-weight:600;padding:5px 8px;">
-      <textarea class="wth-in keep-body-in" placeholder="Write a note…" style="font-size:12.5px;padding:6px 8px;min-height:70px;resize:vertical;">${esc(text)}</textarea>
-      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-        <label style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text-2);cursor:pointer;">
-          <input type="checkbox" class="keep-pin-in" ${pinned?'checked':''} style="cursor:pointer;"> 📌 Pin
-        </label>
-        <button class="btn keep-copy-btn" style="font-size:11px;padding:4px 8px;border:1px solid var(--border);">📋 Copy</button>
-        <button class="btn btn-primary keep-save-btn" style="margin-left:auto;font-size:12px;">Open Keep ↗</button>
-      </div>
-      <div class="keep-hint" style="font-size:11px;color:var(--text-3);line-height:1.4;display:none;">
-        ① Note copied to clipboard &nbsp;② Keep opened → press <kbd style="background:var(--surface-2);padding:1px 4px;border-radius:3px;">Ctrl+V</kbd> to paste
-      </div>
-    </div>
-  </div>`;
-}
-function bindKeepNoteWidget(wid, el) {
-  const w = () => S.widgets.find(x => x.id === wid);
-  let kTimer = null;
-  const titleIn = el.querySelector('.keep-title-in');
-  const bodyIn  = el.querySelector('.keep-body-in');
-  const pinIn   = el.querySelector('.keep-pin-in');
-  const hint    = el.querySelector('.keep-hint');
-
-  const autoSave = () => {
-    clearTimeout(kTimer);
-    kTimer = setTimeout(() => {
-      const widget = w();
-      if (widget) { widget.config.title = titleIn?.value||''; widget.config.text = bodyIn?.value||''; widget.config.pinned = pinIn?.checked||false; save(); }
-    }, 800);
-  };
-  titleIn?.addEventListener('input', autoSave);
-  bodyIn?.addEventListener('input', autoSave);
-  pinIn?.addEventListener('change', autoSave);
-
-  // Copy to clipboard helper
-  function copyNote() {
-    const noteTitle = titleIn?.value.trim() || '';
-    const noteBody  = bodyIn?.value.trim()  || '';
-    if (!noteBody && !noteTitle) { toast('Write something first.', 'inf'); return false; }
-    const fullText = noteTitle ? `${noteTitle}\n\n${noteBody}` : noteBody;
-    if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(fullText).then(() => toast('📋 Copied to clipboard!', 'ok')).catch(() => fallbackCopy(fullText));
-    } else {
-      fallbackCopy(fullText);
-    }
-    return true;
-  }
-  function fallbackCopy(text) {
-    const ta = document.createElement('textarea');
-    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
-    document.body.appendChild(ta); ta.select();
-    try { document.execCommand('copy'); toast('📋 Copied!', 'ok'); } catch { toast('Could not copy — select the text and copy manually.', 'err'); }
-    document.body.removeChild(ta);
-  }
-
-  // Copy-only button
-  el.querySelector('.keep-copy-btn')?.addEventListener('click', () => copyNote());
-
-  // Open Keep button: copy + open Keep + show hint
-  el.querySelector('.keep-save-btn')?.addEventListener('click', () => {
-    if (!copyNote()) return;
-    window.open('https://keep.google.com/u/0/', '_blank', 'noopener,noreferrer');
-    if (hint) { hint.style.display = 'block'; setTimeout(() => { hint.style.display = 'none'; }, 8000); }
-  });
-}
-
-
 // ─── QUOTE OF THE DAY WIDGET ──────────────────────────────────────────────────
 const FALLBACK_QUOTES = [
   { text: 'The best of people are those who bring most benefit to others.', author: 'Prophet Muhammad ﷺ' },
