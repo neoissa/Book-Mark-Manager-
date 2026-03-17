@@ -2848,7 +2848,11 @@
     </div>
     <div style="margin-top:8px;display:flex;flex-direction:column;gap:8px;">
       <label style="font-size:12px;color:var(--text-2);">Name
-        <input class="fin" id="bkl-edit-name" placeholder="Bookmark name" style="display:block;margin-top:3px;width:100%;box-sizing:border-box;">
+        <div style="display:flex;gap:6px;margin-top:3px;align-items:center;">
+          <img id="bkl-edit-fav" src="" alt="" width="20" height="20" style="border-radius:4px;flex-shrink:0;display:none;">
+          <input class="fin" id="bkl-edit-name" placeholder="Bookmark name" style="flex:1;box-sizing:border-box;">
+          <button class="btn" id="bkl-edit-detect" title="Auto-detect name from URL" style="font-size:11px;padding:4px 8px;flex-shrink:0;">🔍 Detect</button>
+        </div>
       </label>
       <label style="font-size:12px;color:var(--text-2);">URL
         <input class="fin" id="bkl-edit-url" placeholder="https://…" style="display:block;margin-top:3px;width:100%;box-sizing:border-box;">
@@ -6474,7 +6478,7 @@ function renderWidgets() {
         save(); renderWidgets();
       });
     }
-    // Bookmarks list: gear → rename; add link + delete link + auto-name
+    // Bookmarks list: gear → rename; add link + delete link + auto-name + bulk add + refresh
     if (el.dataset.type === 'bookmarks-list') {
       el.querySelector('.bkl-edit-toggle-btn')?.addEventListener('click', e => {
         e.stopPropagation();
@@ -6485,55 +6489,128 @@ function renderWidgets() {
       el.querySelector('.bkl-cfg-btn')?.addEventListener('click', e => {
         e.stopPropagation(); openWidgetConfigModal('bookmarks-list', wid);
       });
-      const nameIn = el.querySelector('.bkl-name-in');
-      const urlIn  = el.querySelector('.bkl-url-in');
-      // Auto-detect name when URL is entered and name is empty
+      const nameIn    = el.querySelector('.bkl-name-in');
+      const urlIn     = el.querySelector('.bkl-url-in');
+      const favPreview = el.querySelector('.bkl-fav-preview');
+
+      // Show favicon preview and auto-detect name when URL is entered
       let _bklAutoTimer = null;
-      if (urlIn && nameIn) {
-        const autoDetectBkl = async (url) => {
+      if (urlIn) {
+        const updatePreviewAndName = async (url) => {
           if (!url.match(/^https?:\/\//i)) return;
-          if (nameIn.value.trim()) return;
-          nameIn.setAttribute('placeholder', 'Detecting…');
-          try {
-            const title = await fetchPageTitle(url);
-            if (!nameIn.value.trim() && title && title !== url) {
-              nameIn.value = title;
-              nameIn.setAttribute('placeholder', 'Name (auto-detected)');
-            } else {
+          // Show favicon preview
+          if (favPreview) {
+            if (url.match(/^https?:\/\//i)) applyBklFavicon(favPreview, url);
+            else favPreview.style.display = 'none';
+          }
+          // Auto-detect name only if name field is empty
+          if (nameIn && !nameIn.value.trim()) {
+            nameIn.setAttribute('placeholder', 'Detecting…');
+            try {
+              const title = await fetchPageTitle(url);
+              if (!nameIn.value.trim() && title && title !== url) {
+                nameIn.value = title;
+                nameIn.setAttribute('placeholder', 'Name (auto-detected)');
+              } else {
+                nameIn.setAttribute('placeholder', 'Name');
+              }
+            } catch {
               nameIn.setAttribute('placeholder', 'Name');
             }
-          } catch {
-            nameIn.setAttribute('placeholder', 'Name');
           }
         };
         urlIn.addEventListener('input', () => {
           clearTimeout(_bklAutoTimer);
           const url = urlIn.value.trim();
-          if (!url) return;
-          _bklAutoTimer = setTimeout(() => autoDetectBkl(url), 600);
+          if (!url) { if (favPreview) { favPreview.src = ''; favPreview.style.display = 'none'; } return; }
+          _bklAutoTimer = setTimeout(() => updatePreviewAndName(url), 600);
         });
         urlIn.addEventListener('paste', () => {
           setTimeout(() => {
             const url = urlIn.value.trim();
-            if (url.match(/^https?:\/\//i)) { clearTimeout(_bklAutoTimer); autoDetectBkl(url); }
+            if (url.match(/^https?:\/\//i)) { clearTimeout(_bklAutoTimer); updatePreviewAndName(url); }
           }, 0);
         });
       }
-      const doAdd  = () => {
+
+      const doAdd = () => {
         let name = nameIn?.value.trim();
         const url = urlIn?.value.trim();
-        if (!url) { toast('URL is required.','err'); return; }
-        if (!url.match(/^https?:\/\//i)) { toast('URL must start with http:// or https://','err'); return; }
+        if (!url) { toast('URL is required.', 'err'); return; }
+        if (!url.match(/^https?:\/\//i)) { toast('URL must start with http:// or https://', 'err'); return; }
         if (!name) name = domain(url);
         const widget = w(); if (!widget) return;
         if (!widget.config.items) widget.config.items = [];
-        widget.config.items.push({ id:uid(), name, url });
-        if (nameIn) nameIn.value = '';
-        if (urlIn)  urlIn.value  = '';
+        widget.config.items.push({ id: uid(), name, url });
+        if (nameIn) { nameIn.value = ''; nameIn.setAttribute('placeholder', 'Name (auto-detected)'); }
+        if (urlIn)  urlIn.value = '';
+        if (favPreview) { favPreview.src = ''; favPreview.style.display = 'none'; }
         save(); renderWidgets();
       };
       el.querySelector('.bkl-add-btn')?.addEventListener('click', doAdd);
-      urlIn?.addEventListener('keydown', e => { if(e.key==='Enter') doAdd(); });
+      urlIn?.addEventListener('keydown', e => { if (e.key === 'Enter') doAdd(); });
+
+      // Bulk-add toggle
+      el.querySelector('.bkl-bulk-toggle-btn')?.addEventListener('click', e => {
+        e.stopPropagation();
+        const widget = w(); if (!widget) return;
+        widget.config._bulkAdding = !widget.config._bulkAdding;
+        renderWidgets(); // don't save transient flag
+      });
+
+      // Bulk-add cancel
+      el.querySelector('.bkl-bulk-cancel-btn')?.addEventListener('click', e => {
+        e.stopPropagation();
+        const widget = w(); if (!widget) return;
+        widget.config._bulkAdding = false;
+        renderWidgets();
+      });
+
+      // Bulk-add submit: parse textarea, fetch titles in parallel, then add all
+      el.querySelector('.bkl-bulk-add-btn')?.addEventListener('click', async e => {
+        e.stopPropagation();
+        const ta = el.querySelector('.bkl-bulk-ta');
+        if (!ta) return;
+        const lines = ta.value.split(/\r?\n/).map(line => line.trim()).filter(line => line.match(/^https?:\/\//i));
+        if (!lines.length) { toast('No valid URLs found. Each line must start with http:// or https://', 'err'); return; }
+        const btn = el.querySelector('.bkl-bulk-add-btn');
+        if (btn) { btn.disabled = true; btn.textContent = `Fetching… 0/${lines.length}`; }
+        let done = 0;
+        const results = await Promise.all(lines.map(async url => {
+          let name = domain(url);
+          try { const t = await fetchPageTitle(url); if (t && t !== url) name = t; } catch {}
+          done++;
+          if (btn) btn.textContent = `Fetching… ${done}/${lines.length}`;
+          return { id: uid(), name, url };
+        }));
+        const widget = w(); if (!widget) return;
+        if (!widget.config.items) widget.config.items = [];
+        widget.config.items.push(...results);
+        widget.config._bulkAdding = false;
+        save(); renderWidgets();
+        toast(`Added ${results.length} link${results.length !== 1 ? 's' : ''}!`, 'ok');
+      });
+
+      // Refresh names & icons: re-fetch page titles for all items
+      el.querySelector('.bkl-refresh-btn')?.addEventListener('click', async e => {
+        e.stopPropagation();
+        const widget = w(); if (!widget) return;
+        const items = widget.config.items || [];
+        if (!items.length) { toast('No links to refresh.', 'inf'); return; }
+        const btn = e.currentTarget;
+        btn.disabled = true; btn.textContent = '⏳';
+        let refreshed = 0;
+        await Promise.all(items.map(async item => {
+          try {
+            const title = await fetchPageTitle(item.url);
+            if (title && title !== item.url) { item.name = title; refreshed++; }
+          } catch {}
+        }));
+        btn.disabled = false; btn.textContent = '🔄';
+        save(); renderWidgets();
+        toast(`Refreshed ${refreshed} name${refreshed !== 1 ? 's' : ''}.`, 'ok');
+      });
+
       el.querySelectorAll('.bkl-edit').forEach(btn => btn.addEventListener('click', e => {
         e.stopPropagation();
         const iid = btn.dataset.iid;
@@ -6542,8 +6619,8 @@ function renderWidgets() {
       el.querySelectorAll('.bkl-del').forEach(btn => btn.addEventListener('click', e => {
         e.stopPropagation();
         const iid = btn.dataset.iid || btn.closest('[data-iid]')?.dataset.iid;
-        const widget = w(); if (!widget||!iid) return;
-        widget.config.items = (widget.config.items||[]).filter(i => i.id !== iid);
+        const widget = w(); if (!widget || !iid) return;
+        widget.config.items = (widget.config.items || []).filter(i => i.id !== iid);
         save(); renderWidgets();
       }));
     }
@@ -6745,34 +6822,66 @@ function renderAILaunchpadWidget(w) {
 }
 
 // ─── BOOKMARKS LIST WIDGET (Launchpad-style icon grid) ─────────────────────────
+function bklFaviconImg(url, w, h) {
+  try {
+    const host = new URL(url).hostname;
+    const primary = `https://www.google.com/s2/favicons?domain=${host}&sz=32`;
+    const fallback = `https://icons.duckduckgo.com/ip3/${host}.ico`;
+    return `<img src="${primary}" width="${w}" height="${h}"
+                 onerror="this.onerror=null;this.src='${fallback}';this.addEventListener('error',function(){this.src='';this.style.display='none'},{once:true})"
+                 style="border-radius:6px;flex-shrink:0;">`;
+  } catch { return ''; }
+}
+/** Set favicon src on an <img> element with Google→DuckDuckGo→hide fallback chain. */
+function applyBklFavicon(imgEl, url) {
+  if (!imgEl) return;
+  try {
+    const host = new URL(url).hostname;
+    imgEl.src = `https://www.google.com/s2/favicons?domain=${host}&sz=32`;
+    imgEl.onerror = function() {
+      this.src = `https://icons.duckduckgo.com/ip3/${host}.ico`;
+      this.onerror = function() { this.style.display = 'none'; };
+    };
+    imgEl.style.display = '';
+  } catch { imgEl.style.display = 'none'; }
+}
 function renderBookmarksListWidget(w) {
   const items = w.config.items || [];
   const title = w.config.title || 'Bookmarks';
   const editing = w.config._editing || false;
+  const bulkAdding = w.config._bulkAdding || false;
 
   const cards = items.length
     ? items.map(item => editing
         ? `<div class="ai-lp-card bkl-lp-card bkl-edit-mode-card" title="${esc(item.name)}">
-            <img src="${favicon(item.url)}" width="22" height="22"
-                 onerror="this.src='';this.style.display='none'"
-                 style="border-radius:6px;flex-shrink:0;">
+            ${bklFaviconImg(item.url, 22, 22)}
             <span class="ai-lp-name">${esc(item.name)}</span>
             <button class="bkl-edit" data-iid="${esc(item.id)}" title="Edit">✏</button>
             <button class="bkl-del" data-iid="${esc(item.id)}" title="Remove">✕</button>
            </div>`
         : `<a href="${esc(item.url)}" target="_blank" rel="noopener noreferrer" class="ai-lp-card" title="${esc(item.name)}">
-            <img src="${favicon(item.url)}" width="22" height="22"
-                 onerror="this.src='';this.style.display='none'"
-                 style="border-radius:6px;flex-shrink:0;">
+            ${bklFaviconImg(item.url, 22, 22)}
             <span class="ai-lp-name">${esc(item.name)}</span>
            </a>`
       ).join('')
     : `<div style="font-size:12px;color:var(--text-3);padding:6px 4px;grid-column:1/-1;">No links yet — add one below.</div>`;
 
+  const bulkSection = bulkAdding
+    ? `<div class="bkl-bulk-section" style="margin-top:6px;display:flex;flex-direction:column;gap:6px;">
+        <div style="font-size:11px;color:var(--text-3);">Paste one URL per line — names &amp; icons are fetched automatically:</div>
+        <textarea class="wth-in bkl-bulk-ta" placeholder="https://github.com&#10;https://google.com&#10;https://example.com" style="width:100%;box-sizing:border-box;min-height:72px;font-size:11px;padding:5px 7px;resize:vertical;font-family:monospace;" spellcheck="false"></textarea>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-primary bkl-bulk-add-btn" style="font-size:11px;padding:5px 10px;flex:1;">＋ Add All URLs</button>
+          <button class="btn bkl-bulk-cancel-btn" style="font-size:11px;padding:5px 10px;">Cancel</button>
+        </div>
+      </div>`
+    : '';
+
   return `<div class="widget-instance" data-size="${w.size}" data-rows="${w.rows||1}" data-id="${w.id}" data-type="bookmarks-list">
     <div class="widget-header">
       <span class="widget-title">🔖 ${esc(title)}</span>
       <div style="display:flex;align-items:center;gap:3px;">
+        <button class="widget-gear-btn bkl-refresh-btn" title="Refresh names &amp; icons for all links" style="font-size:12px;">🔄</button>
         <button class="widget-gear-btn bkl-edit-toggle-btn" title="${editing ? 'Done editing' : 'Edit links'}" style="${editing ? 'color:var(--accent);' : ''}">✏</button>
         <button class="widget-gear-btn bkl-cfg-btn" title="Rename list">⚙</button>
         ${widgetControls(w)}
@@ -6780,11 +6889,14 @@ function renderBookmarksListWidget(w) {
     </div>
     <div class="ai-lp-body">
       <div class="ai-lp-grid">${cards}</div>
-      <div class="ai-lp-add-row">
+      <div class="ai-lp-add-row" style="flex-wrap:nowrap;">
+        <img class="bkl-fav-preview" src="" alt="" width="22" height="22" style="border-radius:6px;flex-shrink:0;display:none;object-fit:contain;">
         <input class="wth-in bkl-name-in" placeholder="Name (auto-detected)" style="flex:1;min-width:0;font-size:12px;padding:5px 7px;">
         <input class="wth-in bkl-url-in"  placeholder="https://…" style="flex:2;min-width:0;font-size:12px;padding:5px 7px;">
-        <button class="btn btn-primary bkl-add-btn" style="font-size:11px;padding:5px 8px;flex-shrink:0;">+</button>
+        <button class="btn btn-primary bkl-add-btn" style="font-size:11px;padding:5px 8px;flex-shrink:0;" title="Add single link">+</button>
+        <button class="btn bkl-bulk-toggle-btn" style="font-size:11px;padding:5px 8px;flex-shrink:0;${bulkAdding ? 'color:var(--accent);' : ''}" title="Bulk-add multiple URLs">⊞</button>
       </div>
+      ${bulkSection}
     </div>
   </div>`;
 }
@@ -8431,6 +8543,8 @@ function openBklEditModal(widgetId, itemId) {
   _bklEditWidgetId = widgetId; _bklEditItemId = itemId;
   document.getElementById('bkl-edit-name').value = item.name || '';
   document.getElementById('bkl-edit-url').value  = item.url  || '';
+  // Show favicon preview for existing URL
+  if (item.url) applyBklFavicon(document.getElementById('bkl-edit-fav'), item.url);
   document.getElementById('bkl-edit-modal').classList.remove('hidden');
   setTimeout(() => document.getElementById('bkl-edit-name').focus(), 60);
 }
@@ -8441,6 +8555,32 @@ function closeBklEditModal() {
 document.getElementById('bkl-edit-close').addEventListener('click', closeBklEditModal);
 document.getElementById('bkl-edit-cancel').addEventListener('click', closeBklEditModal);
 document.getElementById('bkl-edit-modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeBklEditModal(); });
+// Auto-detect name button in edit modal
+document.getElementById('bkl-edit-detect').addEventListener('click', async () => {
+  const url = document.getElementById('bkl-edit-url').value.trim();
+  if (!url || !url.match(/^https?:\/\//i)) { toast('Enter a valid URL first.', 'err'); return; }
+  const btn = document.getElementById('bkl-edit-detect');
+  btn.disabled = true; btn.textContent = '…';
+  try {
+    const title = await fetchPageTitle(url);
+    if (title && title !== url) {
+      document.getElementById('bkl-edit-name').value = title;
+      toast('Name updated!', 'ok');
+    } else {
+      toast('Could not detect a name.', 'inf');
+    }
+  } catch { toast('Detection failed.', 'err'); }
+  btn.disabled = false; btn.textContent = '🔍 Detect';
+  applyBklFavicon(document.getElementById('bkl-edit-fav'), url);
+});
+// Update favicon preview when URL changes in edit modal
+document.getElementById('bkl-edit-url').addEventListener('input', () => {
+  const url = document.getElementById('bkl-edit-url').value.trim();
+  const favEl = document.getElementById('bkl-edit-fav');
+  if (!favEl) return;
+  if (!url.match(/^https?:\/\//i)) { favEl.style.display = 'none'; return; }
+  applyBklFavicon(favEl, url);
+});
 document.getElementById('bkl-edit-save').addEventListener('click', () => {
   const name = document.getElementById('bkl-edit-name').value.trim();
   const url  = document.getElementById('bkl-edit-url').value.trim();
