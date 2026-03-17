@@ -3032,7 +3032,7 @@ const NAV_TABS = {
   notes:      { label: 'Daily Notes',    badge: 'notes-badge',         color: '#f59e0b', icon: '<i class="fa-solid fa-note-sticky tab-icon" aria-hidden="true"></i>' },
   tasks:      { label: 'Tasks',          badge: 'tasks-badge',         color: '#ef4444', icon: '<i class="fa-solid fa-list-check tab-icon" aria-hidden="true"></i>' },
   apps:       { label: 'Apps',           badge: 'apps-badge',          color: '#f59e0b', icon: '<i class="fa-solid fa-rocket tab-icon" aria-hidden="true"></i>' },
-  widgets:    { label: 'Widgets',        badge: null,                  color: '#7c5cfc', icon: '<i class="fa-solid fa-th-large tab-icon" aria-hidden="true"></i>' },
+  widgets:    { label: 'Widgets',        badge: 'widgets-badge',       color: '#7c5cfc', icon: '<i class="fa-solid fa-th-large tab-icon" aria-hidden="true"></i>' },
   prompts:    { label: 'AI Prompts',     badge: 'prompts-badge',       color: '#14b8a6', icon: '<i class="fa-solid fa-robot tab-icon" aria-hidden="true"></i>' },
   videos:     { label: 'YouTube',        badge: 'videos-badge',        color: '#ff2d2d', icon: '<i class="fa-brands fa-youtube tab-icon" aria-hidden="true"></i>' },
   latmiyat:   { label: 'Latmiyat',       badge: 'latmiyat-badge',      color: '#ec4899', icon: '<i class="fa-solid fa-music tab-icon" aria-hidden="true"></i>' },
@@ -3125,6 +3125,7 @@ function updateNavBadges() {
   setBadge('notes-badge',    Object.keys(S.notes||{}).length || '');
   setBadge('tasks-badge',    (S.tasks||[]).filter(t => !t.done).length || '');
   setBadge('apps-badge',     (S.widgets||[]).filter(w => w.type === 'webapp').length || '');
+  setBadge('widgets-badge',  (S.widgets||[]).filter(w => w.type !== 'webapp').length || '');
   setBadge('videos-badge',   (S.videos||[]).length   || '');
   setBadge('prompts-badge',  (S.prompts||[]).length  || '');
   setBadge('latmiyat-badge', (S.latmiyat||[]).length || '');
