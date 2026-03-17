@@ -6757,9 +6757,13 @@ function renderSpeedTestWidget(w) {
           <div style="font-size:10px;color:var(--text-3);margin-top:2px;">ms Ping</div>
         </div>
       </div>
-      <button class="btn btn-primary st-start" style="width:100%;" ${testing ? 'disabled' : ''}>
-        ${btnLabel}
-      </button>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-primary st-start" style="flex:1;" ${testing ? 'disabled' : ''}>
+          ${btnLabel}
+        </button>
+        <button class="btn st-cancel" style="flex:1;${testing ? '' : 'display:none;'}">✕ Cancel</button>
+      </div>
+      <a href="https://fast.com" target="_blank" rel="noopener" class="btn" style="width:100%;text-align:center;font-size:11px;padding:5px 0;text-decoration:none;opacity:0.75;">🌐 Open fast.com</a>
     </div>
   </div>`;
 }
@@ -7225,6 +7229,11 @@ function bindSpeedTestWidget(wid, el) {
   // so the gauge stays proportional for any connection speed (gigabit → ringMax adjusts up)
   let ringMaxMbps = 200;
 
+  // Cancellation state — reset at the start of each test run
+  let testCancelled = false;
+  let abortCtrl = null;
+  let activeXhr = null;
+
   function setRing(inst, mbps) {
     if (!inst) return;
     const ring = inst.querySelector('[data-st="ring"]');
@@ -7240,6 +7249,31 @@ function bindSpeedTestWidget(wid, el) {
     if (bar) bar.style.width = `${Math.min(100, Math.round(pct * 100))}%`;
     const wrap = bar?.parentElement;
     if (wrap) wrap.style.visibility = 'visible';
+  }
+
+  // Instantly reset bar to 0 (no transition) then restore it — used at start of each run
+  function resetProgress(inst) {
+    if (!inst) return;
+    const bar = inst.querySelector('[data-st="progress"]');
+    if (bar) { bar.style.transition = 'none'; bar.style.width = '0%'; void bar.offsetHeight; bar.style.transition = ''; }
+    const wrap = bar?.parentElement;
+    if (wrap) wrap.style.visibility = 'visible';
+  }
+
+  // Hide and zero the bar — used when test is cancelled
+  function clearProgress(inst) {
+    if (!inst) return;
+    const bar = inst.querySelector('[data-st="progress"]');
+    if (bar) { bar.style.transition = 'none'; bar.style.width = '0%'; bar.style.transition = ''; }
+    const wrap = bar?.parentElement;
+    if (wrap) wrap.style.visibility = 'hidden';
+  }
+
+  // Show or hide the Cancel button
+  function setCancelVisible(inst, visible) {
+    if (!inst) return;
+    const btn = inst.querySelector('.st-cancel');
+    if (btn) btn.style.display = visible ? '' : 'none';
   }
 
   function setPhase(inst, text) {
@@ -7296,7 +7330,24 @@ function bindSpeedTestWidget(wid, el) {
       btn.disabled = testing;
       btn.textContent = testing ? '⏳ Testing…' : complete ? '↺ Re-test' : '▶ Start Test';
     }
+    setCancelVisible(inst, testing);
   }
+
+  // ── Cancel button: abort the in-progress test ─────────────────────────────
+  el.querySelector('.st-cancel')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    testCancelled = true;
+    if (abortCtrl) { abortCtrl.abort(); abortCtrl = null; }
+    if (activeXhr) { activeXhr.abort(); activeXhr = null; }
+    const widget = w();
+    if (!widget) return;
+    widget.config.status = 'idle';
+    save();
+    const inst = document.querySelector(`.widget-instance[data-id="${wid}"]`);
+    clearProgress(inst);
+    updateSpeedTestDOM(widget);
+    toast('Speed test cancelled.', 'info');
+  });
 
   el.querySelector('.st-start')?.addEventListener('click', async (e) => {
     e.stopPropagation();
@@ -7305,11 +7356,17 @@ function bindSpeedTestWidget(wid, el) {
 
     const inst = document.querySelector(`.widget-instance[data-id="${wid}"]`);
 
+    // Reset cancellation state and create a fresh AbortController for this run
+    testCancelled = false;
+    abortCtrl = new AbortController();
+    const signal = abortCtrl.signal;
+
     widget.config.status = 'testing';
     widget.config.downloadSpeed = 0;
     widget.config.uploadSpeed = 0;
     widget.config.ping = 0;
     save();
+    resetProgress(inst);
     updateSpeedTestDOM(widget);
 
     // ── Primary test server: Cloudflare speed test CDN (CORS-enabled)
@@ -7326,7 +7383,7 @@ function bindSpeedTestWidget(wid, el) {
       const pingTimes = [];
       for (let i = 0; i < PING_ROUNDS; i++) {
         const t0 = performance.now();
-        await fetch(`${CF_BASE}/__down?bytes=0&_t=${Date.now()}`, { cache: 'no-cache' });
+        await fetch(`${CF_BASE}/__down?bytes=0&_t=${Date.now()}`, { cache: 'no-cache', signal });
         pingTimes.push(performance.now() - t0);
       }
       // Use median of sorted times (discard min/max outliers if possible)
@@ -7343,7 +7400,7 @@ function bindSpeedTestWidget(wid, el) {
 
       // Use 100 MB for a meaningful measurement on fast connections; Cloudflare endpoint streams bytes on-demand
       const DL_BYTES = 100_000_000;
-      const dlResp = await fetch(`${CF_BASE}/__down?bytes=${DL_BYTES}&_t=${Date.now()}`, { cache: 'no-cache' });
+      const dlResp = await fetch(`${CF_BASE}/__down?bytes=${DL_BYTES}&_t=${Date.now()}`, { cache: 'no-cache', signal });
       const reader = dlResp.body.getReader();
       let dlReceived = 0;
       const dlStart = performance.now();
@@ -7351,7 +7408,7 @@ function bindSpeedTestWidget(wid, el) {
 
       while (true) {
         const { done, value } = await reader.read();
-        if (done) break;
+        if (done || testCancelled) { if (testCancelled) reader.cancel(); break; }
         dlReceived += value.length;
         const now = performance.now();
         // Throttle live display to ~10 fps
@@ -7365,6 +7422,8 @@ function bindSpeedTestWidget(wid, el) {
           lastLiveUpdate = now;
         }
       }
+
+      if (testCancelled) return;
 
       const dlElapsed = (performance.now() - dlStart) / 1000;
       const downloadMbps = (dlReceived * MBPS) / dlElapsed;
@@ -7382,16 +7441,20 @@ function bindSpeedTestWidget(wid, el) {
       setPhase(inst, '⬆ Testing upload…');
 
       const UL_BYTES = 20_000_000; // 20 MB
-      // Build payload using crypto.getRandomValues in 64 KB chunks (faster than per-byte loop, resists compression)
+      // Build payload in 64 KB chunks; yield every 4 MB so the UI stays responsive
       const payload = new Uint8Array(UL_BYTES);
       const RAND_CHUNK = 65536;
       for (let off = 0; off < UL_BYTES; off += RAND_CHUNK) {
         crypto.getRandomValues(payload.subarray(off, Math.min(off + RAND_CHUNK, UL_BYTES)));
+        if (off % (4 * 1024 * 1024) === 0 && off > 0) await new Promise(r => setTimeout(r, 0));
       }
+
+      if (testCancelled) return;
 
       let uploadMbps = 0;
       await new Promise((resolve) => {
         const xhr = new XMLHttpRequest();
+        activeXhr = xhr;
         const ulStart = performance.now();
         xhr.upload.onprogress = (ev) => {
           if (!ev.lengthComputable) return;
@@ -7405,21 +7468,26 @@ function bindSpeedTestWidget(wid, el) {
           }
         };
         xhr.onload = () => {
+          activeXhr = null;
           const elapsed = (performance.now() - ulStart) / 1000;
           uploadMbps = (UL_BYTES * MBPS) / elapsed;
           resolve();
         };
         xhr.onerror = () => {
+          activeXhr = null;
           // Upload failed – estimate from download (common with restrictive networks)
           uploadMbps = downloadMbps * UPLOAD_FALLBACK_RATIO;
           resolve();
         };
-        xhr.ontimeout = () => { uploadMbps = downloadMbps * UPLOAD_FALLBACK_RATIO; resolve(); };
+        xhr.onabort = () => { activeXhr = null; resolve(); };
+        xhr.ontimeout = () => { activeXhr = null; uploadMbps = downloadMbps * UPLOAD_FALLBACK_RATIO; resolve(); };
         xhr.timeout = 15000;
         xhr.open('POST', `${CF_BASE}/__up`);
         xhr.setRequestHeader('Content-Type', 'application/octet-stream');
         xhr.send(payload);
       });
+
+      if (testCancelled) return;
 
       widget.config.uploadSpeed = Math.max(0.01, Math.round(uploadMbps * 10) / 10);
       widget.config.status = 'complete';
@@ -7432,8 +7500,11 @@ function bindSpeedTestWidget(wid, el) {
       toast('Speed test complete!', 'ok');
 
     } catch (err) {
+      if (testCancelled) return; // cancel button already handled the state update
       widget.config.status = 'idle';
       save();
+      const inst2 = document.querySelector(`.widget-instance[data-id="${wid}"]`);
+      clearProgress(inst2);
       updateSpeedTestDOM(widget);
       toast('Speed test failed. Check your connection.', 'err');
     }
