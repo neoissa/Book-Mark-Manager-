@@ -3142,6 +3142,8 @@ function updateNavBadges() {
   setBadge('learning-badge', (S.learning||[]).length || '');
   setBadge('shopping-badge', (S.shopping||[]).length || '');
   setBadge('sm-badge',       (S.socialmedia||[]).length || '');
+  setBadge('books-badge',    (S.books||[]).length || '');
+  setBadge('games-badge',    (S.games||[]).length || '');
 }
 
 function moveTab(tabId, dir) {
@@ -9759,6 +9761,7 @@ function applyPayload(data) {
   try { renderBookmarks(); } catch(e) {}
   try { renderTasks(); } catch(e) {}
   try { renderNotes(); } catch(e) {}
+  try { renderBooks(); } catch(e) {}
   // Re-render whichever tab is currently active
   const _activeTab = S.settings.tab || 'home';
   try { switchTab(_activeTab); } catch(e) {}
