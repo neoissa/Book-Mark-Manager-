@@ -305,6 +305,11 @@
     }
     .nav-reorder-btn:hover { background: var(--accent-dim); color: var(--accent-light); }
     .nav-reorder-btn:disabled { opacity: 0.25; cursor: default; }
+    /* Nav drag-and-drop reorder */
+    .nav-item[draggable="true"] { cursor: grab; }
+    .nav-item[draggable="true"]:active { cursor: grabbing; }
+    .nav-item.dragging { opacity: 0.35; background: var(--surface-2); }
+    .nav-item.drag-over { border-top: 2px solid var(--accent); margin-top: -2px; }
     /* Category delete button */
     .cat-del-btn {
       display: none; margin-left: 4px; background: none; border: none; cursor: pointer;
@@ -3227,7 +3232,7 @@ function renderNav() {
     const canUp   = idx > 0;
     const canDown = idx < order.length - 1;
     const colorStyle = def.color ? ` style="--tab-color:${def.color}"` : '';
-    return `<div class="nav-item${isActive?' active':''}" data-tab="${tabId}"${colorStyle}>
+    return `<div class="nav-item${isActive?' active':''}" data-tab="${tabId}"${colorStyle}${showReorder?' draggable="true"':''}>
       ${def.icon}
       ${def.label}
       ${badge}
@@ -3242,6 +3247,46 @@ function renderNav() {
   container.querySelectorAll('[data-tab]').forEach(el =>
     el.addEventListener('click', () => switchTab(el.dataset.tab))
   );
+
+  // Drag-and-drop reorder (only when reorder mode is active)
+  if (showReorder) {
+    let _dragTabId = null;
+    container.querySelectorAll('[data-tab][draggable]').forEach(el => {
+      el.addEventListener('dragstart', e => {
+        _dragTabId = el.dataset.tab;
+        el.classList.add('dragging');
+        e.dataTransfer.effectAllowed = 'move';
+      });
+      el.addEventListener('dragend', () => {
+        el.classList.remove('dragging');
+        container.querySelectorAll('.drag-over').forEach(x => x.classList.remove('drag-over'));
+      });
+      el.addEventListener('dragover', e => {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        container.querySelectorAll('.drag-over').forEach(x => x.classList.remove('drag-over'));
+        if (el.dataset.tab !== _dragTabId) el.classList.add('drag-over');
+      });
+      el.addEventListener('dragleave', () => el.classList.remove('drag-over'));
+      el.addEventListener('drop', e => {
+        e.preventDefault();
+        const targetId = el.dataset.tab;
+        if (!_dragTabId || _dragTabId === targetId) return;
+        let order = [...(S.settings.tabOrder || DEFAULT_TAB_ORDER)];
+        const fromIdx = order.indexOf(_dragTabId);
+        const toIdx   = order.indexOf(targetId);
+        if (fromIdx < 0 || toIdx < 0) return;
+        // After removing the dragged item, indices above fromIdx shift left by 1
+        const insertIdx = fromIdx < toIdx ? toIdx - 1 : toIdx;
+        order.splice(fromIdx, 1);
+        order.splice(insertIdx, 0, _dragTabId);
+        S.settings.tabOrder = order;
+        save();
+        renderNav();
+        renderSidebar();
+      });
+    });
+  }
 
   // Populate all badge counts immediately from state
   updateNavBadges();
