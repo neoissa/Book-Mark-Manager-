@@ -6477,15 +6477,8 @@ function renderWidgets() {
           if (!url.match(/^https?:\/\//i)) return;
           // Show favicon preview
           if (favPreview) {
-            try {
-              const host = new URL(url).hostname;
-              favPreview.src = `https://www.google.com/s2/favicons?domain=${host}&sz=32`;
-              favPreview.onerror = function() {
-                this.src = `https://icons.duckduckgo.com/ip3/${host}.ico`;
-                this.onerror = function() { this.style.display = 'none'; };
-              };
-              favPreview.style.display = '';
-            } catch { favPreview.style.display = 'none'; }
+            if (url.match(/^https?:\/\//i)) applyBklFavicon(favPreview, url);
+            else favPreview.style.display = 'none';
           }
           // Auto-detect name only if name field is empty
           if (nameIn && !nameIn.value.trim()) {
@@ -6555,7 +6548,7 @@ function renderWidgets() {
         e.stopPropagation();
         const ta = el.querySelector('.bkl-bulk-ta');
         if (!ta) return;
-        const lines = ta.value.split(/\r?\n/).map(l => l.trim()).filter(l => l.match(/^https?:\/\//i));
+        const lines = ta.value.split(/\r?\n/).map(line => line.trim()).filter(line => line.match(/^https?:\/\//i));
         if (!lines.length) { toast('No valid URLs found. Each line must start with http:// or https://', 'err'); return; }
         const btn = el.querySelector('.bkl-bulk-add-btn');
         if (btn) { btn.disabled = true; btn.textContent = `Fetching… 0/${lines.length}`; }
@@ -6815,6 +6808,19 @@ function bklFaviconImg(url, w, h) {
                  onerror="this.onerror=null;this.src='${fallback}';this.addEventListener('error',function(){this.src='';this.style.display='none'},{once:true})"
                  style="border-radius:6px;flex-shrink:0;">`;
   } catch { return ''; }
+}
+/** Set favicon src on an <img> element with Google→DuckDuckGo→hide fallback chain. */
+function applyBklFavicon(imgEl, url) {
+  if (!imgEl) return;
+  try {
+    const host = new URL(url).hostname;
+    imgEl.src = `https://www.google.com/s2/favicons?domain=${host}&sz=32`;
+    imgEl.onerror = function() {
+      this.src = `https://icons.duckduckgo.com/ip3/${host}.ico`;
+      this.onerror = function() { this.style.display = 'none'; };
+    };
+    imgEl.style.display = '';
+  } catch { imgEl.style.display = 'none'; }
 }
 function renderBookmarksListWidget(w) {
   const items = w.config.items || [];
@@ -8515,18 +8521,7 @@ function openBklEditModal(widgetId, itemId) {
   document.getElementById('bkl-edit-name').value = item.name || '';
   document.getElementById('bkl-edit-url').value  = item.url  || '';
   // Show favicon preview for existing URL
-  const favEl = document.getElementById('bkl-edit-fav');
-  if (favEl && item.url) {
-    try {
-      const host = new URL(item.url).hostname;
-      favEl.src = `https://www.google.com/s2/favicons?domain=${host}&sz=32`;
-      favEl.onerror = function() {
-        this.src = `https://icons.duckduckgo.com/ip3/${host}.ico`;
-        this.onerror = function() { this.style.display = 'none'; };
-      };
-      favEl.style.display = '';
-    } catch { favEl.style.display = 'none'; }
-  }
+  if (item.url) applyBklFavicon(document.getElementById('bkl-edit-fav'), item.url);
   document.getElementById('bkl-edit-modal').classList.remove('hidden');
   setTimeout(() => document.getElementById('bkl-edit-name').focus(), 60);
 }
@@ -8553,19 +8548,7 @@ document.getElementById('bkl-edit-detect').addEventListener('click', async () =>
     }
   } catch { toast('Detection failed.', 'err'); }
   btn.disabled = false; btn.textContent = '🔍 Detect';
-  // Refresh favicon preview too
-  const favEl = document.getElementById('bkl-edit-fav');
-  if (favEl && url) {
-    try {
-      const host = new URL(url).hostname;
-      favEl.src = `https://www.google.com/s2/favicons?domain=${host}&sz=32`;
-      favEl.onerror = function() {
-        this.src = `https://icons.duckduckgo.com/ip3/${host}.ico`;
-        this.onerror = function() { this.style.display = 'none'; };
-      };
-      favEl.style.display = '';
-    } catch { favEl.style.display = 'none'; }
-  }
+  applyBklFavicon(document.getElementById('bkl-edit-fav'), url);
 });
 // Update favicon preview when URL changes in edit modal
 document.getElementById('bkl-edit-url').addEventListener('input', () => {
@@ -8573,15 +8556,7 @@ document.getElementById('bkl-edit-url').addEventListener('input', () => {
   const favEl = document.getElementById('bkl-edit-fav');
   if (!favEl) return;
   if (!url.match(/^https?:\/\//i)) { favEl.style.display = 'none'; return; }
-  try {
-    const host = new URL(url).hostname;
-    favEl.src = `https://www.google.com/s2/favicons?domain=${host}&sz=32`;
-    favEl.onerror = function() {
-      this.src = `https://icons.duckduckgo.com/ip3/${host}.ico`;
-      this.onerror = function() { this.style.display = 'none'; };
-    };
-    favEl.style.display = '';
-  } catch { favEl.style.display = 'none'; }
+  applyBklFavicon(favEl, url);
 });
 document.getElementById('bkl-edit-save').addEventListener('click', () => {
   const name = document.getElementById('bkl-edit-name').value.trim();
