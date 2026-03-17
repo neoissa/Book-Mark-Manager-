@@ -1525,6 +1525,12 @@
     .modal-footer { display: flex; justify-content: flex-end; gap: 7px; margin-top: 18px; }
     .form-hint { font-size: 10.5px; color: var(--text-3); margin-top: 3px; }
 
+    /* ===== BOOKMARK MODAL TABS ===== */
+    .bm-modal-tabs { display: flex; gap: 4px; margin-bottom: 16px; background: var(--surface-2); border-radius: 10px; padding: 4px; }
+    .bm-modal-tab { flex: 1; padding: 7px 12px; border: none; background: transparent; color: var(--text-2); border-radius: 7px; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: all 0.18s; font-family: inherit; }
+    .bm-modal-tab:hover { color: var(--text); }
+    .bm-modal-tab.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,0.2); }
+
     /* ===== BOOKMARK URL AUTO-DETECT ===== */
     .bm-url-wrap { position: relative; }
     .bm-url-wrap .fin { padding-right: 40px; }
@@ -2507,17 +2513,74 @@
       <span id="bm-modal-title">Add Bookmark</span>
       <button class="btn-icon modal-close" id="bm-modal-close"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
     </div>
-    <div class="fgrp"><label class="flbl">URL *</label><div class="bm-url-wrap"><input class="fin" id="bm-url" type="url" placeholder="https://…"><img class="bm-url-preview" id="bm-url-preview" src="" alt=""></div><div class="bm-auto-status" id="bm-auto-status"></div></div>
-    <div class="fgrp"><label class="flbl">Name</label><input class="fin" id="bm-name" type="text" placeholder="Auto-detected from URL"></div>
-    <div class="fgrp">
-      <label class="flbl">Category</label>
-      <input class="fin" id="bm-cat" type="text" placeholder="e.g. AI, Work, Personal" list="cat-dl">
-      <datalist id="cat-dl"></datalist>
+    <!-- Tab switcher: Personal (default) | Work -->
+    <div class="bm-modal-tabs" id="bm-modal-tabs">
+      <button class="bm-modal-tab active" data-bmtab="personal">👤 Personal</button>
+      <button class="bm-modal-tab" data-bmtab="work">💼 Work</button>
     </div>
-    <div class="fgrp"><label class="flbl">Description</label><input class="fin" id="bm-desc" type="text" placeholder="Optional short description"></div>
-    <div class="fgrp">
-      <label class="flbl">Tags</label>
-      <input class="fin" id="bm-tags" type="text" placeholder="comma-separated: work, ai, tool">
+    <!-- Personal fields -->
+    <div id="bm-personal-fields">
+      <div class="fgrp"><label class="flbl">URL *</label><div class="bm-url-wrap"><input class="fin" id="bm-url" type="url" placeholder="https://…"><img class="bm-url-preview" id="bm-url-preview" src="" alt=""></div><div class="bm-auto-status" id="bm-auto-status"></div></div>
+      <div class="fgrp"><label class="flbl">Name</label><input class="fin" id="bm-name" type="text" placeholder="Auto-detected from URL"></div>
+      <div class="fgrp">
+        <label class="flbl">Category</label>
+        <input class="fin" id="bm-cat" type="text" placeholder="e.g. AI, Personal, Reading" list="cat-dl">
+        <datalist id="cat-dl"></datalist>
+      </div>
+      <div class="fgrp"><label class="flbl">Description</label><input class="fin" id="bm-desc" type="text" placeholder="Optional short description"></div>
+      <div class="fgrp">
+        <label class="flbl">Tags</label>
+        <input class="fin" id="bm-tags" type="text" placeholder="comma-separated: personal, ai, tool">
+      </div>
+    </div>
+    <!-- Work fields -->
+    <div id="bm-work-fields" style="display:none;">
+      <div class="fgrp"><label class="flbl">URL *</label><div class="bm-url-wrap"><input class="fin" id="bm-w-url" type="url" placeholder="https://…"><img class="bm-url-preview" id="bm-w-url-preview" src="" alt=""></div><div class="bm-auto-status" id="bm-w-auto-status"></div></div>
+      <div class="fgrp"><label class="flbl">Name</label><input class="fin" id="bm-w-name" type="text" placeholder="Auto-detected from URL"></div>
+      <div class="fgrp">
+        <label class="flbl">Category</label>
+        <select class="fin fsel" id="bm-w-cat">
+          <optgroup label="🏢 GM General Links">
+            <option>GM Core</option>
+            <option>IT &amp; Services</option>
+            <option>Programs</option>
+            <option>GM Documents</option>
+            <option>Vehicles</option>
+            <option>Communication</option>
+            <option>Travel</option>
+            <option>File Transfer</option>
+            <option>Phone &amp; Telecom</option>
+            <option>Tracks</option>
+          </optgroup>
+          <optgroup label="🔧 DRE Links">
+            <option>DRE Core</option>
+            <option>DRE Design</option>
+            <option>DRE Systems</option>
+            <option>Eng Standards</option>
+            <option>Warranty</option>
+          </optgroup>
+          <optgroup label="🛠️ Tools">
+            <option>Eng Tools</option>
+            <option>Config Mgmt</option>
+            <option>Validation</option>
+            <option>Bitbucket</option>
+            <option>Confluence</option>
+            <option>DFSS Quality</option>
+            <option>Val Resources</option>
+            <option>AV Tools</option>
+            <option>UC Project</option>
+            <option>External Tools</option>
+          </optgroup>
+          <optgroup label="👥 HR Links">
+            <option>Benefits</option>
+            <option>Training</option>
+            <option>Career</option>
+            <option>Time &amp; Attend</option>
+            <option>Services</option>
+          </optgroup>
+        </select>
+      </div>
+      <div class="fgrp"><label class="flbl">Description</label><input class="fin" id="bm-w-desc" type="text" placeholder="Optional short description"></div>
     </div>
     <input type="hidden" id="bm-edit-id">
     <div class="modal-footer">
@@ -4849,6 +4912,11 @@ document.getElementById('search-input').addEventListener('input', e => {
 document.addEventListener('keydown', e => { if((e.ctrlKey||e.metaKey)&&e.key==='k'){ e.preventDefault(); document.getElementById('bm-inner-search')?.focus() || document.getElementById('search-input').focus(); } });
 
 // ─── BOOKMARK MODAL ───────────────────────────────────────────────────────────
+function switchBMModalTab(tab) {
+  document.querySelectorAll('.bm-modal-tab').forEach(btn => btn.classList.toggle('active', btn.dataset.bmtab === tab));
+  document.getElementById('bm-personal-fields').style.display = tab === 'personal' ? '' : 'none';
+  document.getElementById('bm-work-fields').style.display = tab === 'work' ? '' : 'none';
+}
 function openAddBM() {
   document.getElementById('bm-modal-title').textContent='Add Bookmark';
   document.getElementById('bm-name').value='';
@@ -4856,11 +4924,21 @@ function openAddBM() {
   document.getElementById('bm-cat').value = S.settings.cat!=='all'?S.settings.cat:'';
   document.getElementById('bm-desc').value='';
   document.getElementById('bm-tags').value='';
+  document.getElementById('bm-w-name').value='';
+  document.getElementById('bm-w-url').value='';
+  document.getElementById('bm-w-cat').value='';
+  document.getElementById('bm-w-desc').value='';
   document.getElementById('bm-edit-id').value='';
   document.getElementById('bm-url-preview').classList.remove('show');
   document.getElementById('bm-auto-status').classList.remove('show');
+  document.getElementById('bm-w-url-preview').classList.remove('show');
+  document.getElementById('bm-w-auto-status').classList.remove('show');
+  switchBMModalTab('personal');
   document.getElementById('bm-modal').classList.remove('hidden');
-  setTimeout(()=>document.getElementById('bm-url').focus(),50);
+  setTimeout(() => {
+    const tab = document.querySelector('.bm-modal-tab.active')?.dataset.bmtab || 'personal';
+    document.getElementById(tab === 'work' ? 'bm-w-url' : 'bm-url')?.focus();
+  }, 50);
 }
 function openEditBM(id) {
   const b = S.bookmarks.find(x=>x.id===id); if(!b) return;
@@ -4874,10 +4952,34 @@ function openEditBM(id) {
   const prev = document.getElementById('bm-url-preview');
   try { prev.src = favicon(b.url); prev.classList.add('show'); prev.onerror = () => prev.classList.remove('show'); } catch { prev.classList.remove('show'); }
   document.getElementById('bm-auto-status').classList.remove('show');
+  switchBMModalTab('personal');
   document.getElementById('bm-modal').classList.remove('hidden');
 }
 function closeBMModal() { document.getElementById('bm-modal').classList.add('hidden'); }
 function saveBM() {
+  const activeTab = document.querySelector('.bm-modal-tab.active')?.dataset.bmtab || 'personal';
+  if (activeTab === 'work') {
+    let name = document.getElementById('bm-w-name').value.trim();
+    const url = document.getElementById('bm-w-url').value.trim();
+    const cat = document.getElementById('bm-w-cat').value.trim() || 'GM Core';
+    const desc = document.getElementById('bm-w-desc').value.trim();
+    const eid = document.getElementById('bm-edit-id').value;
+    if (!url) { toast('URL is required.', 'err'); return; }
+    if (!url.match(/^https?:\/\//i)) { toast('URL must start with http:// or https://', 'err'); return; }
+    if (!name) name = domain(url);
+    if (eid) {
+      const i = S.workbookmarks.findIndex(x => x.id === eid);
+      if (i !== -1) { S.workbookmarks[i] = { ...S.workbookmarks[i], name, url, category: cat, description: desc }; toast('Updated!', 'ok'); }
+    } else {
+      const normUrl = url.replace(/\/$/,'').toLowerCase();
+      const dupBM = S.workbookmarks.find(b => b.url.replace(/\/$/,'').toLowerCase() === normUrl);
+      if (dupBM && !confirm(`⚠️ Duplicate URL detected!\n\nA work bookmark named "${dupBM.name}" already points to this URL.\n\nAdd anyway?`)) return;
+      S.workbookmarks.unshift({ id: uid(), name, url, category: cat, description: desc, createdAt: Date.now() });
+      toast('Work bookmark added!', 'ok');
+    }
+    save(); renderWorkBookmarks(); closeBMModal();
+    return;
+  }
   let name=document.getElementById('bm-name').value.trim();
   const url=document.getElementById('bm-url').value.trim();
   const cat=document.getElementById('bm-cat').value.trim()||'Uncategorized';
@@ -5622,6 +5724,83 @@ document.getElementById('bm-url').addEventListener('keydown', e=>{ if(e.key==='E
 
   urlInput.addEventListener('paste', () => {
     // Defer so the pasted value is available in the input
+    setTimeout(() => {
+      const url = urlInput.value.trim();
+      if (url.match(/^https?:\/\//i)) {
+        updateFaviconPreview(url);
+        clearTimeout(debounceTimer);
+        autoDetect(url);
+      }
+    }, 0);
+  });
+})();
+
+// ─── BOOKMARK MODAL TAB SWITCHING ────────────────────────────────────────────
+document.querySelectorAll('.bm-modal-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    switchBMModalTab(btn.dataset.bmtab);
+    setTimeout(() => {
+      const focusId = btn.dataset.bmtab === 'work' ? 'bm-w-url' : 'bm-url';
+      document.getElementById(focusId)?.focus();
+    }, 50);
+  });
+});
+
+// ─── AUTO-DETECT BOOKMARK NAME & ICON (WORK TAB) ─────────────────────────────
+(function() {
+  const urlInput = document.getElementById('bm-w-url');
+  const nameInput = document.getElementById('bm-w-name');
+  const preview = document.getElementById('bm-w-url-preview');
+  const status = document.getElementById('bm-w-auto-status');
+  let debounceTimer = null;
+  let lastUrl = '';
+
+  function updateFaviconPreview(url) {
+    try {
+      const fav = favicon(url);
+      if (fav) { preview.src = fav; preview.classList.add('show'); preview.onerror = () => preview.classList.remove('show'); }
+      else { preview.classList.remove('show'); }
+    } catch { preview.classList.remove('show'); }
+  }
+
+  function clearPreview() {
+    preview.classList.remove('show');
+    preview.src = '';
+    status.classList.remove('show');
+    status.textContent = '';
+  }
+
+  async function autoDetect(url) {
+    if (!url.match(/^https?:\/\//i)) return;
+    if (url === lastUrl) return;
+    lastUrl = url;
+    updateFaviconPreview(url);
+    if (nameInput.value.trim()) return;
+    status.innerHTML = '<span class="spinner"></span> Detecting name…';
+    status.classList.add('show');
+    try {
+      const title = await fetchPageTitle(url);
+      if (!nameInput.value.trim() && title && title !== url) {
+        nameInput.value = title;
+        status.textContent = '✓ Name auto-detected';
+        setTimeout(() => status.classList.remove('show'), 2000);
+      } else {
+        status.classList.remove('show');
+      }
+    } catch {
+      status.classList.remove('show');
+    }
+  }
+
+  urlInput.addEventListener('input', () => {
+    clearTimeout(debounceTimer);
+    const url = urlInput.value.trim();
+    if (!url) { clearPreview(); lastUrl = ''; return; }
+    if (url.match(/^https?:\/\//i)) updateFaviconPreview(url);
+    debounceTimer = setTimeout(() => autoDetect(url), 600);
+  });
+
+  urlInput.addEventListener('paste', () => {
     setTimeout(() => {
       const url = urlInput.value.trim();
       if (url.match(/^https?:\/\//i)) {
@@ -9393,18 +9572,32 @@ async function fetchPageTitle(url) {
     const r = await fetch(`https://noembed.com/embed?url=${encodeURIComponent(url)}`);
     if (r.ok) {
       const d = await r.json();
-      if (d && d.title) return d.title;
+      if (d && !d.error && d.title) return d.title;
     }
   } catch(e) {}
   try {
     const u = new URL(url);
-    let title = u.hostname.replace(/^www\./, '');
+    const host = u.hostname.replace(/^www\./, '');
     const pathParts = u.pathname.split('/').filter(Boolean);
     if (pathParts.length > 0) {
-      const last = decodeURIComponent(pathParts[pathParts.length - 1]).replace(/[-_]/g, ' ').replace(/\.\w+$/, '');
-      if (last.length > 0) title = last.charAt(0).toUpperCase() + last.slice(1);
+      // Find the most descriptive path segment (skip pure numbers and very short parts)
+      let bestPart = null;
+      for (let i = pathParts.length - 1; i >= 0; i--) {
+        const part = decodeURIComponent(pathParts[i]);
+        if (/^\d+$/.test(part)) continue; // skip numeric-only IDs
+        const cleaned = part.replace(/\.\w{2,5}$/, '').replace(/[-_+]/g, ' ').trim();
+        if (cleaned.length > 2) { bestPart = cleaned; break; }
+      }
+      if (bestPart) {
+        return bestPart.split(' ')
+          .filter(Boolean)
+          .map(w => w.charAt(0).toUpperCase() + w.slice(1))
+          .join(' ');
+      }
     }
-    return title;
+    // Fall back to hostname base name
+    const baseName = host.split('.')[0];
+    return baseName.charAt(0).toUpperCase() + baseName.slice(1);
   } catch {}
   return url;
 }
