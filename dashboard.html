@@ -4005,6 +4005,7 @@ const LS = {
   get(k, d = null) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
+const APP_VERSION = '1.0';
 
 // ─── STATE ────────────────────────────────────────────────────────────────────
 // DESIGN CONSTRAINTS:
@@ -12652,7 +12653,9 @@ function applyPayload(data) {
     if(data.books)       S.books       = mergeArr(data.books,       S.books);
     if(data.socialmedia) S.socialmedia = mergeArr(data.socialmedia, S.socialmedia);
     if(data.scouting)    S.scouting    = data.scouting;
-    if(data.settings && Array.isArray(data.settings.tabOrder)) S.settings.tabOrder = data.settings.tabOrder;
+    if (data.settings && typeof data.settings === 'object' && !Array.isArray(data.settings)) {
+      S.settings = { ...S.settings, ...data.settings };
+    }
   } else {
     // Legacy version - map old folder field to flat category
     S.bookmarks = data.bookmarks.map(b=>({id:b.id||uid(),name:b.name||b.title||'',url:b.url||'',category:b.category||b.folder||'Uncategorized',description:b.description||'',createdAt:b.createdAt||Date.now()}));
@@ -13708,6 +13711,9 @@ function renderSettings() {
         </p>
         <p style="margin:0;font-size:12px;color:var(--text-3);">
           A comprehensive personal dashboard for managing bookmarks, notes, tasks, and more.
+        </p>
+        <p style="margin:8px 0 0;font-size:12px;color:var(--text-3);">
+          Version ${APP_VERSION}
         </p>
       </div>
 
