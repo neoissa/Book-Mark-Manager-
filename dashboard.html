@@ -8160,7 +8160,7 @@ function renderAILaunchpadWidget(w) {
       <span class="widget-title">🤖 AI Launchpad</span>
       <div style="display:flex;align-items:center;gap:3px;">
         <button class="widget-gear-btn ai-lp-refresh-btn" title="Refresh names &amp; icons for all links" style="font-size:12px;">🔄</button>
-        <button class="widget-gear-btn ai-lp-edit-btn" title="${editing ? 'Done editing' : 'Edit platforms'}" style="${editing ? 'color:var(--accent);' : ''}">⚙</button>
+        <button class="widget-gear-btn ai-lp-edit-btn" title="${editing ? 'Done editing' : 'Edit platforms'}" style="${editing ? 'color:var(--accent);' : ''}">✏</button>
         ${widgetControls(w)}
       </div>
     </div>
@@ -8200,6 +8200,7 @@ function renderBookmarksListWidget(w) {
   const title = w.config.title || 'Bookmarks';
   const editing = w.config._editing || false;
   const bulkAdding = w.config._bulkAdding || false;
+  const emptyText = editing ? 'No links yet — add one below.' : 'No links yet — press ✏ Edit to add one.';
 
   const cards = items.length
     ? items.map(item => editing
@@ -8214,7 +8215,7 @@ function renderBookmarksListWidget(w) {
             <span class="ai-lp-name">${esc(item.name)}</span>
            </a>`
       ).join('')
-    : `<div style="font-size:12px;color:var(--text-3);padding:6px 4px;grid-column:1/-1;">No links yet — add one below.</div>`;
+    : `<div style="font-size:12px;color:var(--text-3);padding:6px 4px;grid-column:1/-1;">${emptyText}</div>`;
 
   const bulkSection = bulkAdding
     ? `<div class="bkl-bulk-section" style="margin-top:6px;display:flex;flex-direction:column;gap:6px;">
@@ -8226,6 +8227,16 @@ function renderBookmarksListWidget(w) {
         </div>
       </div>`
     : '';
+
+  const addForm = editing ? `
+      <div class="ai-lp-add-row" style="flex-wrap:nowrap;">
+        <img class="bkl-fav-preview" src="" alt="" width="22" height="22" style="border-radius:6px;flex-shrink:0;display:none;object-fit:contain;">
+        <input class="wth-in bkl-name-in" placeholder="Name (auto-detected)" style="flex:1;min-width:0;font-size:12px;padding:5px 7px;">
+        <input class="wth-in bkl-url-in"  placeholder="https://…" style="flex:2;min-width:0;font-size:12px;padding:5px 7px;">
+        <button class="btn btn-primary bkl-add-btn" style="font-size:11px;padding:5px 8px;flex-shrink:0;" title="Add single link">+</button>
+        <button class="btn bkl-bulk-toggle-btn" style="font-size:11px;padding:5px 8px;flex-shrink:0;${bulkAdding ? 'color:var(--accent);' : ''}" title="Bulk-add multiple URLs">⊞</button>
+      </div>
+      ${bulkSection}` : '';
 
   return `<div class="widget-instance" data-size="${w.size}" data-rows="${w.rows||1}" data-id="${w.id}" data-type="bookmarks-list">
     <div class="widget-header">
@@ -8239,14 +8250,7 @@ function renderBookmarksListWidget(w) {
     </div>
     <div class="ai-lp-body">
       <div class="ai-lp-grid">${cards}</div>
-      <div class="ai-lp-add-row" style="flex-wrap:nowrap;">
-        <img class="bkl-fav-preview" src="" alt="" width="22" height="22" style="border-radius:6px;flex-shrink:0;display:none;object-fit:contain;">
-        <input class="wth-in bkl-name-in" placeholder="Name (auto-detected)" style="flex:1;min-width:0;font-size:12px;padding:5px 7px;">
-        <input class="wth-in bkl-url-in"  placeholder="https://…" style="flex:2;min-width:0;font-size:12px;padding:5px 7px;">
-        <button class="btn btn-primary bkl-add-btn" style="font-size:11px;padding:5px 8px;flex-shrink:0;" title="Add single link">+</button>
-        <button class="btn bkl-bulk-toggle-btn" style="font-size:11px;padding:5px 8px;flex-shrink:0;${bulkAdding ? 'color:var(--accent);' : ''}" title="Bulk-add multiple URLs">⊞</button>
-      </div>
-      ${bulkSection}
+      ${addForm}
     </div>
   </div>`;
 }
