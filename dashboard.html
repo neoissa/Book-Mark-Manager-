@@ -1783,13 +1783,172 @@
     .work-section-count { font-size: 11px; color: var(--text-3); background: var(--surface-2); padding: 2px 8px; border-radius: 99px; }
     .work-cat-filter { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 16px 4px; border-bottom: 1px solid var(--border); }
     .work-subcat-bar { display: flex; flex-wrap: wrap; gap: 5px; padding: 6px 16px; background: var(--surface-2); border-bottom: 1px solid var(--border); }
+
+    /* ===== MOBILE ENHANCEMENTS ===== */
+
+    /* Hamburger button — only visible on mobile */
+    .mobile-menu-btn {
+      display: none;
+      width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text-2); cursor: pointer;
+      align-items: center; justify-content: center; flex-shrink: 0;
+      transition: all 0.2s ease; padding: 0;
+    }
+    .mobile-menu-btn:hover { background: var(--surface-3); color: var(--text); }
+    .mobile-menu-btn .bar {
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .mobile-menu-btn .bar span {
+      display: block; width: 16px; height: 2px; background: currentColor;
+      border-radius: 2px; transition: all 0.25s ease;
+    }
+
+    /* Mobile sidebar drawer overlay */
+    .mobile-overlay {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+      z-index: 200; backdrop-filter: blur(2px);
+    }
+    .mobile-overlay.open { display: block; }
+
+    /* Mobile sidebar drawer */
+    .mobile-drawer {
+      position: fixed; top: 0; left: 0; bottom: 0; width: 280px;
+      background: var(--surface); border-right: 1px solid var(--border);
+      z-index: 201; transform: translateX(-100%); transition: transform 0.28s cubic-bezier(0.4,0,0.2,1);
+      overflow-y: auto; display: flex; flex-direction: column; box-shadow: 4px 0 24px rgba(0,0,0,0.3);
+    }
+    .mobile-drawer.open { transform: translateX(0); }
+    .mobile-drawer::-webkit-scrollbar { width: 3px; }
+    .mobile-drawer::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+    .mobile-drawer-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 16px; border-bottom: 1px solid var(--border); flex-shrink: 0;
+    }
+    .mobile-drawer-title {
+      font-size: 15px; font-weight: 800; color: var(--accent); display: flex;
+      align-items: center; gap: 8px; letter-spacing: -0.3px;
+    }
+    .mobile-drawer-title svg { width: 20px; height: 20px; }
+    .mobile-drawer-close {
+      width: 32px; height: 32px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text-3); cursor: pointer;
+      display: flex; align-items: center; justify-content: center; font-size: 16px;
+      transition: all 0.15s;
+    }
+    .mobile-drawer-close:hover { color: var(--danger); border-color: var(--danger); background: rgba(255,90,101,0.1); }
+    .mobile-drawer-body { flex: 1; padding: 8px 0; overflow-y: auto; }
+    /* Reuse .nav-item styles for drawer nav items — they already look correct */
+
+    /* Mobile bottom navigation bar */
+    .mobile-bottom-nav {
+      display: none; position: fixed; bottom: 0; left: 0; right: 0;
+      background: var(--surface); border-top: 1px solid var(--border);
+      z-index: 150; padding: 0; box-shadow: 0 -4px 20px rgba(0,0,0,0.18);
+      justify-content: stretch; align-items: stretch;
+      height: 60px; overflow: hidden;
+    }
+    .mobile-bottom-nav .mob-nav-item {
+      flex: 1; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 3px; cursor: pointer; color: var(--text-3);
+      font-size: 10px; font-weight: 600; padding: 4px 2px; border: none;
+      background: transparent; transition: all 0.15s; min-width: 0;
+      -webkit-tap-highlight-color: transparent; user-select: none;
+    }
+    .mobile-bottom-nav .mob-nav-item:hover { color: var(--text); background: var(--surface-2); }
+    .mobile-bottom-nav .mob-nav-item.active { color: var(--accent-light); }
+    .mobile-bottom-nav .mob-nav-item .mob-icon { font-size: 18px; line-height: 1; color: var(--tab-color, var(--text-3)); transition: color 0.15s; }
+    .mobile-bottom-nav .mob-nav-item.active .mob-icon { color: var(--tab-color, var(--accent-light)); filter: brightness(1.15); }
+    .mobile-bottom-nav .mob-nav-item .mob-label { font-size: 9.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .mobile-bottom-nav .mob-nav-item.mob-more .mob-icon { font-size: 16px; color: var(--text-3); }
+
+    /* Add padding to main content on mobile so bottom nav doesn't cover content */
+    @media (max-width: 720px) {
+      body { overflow: hidden; }
+      .mobile-menu-btn { display: inline-flex; }
+      .mobile-bottom-nav { display: flex; }
+
+      /* Push body content up so it's not behind the fixed bottom nav */
+      .body-layout { height: calc(100vh - 54px - 60px); }
+
+      /* Header adjustments */
+      .header { padding: 0 10px; gap: 8px; }
+      .hdr-clock { display: none; }
+      .header-right .btn:not(#add-bm-btn):not(#sync-btn) { display: none; }
+      /* Show the add bookmark btn as icon-only on very small screens */
+      @media (max-width: 400px) {
+        #add-bm-btn span, #add-bm-btn { font-size: 0; padding: 6px 10px; }
+        #add-bm-btn svg { width: 16px; height: 16px; margin: 0; }
+      }
+      .search-wrap { max-width: none; }
+
+      /* Toolbar: allow horizontal scrolling on small screens */
+      .toolbar { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; }
+      .toolbar::-webkit-scrollbar { height: 0; }
+
+      /* Panels — reduce outer padding */
+      .panel { padding: 12px 12px; }
+
+      /* Home bento full width */
+      .home-bento { grid-template-columns: 1fr; grid-auto-rows: auto; }
+      .hb-1,.hb-2,.hb-3,.hb-4,.hb-full { grid-column: 1/-1; grid-row: auto; }
+      .hr-1,.hr-2,.hr-3 { grid-row: auto; }
+      .home-hero { border-radius: 12px; padding: 16px; }
+      .home-hero-greeting { font-size: 20px; }
+
+      /* Bookmarks grid: 2 cols on mobile */
+      .bm-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; padding: 10px 10px; }
+
+      /* Modals fit the screen */
+      .modal { width: 96%; max-width: none; margin: 8px; padding: 16px; }
+
+      /* Make buttons bigger touch targets */
+      .btn { min-height: 36px; }
+      .act-btn { width: 28px; height: 28px; }
+    }
+
+    @media (max-width: 400px) {
+      .header { padding: 0 8px; gap: 6px; }
+      #add-bm-btn .btn-text { display: none; }
+    }
   </style>
 </head>
 <body>
 <div class="app" id="app">
 
+  <!-- ===== MOBILE OVERLAY + DRAWER ===== -->
+  <div class="mobile-overlay" id="mobile-overlay"></div>
+  <div class="mobile-drawer" id="mobile-drawer" role="dialog" aria-modal="true" aria-label="Navigation menu">
+    <div class="mobile-drawer-header">
+      <span class="mobile-drawer-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+        </svg>
+        MyHub
+      </span>
+      <button class="mobile-drawer-close" id="mobile-drawer-close" aria-label="Close menu">✕</button>
+    </div>
+    <div class="mobile-drawer-body">
+      <div class="nav-section">
+        <span class="nav-label">Workspace</span>
+        <div id="mobile-nav-tabs-list"></div>
+      </div>
+      <div class="divider"></div>
+      <div class="nav-section cat-list" id="mobile-cat-section">
+        <span class="nav-label">Categories</span>
+        <div id="mobile-cat-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MOBILE BOTTOM NAV ===== -->
+  <nav class="mobile-bottom-nav" id="mobile-bottom-nav" aria-label="Main navigation"></nav>
+
   <!-- ===== HEADER ===== -->
   <header class="header">
+    <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-drawer">
+      <span class="bar"><span></span><span></span><span></span></span>
+    </button>
+
     <a class="logo" href="#">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
@@ -3739,6 +3898,9 @@ function switchTab(tab) {
   document.querySelectorAll('[data-tab]').forEach(el => el.classList.toggle('active', el.dataset.tab===tab));
   renderNav();
   document.getElementById('cat-section').style.display = (tab==='bookmarks' || tab==='workbookmarks') ? '' : 'none';
+  // Mobile: close drawer and sync bottom nav
+  closeMobileDrawer();
+  renderMobileBottomNav();
   if (tab==='home')           renderHome();
   if (tab==='bookmarks')      renderBookmarks();
   if (tab==='workbookmarks')  renderWorkBookmarks();
@@ -11876,12 +12038,143 @@ function attachSettingsListeners() {
 }
 
 // ─── INIT ─────────────────────────────────────────────────────────────────────
+// ─── MOBILE NAVIGATION ───────────────────────────────────────────────────────
+
+// The preferred tabs to show in the mobile bottom bar (first 4 shown; the rest accessible via "More")
+const MOBILE_BOTTOM_TABS = ['home', 'bookmarks', 'tasks', 'widgets', 'notes'];
+const MOBILE_BOTTOM_MAX  = 4; // max tabs shown before "More" button
+const SWIPE_CLOSE_THRESHOLD = 60; // px — swipe distance to close the mobile drawer
+
+function openMobileDrawer() {
+  const drawer  = document.getElementById('mobile-drawer');
+  const overlay = document.getElementById('mobile-overlay');
+  const btn     = document.getElementById('mobile-menu-btn');
+  if (!drawer) return;
+  drawer.classList.add('open');
+  overlay.classList.add('open');
+  if (btn) btn.setAttribute('aria-expanded', 'true');
+  // Populate drawer nav list (mirrors main sidebar)
+  renderMobileDrawerNav();
+}
+
+function closeMobileDrawer() {
+  const drawer  = document.getElementById('mobile-drawer');
+  const overlay = document.getElementById('mobile-overlay');
+  const btn     = document.getElementById('mobile-menu-btn');
+  if (!drawer) return;
+  drawer.classList.remove('open');
+  overlay.classList.remove('open');
+  if (btn) btn.setAttribute('aria-expanded', 'false');
+}
+
+function renderMobileDrawerNav() {
+  const container = document.getElementById('mobile-nav-tabs-list');
+  if (!container) return;
+  let order = S.settings.tabOrder || DEFAULT_TAB_ORDER;
+  const curTab = S.settings.tab;
+  container.innerHTML = order.map(tabId => {
+    const def = NAV_TABS[tabId]; if (!def) return '';
+    const isActive = tabId === curTab;
+    const badge = def.badge ? `<span class="badge" id="mob-badge-${tabId}"></span>` : '';
+    const colorStyle = def.color ? ` style="--tab-color:${def.color}"` : '';
+    return `<div class="nav-item${isActive?' active':''}" data-mob-tab="${tabId}"${colorStyle}>
+      ${def.icon}
+      ${def.label}
+      ${badge}
+    </div>`;
+  }).join('');
+  container.querySelectorAll('[data-mob-tab]').forEach(el => {
+    el.addEventListener('click', () => switchTab(el.dataset.mobTab));
+  });
+  // Mirror category list for bookmarks view
+  const mobileCatSection = document.getElementById('mobile-cat-section');
+  const mobileCatList    = document.getElementById('mobile-cat-list');
+  if (mobileCatSection && mobileCatList) {
+    mobileCatSection.style.display = (curTab === 'bookmarks' || curTab === 'workbookmarks') ? '' : 'none';
+    const cats = getCats();
+    const cur  = S.settings.cat;
+    mobileCatList.innerHTML = `
+      <div class="nav-item ${cur==='all'?'active':''}" data-mob-cat="all">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        All <span class="badge">${S.bookmarks.length}</span>
+      </div>
+      ${cats.map(([c,n])=>`
+        <div class="nav-item ${cur===c?'active':''}" data-mob-cat="${esc(c)}">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.1 3.9A2 2 0 0 0 7.5 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"/></svg>
+          ${esc(c)} <span class="badge">${n}</span>
+        </div>
+      `).join('')}
+    `;
+    mobileCatList.querySelectorAll('[data-mob-cat]').forEach(el => {
+      el.addEventListener('click', () => {
+        S.settings.cat = el.dataset.mobCat;
+        save();
+        closeMobileDrawer();
+        renderSidebar();
+        renderBookmarks();
+      });
+    });
+  }
+}
+
+function renderMobileBottomNav() {
+  const nav = document.getElementById('mobile-bottom-nav');
+  if (!nav) return;
+  const order   = S.settings.tabOrder || DEFAULT_TAB_ORDER;
+  const curTab  = S.settings.tab;
+  // Pick the first MOBILE_BOTTOM_TABS.length tabs from saved order that match our preferred set,
+  // then fill remaining slots with next tabs in order.
+  const preferred = MOBILE_BOTTOM_TABS.filter(t => order.includes(t));
+  const rest      = order.filter(t => !preferred.includes(t));
+  const bottomTabs = [...preferred, ...rest].slice(0, MOBILE_BOTTOM_MAX);
+
+  nav.innerHTML = bottomTabs.map(tabId => {
+    const def = NAV_TABS[tabId]; if (!def) return '';
+    const isActive = tabId === curTab;
+    return `<button class="mob-nav-item${isActive?' active':''}" data-mob-bottom-tab="${tabId}" aria-label="${def.label}"${def.color?` style="--tab-color:${def.color}"`:''}>
+      <span class="mob-icon">${def.icon}</span>
+      <span class="mob-label">${def.label}</span>
+    </button>`;
+  }).join('') +
+  `<button class="mob-nav-item mob-more" id="mob-more-btn" aria-label="More">
+    <span class="mob-icon"><i class="fa-solid fa-ellipsis" aria-hidden="true"></i></span>
+    <span class="mob-label">More</span>
+  </button>`;
+
+  nav.querySelectorAll('[data-mob-bottom-tab]').forEach(el => {
+    el.addEventListener('click', () => switchTab(el.dataset.mobBottomTab));
+  });
+  const moreBtn = document.getElementById('mob-more-btn');
+  if (moreBtn) moreBtn.addEventListener('click', openMobileDrawer);
+}
+
+function initMobileNav() {
+  const menuBtn   = document.getElementById('mobile-menu-btn');
+  const overlay   = document.getElementById('mobile-overlay');
+  const closeBtn  = document.getElementById('mobile-drawer-close');
+  if (menuBtn)  menuBtn.addEventListener('click', openMobileDrawer);
+  if (overlay)  overlay.addEventListener('click', closeMobileDrawer);
+  if (closeBtn) closeBtn.addEventListener('click', closeMobileDrawer);
+  // Swipe-left to close drawer
+  let _touchStartX = 0;
+  const drawer = document.getElementById('mobile-drawer');
+  if (drawer) {
+    drawer.addEventListener('touchstart', e => { _touchStartX = e.changedTouches[0].clientX; }, { passive: true });
+    drawer.addEventListener('touchend', e => {
+      const dx = _touchStartX - e.changedTouches[0].clientX;
+      if (dx > SWIPE_CLOSE_THRESHOLD) closeMobileDrawer();
+    }, { passive: true });
+  }
+  renderMobileBottomNav();
+}
+
 function init() {
   renderNav();
   renderSidebar();
   renderBookmarks();
   renderTasks();
   switchTab(S.settings.tab||'bookmarks');
+  initMobileNav();
 
   // Show Force Sync button in header immediately if cloud is already configured
   if(CLOUD.isConfigured()) {
