@@ -13073,22 +13073,23 @@ const CLOUD_RETRY_BASE_DELAY_MS = 800;
 const CLOUD_RETRY_MAX_DELAY_MS = 5000;
 function waitMs(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
 function isRetryableCloudStatus(status) { return status === 429 || status === 408 || status >= 500; }
-function shouldRetryCloudError(err) {
+function isRetryableCloudError(err) {
   const msg = String(err?.message || '').toLowerCase();
   const name = String(err?.name || '').toLowerCase();
   return msg.includes('network') || msg.includes('fetch') || msg.includes('timeout') || name === 'typeerror' || name === 'aborterror';
 }
 async function fetchCloudWithRetry(url, options, retries = 2) {
-  for (let attempt = 0; attempt <= retries; attempt++) {
+  let attempt = 0;
+  while (true) {
     try {
       const res = await fetch(url, options);
       if (res.ok || !isRetryableCloudStatus(res.status) || attempt === retries) return res;
     } catch (err) {
-      if (attempt === retries || !shouldRetryCloudError(err)) throw err;
+      if (attempt === retries || !isRetryableCloudError(err)) throw err;
     }
     await waitMs(Math.min(CLOUD_RETRY_MAX_DELAY_MS, CLOUD_RETRY_BASE_DELAY_MS * Math.pow(2, attempt)));
+    attempt++;
   }
-  throw new Error('Cloud retry loop exhausted unexpectedly');
 }
 async function doAutoSync() {
   if (!CLOUD.token || !CLOUD.gistId) return;
