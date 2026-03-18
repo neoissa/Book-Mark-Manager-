@@ -5318,6 +5318,8 @@ function openAddBM() {
   document.getElementById('bm-w-cat').value='';
   document.getElementById('bm-w-desc').value='';
   document.getElementById('bm-edit-id').value='';
+  window._bmPersonalAutoDetect?.reset();
+  window._bmWorkAutoDetect?.reset();
   document.getElementById('bm-url-preview').classList.remove('show');
   document.getElementById('bm-auto-status').classList.remove('show');
   document.getElementById('bm-w-url-preview').classList.remove('show');
@@ -5338,6 +5340,7 @@ function openEditBM(id) {
   document.getElementById('bm-desc').value=b.description||'';
   document.getElementById('bm-tags').value=(b.tags||[]).join(', ');
   document.getElementById('bm-edit-id').value=id;
+  window._bmPersonalAutoDetect?.reset();
   const prev = document.getElementById('bm-url-preview');
   try { prev.src = favicon(b.url); prev.classList.add('show'); prev.onerror = () => prev.classList.remove('show'); } catch { prev.classList.remove('show'); }
   document.getElementById('bm-auto-status').classList.remove('show');
@@ -6053,7 +6056,13 @@ document.getElementById('work-batch-open-btn')?.addEventListener('click', batchO
 document.getElementById('work-batch-delete-btn')?.addEventListener('click', batchDeleteWork);
 
 document.getElementById('bm-desc').addEventListener('keydown', e=>{ if(e.key==='Enter') saveBM(); });
-document.getElementById('bm-url').addEventListener('keydown', e=>{ if(e.key==='Enter') document.getElementById('bm-name').focus(); });
+document.getElementById('bm-url').addEventListener('keydown', e=>{ if(e.key==='Enter') saveBM(); });
+document.getElementById('bm-name').addEventListener('keydown', e=>{ if(e.key==='Enter') saveBM(); });
+document.getElementById('bm-cat').addEventListener('keydown', e=>{ if(e.key==='Enter') saveBM(); });
+document.getElementById('bm-tags').addEventListener('keydown', e=>{ if(e.key==='Enter') saveBM(); });
+document.getElementById('bm-w-url').addEventListener('keydown', e=>{ if(e.key==='Enter') saveBM(); });
+document.getElementById('bm-w-name').addEventListener('keydown', e=>{ if(e.key==='Enter') saveBM(); });
+document.getElementById('bm-w-desc').addEventListener('keydown', e=>{ if(e.key==='Enter') saveBM(); });
 
 // ─── AUTO-DETECT BOOKMARK NAME & ICON ─────────────────────────────────────────
 (function() {
@@ -6063,6 +6072,7 @@ document.getElementById('bm-url').addEventListener('keydown', e=>{ if(e.key==='E
   const status = document.getElementById('bm-auto-status');
   let debounceTimer = null;
   let lastUrl = '';
+  let wasAutoDetected = false;
 
   function updateFaviconPreview(url) {
     try {
@@ -6088,16 +6098,17 @@ document.getElementById('bm-url').addEventListener('keydown', e=>{ if(e.key==='E
     updateFaviconPreview(url);
 
     // Only auto-fill name if field is empty (don't overwrite user input)
-    if (nameInput.value.trim()) return;
+    if (nameInput.value.trim() && !wasAutoDetected) return;
 
     status.innerHTML = '<span class="spinner"></span> Detecting name…';
     status.classList.add('show');
 
     try {
       const title = await fetchPageTitle(url);
-      // Double-check name is still empty (user may have typed while we fetched)
-      if (!nameInput.value.trim() && title && title !== url) {
+      // Double-check name is still empty or previously auto-detected (user may have typed while we fetched)
+      if ((!nameInput.value.trim() || wasAutoDetected) && title && title !== url) {
         nameInput.value = title;
+        wasAutoDetected = true;
         status.textContent = '✓ Name auto-detected';
         setTimeout(() => status.classList.remove('show'), 2000);
       } else {
@@ -6108,10 +6119,18 @@ document.getElementById('bm-url').addEventListener('keydown', e=>{ if(e.key==='E
     }
   }
 
+  // Clear auto-detected flag only when user manually edits the name (isTrusted = real user event)
+  nameInput.addEventListener('input', e => { if (e.isTrusted) wasAutoDetected = false; });
+
   urlInput.addEventListener('input', () => {
     clearTimeout(debounceTimer);
     const url = urlInput.value.trim();
-    if (!url) { clearPreview(); lastUrl = ''; return; }
+    if (!url) {
+      clearPreview();
+      lastUrl = '';
+      if (wasAutoDetected) { nameInput.value = ''; wasAutoDetected = false; }
+      return;
+    }
     if (url.match(/^https?:\/\//i)) updateFaviconPreview(url);
     debounceTimer = setTimeout(() => autoDetect(url), 600);
   });
@@ -6127,6 +6146,9 @@ document.getElementById('bm-url').addEventListener('keydown', e=>{ if(e.key==='E
       }
     }, 0);
   });
+
+  // Expose reset function so openAddBM/openEditBM can reset state explicitly
+  window._bmPersonalAutoDetect = { reset() { wasAutoDetected = false; lastUrl = ''; } };
 })();
 
 // ─── BOOKMARK MODAL TAB SWITCHING ────────────────────────────────────────────
@@ -6148,6 +6170,7 @@ document.querySelectorAll('.bm-modal-tab').forEach(btn => {
   const status = document.getElementById('bm-w-auto-status');
   let debounceTimer = null;
   let lastUrl = '';
+  let wasAutoDetected = false;
 
   function updateFaviconPreview(url) {
     try {
@@ -6169,13 +6192,14 @@ document.querySelectorAll('.bm-modal-tab').forEach(btn => {
     if (url === lastUrl) return;
     lastUrl = url;
     updateFaviconPreview(url);
-    if (nameInput.value.trim()) return;
+    if (nameInput.value.trim() && !wasAutoDetected) return;
     status.innerHTML = '<span class="spinner"></span> Detecting name…';
     status.classList.add('show');
     try {
       const title = await fetchPageTitle(url);
-      if (!nameInput.value.trim() && title && title !== url) {
+      if ((!nameInput.value.trim() || wasAutoDetected) && title && title !== url) {
         nameInput.value = title;
+        wasAutoDetected = true;
         status.textContent = '✓ Name auto-detected';
         setTimeout(() => status.classList.remove('show'), 2000);
       } else {
@@ -6186,10 +6210,18 @@ document.querySelectorAll('.bm-modal-tab').forEach(btn => {
     }
   }
 
+  // Clear auto-detected flag only when user manually edits the name (isTrusted = real user event)
+  nameInput.addEventListener('input', e => { if (e.isTrusted) wasAutoDetected = false; });
+
   urlInput.addEventListener('input', () => {
     clearTimeout(debounceTimer);
     const url = urlInput.value.trim();
-    if (!url) { clearPreview(); lastUrl = ''; return; }
+    if (!url) {
+      clearPreview();
+      lastUrl = '';
+      if (wasAutoDetected) { nameInput.value = ''; wasAutoDetected = false; }
+      return;
+    }
     if (url.match(/^https?:\/\//i)) updateFaviconPreview(url);
     debounceTimer = setTimeout(() => autoDetect(url), 600);
   });
@@ -6204,6 +6236,9 @@ document.querySelectorAll('.bm-modal-tab').forEach(btn => {
       }
     }, 0);
   });
+
+  // Expose reset function so openAddBM/openEditBM can reset state explicitly
+  window._bmWorkAutoDetect = { reset() { wasAutoDetected = false; lastUrl = ''; } };
 })();
 
 // ─── NOTES ────────────────────────────────────────────────────────────────────
@@ -10146,8 +10181,9 @@ async function fetchPageTitle(url) {
           .join(' ');
       }
     }
-    // Fall back to hostname base name
-    const baseName = host.split('.')[0];
+    // Fall back to hostname base name (use second-to-last segment to skip subdomains like "chat.", "www.", etc.)
+    const hostParts = host.split('.');
+    const baseName = hostParts.length >= 2 ? hostParts[hostParts.length - 2] : hostParts[0];
     return baseName.charAt(0).toUpperCase() + baseName.slice(1);
   } catch {}
   return url;
