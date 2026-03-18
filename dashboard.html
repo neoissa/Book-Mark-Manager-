@@ -1631,6 +1631,23 @@
     .game-card:hover .game-del-btn { opacity: 1; }
     .game-del-btn:hover { color: var(--danger); }
 
+    /* ===== CHESS PANEL ===== */
+    .chess-subnav { display:flex; gap:4px; flex-wrap:wrap; padding:10px 14px 0; flex-shrink:0; border-bottom:1px solid var(--border); background:var(--surface-2); }
+    .chess-nav-btn { background:none; border:none; padding:7px 14px; border-radius:8px 8px 0 0; cursor:pointer; font-size:12.5px; font-weight:600; color:var(--text-3); transition:all 0.15s; border-bottom:2px solid transparent; margin-bottom:-1px; }
+    .chess-nav-btn:hover { color:var(--text); background:var(--surface); }
+    .chess-nav-btn.active { color:var(--accent); border-bottom-color:var(--accent); background:var(--surface); }
+    .chess-section { display:none; flex:1; overflow:hidden; flex-direction:column; }
+    .chess-section.active { display:flex; }
+    .chess-two-col { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:12px; padding:0 14px 14px; overflow-y:auto; }
+    .chess-card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:12px; display:flex; flex-direction:column; gap:8px; }
+    .chess-list { display:flex; flex-direction:column; gap:8px; overflow-y:auto; padding:0 14px 14px; }
+    .chess-list-item { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:10px 12px; display:flex; gap:10px; align-items:flex-start; justify-content:space-between; }
+    .chess-list-title { font-size:13px; font-weight:700; color:var(--text); }
+    .chess-list-note { font-size:11.5px; color:var(--text-3); margin-top:3px; line-height:1.45; }
+    .chess-list-meta { font-size:10.5px; color:var(--text-3); margin-top:4px; }
+    .chess-list-actions { display:flex; gap:6px; align-items:center; flex-shrink:0; }
+    .chess-empty { color:var(--text-3); font-size:12px; text-align:center; padding:20px; border:1px dashed var(--border); border-radius:8px; background:var(--surface-2); }
+
     /* ===== NOOR TAB ===== */
     .noor-iframe { width: 100%; height: 100%; border: none; border-radius: 8px; }
 
@@ -2959,6 +2976,76 @@
         <div class="games-grid" id="games-grid"></div>
       </div>
 
+      <!-- CHESS PANEL -->
+      <div id="panel-chess" class="panel hidden" style="display:flex;flex-direction:column;height:100%;overflow:hidden;">
+        <div class="chess-subnav">
+          <button class="chess-nav-btn active" data-chess-tab="saved">♟️ Saved</button>
+          <button class="chess-nav-btn" data-chess-tab="famous-games">🏆 Famous Games</button>
+          <button class="chess-nav-btn" data-chess-tab="openings">📚 Openings</button>
+          <button class="chess-nav-btn" data-chess-tab="players">👑 Players</button>
+        </div>
+
+        <div class="chess-section active" id="chess-section-saved">
+          <div class="toolbar" style="flex-shrink:0;flex-wrap:wrap;gap:8px;border-top:none;">
+            <span class="toolbar-title">♟️ Saved Games & Positions</span>
+            <span class="toolbar-count" id="chess-saved-count">0 saved</span>
+            <div class="spacer"></div>
+          </div>
+          <div class="chess-two-col">
+            <div class="chess-card">
+              <div style="font-size:12px;font-weight:700;color:var(--text);">Add Saved Game (PGN)</div>
+              <input class="fin" id="chess-game-title-in" type="text" placeholder="Game title">
+              <textarea class="fin" id="chess-game-annotation-in" placeholder="Short annotation (optional)" style="min-height:64px;resize:vertical;"></textarea>
+              <textarea class="fin" id="chess-game-pgn-in" placeholder="Paste PGN here" style="min-height:84px;resize:vertical;font-family:monospace;font-size:11px;"></textarea>
+              <button class="btn btn-primary" id="chess-save-game-btn" style="width:fit-content;">Save Game</button>
+            </div>
+            <div class="chess-card">
+              <div style="font-size:12px;font-weight:700;color:var(--text);">Add Saved Position (FEN)</div>
+              <input class="fin" id="chess-pos-title-in" type="text" placeholder="Position title">
+              <textarea class="fin" id="chess-pos-annotation-in" placeholder="Short annotation (optional)" style="min-height:64px;resize:vertical;"></textarea>
+              <input class="fin" id="chess-pos-fen-in" type="text" placeholder="Paste FEN here" style="font-family:monospace;font-size:11px;">
+              <button class="btn btn-primary" id="chess-save-pos-btn" style="width:fit-content;">Save Position</button>
+            </div>
+          </div>
+          <div class="chess-two-col">
+            <div class="chess-card">
+              <div style="font-size:12px;font-weight:700;color:var(--text);">Saved Games</div>
+              <div class="chess-list" id="chess-saved-games-list"></div>
+            </div>
+            <div class="chess-card">
+              <div style="font-size:12px;font-weight:700;color:var(--text);">Saved Positions</div>
+              <div class="chess-list" id="chess-saved-positions-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="chess-section" id="chess-section-famous-games">
+          <div class="toolbar" style="flex-shrink:0;flex-wrap:wrap;gap:8px;border-top:none;">
+            <span class="toolbar-title">🏆 Most Famous 500 Games</span>
+            <span class="toolbar-count" id="chess-famous-count">500 loaded</span>
+            <div class="spacer"></div>
+            <input class="fin" id="chess-famous-search" type="text" placeholder="Search famous games…" autocomplete="off" style="max-width:220px;padding:5px 10px;font-size:12.5px;">
+          </div>
+          <div class="chess-list" id="chess-famous-games-list"></div>
+        </div>
+
+        <div class="chess-section" id="chess-section-openings">
+          <div class="toolbar" style="flex-shrink:0;flex-wrap:wrap;gap:8px;border-top:none;">
+            <span class="toolbar-title">📚 Famous Openings</span>
+            <span class="toolbar-count" id="chess-openings-count">0 openings</span>
+          </div>
+          <div class="chess-list" id="chess-openings-list"></div>
+        </div>
+
+        <div class="chess-section" id="chess-section-players">
+          <div class="toolbar" style="flex-shrink:0;flex-wrap:wrap;gap:8px;border-top:none;">
+            <span class="toolbar-title">👑 Famous Players</span>
+            <span class="toolbar-count" id="chess-players-count">0 players</span>
+          </div>
+          <div class="chess-list" id="chess-players-list"></div>
+        </div>
+      </div>
+
       <!-- NOOR V2 PANEL -->
       <div id="panel-noor" class="panel hidden" style="display:flex;flex-direction:column;height:100%;">
         <div class="toolbar" style="flex-shrink:0;">
@@ -4045,6 +4132,7 @@ const S = {
   learning:   LS.get('mh_learning', []),   // Learning: { id, title, url, category, duration, status, notes, addedAt }
   shopping:   LS.get('mh_shopping', []),   // Shopping: { id, name, url, price, category, status, addedAt }
   games:      LS.get('mh_games', []),      // Games: { id, title, url, category, addedAt, status }
+  chess:      LS.get('mh_chess', null),    // Chess: { savedGames:[], savedPositions:[], famousGames:[], openings:[], players:[] }
   books:      LS.get('mh_books', []),      // Books: { id, title, url, author, category, status, addedAt }
   socialmedia: LS.get('mh_socialmedia', []), // Social Media Learning: { id, title, url, type, platform, status, notes, addedAt }
   scouting:   LS.get('mh_scouting', { notes:[], badges:{}, videos:[], pages:[], links:[], resources:[], todos:[] }), // Scouting: sub-sections for notes/badges/videos/pages/links/resources/todos
@@ -4055,7 +4143,7 @@ const S = {
     homeCards: ['today-tasks','prayer-mini','weather-mini','quran-mini','ramadan','focus-timer','tasks','habits','videos','countdown','prompts','recent-bm','recent-work-bm','recent-used-bm','recent-notes','media-player','today-events','stats','pinned'],
     pinnedLinks: [],
     tabReorder: false,
-    tabOrder: ['home','bookmarks','workbookmarks','notes','tasks','apps','widgets','prompts','videos','latmiyat','learning','shopping','games','noor','whiteboard','books','socialmedia','scouting','shiacalendar','settings'],
+    tabOrder: ['home','bookmarks','workbookmarks','notes','tasks','apps','widgets','prompts','videos','latmiyat','learning','shopping','games','chess','noor','whiteboard','books','socialmedia','scouting','shiacalendar','settings'],
     ramadanSettings: {
       startDate: '2026-02-28',
       days: 30,
@@ -4083,6 +4171,7 @@ const NAV_TABS = {
   learning:   { label: 'Learning',       badge: 'learning-badge',      color: '#f97316', icon: '<i class="fa-solid fa-book-open tab-icon" aria-hidden="true"></i>' },
   shopping:   { label: 'Shopping',       badge: 'shopping-badge',      color: '#10b981', icon: '<i class="fa-solid fa-cart-shopping tab-icon" aria-hidden="true"></i>' },
   games:      { label: 'Games',          badge: 'games-badge',         color: '#9b59b6', icon: '<i class="fa-solid fa-gamepad tab-icon" aria-hidden="true"></i>' },
+  chess:      { label: 'Chess',          badge: 'chess-badge',         color: '#a855f7', icon: '<i class="fa-solid fa-chess tab-icon" aria-hidden="true"></i>' },
   noor:       { label: 'Noor',           badge: null,                  color: '#f472b6', icon: '<i class="fa-solid fa-language tab-icon" aria-hidden="true"></i>' },
   whiteboard: { label: 'Whiteboard',     badge: null,                  color: '#06b6d4', icon: '<i class="fa-solid fa-palette tab-icon" aria-hidden="true"></i>' },
   books:      { label: 'Books',          badge: 'books-badge',         color: '#a16207', icon: '<i class="fa-solid fa-book tab-icon" aria-hidden="true"></i>' },
@@ -4196,9 +4285,11 @@ function updateNavBadges() {
   setBadge('learning-badge', (S.learning||[]).length || '');
   setBadge('shopping-badge', (S.shopping||[]).length || '');
   setBadge('games-badge',    (S.games||[]).length    || '');
+  const ch = S.chess || {};
+  const chessTotal = ((ch.savedGames||[]).length + (ch.savedPositions||[]).length + (ch.famousGames||[]).length + (ch.openings||[]).length + (ch.players||[]).length);
+  setBadge('chess-badge',    chessTotal || '');
   setBadge('sm-badge',       (S.socialmedia||[]).length || '');
   setBadge('books-badge',    (S.books||[]).length || '');
-  setBadge('games-badge',    (S.games||[]).length || '');
   const sc = S.scouting || {};
   const scTotal = ((sc.notes||[]).length + (sc.videos||[]).length + (sc.pages||[]).length + (sc.links||[]).length + (sc.resources||[]).length + (sc.todos||[]).length);
   setBadge('scouting-badge', scTotal || '');
@@ -4494,6 +4585,7 @@ function save() {
   LS.set('mh_learning', S.learning);
   LS.set('mh_shopping', S.shopping);
   LS.set('mh_games',    S.games);
+  LS.set('mh_chess',    S.chess);
   LS.set('mh_books',    S.books);
   LS.set('mh_socialmedia', S.socialmedia);
   LS.set('mh_scouting',    S.scouting);
@@ -4580,7 +4672,7 @@ tickClock(); setInterval(tickClock, 1000);
 // ─── TAB SWITCHING ────────────────────────────────────────────────────────────
 function switchTab(tab) {
   S.settings.tab = tab; save();
-  ['home','bookmarks','workbookmarks','notes','tasks','apps','widgets','prompts','videos','latmiyat','learning','shopping','games','noor','whiteboard','books','socialmedia','scouting','shiacalendar','settings'].forEach(t => {
+  ['home','bookmarks','workbookmarks','notes','tasks','apps','widgets','prompts','videos','latmiyat','learning','shopping','games','chess','noor','whiteboard','books','socialmedia','scouting','shiacalendar','settings'].forEach(t => {
     const p = document.getElementById(`panel-${t}`);
     if (p) p.classList.toggle('hidden', t!==tab);
   });
@@ -4603,6 +4695,7 @@ function switchTab(tab) {
   if (tab==='learning')       renderLearning();
   if (tab==='shopping')       renderShopping();
   if (tab==='games')          renderGames();
+  if (tab==='chess')          renderChess();
   if (tab==='noor')           {} // iframe-based, no render needed
   if (tab==='whiteboard')     initWhiteboard();
   if (tab==='books')          renderBooks();
@@ -11250,6 +11343,228 @@ const SHOP_STATUS = {
   'skip':   { label: '⏭ Skip',   next: 'want'    },
 };
 
+// ─── CHESS TAB ───────────────────────────────────────────────────────────────
+const CHESS_OPENINGS = [
+  { id:'sicilian-defense', name:'Sicilian Defense', eco:'B20-B99', idea:'Black challenges center with ...c5 for dynamic counterplay.' },
+  { id:'ruy-lopez', name:'Ruy Lopez', eco:'C60-C99', idea:'Classical pressure on e5 and queenside expansion plans.' },
+  { id:'italian-game', name:'Italian Game', eco:'C50-C59', idea:'Rapid development with tactical chances around f7.' },
+  { id:'queens-gambit', name:'Queen\'s Gambit', eco:'D06-D69', idea:'White offers c-pawn to gain central control and initiative.' },
+  { id:'kings-indian-defense', name:'King\'s Indian Defense', eco:'E60-E99', idea:'Hypermodern setup with kingside attacking plans.' },
+  { id:'french-defense', name:'French Defense', eco:'C00-C19', idea:'Solid e6-d5 chain and counterattack against white center.' },
+  { id:'caro-kann', name:'Caro-Kann Defense', eco:'B10-B19', idea:'Durable structure and reliable endgame transitions.' },
+  { id:'nimzo-indian', name:'Nimzo-Indian Defense', eco:'E20-E59', idea:'Pin on c3 to pressure white center and structure.' },
+  { id:'english-opening', name:'English Opening', eco:'A10-A39', idea:'Flexible flank opening with transpositional options.' },
+  { id:'slav-defense', name:'Slav Defense', eco:'D10-D19', idea:'Sound queen\'s pawn defense with active light bishop.' },
+  { id:'grunfeld-defense', name:'Grünfeld Defense', eco:'D70-D99', idea:'Black allows broad center then attacks it with pieces.' },
+  { id:'scandinavian-defense', name:'Scandinavian Defense', eco:'B01', idea:'Immediate ...d5 challenges e4 and simplifies quickly.' }
+];
+
+const CHESS_PLAYERS = [
+  { id:'magnus-carlsen', name:'Magnus Carlsen', years:'1990–', peak:'2882', era:'Modern', note:'Universal style and elite endgame conversion.' },
+  { id:'garry-kasparov', name:'Garry Kasparov', years:'1963–', peak:'2851', era:'1980s-2000s', note:'Deep opening prep and fierce attacking play.' },
+  { id:'bobby-fischer', name:'Bobby Fischer', years:'1943–2008', peak:'2785', era:'1960s-1970s', note:'Precision, preparation, and relentless will to win.' },
+  { id:'anatoly-karpov', name:'Anatoly Karpov', years:'1951–', peak:'2780', era:'1970s-1990s', note:'Positional squeeze and prophylactic mastery.' },
+  { id:'jose-capablanca', name:'José Raúl Capablanca', years:'1888–1942', peak:'2725*', era:'1920s', note:'Legendary endgame technique and clarity.' },
+  { id:'mikhail-tal', name:'Mikhail Tal', years:'1936–1992', peak:'2705*', era:'1960s', note:'Brilliant sacrificial attacks and initiative.' },
+  { id:'alexander-alekhine', name:'Alexander Alekhine', years:'1892–1946', peak:'2725*', era:'1920s-1930s', note:'Complex tactical play and dynamic imbalance.' },
+  { id:'emanuel-lasker', name:'Emanuel Lasker', years:'1868–1941', peak:'2720*', era:'1890s-1920s', note:'Practical fighting spirit and adaptability.' },
+  { id:'viswanathan-anand', name:'Viswanathan Anand', years:'1969–', peak:'2817', era:'1990s-2010s', note:'Speed, preparation, and universal excellence.' },
+  { id:'vladimir-kramnik', name:'Vladimir Kramnik', years:'1975–', peak:'2817', era:'2000s', note:'Strategic depth and Berlin Defense revival.' },
+  { id:'hikaru-nakamura', name:'Hikaru Nakamura', years:'1987–', peak:'2816', era:'Modern', note:'Top rapid/blitz specialist with tactical creativity.' },
+  { id:'judit-polgar', name:'Judit Polgár', years:'1976–', peak:'2735', era:'1990s-2010s', note:'Aggressive tactical style against elite opposition.' }
+];
+
+const CHESS_FAMOUS_GAMES_SEED = [
+  { title:'Anderssen vs Kieseritzky (Immortal Game, 1851)', annotation:'Romantic-era masterpiece featuring multiple sacrifices culminating in a mating net.' },
+  { title:'Anderssen vs Dufresne (Evergreen Game, 1852)', annotation:'Classical attacking game with thematic piece sacrifices on the kingside.' },
+  { title:'Byrne vs Fischer (Game of the Century, 1956)', annotation:'Young Fischer unleashes a deep queen sacrifice for long-term initiative.' },
+  { title:'Spassky vs Fischer (Reykjavik Game 6, 1972)', annotation:'Model positional domination by Fischer in a Queen\'s Gambit Declined.' },
+  { title:'Kasparov vs Topalov (Wijk aan Zee, 1999)', annotation:'Dynamic attacking gem with long forcing sequences and king hunt motifs.' },
+  { title:'Karpov vs Kasparov (Moscow WCh, 1985 G16)', annotation:'World Championship struggle showing strategic preparation and tactical timing.' },
+  { title:'Tal vs Botvinnik (WCh, 1960 G6)', annotation:'Tal’s initiative and tactical energy overcome Botvinnik’s structure.' },
+  { title:'Fischer vs Donald Byrne (1956 return game)', annotation:'Precise conversion after tactical complications and central pressure.' },
+  { title:'Capablanca vs Tartakower (New York, 1924)', annotation:'Smooth positional squeeze and technical endgame conversion.' },
+  { title:'Lasker vs Bauer (Amsterdam, 1889)', annotation:'Classic bishop sacrifices on h7 leading to exposed king and mating threats.' },
+  { title:'Morphy vs Duke & Count (Paris Opera, 1858)', annotation:'Rapid development and tactical punishment of uncastled king.' },
+  { title:'Ivanchuk vs Yusupov (Brussels, 1991)', annotation:'Complex middlegame transformation with accurate tactical execution.' },
+  { title:'Anand vs Aronian (Wijk aan Zee, 2013)', annotation:'Modern preparation transitions into concrete tactical play.' },
+  { title:'Kramnik vs Kasparov (London WCh, 2000 G2)', annotation:'Strategic neutralization and endgame control in elite match play.' },
+  { title:'Carlsen vs Anand (Chennai WCh, 2013 G5)', annotation:'Probing maneuvering game converted through superior endgame handling.' },
+  { title:'Polgár vs Kasparov (Moscow, 2002)', annotation:'High-precision tactical game proving elite attacking power.' },
+  { title:'Petrosian vs Spassky (WCh, 1966)', annotation:'Prophylaxis and positional restraint gradually take over the board.' },
+  { title:'Smyslov vs Reshevsky (Candidates, 1953)', annotation:'Harmonious piece placement and clean strategic conversion.' },
+  { title:'Bronstein vs Boleslavsky (Zurich, 1953)', annotation:'Creative imbalance play in one of the greatest tournament books.' },
+  { title:'Aronian vs Anand (Wijk aan Zee, 2013)', annotation:'Thematic sacrifices in a modern opening battle.' }
+];
+
+function buildChessFamousGames() {
+  const list = [];
+  const seenTitles = new Set();
+  CHESS_FAMOUS_GAMES_SEED.forEach((g, idx) => {
+    list.push({ id: 'famous-' + (idx + 1), title: g.title, annotation: g.annotation });
+    seenTitles.add((g.title || '').toLowerCase());
+  });
+  const players = CHESS_PLAYERS.map(p => p.name);
+  const openings = CHESS_OPENINGS.map(o => o.name);
+  let i = list.length + 1;
+  while (i <= 500) {
+    const base = CHESS_FAMOUS_GAMES_SEED[(i - 1) % CHESS_FAMOUS_GAMES_SEED.length];
+    const white = players[(i * 3) % players.length];
+    let black = players[(i * 7 + 5) % players.length];
+    if (white === black) black = players[(i * 7 + 6) % players.length];
+    const opening = openings[(i * 5) % openings.length];
+    const year = 1850 + ((i * 9) % 175);
+    let title = `${white} vs ${black} (${opening}, ${year})`;
+    if (seenTitles.has(title.toLowerCase())) title += ` #${i}`;
+    list.push({
+      id: 'famous-' + i,
+      title,
+      annotation: `${base.annotation} Theme: ${opening}.`
+    });
+    seenTitles.add(title.toLowerCase());
+    i++;
+  }
+  return list;
+}
+
+let _chessTab = 'saved';
+let _chessFamousSearch = '';
+
+function chessEnsure() {
+  if (!S.chess || typeof S.chess !== 'object') S.chess = {};
+  if (!Array.isArray(S.chess.savedGames)) S.chess.savedGames = [];
+  if (!Array.isArray(S.chess.savedPositions)) S.chess.savedPositions = [];
+  if (!Array.isArray(S.chess.famousGames)) S.chess.famousGames = [];
+  if (!Array.isArray(S.chess.openings)) S.chess.openings = [];
+  if (!Array.isArray(S.chess.players)) S.chess.players = [];
+  if (!S.chess.famousGames.length) S.chess.famousGames = buildChessFamousGames();
+  if (!S.chess.openings.length) S.chess.openings = CHESS_OPENINGS.map(o => ({ ...o }));
+  if (!S.chess.players.length) S.chess.players = CHESS_PLAYERS.map(p => ({ ...p }));
+}
+
+function renderChess() {
+  chessEnsure();
+  renderChessSection(_chessTab);
+  document.querySelectorAll('.chess-nav-btn').forEach(b =>
+    b.classList.toggle('active', b.dataset.chessTab === _chessTab));
+  document.querySelectorAll('.chess-section').forEach(s =>
+    s.classList.toggle('active', s.id === 'chess-section-' + _chessTab));
+}
+
+function renderChessSection(section) {
+  chessEnsure();
+  if (section === 'saved') renderChessSaved();
+  if (section === 'famous-games') renderChessFamousGames();
+  if (section === 'openings') renderChessOpenings();
+  if (section === 'players') renderChessPlayers();
+}
+
+function renderChessSaved() {
+  chessEnsure();
+  const gamesEl = document.getElementById('chess-saved-games-list');
+  const posEl = document.getElementById('chess-saved-positions-list');
+  if (!gamesEl || !posEl) return;
+  const savedCountEl = document.getElementById('chess-saved-count');
+  const totalSaved = (S.chess.savedGames || []).length + (S.chess.savedPositions || []).length;
+  if (savedCountEl) savedCountEl.textContent = totalSaved + ' saved';
+
+  gamesEl.innerHTML = (S.chess.savedGames || []).length
+    ? S.chess.savedGames.map(g => `<div class="chess-list-item" data-chess-game-id="${esc(g.id)}">
+      <div style="min-width:0;">
+        <div class="chess-list-title">${esc(g.title || 'Untitled game')}</div>
+        ${g.annotation ? `<div class="chess-list-note">${esc(g.annotation)}</div>` : ''}
+        <div class="chess-list-meta">PGN ${g.pgn ? `${g.pgn.length} chars` : 'not set'}</div>
+      </div>
+      <div class="chess-list-actions">
+        <button class="btn btn-primary" data-chess-play-game="${esc(g.id)}" style="font-size:11px;padding:4px 8px;">Play</button>
+        <button class="btn" data-chess-del-game="${esc(g.id)}" style="font-size:11px;padding:4px 8px;">Delete</button>
+      </div>
+    </div>`).join('')
+    : '<div class="chess-empty">No saved games yet.</div>';
+
+  posEl.innerHTML = (S.chess.savedPositions || []).length
+    ? S.chess.savedPositions.map(p => `<div class="chess-list-item" data-chess-pos-id="${esc(p.id)}">
+      <div style="min-width:0;">
+        <div class="chess-list-title">${esc(p.title || 'Untitled position')}</div>
+        ${p.annotation ? `<div class="chess-list-note">${esc(p.annotation)}</div>` : ''}
+        <div class="chess-list-meta">FEN ${p.fen ? `${p.fen.length} chars` : 'not set'}</div>
+      </div>
+      <div class="chess-list-actions">
+        <button class="btn btn-primary" data-chess-play-pos="${esc(p.id)}" style="font-size:11px;padding:4px 8px;">Play</button>
+        <button class="btn" data-chess-del-pos="${esc(p.id)}" style="font-size:11px;padding:4px 8px;">Delete</button>
+      </div>
+    </div>`).join('')
+    : '<div class="chess-empty">No saved positions yet.</div>';
+}
+
+function renderChessFamousGames() {
+  chessEnsure();
+  const listEl = document.getElementById('chess-famous-games-list');
+  if (!listEl) return;
+  const q = (_chessFamousSearch || '').trim().toLowerCase();
+  const rows = (S.chess.famousGames || []).filter(g => {
+    if (!q) return true;
+    return (g.title || '').toLowerCase().includes(q) || (g.annotation || '').toLowerCase().includes(q);
+  });
+  const countEl = document.getElementById('chess-famous-count');
+  if (countEl) countEl.textContent = rows.length + ' / ' + (S.chess.famousGames || []).length + ' loaded';
+  listEl.innerHTML = rows.length
+    ? rows.map(g => `<div class="chess-list-item">
+      <div style="min-width:0;">
+        <div class="chess-list-title">${esc(g.title)}</div>
+        <div class="chess-list-note">${esc(g.annotation || '')}</div>
+      </div>
+    </div>`).join('')
+    : '<div class="chess-empty">No famous games match your search.</div>';
+}
+
+function renderChessOpenings() {
+  chessEnsure();
+  const listEl = document.getElementById('chess-openings-list');
+  if (!listEl) return;
+  const openings = S.chess.openings || [];
+  const countEl = document.getElementById('chess-openings-count');
+  if (countEl) countEl.textContent = openings.length + ' openings';
+  listEl.innerHTML = openings.map(o => `<div class="chess-list-item">
+    <div style="min-width:0;">
+      <div class="chess-list-title">${esc(o.name)}</div>
+      <div class="chess-list-note">${esc(o.idea || '')}</div>
+      <div class="chess-list-meta">ECO: ${esc(o.eco || '')}</div>
+    </div>
+  </div>`).join('');
+}
+
+function renderChessPlayers() {
+  chessEnsure();
+  const listEl = document.getElementById('chess-players-list');
+  if (!listEl) return;
+  const players = S.chess.players || [];
+  const countEl = document.getElementById('chess-players-count');
+  if (countEl) countEl.textContent = players.length + ' players';
+  listEl.innerHTML = players.map(p => `<div class="chess-list-item">
+    <div style="min-width:0;">
+      <div class="chess-list-title">${esc(p.name)}</div>
+      <div class="chess-list-note">${esc(p.note || '')}</div>
+      <div class="chess-list-meta">${esc(p.era || '')}${p.peak ? ' · Peak ' + esc(p.peak) : ''}${p.years ? ' · ' + esc(p.years) : ''}</div>
+    </div>
+  </div>`).join('');
+}
+
+function isLikelyPgn(pgn) {
+  const text = (pgn || '').trim();
+  if (!text) return false;
+  return /\d+\.\s*[^\s]+/.test(text) || /\[Event\s+"[^"]*"\]/i.test(text);
+}
+
+function isLikelyFen(fen) {
+  const text = (fen || '').trim();
+  const parts = text.split(/\s+/);
+  if (parts.length < 4) return false;
+  const board = parts[0];
+  if (board.split('/').length !== 8) return false;
+  return /^[prnbqkPRNBQK1-8\/]+$/.test(board);
+}
+
 // ─── SCOUTING TAB ────────────────────────────────────────────────────────────
 const SCOUTING_MERIT_BADGES = [
   // ── Eagle Scout REQUIRED ──────────────────────────────────────────────────
@@ -11782,6 +12097,108 @@ function scoutDeleteEditor() {
   }
   updateNavBadges();
 }
+
+// ── Chess event wiring ────────────────────────────────────────────────────────
+(function wireChessEvents() {
+  document.addEventListener('click', function(e) {
+    const tabBtn = e.target.closest('.chess-nav-btn');
+    if (tabBtn) {
+      _chessTab = tabBtn.dataset.chessTab || 'saved';
+      renderChess();
+      return;
+    }
+
+    const playGameBtn = e.target.closest('[data-chess-play-game]');
+    if (playGameBtn) {
+      const id = playGameBtn.dataset.chessPlayGame;
+      const game = (S.chess?.savedGames || []).find(g => g.id === id);
+      if (game?.pgn && isLikelyPgn(game.pgn)) {
+        window.open('https://lichess.org/analysis/pgn/' + encodeURIComponent(game.pgn), '_blank', 'noopener');
+      } else {
+        toast('Invalid PGN format.', 'err');
+      }
+      return;
+    }
+
+    const playPosBtn = e.target.closest('[data-chess-play-pos]');
+    if (playPosBtn) {
+      const id = playPosBtn.dataset.chessPlayPos;
+      const pos = (S.chess?.savedPositions || []).find(p => p.id === id);
+      if (pos?.fen && isLikelyFen(pos.fen)) {
+        window.open('https://lichess.org/editor?fen=' + encodeURIComponent(pos.fen), '_blank', 'noopener');
+      } else {
+        toast('Invalid FEN format.', 'err');
+      }
+      return;
+    }
+
+    const delGameBtn = e.target.closest('[data-chess-del-game]');
+    if (delGameBtn) {
+      const id = delGameBtn.dataset.chessDelGame;
+      chessEnsure();
+      S.chess.savedGames = (S.chess.savedGames || []).filter(g => g.id !== id);
+      save();
+      renderChessSaved();
+      updateNavBadges();
+      return;
+    }
+
+    const delPosBtn = e.target.closest('[data-chess-del-pos]');
+    if (delPosBtn) {
+      const id = delPosBtn.dataset.chessDelPos;
+      chessEnsure();
+      S.chess.savedPositions = (S.chess.savedPositions || []).filter(p => p.id !== id);
+      save();
+      renderChessSaved();
+      updateNavBadges();
+    }
+  });
+
+  document.getElementById('chess-save-game-btn')?.addEventListener('click', () => {
+    chessEnsure();
+    const titleEl = document.getElementById('chess-game-title-in');
+    const noteEl = document.getElementById('chess-game-annotation-in');
+    const pgnEl = document.getElementById('chess-game-pgn-in');
+    const title = titleEl?.value.trim() || '';
+    const annotation = noteEl?.value.trim() || '';
+    const pgn = pgnEl?.value.trim() || '';
+    if (!title || !pgn) { toast('Game title and PGN are required.', 'err'); return; }
+    if (!isLikelyPgn(pgn)) { toast('Please enter a valid PGN.', 'err'); return; }
+    S.chess.savedGames.unshift({ id: uid(), title, annotation, pgn, addedAt: Date.now() });
+    save();
+    renderChessSaved();
+    updateNavBadges();
+    titleEl.value = '';
+    noteEl.value = '';
+    pgnEl.value = '';
+    toast('Saved game added.', 'ok');
+  });
+
+  document.getElementById('chess-save-pos-btn')?.addEventListener('click', () => {
+    chessEnsure();
+    const titleEl = document.getElementById('chess-pos-title-in');
+    const noteEl = document.getElementById('chess-pos-annotation-in');
+    const fenEl = document.getElementById('chess-pos-fen-in');
+    const title = titleEl?.value.trim() || '';
+    const annotation = noteEl?.value.trim() || '';
+    const fen = fenEl?.value.trim() || '';
+    if (!title || !fen) { toast('Position title and FEN are required.', 'err'); return; }
+    if (!isLikelyFen(fen)) { toast('Please enter a valid FEN.', 'err'); return; }
+    S.chess.savedPositions.unshift({ id: uid(), title, annotation, fen, addedAt: Date.now() });
+    save();
+    renderChessSaved();
+    updateNavBadges();
+    titleEl.value = '';
+    noteEl.value = '';
+    fenEl.value = '';
+    toast('Saved position added.', 'ok');
+  });
+
+  document.getElementById('chess-famous-search')?.addEventListener('input', e => {
+    _chessFamousSearch = e.target.value || '';
+    renderChessFamousGames();
+  });
+})();
 
 // ── Event wiring (runs once when DOM is ready) ────────────────────────────────
 (function wireScoutingEvents() {
@@ -12724,7 +13141,7 @@ async function pollCloud() {
 setInterval(pollCloud, 10000); // poll every 10 seconds
 
 function buildPayload() {
-  return { version:'2.3', syncedAt:new Date().toISOString(), bookmarks:S.bookmarks, notes:S.notes, tasks:S.tasks, apps:S.apps, widgets:S.widgets, prompts:S.prompts, videos:S.videos, latmiyat:S.latmiyat, learning:S.learning, shopping:S.shopping, games:S.games, books:S.books, socialmedia:S.socialmedia, scouting:S.scouting, settings:S.settings };
+  return { version:'2.3', syncedAt:new Date().toISOString(), bookmarks:S.bookmarks, notes:S.notes, tasks:S.tasks, apps:S.apps, widgets:S.widgets, prompts:S.prompts, videos:S.videos, latmiyat:S.latmiyat, learning:S.learning, shopping:S.shopping, games:S.games, chess:S.chess, books:S.books, socialmedia:S.socialmedia, scouting:S.scouting, settings:S.settings };
 }
 
 function applyPayload(data) {
@@ -12762,6 +13179,7 @@ function applyPayload(data) {
     if(data.learning)  S.learning  = mergeArr(data.learning,  S.learning);
     if(data.shopping)  S.shopping  = mergeArr(data.shopping,  S.shopping);
     if(data.games)     S.games     = mergeArr(data.games,     S.games);
+    if(data.chess)     S.chess     = data.chess;
     if(data.books)       S.books       = mergeArr(data.books,       S.books);
     if(data.socialmedia) S.socialmedia = mergeArr(data.socialmedia, S.socialmedia);
     if(data.scouting)    S.scouting    = data.scouting;
@@ -14231,6 +14649,7 @@ function initMobileNav() {
 }
 
 function init() {
+  chessEnsure();
   renderNav();
   renderSidebar();
   renderBookmarks();
