@@ -1330,6 +1330,20 @@
     .app-card-edit { position: absolute; top: 6px; left: 6px; width: 22px; height: 22px; border-radius: 6px; background: var(--surface-3); border: 1px solid var(--border); color: var(--text-3); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 10px; opacity: 0; transition: all 0.15s; }
     .app-card:hover .app-card-edit { opacity: 0.7; }
     .app-card-edit:hover { opacity: 1 !important; background: var(--accent-dim); color: var(--accent-light); border-color: var(--accent); }
+    /* Apps grid size variants (use !important to override inline grid-template-columns) */
+    .apps-grid[data-size="xs"]      { grid-template-columns: 1fr !important; gap: 3px !important; }
+    .apps-grid[data-size="compact"] { grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)) !important; gap: 8px !important; }
+    .apps-grid[data-size="large"]   { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)) !important; }
+    .apps-grid[data-size="xs"] .app-card { min-height: 0; padding: 8px 12px; flex-direction: row; gap: 10px; align-items: center; justify-content: flex-start; border-radius: 8px; }
+    .apps-grid[data-size="xs"] .app-card:hover { transform: none; }
+    .apps-grid[data-size="xs"] .app-card-icon { width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0; }
+    .apps-grid[data-size="xs"] .app-card-icon img { width: 20px; height: 20px; }
+    .apps-grid[data-size="xs"] .app-card-domain { display: none; }
+    .apps-grid[data-size="xs"] .app-card-name { white-space: nowrap; font-size: 12px; }
+    .apps-grid[data-size="compact"] .app-card { min-height: 100px; padding: 12px 8px; gap: 6px; }
+    .apps-grid[data-size="compact"] .app-card-icon { width: 40px; height: 40px; }
+    .apps-grid[data-size="compact"] .app-card-icon img { width: 24px; height: 24px; }
+    .apps-grid[data-size="large"] .app-card { min-height: 160px; }
     .add-app-card {
       background: var(--surface-2); border: 1px dashed var(--border); border-radius: 14px;
       padding: 18px 12px; cursor: pointer; transition: all 0.15s;
@@ -1358,6 +1372,19 @@
       padding-bottom: 16px;
       align-items: start;
     }
+    .yt-grid[data-size="xs"]      { grid-template-columns: 1fr; gap: 3px; }
+    .yt-grid[data-size="compact"] { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+    .yt-grid[data-size="large"]   { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+    .yt-grid[data-size="xs"] .yt-card { display: flex; flex-direction: row; align-items: stretch; border-radius: 8px; }
+    .yt-grid[data-size="xs"] .yt-card:hover { transform: none; }
+    .yt-grid[data-size="xs"] .yt-thumb-wrap { width: 76px; flex-shrink: 0; aspect-ratio: unset; height: 44px; }
+    .yt-grid[data-size="xs"] .yt-card-body { padding: 0 10px; flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+    .yt-grid[data-size="xs"] .yt-card-title { -webkit-line-clamp: 1; font-size: 11.5px; margin-bottom: 1px; }
+    .yt-grid[data-size="xs"] .yt-play-overlay { display: none; }
+    .yt-grid[data-size="xs"] .yt-watched-overlay { display: none; }
+    .yt-grid[data-size="compact"] .yt-card-body { padding: 6px 8px 8px; }
+    .yt-grid[data-size="compact"] .yt-card-title { font-size: 11px; -webkit-line-clamp: 1; }
+    .yt-grid[data-size="large"] .yt-card-title { font-size: 13.5px; }
     .yt-card {
       background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
       overflow: hidden; cursor: pointer; transition: all 0.15s; position: relative;
@@ -1410,10 +1437,53 @@
     .yt-card-link { opacity: 0.9; }
     .yt-link-badge { position: absolute; bottom: 6px; left: 6px; font-size: 9px; font-weight: 800; background: rgba(0,0,0,0.7); color: #fff; padding: 2px 6px; border-radius: 4px; letter-spacing: .3px; }
     .lat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; overflow-y: auto; padding-bottom: 16px; align-items: start; }
+    .lat-grid[data-size="xs"]      { grid-template-columns: 1fr; gap: 3px; }
+    .lat-grid[data-size="compact"] { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+    .lat-grid[data-size="large"]   { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+    .lat-grid[data-size="xs"] .yt-card { display: flex; flex-direction: row; align-items: stretch; border-radius: 8px; }
+    .lat-grid[data-size="xs"] .yt-card:hover { transform: none; }
+    .lat-grid[data-size="xs"] .yt-thumb-wrap { width: 76px; flex-shrink: 0; aspect-ratio: unset; height: 44px; }
+    .lat-grid[data-size="xs"] .yt-card-body { padding: 0 10px; flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+    .lat-grid[data-size="xs"] .yt-card-title { -webkit-line-clamp: 1; font-size: 11.5px; margin-bottom: 1px; }
+    .lat-grid[data-size="xs"] .yt-play-overlay { display: none; }
+    .lat-grid[data-size="xs"] .yt-watched-overlay { display: none; }
+    .lat-grid[data-size="compact"] .yt-card-body { padding: 6px 8px 8px; }
+    .lat-grid[data-size="compact"] .yt-card-title { font-size: 11px; -webkit-line-clamp: 1; }
+    .lat-grid[data-size="large"] .yt-card-title { font-size: 13.5px; }
 
     /* ===== SHOPPING PANEL ===== */
     .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; overflow-y: auto; padding-bottom: 16px; align-items: start; }
+    .shop-grid[data-size="xs"]      { grid-template-columns: 1fr; gap: 3px; }
+    .shop-grid[data-size="compact"] { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; }
+    .shop-grid[data-size="large"]   { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+    .shop-grid[data-size="xs"] .shop-card { display: flex; flex-direction: row; align-items: center; }
+    .shop-grid[data-size="xs"] .shop-card:hover { transform: none; }
+    .shop-grid[data-size="xs"] .shop-card-thumb { width: 52px; flex-shrink: 0; aspect-ratio: unset; font-size: 20px; height: 48px; }
+    .shop-grid[data-size="xs"] .shop-card-body { padding: 0 10px; flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }
+    .shop-grid[data-size="xs"] .shop-card-name { -webkit-line-clamp: 1; font-size: 12px; margin-bottom: 0; flex: 1; min-width: 0; }
+    .shop-grid[data-size="xs"] .shop-card-domain { display: none; }
+    .shop-grid[data-size="xs"] .shop-card-price { font-size: 12px; margin-bottom: 0; flex-shrink: 0; }
+    .shop-grid[data-size="xs"] .shop-card-meta { flex-shrink: 0; flex-wrap: nowrap; }
+    .shop-grid[data-size="compact"] .shop-card-thumb { font-size: 24px; }
+    .shop-grid[data-size="compact"] .shop-card-body { padding: 7px 9px 9px; }
+    .shop-grid[data-size="compact"] .shop-card-name { font-size: 11.5px; -webkit-line-clamp: 1; }
+    .shop-grid[data-size="compact"] .shop-card-price { font-size: 12px; margin-bottom: 4px; }
+    .shop-grid[data-size="large"] .shop-card-name { font-size: 14px; }
     .books-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; padding: 12px 16px; overflow-y: auto; flex: 1; }
+    .books-grid[data-size="xs"]      { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 4px; }
+    .books-grid[data-size="compact"] { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+    .books-grid[data-size="large"]   { grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 14px; }
+    .books-grid[data-size="xs"] .book-card { padding: 7px 10px; gap: 7px; }
+    .books-grid[data-size="xs"] .book-card-thumb { width: 24px; height: 32px; font-size: 12px; }
+    .books-grid[data-size="xs"] .book-card-title { font-size: 11.5px; }
+    .books-grid[data-size="xs"] .book-card-domain { display: none; }
+    .books-grid[data-size="xs"] .book-card-meta { margin-top: 4px; }
+    .books-grid[data-size="xs"] .book-status { font-size: 9.5px; padding: 1px 5px; }
+    .books-grid[data-size="compact"] .book-card { padding: 10px; gap: 8px; }
+    .books-grid[data-size="compact"] .book-card-thumb { width: 32px; height: 42px; font-size: 16px; }
+    .books-grid[data-size="large"] .book-card { padding: 16px; gap: 14px; }
+    .books-grid[data-size="large"] .book-card-thumb { width: 64px; height: 86px; font-size: 32px; }
+    .books-grid[data-size="large"] .book-card-title { font-size: 14.5px; white-space: normal; -webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
     .book-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px; display: flex; gap: 12px; align-items: flex-start; transition: border-color 0.15s, box-shadow 0.15s; }
     .book-card:hover { border-color: var(--accent); box-shadow: 0 4px 14px rgba(0,0,0,0.08); }
     .book-card-thumb { width: 48px; height: 64px; border-radius: 6px; background: var(--surface-2); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 24px; overflow: hidden; }
@@ -1449,6 +1519,20 @@
 
     /* ===== GAMES PANEL ===== */
     .games-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; overflow-y: auto; padding-bottom: 16px; align-items: start; }
+    .games-grid[data-size="xs"]      { grid-template-columns: 1fr; gap: 3px; }
+    .games-grid[data-size="compact"] { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 6px; }
+    .games-grid[data-size="large"]   { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+    .games-grid[data-size="xs"] .game-card { flex-direction: row; align-items: center; border-radius: 8px; }
+    .games-grid[data-size="xs"] .game-card:hover { transform: none; }
+    .games-grid[data-size="xs"] .game-card-thumb { width: 52px; height: 44px; flex-shrink: 0; }
+    .games-grid[data-size="xs"] .game-card-body { padding: 0 10px; flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }
+    .games-grid[data-size="xs"] .game-card-title { font-size: 12px; margin-bottom: 0; }
+    .games-grid[data-size="xs"] .game-card-domain { display: none; }
+    .games-grid[data-size="xs"] .game-card-meta { flex-shrink: 0; }
+    .games-grid[data-size="compact"] .game-card-thumb { height: 40px; }
+    .games-grid[data-size="compact"] .game-card-body { padding: 6px 8px 8px; }
+    .games-grid[data-size="compact"] .game-card-title { font-size: 11px; }
+    .games-grid[data-size="large"] .game-card-title { font-size: 13px; }
     .game-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; cursor: pointer; transition: all 0.15s; position: relative; display: flex; flex-direction: column; }
     .game-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.2); }
     .game-card-thumb { height: 60px; background: var(--surface-2); display: flex; align-items: center; justify-content: center; overflow: hidden; }
@@ -1488,6 +1572,28 @@
 
     /* ── Social Media Learning tab ────────────────────────────────────────────── */
     .sm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; overflow-y: auto; padding: 12px 16px 16px; align-items: start; }
+    .sm-grid[data-size="xs"]      { grid-template-columns: 1fr; gap: 3px; padding: 6px 12px 10px; }
+    .sm-grid[data-size="compact"] { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; }
+    .sm-grid[data-size="large"]   { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; }
+    .sm-grid[data-size="xs"] .sm-card { display: flex; flex-direction: row; align-items: stretch; border-radius: 8px; }
+    .sm-grid[data-size="xs"] .sm-card:hover { transform: none; }
+    .sm-grid[data-size="xs"] .sm-card-accent { width: 3px; height: auto; flex-shrink: 0; }
+    .sm-grid[data-size="xs"] .sm-card-thumb-wrap { width: 76px; flex-shrink: 0; }
+    .sm-grid[data-size="xs"] .sm-card-thumb { height: 44px; aspect-ratio: unset; }
+    .sm-grid[data-size="xs"] .sm-card-thumb-placeholder { height: 44px; aspect-ratio: unset; font-size: 14px; }
+    .sm-grid[data-size="xs"] .sm-card-body { padding: 0 10px; flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }
+    .sm-grid[data-size="xs"] .sm-card-platform { display: none; }
+    .sm-grid[data-size="xs"] .sm-card-title { margin-bottom: 0; -webkit-line-clamp: 1; font-size: 12px; flex: 1; min-width: 0; }
+    .sm-grid[data-size="xs"] .sm-card-desc { display: none; }
+    .sm-grid[data-size="xs"] .sm-progress-bar { display: none; }
+    .sm-grid[data-size="xs"] .sm-card-meta { flex-wrap: nowrap; gap: 4px; flex-shrink: 0; }
+    .sm-grid[data-size="compact"] .sm-card-body { padding: 8px 10px 8px; }
+    .sm-grid[data-size="compact"] .sm-card-title { font-size: 11.5px; -webkit-line-clamp: 1; }
+    .sm-grid[data-size="compact"] .sm-card-desc { display: none; }
+    .sm-grid[data-size="compact"] .sm-card-thumb-placeholder { font-size: 20px; }
+    .sm-grid[data-size="large"] .sm-card-body { padding: 14px 16px 14px; }
+    .sm-grid[data-size="large"] .sm-card-title { font-size: 14.5px; }
+    .sm-grid[data-size="large"] .sm-card-desc { font-size: 12.5px; }
     .sm-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; cursor: pointer; transition: all 0.15s; position: relative; }
     .sm-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.2); }
     .sm-card-accent { height: 4px; }
@@ -2231,6 +2337,20 @@
             <span class="toolbar-title">Apps</span>
             <span class="toolbar-count" id="apps-count">0 apps</span>
             <div class="spacer"></div>
+            <div class="layout-toggle" title="Card size">
+              <button class="layout-btn" id="apps-size-xs" title="List (smallest)">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+              </button>
+              <button class="layout-btn" id="apps-size-compact" title="Compact">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="5" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="3" y="12" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="5" rx="1"/></svg>
+              </button>
+              <button class="layout-btn active" id="apps-size-medium" title="Medium">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="13" width="8" height="7" rx="1"/><rect x="14" y="13" width="7" height="7" rx="1"/></svg>
+              </button>
+              <button class="layout-btn" id="apps-size-large" title="Large">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="8" rx="1"/><rect x="3" y="14" width="18" height="7" rx="1"/></svg>
+              </button>
+            </div>
             <button class="btn btn-primary" id="add-app-btn">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
               Add App
@@ -2359,6 +2479,20 @@
             <button class="pill" data-yt-filter="in-progress">🟡 In Progress</button>
             <button class="pill" data-yt-filter="watched">🟢 Watched</button>
             <input class="fin" id="videos-search" type="text" placeholder="Search videos…" autocomplete="off" style="max-width:160px;padding:5px 10px;font-size:12.5px;">
+            <div class="layout-toggle" title="Card size">
+              <button class="layout-btn" id="yt-size-xs" title="List (smallest)">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+              </button>
+              <button class="layout-btn" id="yt-size-compact" title="Compact">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="5" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="3" y="12" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="5" rx="1"/></svg>
+              </button>
+              <button class="layout-btn active" id="yt-size-medium" title="Medium">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="13" width="8" height="7" rx="1"/><rect x="14" y="13" width="7" height="7" rx="1"/></svg>
+              </button>
+              <button class="layout-btn" id="yt-size-large" title="Large">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="8" rx="1"/><rect x="3" y="14" width="18" height="7" rx="1"/></svg>
+              </button>
+            </div>
             <button class="btn btn-primary" id="add-video-btn">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
               Add Video
@@ -2415,6 +2549,20 @@
             <span class="toolbar-count" id="latmiyat-count">0 items</span>
             <div class="spacer"></div>
             <input class="fin" id="latmiyat-search" type="text" placeholder="Search…" autocomplete="off" style="max-width:160px;padding:5px 10px;font-size:12.5px;">
+            <div class="layout-toggle" title="Card size">
+              <button class="layout-btn" id="lat-size-xs" title="List (smallest)">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+              </button>
+              <button class="layout-btn" id="lat-size-compact" title="Compact">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="5" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="3" y="12" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="5" rx="1"/></svg>
+              </button>
+              <button class="layout-btn active" id="lat-size-medium" title="Medium">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="13" width="8" height="7" rx="1"/><rect x="14" y="13" width="7" height="7" rx="1"/></svg>
+              </button>
+              <button class="layout-btn" id="lat-size-large" title="Large">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="8" rx="1"/><rect x="3" y="14" width="18" height="7" rx="1"/></svg>
+              </button>
+            </div>
             <button class="btn btn-primary" id="add-latmiyat-btn">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
               Add
@@ -2494,6 +2642,20 @@
           <button class="pill" data-sf="bought">✅ Bought</button>
           <button class="pill" data-sf="skip">⏭ Skip</button>
           <input class="fin" id="shopping-search" type="text" placeholder="Search…" autocomplete="off" style="max-width:160px;padding:5px 10px;font-size:12.5px;">
+          <div class="layout-toggle" title="Card size">
+            <button class="layout-btn" id="shop-size-xs" title="List (smallest)">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+            </button>
+            <button class="layout-btn" id="shop-size-compact" title="Compact">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="5" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="3" y="12" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="5" rx="1"/></svg>
+            </button>
+            <button class="layout-btn active" id="shop-size-medium" title="Medium">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="13" width="8" height="7" rx="1"/><rect x="14" y="13" width="7" height="7" rx="1"/></svg>
+            </button>
+            <button class="layout-btn" id="shop-size-large" title="Large">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="8" rx="1"/><rect x="3" y="14" width="18" height="7" rx="1"/></svg>
+            </button>
+          </div>
           <button class="btn btn-primary" id="add-shopping-btn">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
             Add Item
@@ -2526,6 +2688,20 @@
         <div class="toolbar">
           <span class="toolbar-title">🎮 Games</span>
           <div class="spacer"></div>
+          <div class="layout-toggle" title="Card size">
+            <button class="layout-btn" id="games-size-xs" title="List (smallest)">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+            </button>
+            <button class="layout-btn" id="games-size-compact" title="Compact">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="5" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="3" y="12" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="5" rx="1"/></svg>
+            </button>
+            <button class="layout-btn active" id="games-size-medium" title="Medium">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="13" width="8" height="7" rx="1"/><rect x="14" y="13" width="7" height="7" rx="1"/></svg>
+            </button>
+            <button class="layout-btn" id="games-size-large" title="Large">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="8" rx="1"/><rect x="3" y="14" width="18" height="7" rx="1"/></svg>
+            </button>
+          </div>
           <button class="btn btn-primary" id="games-add-btn">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
             Add Game Link
@@ -2579,6 +2755,20 @@
           <button class="pill" data-bkf="want">🔖 Want</button>
           <button class="pill" data-bkf="done">✅ Done</button>
           <input class="fin" id="books-search" type="text" placeholder="Search books…" autocomplete="off" style="max-width:160px;padding:5px 10px;font-size:12.5px;">
+          <div class="layout-toggle" title="Card size">
+            <button class="layout-btn" id="books-size-xs" title="List (smallest)">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+            </button>
+            <button class="layout-btn" id="books-size-compact" title="Compact">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="5" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="3" y="12" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="5" rx="1"/></svg>
+            </button>
+            <button class="layout-btn active" id="books-size-medium" title="Medium">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="13" width="8" height="7" rx="1"/><rect x="14" y="13" width="7" height="7" rx="1"/></svg>
+            </button>
+            <button class="layout-btn" id="books-size-large" title="Large">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="8" rx="1"/><rect x="3" y="14" width="18" height="7" rx="1"/></svg>
+            </button>
+          </div>
           <button class="btn btn-primary" id="add-book-btn">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
             Add Book
@@ -2618,6 +2808,20 @@
           <button class="pill" data-smf="watching">🟡 Watching</button>
           <button class="pill" data-smf="watched">🟢 Watched</button>
           <input class="fin" id="sm-search" type="text" placeholder="Search…" autocomplete="off" style="max-width:160px;padding:5px 10px;font-size:12.5px;">
+          <div class="layout-toggle" title="Card size">
+            <button class="layout-btn" id="sm-size-xs" title="List (smallest)">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+            </button>
+            <button class="layout-btn" id="sm-size-compact" title="Compact">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="5" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="3" y="12" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="5" rx="1"/></svg>
+            </button>
+            <button class="layout-btn active" id="sm-size-medium" title="Medium">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="13" width="8" height="7" rx="1"/><rect x="14" y="13" width="7" height="7" rx="1"/></svg>
+            </button>
+            <button class="layout-btn" id="sm-size-large" title="Large">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="8" rx="1"/><rect x="3" y="14" width="18" height="7" rx="1"/></svg>
+            </button>
+          </div>
           <button class="btn btn-primary" id="add-sm-btn">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
             Add
@@ -6536,6 +6740,24 @@ function renderApps() {
   document.getElementById('add-app-card-inline')?.addEventListener('click', () => openWidgetConfigModal('webapp'));
   document.getElementById('add-app-btn')?.addEventListener('click', () => openWidgetConfigModal('webapp'));
 }
+// Size toggle for Apps grid
+(function() {
+  function applyAppsSize(size) {
+    const grid = document.getElementById('apps-grid');
+    if (grid) { if (size === 'medium') grid.removeAttribute('data-size'); else grid.dataset.size = size; }
+    ['xs','compact','medium','large'].forEach(s => {
+      const btn = document.getElementById('apps-size-' + s);
+      if (btn) btn.classList.toggle('active', s === size);
+    });
+    S.settings.appsSize = size; save();
+  }
+  ['xs','compact','medium','large'].forEach(s => {
+    document.getElementById('apps-size-' + s)?.addEventListener('click', () => applyAppsSize(s));
+  });
+  const saved = S.settings.appsSize || 'medium';
+  if (saved !== 'medium') applyAppsSize(saved);
+  else { const btn = document.getElementById('apps-size-medium'); if (btn) btn.classList.add('active'); }
+})();
 
 function renderWidgets() {
   const g = document.getElementById('widgets-grid');
@@ -9231,6 +9453,24 @@ document.querySelectorAll('[data-yt-filter]').forEach(btn => {
   });
 });
 
+// Size toggle for YouTube grid
+(function() {
+  function applyYtSize(size) {
+    const grid = document.getElementById('yt-grid');
+    if (grid) { if (size === 'medium') grid.removeAttribute('data-size'); else grid.dataset.size = size; }
+    ['xs','compact','medium','large'].forEach(s => {
+      const btn = document.getElementById('yt-size-' + s);
+      if (btn) btn.classList.toggle('active', s === size);
+    });
+    S.settings.ytSize = size; save();
+  }
+  ['xs','compact','medium','large'].forEach(s => {
+    document.getElementById('yt-size-' + s)?.addEventListener('click', () => applyYtSize(s));
+  });
+  const saved = S.settings.ytSize || 'medium';
+  if (saved !== 'medium') applyYtSize(saved);
+  else { const btn = document.getElementById('yt-size-medium'); if (btn) btn.classList.add('active'); }
+})();
 // Search
 document.getElementById('videos-search').addEventListener('input', e => {
   _ytSearch = e.target.value;
@@ -9394,6 +9634,24 @@ document.getElementById('lat-save-btn')?.addEventListener('click', async () => {
   saveBtn.textContent = 'Save'; saveBtn.disabled = false;
 });
 document.getElementById('latmiyat-search')?.addEventListener('input', e => { _latSearch = e.target.value; renderLatmiyat(); });
+// Size toggle for Latmiyat grid
+(function() {
+  function applyLatSize(size) {
+    const grid = document.getElementById('lat-grid');
+    if (grid) { if (size === 'medium') grid.removeAttribute('data-size'); else grid.dataset.size = size; }
+    ['xs','compact','medium','large'].forEach(s => {
+      const btn = document.getElementById('lat-size-' + s);
+      if (btn) btn.classList.toggle('active', s === size);
+    });
+    S.settings.latSize = size; save();
+  }
+  ['xs','compact','medium','large'].forEach(s => {
+    document.getElementById('lat-size-' + s)?.addEventListener('click', () => applyLatSize(s));
+  });
+  const saved = S.settings.latSize || 'medium';
+  if (saved !== 'medium') applyLatSize(saved);
+  else { const btn = document.getElementById('lat-size-medium'); if (btn) btn.classList.add('active'); }
+})();
 document.getElementById('latmiyat-export-btn')?.addEventListener('click', () => {
   exportTabJSON('latmiyat', S.latmiyat);
 });
@@ -9990,6 +10248,24 @@ document.getElementById('sm-save-btn')?.addEventListener('click', async () => {
   saveBtn.textContent = 'Save'; saveBtn.disabled = false;
 });
 document.getElementById('sm-search')?.addEventListener('input', e => { _smSearch = e.target.value; renderSocialMedia(); });
+// Size toggle for Social Media grid
+(function() {
+  function applySmSize(size) {
+    const grid = document.getElementById('sm-grid');
+    if (grid) { if (size === 'medium') grid.removeAttribute('data-size'); else grid.dataset.size = size; }
+    ['xs','compact','medium','large'].forEach(s => {
+      const btn = document.getElementById('sm-size-' + s);
+      if (btn) btn.classList.toggle('active', s === size);
+    });
+    S.settings.smSize = size; save();
+  }
+  ['xs','compact','medium','large'].forEach(s => {
+    document.getElementById('sm-size-' + s)?.addEventListener('click', () => applySmSize(s));
+  });
+  const saved = S.settings.smSize || 'medium';
+  if (saved !== 'medium') applySmSize(saved);
+  else { const btn = document.getElementById('sm-size-medium'); if (btn) btn.classList.add('active'); }
+})();
 document.querySelectorAll('[data-smf]').forEach(btn => {
   btn.addEventListener('click', () => {
     _smFilter = btn.dataset.smf;
@@ -10131,6 +10407,24 @@ document.getElementById('shop-save-btn')?.addEventListener('click', async () => 
   saveBtn.textContent = 'Save'; saveBtn.disabled = false;
 });
 document.getElementById('shopping-search')?.addEventListener('input', e => { _shopSearch = e.target.value; renderShopping(); });
+// Size toggle for Shopping grid
+(function() {
+  function applyShopSize(size) {
+    const grid = document.getElementById('shop-grid');
+    if (grid) { if (size === 'medium') grid.removeAttribute('data-size'); else grid.dataset.size = size; }
+    ['xs','compact','medium','large'].forEach(s => {
+      const btn = document.getElementById('shop-size-' + s);
+      if (btn) btn.classList.toggle('active', s === size);
+    });
+    S.settings.shopSize = size; save();
+  }
+  ['xs','compact','medium','large'].forEach(s => {
+    document.getElementById('shop-size-' + s)?.addEventListener('click', () => applyShopSize(s));
+  });
+  const saved = S.settings.shopSize || 'medium';
+  if (saved !== 'medium') applyShopSize(saved);
+  else { const btn = document.getElementById('shop-size-medium'); if (btn) btn.classList.add('active'); }
+})();
 document.querySelectorAll('[data-sf]').forEach(btn => {
   btn.addEventListener('click', () => {
     _shopFilter = btn.dataset.sf;
@@ -10287,6 +10581,24 @@ document.getElementById('book-save-btn')?.addEventListener('click', async () => 
   document.getElementById('book-url-in').value = '';
 });
 document.getElementById('books-search')?.addEventListener('input', e => { _bookSearch = e.target.value; renderBooks(); });
+// Size toggle for Books grid
+(function() {
+  function applyBooksSize(size) {
+    const grid = document.getElementById('books-grid');
+    if (grid) { if (size === 'medium') grid.removeAttribute('data-size'); else grid.dataset.size = size; }
+    ['xs','compact','medium','large'].forEach(s => {
+      const btn = document.getElementById('books-size-' + s);
+      if (btn) btn.classList.toggle('active', s === size);
+    });
+    S.settings.booksSize = size; save();
+  }
+  ['xs','compact','medium','large'].forEach(s => {
+    document.getElementById('books-size-' + s)?.addEventListener('click', () => applyBooksSize(s));
+  });
+  const saved = S.settings.booksSize || 'medium';
+  if (saved !== 'medium') applyBooksSize(saved);
+  else { const btn = document.getElementById('books-size-medium'); if (btn) btn.classList.add('active'); }
+})();
 document.querySelectorAll('[data-bkf]').forEach(btn => {
   btn.addEventListener('click', () => {
     _bookFilter = btn.dataset.bkf;
@@ -10352,6 +10664,24 @@ function renderGames() {
   });
 }
 
+// Size toggle for Games grid
+(function() {
+  function applyGamesSize(size) {
+    const grid = document.getElementById('games-grid');
+    if (grid) { if (size === 'medium') grid.removeAttribute('data-size'); else grid.dataset.size = size; }
+    ['xs','compact','medium','large'].forEach(s => {
+      const btn = document.getElementById('games-size-' + s);
+      if (btn) btn.classList.toggle('active', s === size);
+    });
+    S.settings.gamesSize = size; save();
+  }
+  ['xs','compact','medium','large'].forEach(s => {
+    document.getElementById('games-size-' + s)?.addEventListener('click', () => applyGamesSize(s));
+  });
+  const saved = S.settings.gamesSize || 'medium';
+  if (saved !== 'medium') applyGamesSize(saved);
+  else { const btn = document.getElementById('games-size-medium'); if (btn) btn.classList.add('active'); }
+})();
 document.getElementById('games-add-btn')?.addEventListener('click', () => {
   document.getElementById('games-add-form').classList.remove('hidden');
   document.getElementById('games-url-in').focus();
