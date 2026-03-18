@@ -3141,6 +3141,8 @@
             <span class="toolbar-title">🏅 Merit Badges</span>
             <span class="toolbar-count" id="scout-badge-count">0 earned</span>
             <div class="spacer"></div>
+            <a class="btn" href="http://usscouts.org/meritbadges.asp" target="_blank" rel="noopener noreferrer" style="font-size:11px;padding:4px 8px;text-decoration:none;" title="USScouts merit badge resources">USScouts ↗</a>
+            <a class="btn" href="https://scoutsmarts.com/every-merit-badge-explained/" target="_blank" rel="noopener noreferrer" style="font-size:11px;padding:4px 8px;text-decoration:none;" title="ScoutSmarts merit badge guide">ScoutSmarts ↗</a>
             <input class="fin" id="scout-badge-search" type="text" placeholder="Search badges…" autocomplete="off" style="max-width:180px;padding:5px 10px;font-size:12.5px;">
             <button class="pill active" data-sbf="all">All</button>
             <button class="pill" data-sbf="eagle">⭐ Eagle Required</button>
@@ -11344,6 +11346,17 @@ const SCOUTING_MERIT_BADGES = [
   { id:'wood-carving',             name:'Wood Carving',                    eagle:false, alt:null, cat:'Arts & Hobbies',     url:'https://www.scouting.org/merit-badges/wood-carving/' },
   { id:'woodwork',                 name:'Woodwork',                        eagle:false, alt:null, cat:'Skills',             url:'https://www.scouting.org/merit-badges/woodwork/' },
 ];
+const SCOUTING_LATEST_MERIT_BADGE_TOTAL = 140;
+const SCOUTING_STARTER_LINKS = [
+  { title: 'USScouts Merit Badges', url: 'http://usscouts.org/meritbadges.asp', category: 'Merit Badges', notes: 'USScouts index with worksheets, requirement updates, and history.' },
+  { title: 'USScouts Merit Badge Revision Dates', url: 'http://www.usscouts.org/mb/mbbooks.asp', category: 'Updates', notes: 'Track requirement/pamphlet revision dates to stay current.' },
+  { title: 'ScoutSmarts Merit Badge Guide', url: 'https://scoutsmarts.com/every-merit-badge-explained/', category: 'Guides', notes: 'Difficulty ranking and practical guidance for each badge.' },
+  { title: 'Scouting America Merit Badges A-Z', url: 'https://www.scouting.org/skills/merit-badges/all/', category: 'Official', notes: 'Official all-badges index to cross-check latest additions.' },
+];
+const SCOUTING_STARTER_RESOURCES = [
+  { title: 'Merit Badge Planning Guide (ScoutSmarts)', url: 'https://scoutsmarts.com/every-merit-badge-explained/', category: 'activities', notes: 'Use rankings to pick next badges and build a yearly plan.' },
+  { title: 'Requirements Change Tracker (USScouts)', url: 'http://www.usscouts.org/mb/mbbooks.asp', category: 'other', notes: 'Quickly verify requirement updates before starting a badge.' },
+];
 
 let _scoutTab = 'badges';
 let _scoutBadgeFilter = 'all';
@@ -11372,7 +11385,37 @@ function scoutEnsure() {
   if (!Array.isArray(S.scouting.todos))     S.scouting.todos = [];
 }
 
+function scoutEnsureStarterData() {
+  scoutEnsure();
+  if (LS.get('mh_scouting_starter_v1', false)) return;
+  let changed = false;
+
+  const existingLinkUrls = new Set((S.scouting.links || []).map(l => (l.url || '').trim().toLowerCase()));
+  SCOUTING_STARTER_LINKS.forEach(link => {
+    const key = (link.url || '').toLowerCase();
+    if (key && !existingLinkUrls.has(key)) {
+      S.scouting.links.push({ id: uid(), title: link.title, url: link.url, category: link.category, notes: link.notes, addedAt: Date.now() });
+      existingLinkUrls.add(key);
+      changed = true;
+    }
+  });
+
+  const existingResourceUrls = new Set((S.scouting.resources || []).map(r => (r.url || '').trim().toLowerCase()));
+  SCOUTING_STARTER_RESOURCES.forEach(res => {
+    const key = (res.url || '').toLowerCase();
+    if (key && !existingResourceUrls.has(key)) {
+      S.scouting.resources.push({ id: uid(), title: res.title, url: res.url, category: res.category, notes: res.notes, addedAt: Date.now() });
+      existingResourceUrls.add(key);
+      changed = true;
+    }
+  });
+
+  LS.set('mh_scouting_starter_v1', true);
+  if (changed) save();
+}
+
 function renderScouting() {
+  scoutEnsureStarterData();
   scoutEnsure();
   renderScoutingSection(_scoutTab);
   // Sync sub-nav active state
@@ -11407,8 +11450,15 @@ function renderScoutBadges() {
     return true;
   });
   const earnedCount = SCOUTING_MERIT_BADGES.filter(b => earnedMap[b.id]?.earned).length;
+  const listedTotal = SCOUTING_MERIT_BADGES.length;
   const countEl = document.getElementById('scout-badge-count');
-  if (countEl) countEl.textContent = earnedCount + ' / ' + SCOUTING_MERIT_BADGES.length + ' earned';
+  if (countEl) {
+    if (listedTotal < SCOUTING_LATEST_MERIT_BADGE_TOTAL) {
+      countEl.textContent = earnedCount + ' / ' + SCOUTING_LATEST_MERIT_BADGE_TOTAL + ' earned (' + listedTotal + ' listed)';
+    } else {
+      countEl.textContent = earnedCount + ' / ' + listedTotal + ' earned';
+    }
+  }
   grid.innerHTML = list.length ? list.map(b => {
     const ed = earnedMap[b.id] || {};
     const earnedCls = ed.earned ? ' earned' : '';
