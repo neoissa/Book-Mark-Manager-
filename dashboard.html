@@ -1783,6 +1783,132 @@
     .work-section-count { font-size: 11px; color: var(--text-3); background: var(--surface-2); padding: 2px 8px; border-radius: 99px; }
     .work-cat-filter { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 16px 4px; border-bottom: 1px solid var(--border); }
     .work-subcat-bar { display: flex; flex-wrap: wrap; gap: 5px; padding: 6px 16px; background: var(--surface-2); border-bottom: 1px solid var(--border); }
+
+    /* ===== MOBILE ENHANCEMENTS ===== */
+
+    /* Hamburger button — only visible on mobile */
+    .mobile-menu-btn {
+      display: none;
+      width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text-2); cursor: pointer;
+      align-items: center; justify-content: center; flex-shrink: 0;
+      transition: all 0.2s ease; padding: 0;
+    }
+    .mobile-menu-btn:hover { background: var(--surface-3); color: var(--text); }
+    .mobile-menu-btn .bar {
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .mobile-menu-btn .bar span {
+      display: block; width: 16px; height: 2px; background: currentColor;
+      border-radius: 2px; transition: all 0.25s ease;
+    }
+
+    /* Mobile sidebar drawer overlay */
+    .mobile-overlay {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+      z-index: 200; backdrop-filter: blur(2px);
+    }
+    .mobile-overlay.open { display: block; }
+
+    /* Mobile sidebar drawer */
+    .mobile-drawer {
+      position: fixed; top: 0; left: 0; bottom: 0; width: 280px;
+      background: var(--surface); border-right: 1px solid var(--border);
+      z-index: 201; transform: translateX(-100%); transition: transform 0.28s cubic-bezier(0.4,0,0.2,1);
+      overflow-y: auto; display: flex; flex-direction: column; box-shadow: 4px 0 24px rgba(0,0,0,0.3);
+    }
+    .mobile-drawer.open { transform: translateX(0); }
+    .mobile-drawer::-webkit-scrollbar { width: 3px; }
+    .mobile-drawer::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+    .mobile-drawer-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 16px; border-bottom: 1px solid var(--border); flex-shrink: 0;
+    }
+    .mobile-drawer-title {
+      font-size: 15px; font-weight: 800; color: var(--accent); display: flex;
+      align-items: center; gap: 8px; letter-spacing: -0.3px;
+    }
+    .mobile-drawer-title svg { width: 20px; height: 20px; }
+    .mobile-drawer-close {
+      width: 32px; height: 32px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text-3); cursor: pointer;
+      display: flex; align-items: center; justify-content: center; font-size: 16px;
+      transition: all 0.15s;
+    }
+    .mobile-drawer-close:hover { color: var(--danger); border-color: var(--danger); background: rgba(255,90,101,0.1); }
+    .mobile-drawer-body { flex: 1; padding: 8px 0; overflow-y: auto; }
+    /* Reuse .nav-item styles for drawer nav items — they already look correct */
+
+    /* Mobile bottom navigation bar */
+    .mobile-bottom-nav {
+      display: none; position: fixed; bottom: 0; left: 0; right: 0;
+      background: var(--surface); border-top: 1px solid var(--border);
+      z-index: 150; padding: 0; box-shadow: 0 -4px 20px rgba(0,0,0,0.18);
+      justify-content: stretch; align-items: stretch;
+      height: 60px; overflow: hidden;
+    }
+    .mobile-bottom-nav .mob-nav-item {
+      flex: 1; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 3px; cursor: pointer; color: var(--text-3);
+      font-size: 10px; font-weight: 600; padding: 4px 2px; border: none;
+      background: transparent; transition: all 0.15s; min-width: 0;
+      -webkit-tap-highlight-color: transparent; user-select: none;
+    }
+    .mobile-bottom-nav .mob-nav-item:hover { color: var(--text); background: var(--surface-2); }
+    .mobile-bottom-nav .mob-nav-item.active { color: var(--accent-light); }
+    .mobile-bottom-nav .mob-nav-item .mob-icon { font-size: 18px; line-height: 1; }
+    .mobile-bottom-nav .mob-nav-item .mob-label { font-size: 9.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .mobile-bottom-nav .mob-nav-item.mob-more .mob-icon { font-size: 16px; }
+
+    /* Add padding to main content on mobile so bottom nav doesn't cover content */
+    @media (max-width: 720px) {
+      body { overflow: hidden; }
+      .mobile-menu-btn { display: inline-flex; }
+      .mobile-bottom-nav { display: flex; }
+
+      /* Push body content up so it's not behind the fixed bottom nav */
+      .body-layout { height: calc(100vh - 54px - 60px); }
+
+      /* Header adjustments */
+      .header { padding: 0 10px; gap: 8px; }
+      .hdr-clock { display: none; }
+      .header-right .btn:not(#add-bm-btn):not(#sync-btn) { display: none; }
+      /* Show the add bookmark btn as icon-only on very small screens */
+      @media (max-width: 400px) {
+        #add-bm-btn span, #add-bm-btn { font-size: 0; padding: 6px 10px; }
+        #add-bm-btn svg { width: 16px; height: 16px; margin: 0; }
+      }
+      .search-wrap { max-width: none; }
+
+      /* Toolbar: allow horizontal scrolling on small screens */
+      .toolbar { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; }
+      .toolbar::-webkit-scrollbar { height: 0; }
+
+      /* Panels — reduce outer padding */
+      .panel { padding: 12px 12px; }
+
+      /* Home bento full width */
+      .home-bento { grid-template-columns: 1fr; grid-auto-rows: auto; }
+      .hb-1,.hb-2,.hb-3,.hb-4,.hb-full { grid-column: 1/-1; grid-row: auto; }
+      .hr-1,.hr-2,.hr-3 { grid-row: auto; }
+      .home-hero { border-radius: 12px; padding: 16px; }
+      .home-hero-greeting { font-size: 20px; }
+
+      /* Bookmarks grid: 2 cols on mobile */
+      .bm-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; padding: 10px 10px; }
+
+      /* Modals fit the screen */
+      .modal { width: 96%; max-width: none; margin: 8px; padding: 16px; }
+
+      /* Make buttons bigger touch targets */
+      .btn { min-height: 36px; }
+      .act-btn { width: 28px; height: 28px; }
+    }
+
+    @media (max-width: 400px) {
+      .header { padding: 0 8px; gap: 6px; }
+      #add-bm-btn .btn-text { display: none; }
+    }
   </style>
 </head>
 <body>
