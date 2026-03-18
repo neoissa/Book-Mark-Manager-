@@ -13088,6 +13088,7 @@ async function fetchCloudWithRetry(url, options, retries = 2) {
     }
     await waitMs(Math.min(CLOUD_RETRY_MAX_DELAY_MS, CLOUD_RETRY_BASE_DELAY_MS * Math.pow(2, attempt)));
   }
+  throw new Error('Cloud retry loop exhausted unexpectedly');
 }
 async function doAutoSync() {
   if (!CLOUD.token || !CLOUD.gistId) return;
