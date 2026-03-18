@@ -5927,7 +5927,7 @@ function deleteWorkBM(id) {
 // Layout buttons
 document.getElementById('lay-grid').onclick = () => { S.settings.layout='grid'; save(); document.getElementById('lay-grid').classList.add('active'); document.getElementById('lay-list').classList.remove('active'); renderBookmarks(); };
 document.getElementById('lay-list').onclick = () => { S.settings.layout='list'; save(); document.getElementById('lay-list').classList.add('active'); document.getElementById('lay-grid').classList.remove('active'); renderBookmarks(); };
-if (S.settings.layout==='list') { document.getElementById('lay-list').classList.add('active'); document.getElementById('lay-grid').classList.remove('active'); }
+if (S.settings.layout==='grid') { document.getElementById('lay-grid').classList.add('active'); document.getElementById('lay-list').classList.remove('active'); } else { document.getElementById('lay-list').classList.add('active'); document.getElementById('lay-grid').classList.remove('active'); }
 
 // In-panel bookmark search
 let bmInnerSrchT;
@@ -13267,7 +13267,7 @@ function renderSettings() {
   if (!container) return;
   
   const currentTheme = S.settings.theme || 'dark';
-  const currentLayout = S.settings.layout || 'grid';
+  const currentLayout = S.settings.layout || 'list';
   const homeCards = S.settings.homeCards || [];
   const tabOrder = S.settings.tabOrder || DEFAULT_TAB_ORDER;
   const lastPrayerFetch = S.settings.prayerSettings?.data?.date || '';
