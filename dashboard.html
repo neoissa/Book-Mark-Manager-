@@ -12637,6 +12637,18 @@ function applyPayload(data) {
     if(!Array.isArray(cloud)) return local||[]; // key missing from cloud payload entirely — keep local
     return cloud; // trust cloud (including empty arrays = user deleted everything)
   }
+  function isPlainObject(v) {
+    return v !== null && typeof v === 'object' && !Array.isArray(v);
+  }
+  function mergeSettings(base, incoming) {
+    const out = { ...base };
+    for (const [k, v] of Object.entries(incoming || {})) {
+      if (k === '__proto__' || k === 'constructor' || k === 'prototype') continue;
+      if (isPlainObject(v) && isPlainObject(base[k])) out[k] = mergeSettings(base[k], v);
+      else out[k] = v;
+    }
+    return out;
+  }
   if(data.version==='2.3'||data.version==='2.2'||data.version==='2.1'||data.version==='2.0') {
     if(data.bookmarks) S.bookmarks = mergeArr(data.bookmarks, S.bookmarks);
     if(data.notes)     S.notes     = data.notes;
@@ -12654,7 +12666,7 @@ function applyPayload(data) {
     if(data.socialmedia) S.socialmedia = mergeArr(data.socialmedia, S.socialmedia);
     if(data.scouting)    S.scouting    = data.scouting;
     if (data.settings && typeof data.settings === 'object' && !Array.isArray(data.settings)) {
-      S.settings = { ...S.settings, ...data.settings };
+      S.settings = mergeSettings(S.settings, data.settings);
     }
   } else {
     // Legacy version - map old folder field to flat category
