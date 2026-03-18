@@ -1640,6 +1640,9 @@
     .learn-del-btn { background: none; border: none; cursor: pointer; color: var(--text-3); padding: 2px 4px; border-radius: 4px; opacity: 0; transition: opacity .15s; font-size: 12px; margin-left: auto; }
     .learn-card:hover .learn-del-btn { opacity: 1; }
     .learn-del-btn:hover { color: var(--danger); }
+    .learn-edit-btn { background: none; border: none; cursor: pointer; color: var(--text-3); padding: 2px 4px; border-radius: 4px; opacity: 0; transition: opacity .15s; font-size: 12px; }
+    .learn-card:hover .learn-edit-btn { opacity: 1; }
+    .learn-edit-btn:hover { color: var(--accent); }
     .learn-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: var(--text-3); padding: 60px 20px; text-align: center; grid-column: 1/-1; }
     .learn-empty svg { opacity: .3; }
 
@@ -3728,6 +3731,50 @@
     <div class="modal-footer">
       <button class="btn" id="sm-edit-cancel">Cancel</button>
       <button class="btn btn-primary" id="sm-edit-save">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Learning Resource Modal -->
+<div class="overlay hidden" id="learn-edit-modal">
+  <div class="modal" style="max-width:440px;">
+    <div class="modal-title">
+      <span style="font-size:16px;line-height:1;margin-right:4px;" aria-hidden="true">✏️</span>
+      <span>Edit Learning Resource</span>
+      <button class="btn-icon modal-close" id="learn-edit-close"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div style="margin-top:8px;display:flex;flex-direction:column;gap:8px;">
+      <label style="font-size:12px;color:var(--text-2);">Title
+        <input class="fin" id="learn-edit-title" placeholder="Resource title" style="display:block;margin-top:3px;width:100%;box-sizing:border-box;">
+      </label>
+      <label style="font-size:12px;color:var(--text-2);">URL
+        <div style="display:flex;gap:6px;margin-top:3px;">
+          <input class="fin" id="learn-edit-url" placeholder="https://…" style="flex:1;box-sizing:border-box;font-family:monospace;font-size:11px;">
+          <button class="btn" id="learn-edit-refetch" title="Re-fetch title from URL" style="font-size:11px;flex-shrink:0;">🔄 Fetch</button>
+        </div>
+      </label>
+      <div style="display:flex;gap:8px;">
+        <label style="font-size:12px;color:var(--text-2);flex:1;">Category
+          <input class="fin" id="learn-edit-category" placeholder="e.g. Online, Book…" style="display:block;margin-top:3px;width:100%;box-sizing:border-box;">
+        </label>
+        <label style="font-size:12px;color:var(--text-2);flex:1;">Duration
+          <input class="fin" id="learn-edit-duration" placeholder="e.g. 2 hours" style="display:block;margin-top:3px;width:100%;box-sizing:border-box;">
+        </label>
+      </div>
+      <label style="font-size:12px;color:var(--text-2);">Status
+        <select class="fin" id="learn-edit-status" style="display:block;margin-top:3px;width:100%;font-size:12px;">
+          <option value="not-started">🔴 Not Started</option>
+          <option value="in-progress">🟡 In Progress</option>
+          <option value="completed">🟢 Completed</option>
+        </select>
+      </label>
+      <label style="font-size:12px;color:var(--text-2);">Notes
+        <textarea class="fin" id="learn-edit-notes" placeholder="Optional notes…" style="display:block;margin-top:3px;width:100%;box-sizing:border-box;min-height:56px;resize:vertical;font-size:12px;"></textarea>
+      </label>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" id="learn-edit-cancel">Cancel</button>
+      <button class="btn btn-primary" id="learn-edit-save">Save</button>
     </div>
   </div>
 </div>
@@ -10603,6 +10650,67 @@ function importTabData(e, name, applyFn) {
 // ─── LEARNING & TRAINING ─────────────────────────────────────────────────────
 let _learnSearch = '';
 let _learnFilter = 'all';
+let _learnEditId = null;
+
+function openLearnEditModal(id) {
+  const item = (S.learning || []).find(r => r.id === id);
+  if (!item) return;
+  _learnEditId = id;
+  document.getElementById('learn-edit-title').value    = item.title    || '';
+  document.getElementById('learn-edit-url').value      = item.url      || '';
+  document.getElementById('learn-edit-category').value = item.category || '';
+  document.getElementById('learn-edit-duration').value = item.duration || '';
+  document.getElementById('learn-edit-notes').value    = item.notes    || '';
+  document.getElementById('learn-edit-status').value   = item.status   || 'not-started';
+  document.getElementById('learn-edit-modal').classList.remove('hidden');
+  setTimeout(() => document.getElementById('learn-edit-title').focus(), 60);
+}
+
+function closeLearnEditModal() {
+  document.getElementById('learn-edit-modal').classList.add('hidden');
+  _learnEditId = null;
+}
+
+document.getElementById('learn-edit-refetch')?.addEventListener('click', async function() {
+  const url = document.getElementById('learn-edit-url').value.trim();
+  if (!url || !url.match(/^https?:\/\//i)) { toast('Enter a valid URL first.', 'err'); return; }
+  this.textContent = '⏳'; this.disabled = true;
+  try {
+    const title = await fetchPageTitle(url);
+    if (_learnEditId !== null && title) document.getElementById('learn-edit-title').value = title;
+    if (_learnEditId !== null) toast('Title fetched!', 'ok');
+  } catch(e) {
+    if (_learnEditId !== null) toast('Could not fetch title.', 'err');
+  }
+  this.textContent = '🔄 Fetch'; this.disabled = false;
+});
+
+document.getElementById('learn-edit-save')?.addEventListener('click', () => {
+  const title    = document.getElementById('learn-edit-title').value.trim();
+  const url      = document.getElementById('learn-edit-url').value.trim();
+  const category = document.getElementById('learn-edit-category').value.trim();
+  const duration = document.getElementById('learn-edit-duration').value.trim();
+  const notes    = document.getElementById('learn-edit-notes').value.trim();
+  const status   = document.getElementById('learn-edit-status').value;
+  if (!url) { toast('URL is required.', 'err'); return; }
+  if (!url.match(/^https?:\/\//i)) { toast('URL must start with http:// or https://', 'err'); return; }
+  const item = (S.learning || []).find(r => r.id === _learnEditId);
+  if (!item) return;
+  item.title    = title;
+  item.url      = url;
+  item.category = category;
+  item.duration = duration;
+  item.notes    = notes;
+  item.status   = status;
+  save(); renderLearning();
+  toast('Resource updated!', 'ok');
+  closeLearnEditModal();
+});
+
+document.getElementById('learn-edit-close')?.addEventListener('click', closeLearnEditModal);
+document.getElementById('learn-edit-cancel')?.addEventListener('click', closeLearnEditModal);
+document.getElementById('learn-edit-modal')?.addEventListener('click', e => { if (e.target === e.currentTarget) closeLearnEditModal(); });
+
 const LEARN_STATUS = {
   'not-started': { label: '🔴 Not Started', next: 'in-progress' },
   'in-progress':  { label: '🟡 In Progress', next: 'completed'  },
@@ -10650,6 +10758,7 @@ function renderLearning() {
         ${r.notes ? `<div class="learn-card-desc">${esc(r.notes)}</div>` : ''}
         <div class="learn-card-meta">
           <button class="learn-status ${st}" data-lid="${esc(r.id)}">${LEARN_STATUS[st].label}</button>
+          <button class="learn-edit-btn" data-lid="${esc(r.id)}" aria-label="Edit learning resource" title="Edit">✏</button>
           <button class="learn-del-btn" data-lid="${esc(r.id)}" title="Remove">✕</button>
         </div>
         <div class="learn-progress-bar"><div class="learn-progress-fill" style="width:${st==='completed'?100:st==='in-progress'?50:0}%"></div></div>
@@ -10661,13 +10770,17 @@ function renderLearning() {
     const item = S.learning.find(r => r.id === id);
     if (!item) return;
     card.addEventListener('click', e => {
-      if (e.target.closest('.learn-del-btn') || e.target.closest('.learn-status')) return;
+      if (e.target.closest('.learn-del-btn') || e.target.closest('.learn-status') || e.target.closest('.learn-edit-btn')) return;
       window.open(item.url, '_blank');
     });
     card.querySelector('.learn-status')?.addEventListener('click', e => {
       e.stopPropagation();
       item.status = LEARN_STATUS[item.status || 'not-started'].next;
       save(); renderLearning();
+    });
+    card.querySelector('.learn-edit-btn')?.addEventListener('click', e => {
+      e.stopPropagation();
+      openLearnEditModal(id);
     });
     card.querySelector('.learn-del-btn')?.addEventListener('click', e => {
       e.stopPropagation();
