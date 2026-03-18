@@ -13070,9 +13070,9 @@ function scheduleAutoSync() {
 // - NO VERSION HISTORY: only current snapshot is stored
 // - NO ENCRYPTION: data stored as plain JSON in GitHub Gist
 const CLOUD_RETRY_BASE_DELAY_MS = 800;
-function waitMs(ms){ return new Promise(resolve => setTimeout(resolve, ms)); }
-function isRetryableCloudStatus(status){ return status === 429 || status === 408 || status >= 500; }
-function shouldRetryCloudError(err){
+function waitMs(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+function isRetryableCloudStatus(status) { return status === 429 || status === 408 || status >= 500; }
+function shouldRetryCloudError(err) {
   const msg = String(err?.message || '').toLowerCase();
   return msg.includes('network') || msg.includes('fetch') || msg.includes('timeout');
 }
