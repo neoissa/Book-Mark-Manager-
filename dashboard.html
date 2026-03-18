@@ -13070,21 +13070,23 @@ function scheduleAutoSync() {
 // - NO VERSION HISTORY: only current snapshot is stored
 // - NO ENCRYPTION: data stored as plain JSON in GitHub Gist
 const CLOUD_RETRY_BASE_DELAY_MS = 800;
+const CLOUD_RETRY_MAX_DELAY_MS = 5000;
 function waitMs(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
 function isRetryableCloudStatus(status) { return status === 429 || status === 408 || status >= 500; }
 function shouldRetryCloudError(err) {
   const msg = String(err?.message || '').toLowerCase();
-  return msg.includes('network') || msg.includes('fetch') || msg.includes('timeout');
+  const name = String(err?.name || '').toLowerCase();
+  return msg.includes('network') || msg.includes('fetch') || msg.includes('timeout') || name === 'typeerror' || name === 'aborterror';
 }
 async function fetchCloudWithRetry(url, options, retries = 2) {
-  for (let attempt = 0; ; attempt++) {
+  for (let attempt = 0; attempt <= retries; attempt++) {
     try {
       const res = await fetch(url, options);
-      if (res.ok || !isRetryableCloudStatus(res.status) || attempt >= retries) return res;
+      if (res.ok || !isRetryableCloudStatus(res.status) || attempt === retries) return res;
     } catch (err) {
-      if (attempt >= retries || !shouldRetryCloudError(err)) throw err;
+      if (attempt === retries || !shouldRetryCloudError(err)) throw err;
     }
-    await waitMs(CLOUD_RETRY_BASE_DELAY_MS * Math.pow(2, attempt));
+    await waitMs(Math.min(CLOUD_RETRY_MAX_DELAY_MS, CLOUD_RETRY_BASE_DELAY_MS * Math.pow(2, attempt)));
   }
 }
 async function doAutoSync() {
@@ -13125,7 +13127,7 @@ async function pollCloud() {
   try {
     const headers = { 'Authorization':`token ${CLOUD.token}`, 'Accept':'application/vnd.github+json' };
     if (CLOUD.etag) headers['If-None-Match'] = CLOUD.etag; // ask server: changed since last fetch?
-    const res = await fetchCloudWithRetry(`${GH_API}/gists/${CLOUD.gistId}`, { headers }, 1);
+    const res = await fetchCloudWithRetry(`${GH_API}/gists/${CLOUD.gistId}`, { headers }, 1); // single retry keeps poll loop lightweight
     if (res.status === 304) { _polling = false; return; } // not modified — done instantly
     if (!res.ok)            { _polling = false; return; }
     const newEtag = res.headers.get('ETag');
