@@ -10165,7 +10165,11 @@ async function fetchPageTitle(url) {
     const u = new URL(url);
     const host = u.hostname.replace(/^www\./, '');
     const pathParts = u.pathname.split('/').filter(Boolean);
-    if (pathParts.length > 0) {
+    // Only use path segments when there are 2+ meaningful parts.
+    // A single segment (e.g. /flashcards, /dashboard) is a feature page of the site,
+    // not its name — prefer the hostname in that case.
+    const meaningfulParts = pathParts.filter(p => !/^\d+$/.test(decodeURIComponent(p)));
+    if (meaningfulParts.length > 1) {
       // Find the most descriptive path segment (skip pure numbers and very short parts)
       let bestPart = null;
       for (let i = pathParts.length - 1; i >= 0; i--) {
@@ -10181,9 +10185,14 @@ async function fetchPageTitle(url) {
           .join(' ');
       }
     }
-    // Fall back to hostname base name (use second-to-last segment to skip subdomains like "chat.", "www.", etc.)
+    // Fall back to hostname base name.
+    // Start at second-to-last (skips TLD), then step left if that segment is a
+    // known second-level TLD part (handles .co.uk, .com.au, .gov.uk, etc.)
+    const COMMON_SLD = new Set(['co','com','net','org','gov','edu','ac','ne','nic']);
     const hostParts = host.split('.');
-    const baseName = hostParts.length >= 2 ? hostParts[hostParts.length - 2] : hostParts[0];
+    let nameIdx = hostParts.length - 2;
+    if (nameIdx >= 1 && COMMON_SLD.has(hostParts[nameIdx])) nameIdx--;
+    const baseName = hostParts[Math.max(0, nameIdx)];
     return baseName.charAt(0).toUpperCase() + baseName.slice(1);
   } catch {}
   return url;
