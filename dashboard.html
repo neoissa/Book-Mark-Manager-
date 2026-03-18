@@ -10395,10 +10395,10 @@ document.getElementById('learn-edit-refetch')?.addEventListener('click', async f
   this.textContent = '⏳'; this.disabled = true;
   try {
     const title = await fetchPageTitle(url);
-    if (title) document.getElementById('learn-edit-title').value = title;
-    toast('Title fetched!', 'ok');
+    if (_learnEditId !== null && title) document.getElementById('learn-edit-title').value = title;
+    if (_learnEditId !== null) toast('Title fetched!', 'ok');
   } catch(e) {
-    toast('Could not fetch title.', 'err');
+    if (_learnEditId !== null) toast('Could not fetch title.', 'err');
   }
   this.textContent = '🔄 Fetch'; this.disabled = false;
 });
@@ -10476,7 +10476,7 @@ function renderLearning() {
         ${r.notes ? `<div class="learn-card-desc">${esc(r.notes)}</div>` : ''}
         <div class="learn-card-meta">
           <button class="learn-status ${st}" data-lid="${esc(r.id)}">${LEARN_STATUS[st].label}</button>
-          <button class="learn-edit-btn" data-lid="${esc(r.id)}" title="Edit">✏</button>
+          <button class="learn-edit-btn" data-lid="${esc(r.id)}" aria-label="Edit learning resource" title="Edit">✏</button>
           <button class="learn-del-btn" data-lid="${esc(r.id)}" title="Remove">✕</button>
         </div>
         <div class="learn-progress-bar"><div class="learn-progress-fill" style="width:${st==='completed'?100:st==='in-progress'?50:0}%"></div></div>
