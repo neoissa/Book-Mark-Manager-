@@ -7654,13 +7654,31 @@ function renderWidgets() {
         });
       });
     }
-    // AI Launchpad: gear → toggle edit mode; remove card; add card
+    // AI Launchpad: edit/toggle + add/delete/edit links + bulk add + refresh
     if (el.dataset.type === 'ai-launchpad') {
       el.querySelector('.ai-lp-edit-btn')?.addEventListener('click', e => {
         e.stopPropagation();
         const widget = w(); if (!widget) return;
         widget.config._editing = !widget.config._editing;
         renderWidgets(); // don't save _editing flag
+      });
+      el.querySelector('.ai-lp-refresh-btn')?.addEventListener('click', async e => {
+        e.stopPropagation();
+        const widget = w(); if (!widget) return;
+        const links = widget.config.links || [];
+        if (!links.length) { toast('No links to refresh.', 'inf'); return; }
+        const btn = e.currentTarget;
+        btn.disabled = true; btn.textContent = '⏳';
+        let refreshed = 0;
+        await Promise.all(links.map(async link => {
+          try {
+            const title = await fetchPageTitle(link.url);
+            if (title && title !== link.url) { link.name = title; refreshed++; }
+          } catch {}
+        }));
+        btn.disabled = false; btn.textContent = '🔄';
+        save(); renderWidgets();
+        toast(`Refreshed ${refreshed} name${refreshed !== 1 ? 's' : ''}.`, 'ok');
       });
       el.querySelectorAll('.ai-lp-remove').forEach(btn => {
         btn.addEventListener('click', e => {
@@ -7671,13 +7689,35 @@ function renderWidgets() {
           save(); renderWidgets();
         });
       });
+      el.querySelectorAll('.ai-lp-edit').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          const idx = parseInt(btn.dataset.idx);
+          const widget = w(); if (!widget || Number.isNaN(idx)) return;
+          const link = (widget.config.links || [])[idx];
+          if (!link) return;
+          const nextName = prompt('Edit AI bookmark name:', link.name || '');
+          if (nextName === null) return;
+          const nextUrl = prompt('Edit AI bookmark URL (http:// or https://):', link.url || '');
+          if (nextUrl === null) return;
+          const cleanUrl = nextUrl.trim();
+          if (!cleanUrl) { toast('URL is required.', 'err'); return; }
+          if (!cleanUrl.match(/^https?:\/\//i)) { toast('URL must start with http:// or https://', 'err'); return; }
+          link.name = nextName.trim() || domain(cleanUrl);
+          link.url = cleanUrl;
+          save(); renderWidgets();
+          toast('AI bookmark updated!', 'ok');
+        });
+      });
       const addName = el.querySelector('.ai-lp-add-name');
       const addUrl  = el.querySelector('.ai-lp-add-url');
+      const favPreview = el.querySelector('.ai-lp-fav-preview');
       // Auto-detect name when URL is entered and name field is empty
       let _ailpAutoTimer = null;
       if (addUrl && addName) {
         const autoDetectAILP = async (url) => {
           if (!url.match(/^https?:\/\//i)) return;
+          if (favPreview) applyBklFavicon(favPreview, url);
           if (addName.value.trim()) return;
           addName.setAttribute('placeholder', 'Detecting…');
           try {
@@ -7693,7 +7733,7 @@ function renderWidgets() {
         addUrl.addEventListener('input', () => {
           clearTimeout(_ailpAutoTimer);
           const url = addUrl.value.trim();
-          if (!url) return;
+          if (!url) { if (favPreview) { favPreview.src = ''; favPreview.style.display = 'none'; } return; }
           _ailpAutoTimer = setTimeout(() => autoDetectAILP(url), 600);
         });
         addUrl.addEventListener('paste', () => {
@@ -7712,10 +7752,48 @@ function renderWidgets() {
         const widget = w(); if (!widget) return;
         if (!widget.config.links) widget.config.links = [];
         widget.config.links.push({ name, url });
+        if (addName) { addName.value = ''; addName.setAttribute('placeholder', 'Name (auto-detected)'); }
+        if (addUrl)  addUrl.value = '';
+        if (favPreview) { favPreview.src = ''; favPreview.style.display = 'none'; }
         save(); renderWidgets();
       };
       el.querySelector('.ai-lp-add-btn')?.addEventListener('click', doAddAI);
       addUrl?.addEventListener('keydown', e => { if (e.key === 'Enter') doAddAI(); });
+      el.querySelector('.ai-lp-bulk-toggle-btn')?.addEventListener('click', e => {
+        e.stopPropagation();
+        const widget = w(); if (!widget) return;
+        widget.config._bulkAdding = !widget.config._bulkAdding;
+        renderWidgets(); // don't save transient flag
+      });
+      el.querySelector('.ai-lp-bulk-cancel-btn')?.addEventListener('click', e => {
+        e.stopPropagation();
+        const widget = w(); if (!widget) return;
+        widget.config._bulkAdding = false;
+        renderWidgets();
+      });
+      el.querySelector('.ai-lp-bulk-add-btn')?.addEventListener('click', async e => {
+        e.stopPropagation();
+        const ta = el.querySelector('.ai-lp-bulk-ta');
+        if (!ta) return;
+        const lines = ta.value.split(/\r?\n/).map(line => line.trim()).filter(line => line.match(/^https?:\/\//i));
+        if (!lines.length) { toast('No valid URLs found. Each line must start with http:// or https://', 'err'); return; }
+        const btn = el.querySelector('.ai-lp-bulk-add-btn');
+        if (btn) { btn.disabled = true; btn.textContent = `Fetching… 0/${lines.length}`; }
+        let done = 0;
+        const results = await Promise.all(lines.map(async url => {
+          let name = domain(url);
+          try { const t = await fetchPageTitle(url); if (t && t !== url) name = t; } catch {}
+          done++;
+          if (btn) btn.textContent = `Fetching… ${done}/${lines.length}`;
+          return { name, url };
+        }));
+        const widget = w(); if (!widget) return;
+        if (!widget.config.links) widget.config.links = [];
+        widget.config.links.push(...results);
+        widget.config._bulkAdding = false;
+        save(); renderWidgets();
+        toast(`Added ${results.length} link${results.length !== 1 ? 's' : ''}!`, 'ok');
+      });
       el.querySelector('.ai-lp-reset-btn')?.addEventListener('click', e => {
         e.stopPropagation();
         if (!confirm('Replace all links with the built-in defaults? This cannot be undone.')) return;
@@ -8029,11 +8107,13 @@ function renderAILaunchpadWidget(w) {
   if (!w.config.links) { w.config.links = structuredClone(AI_DEFAULTS); save(); }
   const links   = w.config.links || [];
   const editing = w.config._editing || false;
+  const bulkAdding = w.config._bulkAdding || false;
 
   const cards = links.map((a, i) => editing
     ? `<div class="ai-lp-card ai-lp-edit-card" data-idx="${i}" title="${esc(a.name)}">
         <img src="${favicon(a.url)}" width="22" height="22" onerror="this.src='';this.style.display='none'">
         <span class="ai-lp-name">${esc(a.name)}</span>
+        <button class="ai-lp-edit bkl-edit" data-idx="${i}" title="Edit">✏</button>
         <button class="ai-lp-remove" data-idx="${i}" title="Remove">✕</button>
        </div>`
     : `<a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer" class="ai-lp-card" title="${esc(a.name)}">
@@ -8042,20 +8122,35 @@ function renderAILaunchpadWidget(w) {
        </a>`
   ).join('');
 
+  const bulkSection = bulkAdding
+    ? `<div class="bkl-bulk-section" style="margin-top:6px;display:flex;flex-direction:column;gap:6px;">
+        <div style="font-size:11px;color:var(--text-3);">Paste one URL per line — names are fetched automatically:</div>
+        <textarea class="wth-in ai-lp-bulk-ta" placeholder="https://chatgpt.com&#10;https://claude.ai&#10;https://gemini.google.com" style="width:100%;box-sizing:border-box;min-height:72px;font-size:11px;padding:5px 7px;resize:vertical;font-family:monospace;" spellcheck="false"></textarea>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-primary ai-lp-bulk-add-btn" style="font-size:11px;padding:5px 10px;flex:1;">＋ Add All URLs</button>
+          <button class="btn ai-lp-bulk-cancel-btn" style="font-size:11px;padding:5px 10px;">Cancel</button>
+        </div>
+      </div>`
+    : '';
+
   const addForm = editing ? `
-    <div class="ai-lp-add-row">
+    <div class="ai-lp-add-row" style="flex-wrap:nowrap;">
+      <img class="ai-lp-fav-preview" src="" alt="" width="22" height="22" style="border-radius:6px;flex-shrink:0;display:none;object-fit:contain;">
       <input class="wth-in ai-lp-add-name" placeholder="Name (auto-detected)" style="flex:1;min-width:0;font-size:12px;padding:5px 7px;">
       <input class="wth-in ai-lp-add-url"  placeholder="https://…" style="flex:2;min-width:0;font-size:12px;padding:5px 7px;">
       <button class="btn btn-primary ai-lp-add-btn" style="font-size:11px;padding:5px 8px;flex-shrink:0;">+</button>
+      <button class="btn ai-lp-bulk-toggle-btn" style="font-size:11px;padding:5px 8px;flex-shrink:0;${bulkAdding ? 'color:var(--accent);' : ''}" title="Bulk-add multiple URLs">⊞</button>
     </div>
     <div style="margin-top:4px;">
       <button class="btn ai-lp-reset-btn" style="font-size:10px;padding:3px 8px;opacity:0.75;" title="Replace all links with the built-in defaults" aria-label="Reset to Defaults">↺ Reset to Defaults</button>
-    </div>` : '';
+    </div>
+    ${bulkSection}` : '';
 
   return `<div class="widget-instance" data-size="${w.size}" data-rows="${w.rows||1}" data-id="${w.id}" data-type="ai-launchpad">
     <div class="widget-header">
       <span class="widget-title">🤖 AI Launchpad</span>
       <div style="display:flex;align-items:center;gap:3px;">
+        <button class="widget-gear-btn ai-lp-refresh-btn" title="Refresh names &amp; icons for all links" style="font-size:12px;">🔄</button>
         <button class="widget-gear-btn ai-lp-edit-btn" title="${editing ? 'Done editing' : 'Edit platforms'}" style="${editing ? 'color:var(--accent);' : ''}">⚙</button>
         ${widgetControls(w)}
       </div>
