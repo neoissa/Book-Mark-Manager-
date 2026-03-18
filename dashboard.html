@@ -264,6 +264,14 @@
       white-space: nowrap; cursor: default;
     }
     .hdr-clock .t { font-weight: 700; color: var(--accent-light); }
+    .hdr-cal-link {
+      font-size: 11.5px; font-weight: 700; text-decoration: none; white-space: nowrap;
+      padding: 4px 10px; border-radius: 7px; border: 1px solid transparent;
+      transition: background .15s, border-color .15s;
+    }
+    .hdr-cal-link.usa  { color: var(--text); background: rgba(59,130,246,0.15); border-color: rgba(59,130,246,0.3); }
+    .hdr-cal-link.shia { color: var(--text); background: rgba(16,185,129,0.15); border-color: rgba(16,185,129,0.3); }
+    .hdr-cal-link:hover { background: var(--surface); }
     .sync-dot { width: 7px; height: 7px; border-radius: 50%; display: none; margin-left: 3px; flex-shrink: 0; }
     .sync-dot.sync-pending { background: var(--warning); animation: syncpulse 1s ease-in-out infinite; }
     .sync-dot.sync-syncing { background: var(--accent-light); animation: syncpulse 0.6s ease-in-out infinite; }
@@ -2134,7 +2142,7 @@
 
       /* Header adjustments */
       .header { padding: 0 10px; gap: 8px; }
-      .hdr-clock { display: none; }
+      .hdr-clock, .hdr-cal-link { display: none; }
       .header-right .btn:not(#add-bm-btn):not(#sync-btn) { display: none; }
       /* Show the add bookmark btn as icon-only on very small screens */
       @media (max-width: 400px) {
@@ -2230,6 +2238,8 @@
         <span class="t" id="hdr-time">00:00</span>
         <span id="hdr-date"> Mon, Jan 1</span>
       </div>
+      <a class="hdr-cal-link usa" href="https://www.timeanddate.com/calendar/" target="_blank" rel="noopener noreferrer" aria-label="Open USA Official Calendar in new tab">USA Calendar</a>
+      <a class="hdr-cal-link shia" href="https://www.islamicfinder.org/islamic-calendar/" target="_blank" rel="noopener noreferrer" aria-label="Open Shi'a Official Calendar in new tab">Shi'a Calendar</a>
 
       <button class="btn" id="sync-btn">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -4543,8 +4553,8 @@ applyTheme(S.settings.theme);
 // ─── CLOCK ────────────────────────────────────────────────────────────────────
 function tickClock() {
   const n = new Date();
-  const hh = n.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',hour12:true});
-  const wd = n.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+  const hh = n.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true});
+  const wd = n.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'});
   const htEl = document.getElementById('hdr-time'); if(htEl) htEl.textContent = hh;
   const hdEl = document.getElementById('hdr-date'); if(hdEl) hdEl.textContent = ' · ' + wd;
   document.querySelectorAll('.wt-time-inst').forEach(el => {
@@ -4726,7 +4736,7 @@ function renderHome() {
   const greetingEmoji = hour < 5 ? '🌙' : hour < 12 ? '☀️' : hour < 17 ? '🌤' : '🌙';
   const now = new Date();
   const dateStr = now.toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric', year:'numeric' });
-  const timeStr = now.toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit', hour12:true });
+  const timeStr = now.toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:true });
 
   const pendingTasks = (S.tasks||[]).filter(t => t.status !== 'done');
   const doneTasks    = (S.tasks||[]).filter(t => t.status === 'done');
@@ -4889,18 +4899,6 @@ function renderHome() {
         ${prayerCity ? `<div style="font-size:12px;color:rgba(255,255,255,0.85);display:flex;align-items:center;gap:4px;">📍 ${esc(prayerCity)}</div>` : ''}
         <button class="home-edit-btn" id="home-edit-btn" title="${editing ? 'Done customizing' : 'Customize home screen'}">${editing ? '✓ Done' : `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/></svg>`}</button>
       </div>
-    </div>
-
-    <!-- CALENDARS -->
-    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
-      <a href="https://www.timeanddate.com/calendar/" target="_blank" rel="noopener noreferrer"
-         style="display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;background:rgba(59,130,246,0.15);border:1px solid rgba(59,130,246,0.3);color:var(--text);text-decoration:none;font-size:12.5px;font-weight:600;transition:background .15s;">
-        USA Official Calendar
-      </a>
-      <a href="https://www.islamicfinder.org/islamic-calendar/" target="_blank" rel="noopener noreferrer"
-         style="display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.3);color:var(--text);text-decoration:none;font-size:12.5px;font-weight:600;transition:background .15s;">
-        ☪️ Shi'a Official Calendar
-      </a>
     </div>
 
     <!-- CUSTOMIZE PANEL -->
