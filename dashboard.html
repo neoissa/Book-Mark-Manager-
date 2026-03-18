@@ -10771,7 +10771,7 @@ function renderScoutBadges() {
         <button class="btn" style="font-size:11px;padding:3px 8px;" onclick="scoutOpenBadgeNotes('${esc(b.id)}','${esc(b.name)}')">📝 Notes</button>
       </div>
     </div>`;
-  }).join('') : '<div class="empty-state" style="grid-column:1/-1;padding:40px;"><div class="empty-state-icon">🏅</div><div>No badges match your search.</div></div>';
+  }).join('') : '<div class="empty" style="grid-column:1/-1;padding:40px;"><p>🏅 No badges match your search.</p></div>';
 }
 
 function scoutToggleBadge(badgeId) {
@@ -10811,7 +10811,7 @@ function renderScoutNotes() {
       <div class="scout-note-preview">${esc((n.content||'').slice(0,120))}${(n.content||'').length>120?'…':''}</div>
       <div class="scout-note-date">${n.addedAt ? new Date(n.addedAt).toLocaleDateString() : ''}</div>
     </div>`).join('') :
-    `<div class="empty-state" style="grid-column:1/-1;padding:40px;"><div class="empty-state-icon">📋</div><div>No notes yet. Click <strong>Add Note</strong> to get started.</div></div>`;
+    `<div class="empty" style="grid-column:1/-1;"><p>📋 No notes yet. Click <strong>Add Note</strong> to get started.</p></div>`;
 }
 
 // ── Videos ────────────────────────────────────────────────────────────────────
@@ -10840,7 +10840,7 @@ function renderScoutVideos() {
       </div>
     </div>`;
   }).join('') :
-  `<div class="empty-state" style="grid-column:1/-1;padding:40px;"><div class="empty-state-icon">🎥</div><div>No videos yet. Click <strong>Add Video</strong> to get started.</div></div>`;
+  `<div class="empty" style="grid-column:1/-1;"><p>🎥 No videos yet. Click <strong>Add Video</strong> to get started.</p></div>`;
 }
 
 function extractYtId(url) {
@@ -10876,7 +10876,7 @@ function renderScoutPages() {
       <div class="scout-page-meta">${p.updatedAt ? new Date(p.updatedAt).toLocaleDateString() : ''}</div>
       <button class="btn" style="font-size:11px;padding:3px 8px;color:var(--danger);flex-shrink:0;" onclick="event.stopPropagation();scoutDeletePage('${esc(p.id)}')">🗑</button>
     </div>`).join('') :
-    `<div class="empty-state" style="padding:40px;"><div class="empty-state-icon">📄</div><div>No pages yet. Click <strong>New Page</strong> to create one.</div></div>`;
+    `<div class="empty"><p>📄 No pages yet. Click <strong>New Page</strong> to create one.</p></div>`;
 }
 
 function scoutDeletePage(id) {
@@ -10906,7 +10906,7 @@ function renderScoutLinks() {
         <button class="btn" style="font-size:11px;padding:3px 8px;color:var(--danger);" onclick="event.stopPropagation();scoutDeleteLink('${esc(l.id)}')">🗑</button>
       </div>
     </div>`).join('') :
-    `<div class="empty-state" style="grid-column:1/-1;padding:40px;"><div class="empty-state-icon">🔗</div><div>No links yet. Click <strong>Add Link</strong> to get started.</div></div>`;
+    `<div class="empty" style="grid-column:1/-1;"><p>🔗 No links yet. Click <strong>Add Link</strong> to get started.</p></div>`;
 }
 
 function scoutDeleteLink(id) {
@@ -10939,7 +10939,7 @@ function renderScoutResources() {
         <button class="btn" style="font-size:11px;padding:3px 8px;color:var(--danger);" onclick="event.stopPropagation();scoutDeleteResource('${esc(r.id)}')">🗑</button>
       </div>
     </div>`).join('') :
-    `<div class="empty-state" style="grid-column:1/-1;padding:40px;"><div class="empty-state-icon">🏕️</div><div>No resources yet. Click <strong>Add Resource</strong> to get started.</div></div>`;
+    `<div class="empty" style="grid-column:1/-1;"><p>🏕️ No resources yet. Click <strong>Add Resource</strong> to get started.</p></div>`;
 }
 
 function scoutDeleteResource(id) {
@@ -10970,7 +10970,7 @@ function renderScoutTodos() {
       ${t.category ? `<span class="scout-todo-cat">${esc(t.category)}</span>` : ''}
       <button class="btn" style="font-size:11px;padding:3px 8px;color:var(--danger);flex-shrink:0;" onclick="scoutDeleteTodo('${esc(t.id)}')">🗑</button>
     </div>`).join('') :
-    `<div class="empty-state" style="padding:30px;"><div class="empty-state-icon">✅</div><div>No to-do items match the current filter.</div></div>`;
+    `<div class="empty" style="padding:30px;"><p>✅ No to-do items match the current filter.</p></div>`;
 }
 
 function scoutToggleTodo(id) {
@@ -11088,7 +11088,7 @@ function scoutDeleteEditor() {
     const url = document.getElementById('scout-video-url').value.trim();
     const title = document.getElementById('scout-video-title').value.trim();
     const notes = document.getElementById('scout-video-notes').value.trim();
-    if (!url) { showToast('Please enter a URL.'); return; }
+    if (!url) { toast('Please enter a URL.'); return; }
     const ytId = extractYtId(url);
     S.scouting.videos.unshift({ id:uid(), title:title||(ytId?'YouTube Video':'Video'), url, notes, addedAt:Date.now() });
     save(); renderScoutVideos(); updateNavBadges();
@@ -11119,7 +11119,7 @@ function scoutDeleteEditor() {
     const title = document.getElementById('scout-link-title').value.trim();
     const category = document.getElementById('scout-link-cat').value.trim();
     const notes = document.getElementById('scout-link-notes').value.trim();
-    if (!url || !title) { showToast('Please enter a URL and title.'); return; }
+    if (!url || !title) { toast('Please enter a URL and title.'); return; }
     S.scouting.links.unshift({ id:uid(), title, url, category, notes, addedAt:Date.now() });
     save(); renderScoutLinks(); updateNavBadges();
     document.getElementById('scout-add-link-form').classList.add('hidden');
@@ -11151,7 +11151,7 @@ function scoutDeleteEditor() {
     const title = document.getElementById('scout-res-title').value.trim();
     const category = document.getElementById('scout-res-cat').value;
     const notes = document.getElementById('scout-res-notes').value.trim();
-    if (!url || !title) { showToast('Please enter a URL and title.'); return; }
+    if (!url || !title) { toast('Please enter a URL and title.'); return; }
     S.scouting.resources.unshift({ id:uid(), title, url, category, notes, addedAt:Date.now() });
     save(); renderScoutResources(); updateNavBadges();
     document.getElementById('scout-add-resource-form').classList.add('hidden');
