@@ -393,46 +393,52 @@
 
     /* ===== BOOKMARK GRID ===== */
     .bm-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 10px; padding: 14px 16px; align-content: start;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px; padding: 14px 16px; align-content: start;
     }
-    .bm-list { display: flex; flex-direction: column; gap: 4px; padding: 10px 16px; }
+    .bm-list { display: flex; flex-direction: column; gap: 5px; padding: 10px 16px; }
 
     /* Bookmark card — grid */
     .bm-card {
       background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-      padding: 12px 14px; cursor: pointer; transition: all 0.22s ease; position: relative;
-      overflow: hidden; display: flex; flex-direction: column; gap: 6px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      padding: 13px 14px 11px; cursor: pointer; transition: border-color 0.18s, box-shadow 0.18s, transform 0.18s;
+      position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 7px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06); content-visibility: auto;
     }
     .bm-card:hover {
-      border-color: var(--accent); transform: translateY(-3px);
-      box-shadow: 0 8px 28px var(--accent-dim), 0 4px 12px rgba(0,0,0,0.1);
+      border-color: var(--accent); transform: translateY(-2px);
+      box-shadow: 0 6px 20px var(--accent-dim), 0 2px 8px rgba(0,0,0,0.1);
     }
     .bm-card:hover .bm-actions { opacity: 1; }
-    .bm-card-top { display: flex; align-items: flex-start; gap: 10px; }
+    .bm-card-top { display: flex; align-items: center; gap: 10px; }
     .bm-fav {
-      width: 30px; height: 30px; border-radius: 8px; flex-shrink: 0;
+      width: 34px; height: 34px; border-radius: 8px; flex-shrink: 0;
       background: var(--surface-2); object-fit: cover;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.12);
     }
     .bm-name {
-      font-size: 13px; font-weight: 600; color: var(--text); line-height: 1.4;
+      font-size: 13.5px; font-weight: 600; color: var(--text); line-height: 1.35;
       display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
     }
-    .bm-domain { font-size: 11px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bm-domain { font-size: 11px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
     .bm-desc { font-size: 11.5px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.4; }
-    .bm-footer { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 2px; }
+    .bm-footer { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin-top: 2px; min-height: 20px; }
     .bm-tag {
-      display: inline-flex; align-items: center; font-size: 10px; color: var(--accent-light);
+      display: inline-flex; align-items: center; font-size: 10.5px; color: var(--accent-light);
       background: var(--accent-dim); padding: 2px 8px; border-radius: 99px; font-weight: 700;
     }
+    .bm-card-tag {
+      display: inline-flex; align-items: center; font-size: 10px; color: var(--text-3);
+      background: var(--surface-2); border: 1px solid var(--border);
+      padding: 1px 6px; border-radius: 99px; cursor: pointer; transition: all 0.12s;
+    }
+    .bm-card-tag:hover { background: var(--accent-dim); color: var(--accent); border-color: var(--accent); }
     .bm-actions {
       position: absolute; top: 8px; right: 8px; display: flex; gap: 3px;
       opacity: 0; transition: opacity 0.13s;
     }
     .act-btn {
-      width: 22px; height: 22px; border-radius: 6px; border: 1px solid var(--border);
+      width: 24px; height: 24px; border-radius: 6px; border: 1px solid var(--border);
       background: var(--surface-2); color: var(--text-3); cursor: pointer; display: flex;
       align-items: center; justify-content: center; transition: all 0.12s; flex-shrink: 0;
     }
@@ -440,17 +446,40 @@
     .act-btn.del:hover { background: rgba(255,90,101,0.15); color: var(--danger); border-color: rgba(255,90,101,0.4); }
     /* List row */
     .bm-row {
-      display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px;
+      display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 10px;
       background: var(--surface); border: 1px solid transparent; cursor: pointer;
-      transition: all 0.15s; position: relative;
+      transition: all 0.15s; position: relative; content-visibility: auto;
     }
     .bm-row:hover { border-color: var(--accent); background: var(--surface-2); }
     .bm-row:hover .bm-row-acts { opacity: 1; }
-    .bm-row img { width: 20px; height: 20px; border-radius: 4px; flex-shrink: 0; }
+    .bm-row img { width: 22px; height: 22px; border-radius: 5px; flex-shrink: 0; }
     .bm-row-name { font-size: 13px; font-weight: 500; color: var(--text); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .bm-row-domain { font-size: 11px; color: var(--text-3); width: 130px; flex-shrink: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bm-row-domain { font-size: 11px; color: var(--text-3); width: 140px; flex-shrink: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .bm-row-cat { font-size: 10.5px; color: var(--accent-light); background: var(--accent-dim); padding: 2px 8px; border-radius: 99px; white-space: nowrap; font-weight: 700; flex-shrink: 0; }
     .bm-row-acts { display: flex; gap: 3px; flex-shrink: 0; opacity: 0; transition: opacity 0.13s; }
+    /* Tag filter bar */
+    .bm-tag-filter-bar {
+      display: flex; align-items: center; gap: 6px; padding: 5px 16px 5px;
+      border-bottom: 1px solid var(--border); flex-wrap: wrap; min-height: 36px;
+    }
+    .bm-tag-pill {
+      display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600;
+      padding: 3px 10px; border-radius: 99px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text-2); cursor: pointer; transition: all 0.14s;
+    }
+    .bm-tag-pill:hover { background: var(--accent-dim); color: var(--accent); border-color: var(--accent); }
+    .bm-tag-pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .bm-tag-pill .bm-tag-count { font-size: 9.5px; opacity: 0.8; }
+    /* Load-more button */
+    .bm-load-more {
+      grid-column: 1 / -1; display: flex; justify-content: center; padding: 12px 0 4px;
+    }
+    .bm-load-more button {
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text-2);
+      font-size: 12.5px; font-weight: 600; padding: 8px 28px; border-radius: 99px;
+      cursor: pointer; transition: all 0.15s; font-family: inherit;
+    }
+    .bm-load-more button:hover { background: var(--accent-dim); color: var(--accent); border-color: var(--accent); }
 
     /* ===== HOME PANEL ===== */
     /* ===== HOME PAGE ===== */
@@ -2194,11 +2223,13 @@
         </div>
         <!-- In-panel search -->
         <div style="padding:8px 16px 4px; border-bottom:1px solid var(--border);">
-          <input class="fin" id="bm-inner-search" type="search" placeholder="Search bookmarks…" aria-label="Search bookmarks" style="width:100%;font-size:13px;">
+          <input class="fin" id="bm-inner-search" type="search" placeholder="Search bookmarks, tags, URLs…" aria-label="Search bookmarks" style="width:100%;font-size:13px;">
         </div>
         <!-- Category filter pills (layer 1) -->
         <div class="work-cat-filter" id="bm-cat-pills"></div>
-        <!-- Sort bar (layer 2) -->
+        <!-- Tag filter bar (layer 2) -->
+        <div class="bm-tag-filter-bar" id="bm-tag-filter-bar" style="display:none;"></div>
+        <!-- Sort bar (layer 3) -->
         <div class="work-subcat-bar" id="bm-sort-bar" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
           <span style="font-size:11px;color:var(--text-3);">Sort:</span>
           <button class="pill active" data-bmsort="date">Date</button>
@@ -4170,7 +4201,10 @@ function filteredBMs(q='') {
   if (cat!=='all') bms = bms.filter(b=>(b.category||'Uncategorized').trim()===cat);
   if (q) {
     const lq = q.toLowerCase();
-    bms = bms.filter(b=>(b.name||'').toLowerCase().includes(lq)||(b.url||'').toLowerCase().includes(lq)||(b.category||'').toLowerCase().includes(lq)||(b.description||'').toLowerCase().includes(lq));
+    bms = bms.filter(b=>(b.name||'').toLowerCase().includes(lq)||(b.url||'').toLowerCase().includes(lq)||(b.category||'').toLowerCase().includes(lq)||(b.description||'').toLowerCase().includes(lq)||(b.tags||[]).some(t=>t.toLowerCase().includes(lq)));
+  }
+  if (bmTagFilter) {
+    bms = bms.filter(b=>(b.tags||[]).includes(bmTagFilter));
   }
   // Apply multi-layer sort
   bms = [...bms].sort((a, b) => {
@@ -4207,6 +4241,8 @@ function renderBMCatPills() {
   pills.querySelectorAll('[data-bmcat]').forEach(el => {
     el.addEventListener('click', () => {
       S.settings.cat = el.dataset.bmcat;
+      bmTagFilter = '';
+      bmPage = 1;
       save();
       renderSidebar();
       renderBookmarks();
@@ -4231,6 +4267,34 @@ function updateBMSortUI() {
     url:      ['↑ A→Z',   '↓ Z→A'],
   };
   dirBtn.textContent = bmSortDir === 'desc' ? (labels[bmSortKey]?.[0] || '↓') : (labels[bmSortKey]?.[1] || '↑');
+}
+
+function renderBMTagPills() {
+  const bar = document.getElementById('bm-tag-filter-bar');
+  if (!bar) return;
+  // Gather tags from currently filtered (by category) bookmarks
+  const cat = S.settings.cat;
+  const source = cat === 'all' ? S.bookmarks : S.bookmarks.filter(b => (b.category || 'Uncategorized').trim() === cat);
+  const tagMap = {};
+  source.forEach(b => (b.tags || []).forEach(t => { tagMap[t] = (tagMap[t] || 0) + 1; }));
+  const tags = Object.entries(tagMap).sort((a, b) => b[1] - a[1]).slice(0, 30);
+  if (!tags.length) { bar.style.display = 'none'; return; }
+  bar.style.display = 'flex';
+  const clearBtn = bmTagFilter
+    ? `<button class="bm-tag-pill active" id="bm-clear-tag-filter" title="Clear tag filter" style="background:var(--danger,#f55);color:#fff;border-color:var(--danger,#f55);">✕ ${esc(bmTagFilter)}</button>`
+    : '';
+  bar.innerHTML = `<span style="font-size:11px;color:var(--text-3);flex-shrink:0;">Tags:</span>
+    ${clearBtn}
+    ${tags.map(([tag, count]) => `<button class="bm-tag-pill${bmTagFilter === tag ? ' active' : ''}" data-bm-tag="${esc(tag)}">#${esc(tag)} <span class="bm-tag-count">${count}</span></button>`).join('')}`;
+  bar.querySelectorAll('[data-bm-tag]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      bmTagFilter = bmTagFilter === btn.dataset.bmTag ? '' : btn.dataset.bmTag;
+      bmPage = 1;
+      renderBookmarks();
+    });
+  });
+  const clearEl = bar.querySelector('#bm-clear-tag-filter');
+  if (clearEl) clearEl.addEventListener('click', () => { bmTagFilter = ''; bmPage = 1; renderBookmarks(); });
 }
 
 // ─── HOME PANEL ───────────────────────────────────────────────────────────────
@@ -5145,14 +5209,17 @@ function initHomeMediaPlayer() {
 }
 
 
-function renderBookmarks(q='') {
+function renderBookmarks(q='', appendPage=false) {
   if (!q) q = document.getElementById('bm-inner-search')?.value || '';
+  if (!appendPage) bmPage = 1;
   renderBMCatPills();
+  renderBMTagPills();
   updateBMSortUI();
   const bms = filteredBMs(q);
   const cat = S.settings.cat;
   const isGrid = S.settings.layout==='grid';
-  document.getElementById('bm-panel-title').textContent = cat==='all'?'All Bookmarks':cat;
+  const tagSuffix = bmTagFilter ? ` · #${bmTagFilter}` : '';
+  document.getElementById('bm-panel-title').textContent = (cat==='all'?'All Bookmarks':cat) + tagSuffix;
   document.getElementById('bm-panel-count').textContent = `${bms.length} bookmark${bms.length!==1?'s':''}`;
   const c = document.getElementById('bm-container');
   c.className = isGrid ? 'bm-grid' : 'bm-list';
@@ -5160,7 +5227,7 @@ function renderBookmarks(q='') {
   if (!bms.length) {
     c.innerHTML = `<div class="empty" style="grid-column:1/-1;">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-      <p>${q?'No results for "'+esc(q)+'"':'No bookmarks here yet. Click Add Bookmark to start!'}</p>
+      <p>${q?'No results for "'+esc(q)+'"':(bmTagFilter?`No bookmarks tagged #${esc(bmTagFilter)}`:'No bookmarks here yet. Click Add Bookmark to start!')}</p>
     </div>`; return;
   }
 
@@ -5168,43 +5235,54 @@ function renderBookmarks(q='') {
   (S.bookmarks||[]).forEach(b => { const k = (b.url||'').replace(/\/$/,'').toLowerCase(); _urlCounts[k] = (_urlCounts[k]||0) + 1; });
   const dupUrls = new Set(Object.keys(_urlCounts).filter(k => _urlCounts[k] > 1));
 
+  // Paginate
+  const pageEnd = bmPage * BM_PAGE_SIZE;
+  const visible = bms.slice(0, pageEnd);
+  const hasMore = bms.length > pageEnd;
+
+  const catColors = {'AI':'#8b5cf6','Work':'#3b82f6','Personal':'#ec4899','Daily':'#10b981','News':'#f59e0b','Shopping':'#f97316','Video':'#ef4444','Learning':'#14b8a6'};
+
   if (isGrid) {
-    c.innerHTML = bms.map(b=>{
+    const cards = visible.map(b=>{
       const ageMs = Date.now() - (b.createdAt||0);
-      const isNew = ageMs < 7 * 86400000; // added in last 7 days
-      const catColors = {'AI':'#8b5cf6','Work':'#3b82f6','Personal':'#ec4899','Daily':'#10b981','News':'#f59e0b','Shopping':'#f97316','Video':'#ef4444','Learning':'#14b8a6'};
+      const isNew = ageMs < 7 * 86400000;
       const catHex = catColors[b.category];
       const catColor = catHex || '#7c5cfc';
       const catBg = catColor + '22';
       const catBorder = catColor + '44';
       const isSelected = selectedBookmarks.has(b.id);
       const selectedClass = isSelected ? ' selected' : '';
-      return `<div class="bm-card${selectedClass}" data-id="${b.id}" data-bm-id="${b.id}" data-url="${esc(b.url)}" style="padding-left:17px;position:relative;">
+      const tags = (b.tags||[]).slice(0,3);
+      return `<div class="bm-card${selectedClass}" data-id="${b.id}" data-bm-id="${b.id}" data-url="${esc(b.url)}" style="padding-left:18px;position:relative;">
         <div class="bm-checkbox${isSelected ? ' checked' : ''}" onclick="toggleBookmarkSelection('${b.id}', event)"></div>
         <div class="bm-cat-strip" style="background:${catColor};"></div>
-        ${dupUrls.has(b.url.replace(/\/$/,'').toLowerCase()) ? `<span class="bm-dup-badge">⚠️ Duplicate</span>` : ''}
+        ${dupUrls.has((b.url||'').replace(/\/$/,'').toLowerCase()) ? `<span class="bm-dup-badge">⚠️ Dup</span>` : ''}
         <div class="bm-actions">
-          <button class="act-btn copy-bm-url" data-url="${esc(b.url)}" title="Copy URL"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button>
-          <button class="act-btn edit-bm" data-id="${b.id}" title="Edit"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
-          <button class="act-btn del del-bm" data-id="${b.id}" title="Delete"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
+          <button class="act-btn copy-bm-url" data-url="${esc(b.url)}" title="Copy URL"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button>
+          <button class="act-btn edit-bm" data-id="${b.id}" title="Edit"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+          <button class="act-btn del del-bm" data-id="${b.id}" title="Delete"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
         </div>
         <div class="bm-card-top">
-          <img class="bm-fav" src="${favicon(b.url)}" loading="lazy" onerror="this.style.opacity='0'" alt="" style="width:32px;height:32px;border-radius:8px;flex-shrink:0;background:var(--surface-2);">
+          <img class="bm-fav" src="${favicon(b.url)}" loading="lazy" onerror="this.style.opacity='0.3'" alt="">
           <div style="flex:1;min-width:0;">
             <div class="bm-name">${esc(b.name||b.url)}</div>
             <div class="bm-domain">${esc(domain(b.url))}</div>
           </div>
         </div>
-        ${b.description?`<div class="bm-desc">${esc(b.description)}</div>`:''}
+        ${b.description?`<div class="bm-desc" title="${esc(b.description)}">${esc(b.description)}</div>`:''}
         <div class="bm-footer">
           <span class="bm-tag" style="background:${catBg};color:${catColor};border:1px solid ${catBorder};">${esc(b.category||'Uncategorized')}</span>
-          ${(b.tags||[]).slice(0,2).map(t=>`<span style="font-size:10px;color:var(--text-3);background:var(--surface-2);padding:2px 6px;border-radius:99px;">#${esc(t)}</span>`).join('')}
-          ${isNew?`<span style="font-size:9px;font-weight:800;background:rgba(52,199,89,0.2);color:#34c759;padding:2px 6px;border-radius:99px;margin-left:auto;">NEW</span>`:''}
+          ${tags.map(t=>`<span class="bm-card-tag" data-bm-tag="${esc(t)}">#${esc(t)}</span>`).join('')}
+          ${isNew?`<span style="font-size:9px;font-weight:800;background:rgba(52,199,89,0.18);color:#34c759;padding:2px 6px;border-radius:99px;margin-left:auto;">NEW</span>`:''}
         </div>
       </div>`;
-    }).join('');
+    });
+    if (hasMore) {
+      cards.push(`<div class="bm-load-more"><button id="bm-load-more-btn">Load more (${bms.length - pageEnd} remaining)</button></div>`);
+    }
+    c.innerHTML = cards.join('');
   } else {
-    c.innerHTML = bms.map(b=>{
+    const rows = visible.map(b=>{
       const isSelected = selectedBookmarks.has(b.id);
       const selectedClass = isSelected ? ' selected' : '';
       return `<div class="bm-row${selectedClass}" data-id="${b.id}" data-bm-id="${b.id}" data-url="${esc(b.url)}" style="position:relative;">
@@ -5213,21 +5291,44 @@ function renderBookmarks(q='') {
         <div class="bm-row-name">${esc(b.name||b.url)}</div>
         <div class="bm-row-domain">${esc(domain(b.url))}</div>
         <div class="bm-row-cat">${esc(b.category||'Uncategorized')}</div>
-        ${dupUrls.has(b.url.replace(/\/$/,'').toLowerCase()) ? `<span style="font-size:9px;font-weight:800;background:rgba(245,158,11,0.2);color:#f59e0b;border:1px solid rgba(245,158,11,0.3);border-radius:99px;padding:1px 6px;flex-shrink:0;">⚠️ Dup</span>` : ''}
+        ${(b.tags||[]).slice(0,2).map(t=>`<span class="bm-card-tag" data-bm-tag="${esc(t)}">#${esc(t)}</span>`).join('')}
+        ${dupUrls.has((b.url||'').replace(/\/$/,'').toLowerCase()) ? `<span style="font-size:9px;font-weight:800;background:rgba(245,158,11,0.2);color:#f59e0b;border:1px solid rgba(245,158,11,0.3);border-radius:99px;padding:1px 6px;flex-shrink:0;">⚠️ Dup</span>` : ''}
         <div class="bm-row-acts">
-          <button class="act-btn copy-bm-url" data-url="${esc(b.url)}" title="Copy URL"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button>
-          <button class="act-btn edit-bm" data-id="${b.id}" title="Edit"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
-          <button class="act-btn del del-bm" data-id="${b.id}" title="Delete"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
+          <button class="act-btn copy-bm-url" data-url="${esc(b.url)}" title="Copy URL"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button>
+          <button class="act-btn edit-bm" data-id="${b.id}" title="Edit"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+          <button class="act-btn del del-bm" data-id="${b.id}" title="Delete"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
         </div>
       </div>`;
-    }).join('');
+    });
+    if (hasMore) {
+      rows.push(`<div class="bm-load-more" style="padding:12px 0 4px;"><button id="bm-load-more-btn">Load more (${bms.length - pageEnd} remaining)</button></div>`);
+    }
+    c.innerHTML = rows.join('');
+  }
+
+  // Inline tag click → filter by tag
+  c.querySelectorAll('[data-bm-tag]').forEach(el => {
+    el.addEventListener('click', e => {
+      e.stopPropagation();
+      bmTagFilter = bmTagFilter === el.dataset.bmTag ? '' : el.dataset.bmTag;
+      bmPage = 1;
+      renderBookmarks();
+    });
+  });
+
+  // Load more
+  const loadMoreBtn = document.getElementById('bm-load-more-btn');
+  if (loadMoreBtn) {
+    loadMoreBtn.addEventListener('click', () => { bmPage++; renderBookmarks(q, true); });
   }
 
   c.querySelectorAll('[data-url]').forEach(el => {
     el.addEventListener('click', e => {
-      if (batchMode && !e.target.closest('.act-btn') && !e.target.classList.contains('bm-checkbox')) {
+      const isActionTarget = e.target.closest('.act-btn') || e.target.classList.contains('bm-checkbox') || e.target.closest('[data-bm-tag]');
+      if (isActionTarget) return;
+      if (batchMode) {
         toggleBookmarkSelection(el.dataset.id, e);
-      } else if (!batchMode && !e.target.closest('.act-btn') && !e.target.classList.contains('bm-checkbox')) {
+      } else {
         trackBookmarkUsage(el.dataset.id);
         window.open(el.dataset.url, '_blank');
       }
@@ -5255,6 +5356,9 @@ let workBmSubcatFilter = 'all';
 // ─── BOOKMARKS SORT STATE ─────────────────────────────────────────────────────
 let bmSortKey = 'date';   // 'date' | 'name' | 'category' | 'url'
 let bmSortDir = 'desc';   // 'asc' | 'desc'
+let bmTagFilter = '';     // active tag filter (empty = none)
+let bmPage = 1;           // current pagination page
+const BM_PAGE_SIZE = 60;  // bookmarks per page
 
 function renderWorkBookmarks(q='') {
   // Update group filter tab active states
@@ -5267,7 +5371,8 @@ function renderWorkBookmarks(q='') {
       if (!((b.name||'').toLowerCase().includes(query) ||
             (b.url||'').toLowerCase().includes(query) ||
             (b.category||'').toLowerCase().includes(query) ||
-            (b.description||'').toLowerCase().includes(query))) return false;
+            (b.description||'').toLowerCase().includes(query) ||
+            (b.tags||[]).some(t=>t.toLowerCase().includes(query)))) return false;
     }
     if (workBmGroupFilter !== 'all') {
       const group = WORK_CATEGORY_GROUPS.find(g => g.id === workBmGroupFilter);
@@ -5470,6 +5575,7 @@ if (S.settings.layout==='list') { document.getElementById('lay-list').classList.
 let bmInnerSrchT;
 document.getElementById('bm-inner-search')?.addEventListener('input', e => {
   clearTimeout(bmInnerSrchT);
+  bmPage = 1;
   bmInnerSrchT = setTimeout(() => renderBookmarks(), 180);
 });
 
@@ -5482,6 +5588,7 @@ document.querySelectorAll('[data-bmsort]').forEach(btn => {
       bmSortKey = btn.dataset.bmsort;
       bmSortDir = bmSortKey === 'date' ? 'desc' : 'asc';
     }
+    bmPage = 1;
     renderBookmarks();
   });
 });
@@ -5489,6 +5596,7 @@ document.querySelectorAll('[data-bmsort]').forEach(btn => {
 // Sort direction button
 document.getElementById('bm-sort-dir-btn')?.addEventListener('click', () => {
   bmSortDir = bmSortDir === 'asc' ? 'desc' : 'asc';
+  bmPage = 1;
   renderBookmarks();
 });
 
