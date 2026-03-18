@@ -1663,9 +1663,83 @@
     .widget-clock-big { text-align: center; padding: 8px 10px; }
     .app-iframe { width: 100%; height: 210px; border: none; }
 
+    /* ===== SCOUTING PANEL ===== */
+    .scouting-subnav { display:flex; gap:4px; flex-wrap:wrap; padding:10px 14px 0; flex-shrink:0; border-bottom:1px solid var(--border); background:var(--surface-2); }
+    .scout-nav-btn { background:none; border:none; padding:7px 14px; border-radius:8px 8px 0 0; cursor:pointer; font-size:12.5px; font-weight:600; color:var(--text-3); transition:all 0.15s; border-bottom:2px solid transparent; margin-bottom:-1px; }
+    .scout-nav-btn:hover { color:var(--text); background:var(--surface); }
+    .scout-nav-btn.active { color:var(--accent); border-bottom-color:var(--accent); background:var(--surface); }
+    .scouting-section { display:none; flex:1; overflow:hidden; flex-direction:column; }
+    .scouting-section.active { display:flex; }
+    /* Badge grid */
+    .badge-filter-bar { display:flex; gap:6px; flex-wrap:wrap; align-items:center; padding:10px 14px; flex-shrink:0; }
+    .badge-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px,1fr)); gap:10px; overflow-y:auto; padding:0 14px 14px; align-items:start; }
+    .badge-card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:12px 14px; display:flex; flex-direction:column; gap:6px; transition:all 0.15s; position:relative; }
+    .badge-card:hover { border-color:var(--accent); box-shadow:0 4px 16px rgba(0,0,0,0.18); }
+    .badge-card.earned { border-color:#16a34a; background:rgba(22,163,74,0.07); }
+    .badge-card-name { font-size:13px; font-weight:700; color:var(--text); }
+    .badge-card-cat { font-size:11px; color:var(--text-3); }
+    .badge-eagle { background:#d97706; color:#fff; border-radius:4px; padding:1px 6px; font-size:10px; font-weight:700; display:inline-flex; align-items:center; gap:3px; }
+    .badge-eagle-alt { background:#92400e; color:#fff; border-radius:4px; padding:1px 6px; font-size:10px; font-weight:700; }
+    .badge-earned-badge { background:#16a34a; color:#fff; border-radius:4px; padding:1px 6px; font-size:10px; font-weight:700; }
+    .badge-card-actions { display:flex; gap:6px; align-items:center; margin-top:4px; flex-wrap:wrap; }
+    .badge-check-btn { background:none; border:1.5px solid var(--border); border-radius:6px; padding:3px 10px; cursor:pointer; font-size:11px; color:var(--text-2); transition:all 0.15s; }
+    .badge-check-btn:hover, .badge-check-btn.earned { background:#16a34a; border-color:#16a34a; color:#fff; }
+    .badge-card-notes { font-size:11px; color:var(--text-3); font-style:italic; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    /* Notes */
+    .scout-notes-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:10px; overflow-y:auto; padding:0 14px 14px; align-items:start; }
+    .scout-note-card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:14px; display:flex; flex-direction:column; gap:6px; cursor:pointer; transition:all 0.15s; }
+    .scout-note-card:hover { border-color:var(--accent); box-shadow:0 4px 16px rgba(0,0,0,0.18); }
+    .scout-note-title { font-size:13px; font-weight:700; color:var(--text); }
+    .scout-note-preview { font-size:11.5px; color:var(--text-3); white-space:pre-wrap; max-height:60px; overflow:hidden; }
+    .scout-note-date { font-size:10.5px; color:var(--text-3); }
+    /* Pages (internal wiki pages) */
+    .scout-pages-list { display:flex; flex-direction:column; gap:8px; overflow-y:auto; padding:0 14px 14px; }
+    .scout-page-card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:12px 14px; display:flex; align-items:center; gap:10px; cursor:pointer; transition:all 0.15s; }
+    .scout-page-card:hover { border-color:var(--accent); }
+    .scout-page-title { font-size:13px; font-weight:700; color:var(--text); flex:1; }
+    .scout-page-meta { font-size:10.5px; color:var(--text-3); }
+    /* Videos */
+    .scout-video-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:10px; overflow-y:auto; padding:0 14px 14px; align-items:start; }
+    .scout-video-card { background:var(--surface); border:1px solid var(--border); border-radius:10px; overflow:hidden; cursor:pointer; transition:all 0.15s; }
+    .scout-video-card:hover { border-color:var(--accent); transform:translateY(-2px); box-shadow:0 6px 20px rgba(0,0,0,0.2); }
+    .scout-video-thumb { height:80px; background:var(--surface-2); display:flex; align-items:center; justify-content:center; overflow:hidden; }
+    .scout-video-thumb img { width:100%; height:100%; object-fit:cover; }
+    .scout-video-body { padding:9px 12px 10px; }
+    .scout-video-title { font-size:12.5px; font-weight:700; color:var(--text); margin-bottom:3px; }
+    .scout-video-note { font-size:11px; color:var(--text-3); }
+    /* Links */
+    .scout-links-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:10px; overflow-y:auto; padding:0 14px 14px; align-items:start; }
+    .scout-link-card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:12px 14px; display:flex; flex-direction:column; gap:5px; cursor:pointer; transition:all 0.15s; }
+    .scout-link-card:hover { border-color:var(--accent); transform:translateY(-2px); box-shadow:0 4px 16px rgba(0,0,0,0.18); }
+    .scout-link-title { font-size:13px; font-weight:700; color:var(--text); }
+    .scout-link-url { font-size:11px; color:var(--accent); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .scout-link-note { font-size:11px; color:var(--text-3); }
+    .scout-link-cat { display:inline-block; background:var(--surface-2); border-radius:4px; padding:1px 7px; font-size:10.5px; color:var(--text-3); }
+    /* Resources */
+    .scout-res-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:10px; overflow-y:auto; padding:0 14px 14px; align-items:start; }
+    .scout-res-card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:12px 14px; display:flex; flex-direction:column; gap:5px; cursor:pointer; transition:all 0.15s; }
+    .scout-res-card:hover { border-color:var(--accent); transform:translateY(-2px); box-shadow:0 4px 16px rgba(0,0,0,0.18); }
+    .scout-res-title { font-size:13px; font-weight:700; color:var(--text); }
+    .scout-res-cat { display:inline-block; border-radius:4px; padding:1px 7px; font-size:10.5px; font-weight:700; }
+    .scout-res-cat-activities { background:rgba(59,130,246,0.15); color:#3b82f6; }
+    .scout-res-cat-camping    { background:rgba(22,163,74,0.15); color:#16a34a; }
+    .scout-res-cat-gear       { background:rgba(245,158,11,0.15); color:#d97706; }
+    .scout-res-cat-other      { background:var(--surface-2); color:var(--text-3); }
+    /* Todos */
+    .scout-todos-list { display:flex; flex-direction:column; gap:6px; overflow-y:auto; padding:0 14px 14px; }
+    .scout-todo-item { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:10px 14px; display:flex; align-items:center; gap:10px; transition:all 0.15s; }
+    .scout-todo-item.done .scout-todo-text { text-decoration:line-through; color:var(--text-3); }
+    .scout-todo-check { width:18px; height:18px; border-radius:4px; border:2px solid var(--border); cursor:pointer; flex-shrink:0; display:flex; align-items:center; justify-content:center; transition:all 0.15s; background:none; }
+    .scout-todo-check.done { background:#16a34a; border-color:#16a34a; color:#fff; }
+    .scout-todo-text { flex:1; font-size:13px; color:var(--text); }
+    .scout-todo-cat { font-size:10.5px; color:var(--text-3); background:var(--surface-2); border-radius:4px; padding:1px 7px; flex-shrink:0; }
+    /* Edit modal for scouting note/page */
+    .scout-editor-modal { display:none; position:fixed; inset:0; z-index:1100; background:rgba(0,0,0,0.6); backdrop-filter:blur(4px); align-items:center; justify-content:center; }
+    .scout-editor-modal.open { display:flex; }
+    .scout-editor-box { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:24px; width:min(680px,96vw); max-height:90vh; display:flex; flex-direction:column; gap:14px; }
+    .scout-editor-box textarea { resize:vertical; min-height:220px; }
+
     /* ===== MODAL ===== */
-    .overlay {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.6);
       backdrop-filter: blur(5px); z-index: 900;
       display: flex; align-items: center; justify-content: center;
     }
@@ -2895,6 +2969,207 @@
         </div>
       </div>
 
+      <!-- SCOUTING PANEL -->
+      <div id="panel-scouting" class="panel hidden" style="display:flex;flex-direction:column;height:100%;overflow:hidden;">
+        <!-- Sub-navigation -->
+        <div class="scouting-subnav" id="scout-subnav">
+          <button class="scout-nav-btn active" data-scout-tab="badges">🏅 Merit Badges</button>
+          <button class="scout-nav-btn" data-scout-tab="notes">📋 Notes</button>
+          <button class="scout-nav-btn" data-scout-tab="videos">🎥 Videos</button>
+          <button class="scout-nav-btn" data-scout-tab="pages">📄 Pages</button>
+          <button class="scout-nav-btn" data-scout-tab="links">🔗 Links</button>
+          <button class="scout-nav-btn" data-scout-tab="resources">🏕️ Resources</button>
+          <button class="scout-nav-btn" data-scout-tab="todos">✅ To-Do</button>
+        </div>
+
+        <!-- ── MERIT BADGES ─────────────────────────────────────── -->
+        <div class="scouting-section active" id="scout-section-badges" style="overflow:hidden;">
+          <div class="toolbar" style="flex-shrink:0;flex-wrap:wrap;gap:8px;border-top:none;">
+            <span class="toolbar-title">🏅 Merit Badges</span>
+            <span class="toolbar-count" id="scout-badge-count">0 earned</span>
+            <div class="spacer"></div>
+            <input class="fin" id="scout-badge-search" type="text" placeholder="Search badges…" autocomplete="off" style="max-width:180px;padding:5px 10px;font-size:12.5px;">
+            <button class="pill active" data-sbf="all">All</button>
+            <button class="pill" data-sbf="eagle">⭐ Eagle Required</button>
+            <button class="pill" data-sbf="earned">✅ Earned</button>
+          </div>
+          <div class="badge-grid" id="scout-badge-grid"></div>
+        </div>
+
+        <!-- ── NOTES ────────────────────────────────────────────── -->
+        <div class="scouting-section" id="scout-section-notes" style="overflow:hidden;">
+          <div class="toolbar" style="flex-shrink:0;flex-wrap:wrap;gap:8px;border-top:none;">
+            <span class="toolbar-title">📋 Scout Notes</span>
+            <span class="toolbar-count" id="scout-notes-count">0 notes</span>
+            <div class="spacer"></div>
+            <input class="fin" id="scout-notes-search" type="text" placeholder="Search notes…" autocomplete="off" style="max-width:180px;padding:5px 10px;font-size:12.5px;">
+            <button class="btn btn-primary" id="scout-add-note-btn">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+              Add Note
+            </button>
+          </div>
+          <div class="scout-notes-grid" id="scout-notes-grid"></div>
+        </div>
+
+        <!-- ── VIDEOS ────────────────────────────────────────────── -->
+        <div class="scouting-section" id="scout-section-videos" style="overflow:hidden;">
+          <div class="toolbar" style="flex-shrink:0;flex-wrap:wrap;gap:8px;border-top:none;">
+            <span class="toolbar-title">🎥 Scout Videos</span>
+            <span class="toolbar-count" id="scout-videos-count">0 videos</span>
+            <div class="spacer"></div>
+            <input class="fin" id="scout-videos-search" type="text" placeholder="Search videos…" autocomplete="off" style="max-width:180px;padding:5px 10px;font-size:12.5px;">
+            <button class="btn btn-primary" id="scout-add-video-btn">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+              Add Video
+            </button>
+          </div>
+          <div id="scout-add-video-form" class="hidden" style="padding:0 14px 12px;flex-shrink:0;">
+            <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;">
+              <div style="flex:3;min-width:220px;"><label class="flbl">URL *</label><input class="fin" id="scout-video-url" type="url" placeholder="https://youtube.com/watch?v=…" style="width:100%;"></div>
+              <div style="flex:2;min-width:160px;"><label class="flbl">Title</label><input class="fin" id="scout-video-title" type="text" placeholder="Auto-detected or enter title" style="width:100%;"></div>
+              <div style="flex:2;min-width:160px;"><label class="flbl">Notes</label><input class="fin" id="scout-video-notes" type="text" placeholder="Optional notes" style="width:100%;"></div>
+              <div style="display:flex;gap:6px;flex-shrink:0;align-self:flex-end;">
+                <button class="btn btn-primary" id="scout-video-save-btn" style="font-size:12px;">Save</button>
+                <button class="btn" id="scout-video-cancel-btn" style="font-size:12px;">Cancel</button>
+              </div>
+            </div>
+          </div>
+          <div class="scout-video-grid" id="scout-video-grid"></div>
+        </div>
+
+        <!-- ── PAGES ──────────────────────────────────────────────── -->
+        <div class="scouting-section" id="scout-section-pages" style="overflow:hidden;">
+          <div class="toolbar" style="flex-shrink:0;flex-wrap:wrap;gap:8px;border-top:none;">
+            <span class="toolbar-title">📄 Scout Pages</span>
+            <span class="toolbar-count" id="scout-pages-count">0 pages</span>
+            <div class="spacer"></div>
+            <button class="btn btn-primary" id="scout-add-page-btn">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+              New Page
+            </button>
+          </div>
+          <div class="scout-pages-list" id="scout-pages-list"></div>
+        </div>
+
+        <!-- ── LINKS ─────────────────────────────────────────────── -->
+        <div class="scouting-section" id="scout-section-links" style="overflow:hidden;">
+          <div class="toolbar" style="flex-shrink:0;flex-wrap:wrap;gap:8px;border-top:none;">
+            <span class="toolbar-title">🔗 Scout Links</span>
+            <span class="toolbar-count" id="scout-links-count">0 links</span>
+            <div class="spacer"></div>
+            <input class="fin" id="scout-links-search" type="text" placeholder="Search links…" autocomplete="off" style="max-width:180px;padding:5px 10px;font-size:12.5px;">
+            <button class="btn btn-primary" id="scout-add-link-btn">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+              Add Link
+            </button>
+          </div>
+          <div id="scout-add-link-form" class="hidden" style="padding:0 14px 12px;flex-shrink:0;">
+            <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;">
+              <div style="flex:3;min-width:220px;"><label class="flbl">URL *</label><input class="fin" id="scout-link-url" type="url" placeholder="https://…" style="width:100%;"></div>
+              <div style="flex:2;min-width:160px;"><label class="flbl">Title *</label><input class="fin" id="scout-link-title" type="text" placeholder="Link title" style="width:100%;"></div>
+              <div style="flex:1;min-width:120px;"><label class="flbl">Category</label><input class="fin" id="scout-link-cat" type="text" placeholder="e.g. BSA Official" style="width:100%;"></div>
+              <div style="flex:2;min-width:160px;"><label class="flbl">Notes</label><input class="fin" id="scout-link-notes" type="text" placeholder="Optional" style="width:100%;"></div>
+              <div style="display:flex;gap:6px;flex-shrink:0;align-self:flex-end;">
+                <button class="btn btn-primary" id="scout-link-save-btn" style="font-size:12px;">Save</button>
+                <button class="btn" id="scout-link-cancel-btn" style="font-size:12px;">Cancel</button>
+              </div>
+            </div>
+          </div>
+          <div class="scout-links-grid" id="scout-links-grid"></div>
+        </div>
+
+        <!-- ── RESOURCES ──────────────────────────────────────────── -->
+        <div class="scouting-section" id="scout-section-resources" style="overflow:hidden;">
+          <div class="toolbar" style="flex-shrink:0;flex-wrap:wrap;gap:8px;border-top:none;">
+            <span class="toolbar-title">🏕️ Resources</span>
+            <span class="toolbar-count" id="scout-resources-count">0 resources</span>
+            <div class="spacer"></div>
+            <input class="fin" id="scout-resources-search" type="text" placeholder="Search resources…" autocomplete="off" style="max-width:180px;padding:5px 10px;font-size:12.5px;">
+            <button class="pill active" data-srf="all">All</button>
+            <button class="pill" data-srf="activities">🎯 Activities</button>
+            <button class="pill" data-srf="camping">⛺ Camping</button>
+            <button class="pill" data-srf="gear">🎒 Gear</button>
+            <button class="pill" data-srf="other">🔖 Other</button>
+            <button class="btn btn-primary" id="scout-add-resource-btn">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+              Add Resource
+            </button>
+          </div>
+          <div id="scout-add-resource-form" class="hidden" style="padding:0 14px 12px;flex-shrink:0;">
+            <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;">
+              <div style="flex:3;min-width:220px;"><label class="flbl">URL *</label><input class="fin" id="scout-res-url" type="url" placeholder="https://…" style="width:100%;"></div>
+              <div style="flex:2;min-width:160px;"><label class="flbl">Title *</label><input class="fin" id="scout-res-title" type="text" placeholder="Resource title" style="width:100%;"></div>
+              <div style="flex:1;min-width:120px;"><label class="flbl">Category</label>
+                <select class="fin" id="scout-res-cat" style="width:100%;">
+                  <option value="activities">🎯 Activities</option>
+                  <option value="camping">⛺ Camping</option>
+                  <option value="gear">🎒 Gear</option>
+                  <option value="other">🔖 Other</option>
+                </select>
+              </div>
+              <div style="flex:2;min-width:160px;"><label class="flbl">Notes</label><input class="fin" id="scout-res-notes" type="text" placeholder="Optional" style="width:100%;"></div>
+              <div style="display:flex;gap:6px;flex-shrink:0;align-self:flex-end;">
+                <button class="btn btn-primary" id="scout-res-save-btn" style="font-size:12px;">Save</button>
+                <button class="btn" id="scout-res-cancel-btn" style="font-size:12px;">Cancel</button>
+              </div>
+            </div>
+          </div>
+          <div class="scout-res-grid" id="scout-res-grid"></div>
+        </div>
+
+        <!-- ── TO-DO ──────────────────────────────────────────────── -->
+        <div class="scouting-section" id="scout-section-todos" style="overflow:hidden;">
+          <div class="toolbar" style="flex-shrink:0;flex-wrap:wrap;gap:8px;border-top:none;">
+            <span class="toolbar-title">✅ Scouting To-Do</span>
+            <span class="toolbar-count" id="scout-todos-count">0 items</span>
+            <div class="spacer"></div>
+            <input class="fin" id="scout-todos-search" type="text" placeholder="Search to-do…" autocomplete="off" style="max-width:180px;padding:5px 10px;font-size:12.5px;">
+            <button class="pill active" data-stf="all">All</button>
+            <button class="pill" data-stf="open">🔴 Open</button>
+            <button class="pill" data-stf="done">✅ Done</button>
+          </div>
+          <div id="scout-add-todo-form" style="padding:0 14px 10px;flex-shrink:0;">
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <input class="fin" id="scout-todo-input" type="text" placeholder="Add a scouting to-do item…" style="flex:3;min-width:200px;">
+              <input class="fin" id="scout-todo-cat-input" type="text" placeholder="Category (optional)" style="flex:1;min-width:120px;">
+              <button class="btn btn-primary" id="scout-todo-add-btn" style="font-size:12px;">Add</button>
+            </div>
+          </div>
+          <div class="scout-todos-list" id="scout-todos-list"></div>
+        </div>
+      </div>
+
+      <!-- Note/Page editor modal (shared) -->
+      <div id="scout-editor-modal" class="scout-editor-modal" role="dialog" aria-modal="true">
+        <div class="scout-editor-box">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <span id="scout-editor-modal-title" style="font-size:15px;font-weight:700;color:var(--text);">Edit Note</span>
+            <button class="btn" id="scout-editor-close-btn" style="font-size:12px;">✕ Close</button>
+          </div>
+          <input class="fin" id="scout-editor-item-title" type="text" placeholder="Title" style="width:100%;font-size:14px;font-weight:600;">
+          <textarea class="fin" id="scout-editor-content" placeholder="Write your notes here…" style="width:100%;min-height:240px;resize:vertical;font-size:13px;line-height:1.6;"></textarea>
+          <div style="display:flex;justify-content:flex-end;gap:8px;">
+            <button class="btn" id="scout-editor-delete-btn" style="font-size:12px;color:var(--danger);">🗑 Delete</button>
+            <button class="btn btn-primary" id="scout-editor-save-btn" style="font-size:12px;">💾 Save</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Badge notes modal -->
+      <div id="scout-badge-modal" class="scout-editor-modal" role="dialog" aria-modal="true">
+        <div class="scout-editor-box" style="max-width:460px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <span id="scout-badge-modal-name" style="font-size:15px;font-weight:700;color:var(--text);">Badge Notes</span>
+            <button class="btn" id="scout-badge-modal-close" style="font-size:12px;">✕ Close</button>
+          </div>
+          <textarea class="fin" id="scout-badge-notes-input" placeholder="Notes for this badge (date earned, counselor, requirements completed…)" style="width:100%;min-height:120px;resize:vertical;font-size:13px;"></textarea>
+          <input class="fin" id="scout-badge-earned-date" type="date" title="Date earned" style="width:100%;">
+          <div style="display:flex;justify-content:flex-end;gap:8px;">
+            <button class="btn btn-primary" id="scout-badge-notes-save" style="font-size:12px;">💾 Save Notes</button>
+          </div>
+        </div>
+      </div>
+
       <!-- SHIA CALENDAR PANEL -->
       <div id="panel-shiacalendar" class="panel hidden" style="display:flex;flex-direction:column;height:100%;">
         <div class="toolbar" style="flex-shrink:0;flex-wrap:wrap;gap:8px;">
@@ -3569,6 +3844,7 @@ const S = {
   games:      LS.get('mh_games', []),      // Games: { id, title, url, category, addedAt, status }
   books:      LS.get('mh_books', []),      // Books: { id, title, url, author, category, status, addedAt }
   socialmedia: LS.get('mh_socialmedia', []), // Social Media Learning: { id, title, url, type, platform, status, notes, addedAt }
+  scouting:   LS.get('mh_scouting', { notes:[], badges:{}, videos:[], pages:[], links:[], resources:[], todos:[] }), // Scouting: sub-sections for notes/badges/videos/pages/links/resources/todos
   settings:   LS.get('mh_settings', {
     theme: 'dark', layout: 'grid',
     cat: 'all', tab: 'home',
@@ -3576,7 +3852,7 @@ const S = {
     homeCards: ['today-tasks','prayer-mini','weather-mini','quran-mini','ramadan','focus-timer','tasks','habits','videos','countdown','prompts','recent-bm','recent-work-bm','recent-used-bm','recent-notes','media-player','today-events','stats','pinned'],
     pinnedLinks: [],
     tabReorder: false,
-    tabOrder: ['home','bookmarks','workbookmarks','notes','tasks','apps','widgets','prompts','videos','latmiyat','learning','shopping','games','noor','whiteboard','books','socialmedia','shiacalendar','settings'],
+    tabOrder: ['home','bookmarks','workbookmarks','notes','tasks','apps','widgets','prompts','videos','latmiyat','learning','shopping','games','noor','whiteboard','books','socialmedia','scouting','shiacalendar','settings'],
     ramadanSettings: {
       startDate: '2026-02-28',
       days: 30,
@@ -3609,6 +3885,7 @@ const NAV_TABS = {
   books:      { label: 'Books',          badge: 'books-badge',         color: '#a16207', icon: '<i class="fa-solid fa-book tab-icon" aria-hidden="true"></i>' },
   socialmedia:{ label: 'Social Learning', badge: 'sm-badge',            color: '#e1306c', icon: '<i class="fa-solid fa-share-nodes tab-icon" aria-hidden="true"></i>' },
   shiacalendar:{ label: 'Shia Calendar', badge: null,                  color: '#7e22ce', icon: '<i class="fa-solid fa-moon tab-icon" aria-hidden="true"></i>' },
+  scouting:   { label: 'Scouting',       badge: 'scouting-badge',      color: '#16a34a', icon: '<i class="fa-solid fa-campground tab-icon" aria-hidden="true"></i>' },
   settings:   { label: 'Settings',       badge: null,                  color: '#64748b', icon: '<i class="fa-solid fa-gear tab-icon" aria-hidden="true"></i>' },
 };
 const DEFAULT_TAB_ORDER = Object.keys(NAV_TABS);
@@ -3719,6 +3996,9 @@ function updateNavBadges() {
   setBadge('sm-badge',       (S.socialmedia||[]).length || '');
   setBadge('books-badge',    (S.books||[]).length || '');
   setBadge('games-badge',    (S.games||[]).length || '');
+  const sc = S.scouting || {};
+  const scTotal = ((sc.notes||[]).length + (sc.videos||[]).length + (sc.pages||[]).length + (sc.links||[]).length + (sc.resources||[]).length + (sc.todos||[]).length);
+  setBadge('scouting-badge', scTotal || '');
 }
 
 function moveTab(tabId, dir) {
@@ -4013,6 +4293,7 @@ function save() {
   LS.set('mh_games',    S.games);
   LS.set('mh_books',    S.books);
   LS.set('mh_socialmedia', S.socialmedia);
+  LS.set('mh_scouting',    S.scouting);
   // Keep legacy keys in sync for cloud-compat with older versions
   LS.set('mh_apps',     S.apps);
   LS.set('mh_weather',  S.weather);
@@ -4096,7 +4377,7 @@ tickClock(); setInterval(tickClock, 1000);
 // ─── TAB SWITCHING ────────────────────────────────────────────────────────────
 function switchTab(tab) {
   S.settings.tab = tab; save();
-  ['home','bookmarks','workbookmarks','notes','tasks','apps','widgets','prompts','videos','latmiyat','learning','shopping','games','noor','whiteboard','books','socialmedia','shiacalendar','settings'].forEach(t => {
+  ['home','bookmarks','workbookmarks','notes','tasks','apps','widgets','prompts','videos','latmiyat','learning','shopping','games','noor','whiteboard','books','socialmedia','scouting','shiacalendar','settings'].forEach(t => {
     const p = document.getElementById(`panel-${t}`);
     if (p) p.classList.toggle('hidden', t!==tab);
   });
@@ -4123,6 +4404,7 @@ function switchTab(tab) {
   if (tab==='whiteboard')     initWhiteboard();
   if (tab==='books')          renderBooks();
   if (tab==='socialmedia')    renderSocialMedia();
+  if (tab==='scouting')       renderScouting();
   if (tab==='shiacalendar')   {} // iframe-based, no render needed
   if (tab==='settings')       renderSettings();
 }
@@ -10304,6 +10586,631 @@ const SHOP_STATUS = {
   'skip':   { label: '⏭ Skip',   next: 'want'    },
 };
 
+// ─── SCOUTING TAB ────────────────────────────────────────────────────────────
+const SCOUTING_MERIT_BADGES = [
+  // ── Eagle Scout REQUIRED ──────────────────────────────────────────────────
+  { id:'camping',                  name:'Camping',                         eagle:true,  alt:null,                       cat:'Outdoor',            url:'https://www.scouting.org/merit-badges/camping/' },
+  { id:'citizenship-community',    name:'Citizenship in the Community',    eagle:true,  alt:null,                       cat:'Citizenship',        url:'https://www.scouting.org/merit-badges/citizenship-in-the-community/' },
+  { id:'citizenship-nation',       name:'Citizenship in the Nation',       eagle:true,  alt:null,                       cat:'Citizenship',        url:'https://www.scouting.org/merit-badges/citizenship-in-the-nation/' },
+  { id:'citizenship-world',        name:'Citizenship in the World',        eagle:true,  alt:null,                       cat:'Citizenship',        url:'https://www.scouting.org/merit-badges/citizenship-in-the-world/' },
+  { id:'citizenship-society',      name:'Citizenship in Society',          eagle:true,  alt:null,                       cat:'Citizenship',        url:'https://www.scouting.org/merit-badges/citizenship-in-society/' },
+  { id:'communication',            name:'Communication',                   eagle:true,  alt:null,                       cat:'Personal Dev.',      url:'https://www.scouting.org/merit-badges/communication/' },
+  { id:'cooking',                  name:'Cooking',                         eagle:true,  alt:null,                       cat:'Outdoor',            url:'https://www.scouting.org/merit-badges/cooking/' },
+  { id:'emergency-preparedness',   name:'Emergency Preparedness',          eagle:true,  alt:'lifesaving',               cat:'Safety',             url:'https://www.scouting.org/merit-badges/emergency-preparedness/' },
+  { id:'lifesaving',               name:'Lifesaving',                      eagle:true,  alt:'emergency-preparedness',   cat:'Safety',             url:'https://www.scouting.org/merit-badges/lifesaving/' },
+  { id:'environmental-science',    name:'Environmental Science',           eagle:true,  alt:'sustainability',           cat:'Nature',             url:'https://www.scouting.org/merit-badges/environmental-science/' },
+  { id:'sustainability',           name:'Sustainability',                  eagle:true,  alt:'environmental-science',    cat:'Nature',             url:'https://www.scouting.org/merit-badges/sustainability/' },
+  { id:'family-life',              name:'Family Life',                     eagle:true,  alt:null,                       cat:'Personal Dev.',      url:'https://www.scouting.org/merit-badges/family-life/' },
+  { id:'first-aid',                name:'First Aid',                       eagle:true,  alt:null,                       cat:'Safety',             url:'https://www.scouting.org/merit-badges/first-aid/' },
+  { id:'personal-fitness',         name:'Personal Fitness',                eagle:true,  alt:null,                       cat:'Personal Dev.',      url:'https://www.scouting.org/merit-badges/personal-fitness/' },
+  { id:'personal-management',      name:'Personal Management',             eagle:true,  alt:null,                       cat:'Personal Dev.',      url:'https://www.scouting.org/merit-badges/personal-management/' },
+  { id:'swimming',                 name:'Swimming',                        eagle:true,  alt:'hiking|cycling',           cat:'Aquatics',           url:'https://www.scouting.org/merit-badges/swimming/' },
+  { id:'hiking',                   name:'Hiking',                          eagle:true,  alt:'swimming|cycling',         cat:'Outdoor',            url:'https://www.scouting.org/merit-badges/hiking/' },
+  { id:'cycling',                  name:'Cycling',                         eagle:true,  alt:'swimming|hiking',          cat:'Sports',             url:'https://www.scouting.org/merit-badges/cycling/' },
+  // ── Popular Electives ────────────────────────────────────────────────────
+  { id:'american-business',        name:'American Business',               eagle:false, alt:null, cat:'Business',          url:'https://www.scouting.org/merit-badges/american-business/' },
+  { id:'american-cultures',        name:'American Cultures',               eagle:false, alt:null, cat:'Citizenship',        url:'https://www.scouting.org/merit-badges/american-cultures/' },
+  { id:'american-heritage',        name:'American Heritage',               eagle:false, alt:null, cat:'Citizenship',        url:'https://www.scouting.org/merit-badges/american-heritage/' },
+  { id:'animal-science',           name:'Animal Science',                  eagle:false, alt:null, cat:'Nature',             url:'https://www.scouting.org/merit-badges/animal-science/' },
+  { id:'archery',                  name:'Archery',                         eagle:false, alt:null, cat:'Sports',             url:'https://www.scouting.org/merit-badges/archery/' },
+  { id:'art',                      name:'Art',                             eagle:false, alt:null, cat:'Arts & Hobbies',     url:'https://www.scouting.org/merit-badges/art/' },
+  { id:'astronomy',                name:'Astronomy',                       eagle:false, alt:null, cat:'STEM',               url:'https://www.scouting.org/merit-badges/astronomy/' },
+  { id:'athletics',                name:'Athletics',                       eagle:false, alt:null, cat:'Sports',             url:'https://www.scouting.org/merit-badges/athletics/' },
+  { id:'automotive-maintenance',   name:'Automotive Maintenance',          eagle:false, alt:null, cat:'Skills',             url:'https://www.scouting.org/merit-badges/automotive-maintenance/' },
+  { id:'aviation',                 name:'Aviation',                        eagle:false, alt:null, cat:'STEM',               url:'https://www.scouting.org/merit-badges/aviation/' },
+  { id:'backpacking',              name:'Backpacking',                     eagle:false, alt:null, cat:'Outdoor',            url:'https://www.scouting.org/merit-badges/backpacking/' },
+  { id:'bird-study',               name:'Bird Study',                      eagle:false, alt:null, cat:'Nature',             url:'https://www.scouting.org/merit-badges/bird-study/' },
+  { id:'chemistry',                name:'Chemistry',                       eagle:false, alt:null, cat:'STEM',               url:'https://www.scouting.org/merit-badges/chemistry/' },
+  { id:'chess',                    name:'Chess',                           eagle:false, alt:null, cat:'Arts & Hobbies',     url:'https://www.scouting.org/merit-badges/chess/' },
+  { id:'climbing',                 name:'Climbing',                        eagle:false, alt:null, cat:'Outdoor',            url:'https://www.scouting.org/merit-badges/climbing/' },
+  { id:'coin-collecting',          name:'Coin Collecting',                 eagle:false, alt:null, cat:'Arts & Hobbies',     url:'https://www.scouting.org/merit-badges/coin-collecting/' },
+  { id:'computer',                 name:'Computer',                        eagle:false, alt:null, cat:'STEM',               url:'https://www.scouting.org/merit-badges/computer/' },
+  { id:'crime-prevention',         name:'Crime Prevention',                eagle:false, alt:null, cat:'Safety',             url:'https://www.scouting.org/merit-badges/crime-prevention/' },
+  { id:'digital-technology',       name:'Digital Technology',              eagle:false, alt:null, cat:'STEM',               url:'https://www.scouting.org/merit-badges/digital-technology/' },
+  { id:'dog-care',                 name:'Dog Care',                        eagle:false, alt:null, cat:'Nature',             url:'https://www.scouting.org/merit-badges/dog-care/' },
+  { id:'electricity',              name:'Electricity',                     eagle:false, alt:null, cat:'STEM',               url:'https://www.scouting.org/merit-badges/electricity/' },
+  { id:'electronics',              name:'Electronics',                     eagle:false, alt:null, cat:'STEM',               url:'https://www.scouting.org/merit-badges/electronics/' },
+  { id:'energy',                   name:'Energy',                          eagle:false, alt:null, cat:'STEM',               url:'https://www.scouting.org/merit-badges/energy/' },
+  { id:'engineering',              name:'Engineering',                     eagle:false, alt:null, cat:'STEM',               url:'https://www.scouting.org/merit-badges/engineering/' },
+  { id:'entrepreneurship',         name:'Entrepreneurship',                eagle:false, alt:null, cat:'Business',           url:'https://www.scouting.org/merit-badges/entrepreneurship/' },
+  { id:'fire-safety',              name:'Fire Safety',                     eagle:false, alt:null, cat:'Safety',             url:'https://www.scouting.org/merit-badges/fire-safety/' },
+  { id:'fish-and-wildlife',        name:'Fish and Wildlife Management',    eagle:false, alt:null, cat:'Nature',             url:'https://www.scouting.org/merit-badges/fish-and-wildlife-management/' },
+  { id:'fishing',                  name:'Fishing',                         eagle:false, alt:null, cat:'Outdoor',            url:'https://www.scouting.org/merit-badges/fishing/' },
+  { id:'fly-fishing',              name:'Fly Fishing',                     eagle:false, alt:null, cat:'Outdoor',            url:'https://www.scouting.org/merit-badges/fly-fishing/' },
+  { id:'forestry',                 name:'Forestry',                        eagle:false, alt:null, cat:'Nature',             url:'https://www.scouting.org/merit-badges/forestry/' },
+  { id:'game-design',              name:'Game Design',                     eagle:false, alt:null, cat:'STEM',               url:'https://www.scouting.org/merit-badges/game-design/' },
+  { id:'gardening',                name:'Gardening',                       eagle:false, alt:null, cat:'Nature',             url:'https://www.scouting.org/merit-badges/gardening/' },
+  { id:'geology',                  name:'Geology',                         eagle:false, alt:null, cat:'STEM',               url:'https://www.scouting.org/merit-badges/geology/' },
+  { id:'home-repairs',             name:'Home Repairs',                    eagle:false, alt:null, cat:'Skills',             url:'https://www.scouting.org/merit-badges/home-repairs/' },
+  { id:'horsemanship',             name:'Horsemanship',                    eagle:false, alt:null, cat:'Sports',             url:'https://www.scouting.org/merit-badges/horsemanship/' },
+  { id:'insect-study',             name:'Insect Study',                    eagle:false, alt:null, cat:'Nature',             url:'https://www.scouting.org/merit-badges/insect-study/' },
+  { id:'journalism',               name:'Journalism',                      eagle:false, alt:null, cat:'Arts & Hobbies',     url:'https://www.scouting.org/merit-badges/journalism/' },
+  { id:'kayaking',                 name:'Kayaking',                        eagle:false, alt:null, cat:'Aquatics',           url:'https://www.scouting.org/merit-badges/kayaking/' },
+  { id:'law',                      name:'Law',                             eagle:false, alt:null, cat:'Citizenship',        url:'https://www.scouting.org/merit-badges/law/' },
+  { id:'leatherwork',              name:'Leatherwork',                     eagle:false, alt:null, cat:'Arts & Hobbies',     url:'https://www.scouting.org/merit-badges/leatherwork/' },
+  { id:'mammal-study',             name:'Mammal Study',                    eagle:false, alt:null, cat:'Nature',             url:'https://www.scouting.org/merit-badges/mammal-study/' },
+  { id:'medicine',                 name:'Medicine',                        eagle:false, alt:null, cat:'STEM',               url:'https://www.scouting.org/merit-badges/medicine/' },
+  { id:'metalwork',                name:'Metalwork',                       eagle:false, alt:null, cat:'Skills',             url:'https://www.scouting.org/merit-badges/metalwork/' },
+  { id:'music',                    name:'Music',                           eagle:false, alt:null, cat:'Arts & Hobbies',     url:'https://www.scouting.org/merit-badges/music/' },
+  { id:'nature',                   name:'Nature',                          eagle:false, alt:null, cat:'Nature',             url:'https://www.scouting.org/merit-badges/nature/' },
+  { id:'nuclear-science',          name:'Nuclear Science',                 eagle:false, alt:null, cat:'STEM',               url:'https://www.scouting.org/merit-badges/nuclear-science/' },
+  { id:'oceanography',             name:'Oceanography',                    eagle:false, alt:null, cat:'STEM',               url:'https://www.scouting.org/merit-badges/oceanography/' },
+  { id:'orienteering',             name:'Orienteering',                    eagle:false, alt:null, cat:'Outdoor',            url:'https://www.scouting.org/merit-badges/orienteering/' },
+  { id:'photography',              name:'Photography',                     eagle:false, alt:null, cat:'Arts & Hobbies',     url:'https://www.scouting.org/merit-badges/photography/' },
+  { id:'plumbing',                 name:'Plumbing',                        eagle:false, alt:null, cat:'Skills',             url:'https://www.scouting.org/merit-badges/plumbing/' },
+  { id:'pottery',                  name:'Pottery',                         eagle:false, alt:null, cat:'Arts & Hobbies',     url:'https://www.scouting.org/merit-badges/pottery/' },
+  { id:'programming',              name:'Programming',                     eagle:false, alt:null, cat:'STEM',               url:'https://www.scouting.org/merit-badges/programming/' },
+  { id:'public-health',            name:'Public Health',                   eagle:false, alt:null, cat:'Safety',             url:'https://www.scouting.org/merit-badges/public-health/' },
+  { id:'public-speaking',          name:'Public Speaking',                 eagle:false, alt:null, cat:'Personal Dev.',      url:'https://www.scouting.org/merit-badges/public-speaking/' },
+  { id:'radio',                    name:'Radio',                           eagle:false, alt:null, cat:'STEM',               url:'https://www.scouting.org/merit-badges/radio/' },
+  { id:'reading',                  name:'Reading',                         eagle:false, alt:null, cat:'Personal Dev.',      url:'https://www.scouting.org/merit-badges/reading/' },
+  { id:'rifle-shooting',           name:'Rifle Shooting',                  eagle:false, alt:null, cat:'Sports',             url:'https://www.scouting.org/merit-badges/rifle-shooting/' },
+  { id:'robotics',                 name:'Robotics',                        eagle:false, alt:null, cat:'STEM',               url:'https://www.scouting.org/merit-badges/robotics/' },
+  { id:'rowing',                   name:'Rowing',                          eagle:false, alt:null, cat:'Aquatics',           url:'https://www.scouting.org/merit-badges/rowing/' },
+  { id:'safety',                   name:'Safety',                          eagle:false, alt:null, cat:'Safety',             url:'https://www.scouting.org/merit-badges/safety/' },
+  { id:'scholarship',              name:'Scholarship',                     eagle:false, alt:null, cat:'Personal Dev.',      url:'https://www.scouting.org/merit-badges/scholarship/' },
+  { id:'sculpture',                name:'Sculpture',                       eagle:false, alt:null, cat:'Arts & Hobbies',     url:'https://www.scouting.org/merit-badges/sculpture/' },
+  { id:'search-and-rescue',        name:'Search and Rescue',               eagle:false, alt:null, cat:'Safety',             url:'https://www.scouting.org/merit-badges/search-and-rescue/' },
+  { id:'small-boat-sailing',       name:'Small-Boat Sailing',              eagle:false, alt:null, cat:'Aquatics',           url:'https://www.scouting.org/merit-badges/small-boat-sailing/' },
+  { id:'snow-sports',              name:'Snow Sports',                     eagle:false, alt:null, cat:'Sports',             url:'https://www.scouting.org/merit-badges/snow-sports/' },
+  { id:'soil-water-conservation',  name:'Soil and Water Conservation',     eagle:false, alt:null, cat:'Nature',             url:'https://www.scouting.org/merit-badges/soil-and-water-conservation/' },
+  { id:'space-exploration',        name:'Space Exploration',               eagle:false, alt:null, cat:'STEM',               url:'https://www.scouting.org/merit-badges/space-exploration/' },
+  { id:'theater',                  name:'Theater',                         eagle:false, alt:null, cat:'Arts & Hobbies',     url:'https://www.scouting.org/merit-badges/theater/' },
+  { id:'traffic-safety',           name:'Traffic Safety',                  eagle:false, alt:null, cat:'Safety',             url:'https://www.scouting.org/merit-badges/traffic-safety/' },
+  { id:'veterinary-medicine',      name:'Veterinary Medicine',             eagle:false, alt:null, cat:'STEM',               url:'https://www.scouting.org/merit-badges/veterinary-medicine/' },
+  { id:'water-sports',             name:'Water Sports',                    eagle:false, alt:null, cat:'Aquatics',           url:'https://www.scouting.org/merit-badges/water-sports/' },
+  { id:'weather',                  name:'Weather',                         eagle:false, alt:null, cat:'STEM',               url:'https://www.scouting.org/merit-badges/weather/' },
+  { id:'welding',                  name:'Welding',                         eagle:false, alt:null, cat:'Skills',             url:'https://www.scouting.org/merit-badges/welding/' },
+  { id:'wilderness-survival',      name:'Wilderness Survival',             eagle:false, alt:null, cat:'Outdoor',            url:'https://www.scouting.org/merit-badges/wilderness-survival/' },
+  { id:'wood-carving',             name:'Wood Carving',                    eagle:false, alt:null, cat:'Arts & Hobbies',     url:'https://www.scouting.org/merit-badges/wood-carving/' },
+  { id:'woodwork',                 name:'Woodwork',                        eagle:false, alt:null, cat:'Skills',             url:'https://www.scouting.org/merit-badges/woodwork/' },
+];
+
+let _scoutTab = 'badges';
+let _scoutBadgeFilter = 'all';
+let _scoutBadgeSearch = '';
+let _scoutNotesSearch = '';
+let _scoutVideosSearch = '';
+let _scoutLinksSearch = '';
+let _scoutResFilter = 'all';
+let _scoutResSearch = '';
+let _scoutTodoFilter = 'all';
+let _scoutTodosSearch = '';
+
+// Active editor state
+let _scoutEditorType = null; // 'note' | 'page'
+let _scoutEditorId = null;
+let _scoutBadgeModalId = null;
+
+function scoutEnsure() {
+  if (!S.scouting) S.scouting = {};
+  if (!Array.isArray(S.scouting.notes))     S.scouting.notes = [];
+  if (!S.scouting.badges || typeof S.scouting.badges !== 'object') S.scouting.badges = {};
+  if (!Array.isArray(S.scouting.videos))    S.scouting.videos = [];
+  if (!Array.isArray(S.scouting.pages))     S.scouting.pages = [];
+  if (!Array.isArray(S.scouting.links))     S.scouting.links = [];
+  if (!Array.isArray(S.scouting.resources)) S.scouting.resources = [];
+  if (!Array.isArray(S.scouting.todos))     S.scouting.todos = [];
+}
+
+function renderScouting() {
+  scoutEnsure();
+  renderScoutingSection(_scoutTab);
+  // Sync sub-nav active state
+  document.querySelectorAll('.scout-nav-btn').forEach(b =>
+    b.classList.toggle('active', b.dataset.scoutTab === _scoutTab));
+  document.querySelectorAll('.scouting-section').forEach(s =>
+    s.classList.toggle('active', s.id === 'scout-section-' + _scoutTab));
+}
+
+function renderScoutingSection(section) {
+  scoutEnsure();
+  if (section === 'badges')    renderScoutBadges();
+  if (section === 'notes')     renderScoutNotes();
+  if (section === 'videos')    renderScoutVideos();
+  if (section === 'pages')     renderScoutPages();
+  if (section === 'links')     renderScoutLinks();
+  if (section === 'resources') renderScoutResources();
+  if (section === 'todos')     renderScoutTodos();
+}
+
+// ── Merit Badges ─────────────────────────────────────────────────────────────
+function renderScoutBadges() {
+  scoutEnsure();
+  const grid = document.getElementById('scout-badge-grid');
+  if (!grid) return;
+  const q = _scoutBadgeSearch.toLowerCase();
+  const earnedMap = S.scouting.badges || {};
+  let list = SCOUTING_MERIT_BADGES.filter(b => {
+    if (_scoutBadgeFilter === 'eagle' && !b.eagle) return false;
+    if (_scoutBadgeFilter === 'earned' && !earnedMap[b.id]?.earned) return false;
+    if (q && !b.name.toLowerCase().includes(q) && !b.cat.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  const earnedCount = SCOUTING_MERIT_BADGES.filter(b => earnedMap[b.id]?.earned).length;
+  const countEl = document.getElementById('scout-badge-count');
+  if (countEl) countEl.textContent = earnedCount + ' / ' + SCOUTING_MERIT_BADGES.length + ' earned';
+  grid.innerHTML = list.length ? list.map(b => {
+    const ed = earnedMap[b.id] || {};
+    const earnedCls = ed.earned ? ' earned' : '';
+    const eagleTag = b.eagle ? `<span class="badge-eagle">⭐ Eagle${b.alt ? ' (alt)' : ' Req.'}</span>` : '';
+    const earnedTag = ed.earned ? `<span class="badge-earned-badge">✅ Earned${ed.earnedDate ? ' · ' + esc(ed.earnedDate) : ''}</span>` : '';
+    const notesSnip = ed.notes ? `<div class="badge-card-notes" title="${esc(ed.notes)}">${esc(ed.notes)}</div>` : '';
+    return `<div class="badge-card${earnedCls}" data-bid="${esc(b.id)}">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:6px;">
+        <div>
+          <div class="badge-card-name">${esc(b.name)}</div>
+          <div class="badge-card-cat">${esc(b.cat)}</div>
+        </div>
+        <a href="${esc(b.url)}" target="_blank" rel="noopener noreferrer" class="btn" style="font-size:11px;padding:3px 8px;flex-shrink:0;" title="View on BSA.org">BSA ↗</a>
+      </div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;">${eagleTag}${earnedTag}</div>
+      ${notesSnip}
+      <div class="badge-card-actions">
+        <button class="badge-check-btn${ed.earned ? ' earned' : ''}" onclick="scoutToggleBadge('${esc(b.id)}')">${ed.earned ? '✅ Earned' : '○ Mark Earned'}</button>
+        <button class="btn" style="font-size:11px;padding:3px 8px;" onclick="scoutOpenBadgeNotes('${esc(b.id)}','${esc(b.name)}')">📝 Notes</button>
+      </div>
+    </div>`;
+  }).join('') : '<div class="empty-state" style="grid-column:1/-1;padding:40px;"><div class="empty-state-icon">🏅</div><div>No badges match your search.</div></div>';
+}
+
+function scoutToggleBadge(badgeId) {
+  scoutEnsure();
+  if (!S.scouting.badges[badgeId]) S.scouting.badges[badgeId] = { earned:false, notes:'', earnedDate:'' };
+  S.scouting.badges[badgeId].earned = !S.scouting.badges[badgeId].earned;
+  if (S.scouting.badges[badgeId].earned && !S.scouting.badges[badgeId].earnedDate) {
+    S.scouting.badges[badgeId].earnedDate = new Date().toISOString().slice(0,10);
+  }
+  save(); renderScoutBadges(); updateNavBadges();
+}
+
+function scoutOpenBadgeNotes(badgeId, badgeName) {
+  scoutEnsure();
+  _scoutBadgeModalId = badgeId;
+  const ed = S.scouting.badges[badgeId] || {};
+  document.getElementById('scout-badge-modal-name').textContent = badgeName;
+  document.getElementById('scout-badge-notes-input').value = ed.notes || '';
+  document.getElementById('scout-badge-earned-date').value = ed.earnedDate || '';
+  document.getElementById('scout-badge-modal').classList.add('open');
+}
+
+// ── Notes ─────────────────────────────────────────────────────────────────────
+function renderScoutNotes() {
+  scoutEnsure();
+  const grid = document.getElementById('scout-notes-grid');
+  if (!grid) return;
+  const q = _scoutNotesSearch.toLowerCase();
+  const list = (S.scouting.notes || []).filter(n =>
+    !q || n.title.toLowerCase().includes(q) || (n.content||'').toLowerCase().includes(q)
+  );
+  const countEl = document.getElementById('scout-notes-count');
+  if (countEl) countEl.textContent = (S.scouting.notes||[]).length + ' notes';
+  grid.innerHTML = list.length ? list.map(n => `
+    <div class="scout-note-card" onclick="scoutOpenEditor('note','${esc(n.id)}')">
+      <div class="scout-note-title">${esc(n.title)||'Untitled'}</div>
+      <div class="scout-note-preview">${esc((n.content||'').slice(0,120))}${(n.content||'').length>120?'…':''}</div>
+      <div class="scout-note-date">${n.addedAt ? new Date(n.addedAt).toLocaleDateString() : ''}</div>
+    </div>`).join('') :
+    `<div class="empty-state" style="grid-column:1/-1;padding:40px;"><div class="empty-state-icon">📋</div><div>No notes yet. Click <strong>Add Note</strong> to get started.</div></div>`;
+}
+
+// ── Videos ────────────────────────────────────────────────────────────────────
+function renderScoutVideos() {
+  scoutEnsure();
+  const grid = document.getElementById('scout-video-grid');
+  if (!grid) return;
+  const q = _scoutVideosSearch.toLowerCase();
+  const list = (S.scouting.videos || []).filter(v =>
+    !q || v.title.toLowerCase().includes(q) || (v.notes||'').toLowerCase().includes(q)
+  );
+  const countEl = document.getElementById('scout-videos-count');
+  if (countEl) countEl.textContent = (S.scouting.videos||[]).length + ' videos';
+  grid.innerHTML = list.length ? list.map(v => {
+    const ytId = extractYtId(v.url||'');
+    const thumb = ytId ? `<img src="https://img.youtube.com/vi/${esc(ytId)}/mqdefault.jpg" alt="" loading="lazy" onerror="this.style.display='none'">` : `<span style="font-size:28px;">🎥</span>`;
+    return `<div class="scout-video-card">
+      <div class="scout-video-thumb" onclick="window.open('${esc(v.url)}','_blank')" title="Open video">${thumb}</div>
+      <div class="scout-video-body">
+        <div class="scout-video-title">${esc(v.title)||'Untitled Video'}</div>
+        ${v.notes ? `<div class="scout-video-note">${esc(v.notes)}</div>` : ''}
+        <div style="display:flex;gap:6px;margin-top:6px;">
+          <a href="${esc(v.url)}" target="_blank" rel="noopener noreferrer" class="btn" style="font-size:11px;padding:3px 8px;">▶ Watch</a>
+          <button class="btn" style="font-size:11px;padding:3px 8px;color:var(--danger);" onclick="scoutDeleteVideo('${esc(v.id)}')">🗑</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('') :
+  `<div class="empty-state" style="grid-column:1/-1;padding:40px;"><div class="empty-state-icon">🎥</div><div>No videos yet. Click <strong>Add Video</strong> to get started.</div></div>`;
+}
+
+function extractYtId(url) {
+  try {
+    const u = new URL(url);
+    if (u.hostname.includes('youtube.com')) return u.searchParams.get('v') || '';
+    if (u.hostname === 'youtu.be') return u.pathname.slice(1);
+  } catch {}
+  return '';
+}
+
+function scoutDeleteVideo(id) {
+  scoutEnsure();
+  S.scouting.videos = S.scouting.videos.filter(v => v.id !== id);
+  save(); renderScoutVideos(); updateNavBadges();
+}
+
+// ── Pages ─────────────────────────────────────────────────────────────────────
+function renderScoutPages() {
+  scoutEnsure();
+  const list = document.getElementById('scout-pages-list');
+  if (!list) return;
+  const pages = S.scouting.pages || [];
+  const countEl = document.getElementById('scout-pages-count');
+  if (countEl) countEl.textContent = pages.length + ' pages';
+  list.innerHTML = pages.length ? pages.map(p => `
+    <div class="scout-page-card" onclick="scoutOpenEditor('page','${esc(p.id)}')">
+      <span style="font-size:18px;">📄</span>
+      <div style="flex:1;min-width:0;">
+        <div class="scout-page-title">${esc(p.title)||'Untitled Page'}</div>
+        <div class="scout-page-meta">${(p.content||'').slice(0,80)}${(p.content||'').length>80?'…':''}</div>
+      </div>
+      <div class="scout-page-meta">${p.updatedAt ? new Date(p.updatedAt).toLocaleDateString() : ''}</div>
+      <button class="btn" style="font-size:11px;padding:3px 8px;color:var(--danger);flex-shrink:0;" onclick="event.stopPropagation();scoutDeletePage('${esc(p.id)}')">🗑</button>
+    </div>`).join('') :
+    `<div class="empty-state" style="padding:40px;"><div class="empty-state-icon">📄</div><div>No pages yet. Click <strong>New Page</strong> to create one.</div></div>`;
+}
+
+function scoutDeletePage(id) {
+  scoutEnsure();
+  S.scouting.pages = S.scouting.pages.filter(p => p.id !== id);
+  save(); renderScoutPages(); updateNavBadges();
+}
+
+// ── Links ─────────────────────────────────────────────────────────────────────
+function renderScoutLinks() {
+  scoutEnsure();
+  const grid = document.getElementById('scout-links-grid');
+  if (!grid) return;
+  const q = _scoutLinksSearch.toLowerCase();
+  const list = (S.scouting.links || []).filter(l =>
+    !q || l.title.toLowerCase().includes(q) || (l.url||'').toLowerCase().includes(q) || (l.category||'').toLowerCase().includes(q)
+  );
+  const countEl = document.getElementById('scout-links-count');
+  if (countEl) countEl.textContent = (S.scouting.links||[]).length + ' links';
+  grid.innerHTML = list.length ? list.map(l => `
+    <div class="scout-link-card" onclick="window.open('${esc(l.url)}','_blank')">
+      <div class="scout-link-title">${esc(l.title)||'Untitled'}</div>
+      <div class="scout-link-url">${esc(l.url)}</div>
+      ${l.category ? `<div><span class="scout-link-cat">${esc(l.category)}</span></div>` : ''}
+      ${l.notes ? `<div class="scout-link-note">${esc(l.notes)}</div>` : ''}
+      <div style="display:flex;gap:6px;margin-top:4px;">
+        <button class="btn" style="font-size:11px;padding:3px 8px;color:var(--danger);" onclick="event.stopPropagation();scoutDeleteLink('${esc(l.id)}')">🗑</button>
+      </div>
+    </div>`).join('') :
+    `<div class="empty-state" style="grid-column:1/-1;padding:40px;"><div class="empty-state-icon">🔗</div><div>No links yet. Click <strong>Add Link</strong> to get started.</div></div>`;
+}
+
+function scoutDeleteLink(id) {
+  scoutEnsure();
+  S.scouting.links = S.scouting.links.filter(l => l.id !== id);
+  save(); renderScoutLinks(); updateNavBadges();
+}
+
+// ── Resources ─────────────────────────────────────────────────────────────────
+function renderScoutResources() {
+  scoutEnsure();
+  const grid = document.getElementById('scout-res-grid');
+  if (!grid) return;
+  const q = _scoutResSearch.toLowerCase();
+  const list = (S.scouting.resources || []).filter(r => {
+    if (_scoutResFilter !== 'all' && r.category !== _scoutResFilter) return false;
+    if (q && !r.title.toLowerCase().includes(q) && !(r.url||'').toLowerCase().includes(q) && !(r.notes||'').toLowerCase().includes(q)) return false;
+    return true;
+  });
+  const countEl = document.getElementById('scout-resources-count');
+  if (countEl) countEl.textContent = (S.scouting.resources||[]).length + ' resources';
+  const catEmoji = { activities:'🎯', camping:'⛺', gear:'🎒', other:'🔖' };
+  grid.innerHTML = list.length ? list.map(r => `
+    <div class="scout-res-card" onclick="window.open('${esc(r.url)}','_blank')">
+      <div class="scout-res-title">${esc(r.title)||'Untitled'}</div>
+      <div class="scout-link-url">${esc(r.url)}</div>
+      <div><span class="scout-res-cat scout-res-cat-${esc(r.category||'other')}">${catEmoji[r.category]||'🔖'} ${esc(r.category||'other')}</span></div>
+      ${r.notes ? `<div class="scout-link-note">${esc(r.notes)}</div>` : ''}
+      <div style="display:flex;gap:6px;margin-top:4px;">
+        <button class="btn" style="font-size:11px;padding:3px 8px;color:var(--danger);" onclick="event.stopPropagation();scoutDeleteResource('${esc(r.id)}')">🗑</button>
+      </div>
+    </div>`).join('') :
+    `<div class="empty-state" style="grid-column:1/-1;padding:40px;"><div class="empty-state-icon">🏕️</div><div>No resources yet. Click <strong>Add Resource</strong> to get started.</div></div>`;
+}
+
+function scoutDeleteResource(id) {
+  scoutEnsure();
+  S.scouting.resources = S.scouting.resources.filter(r => r.id !== id);
+  save(); renderScoutResources(); updateNavBadges();
+}
+
+// ── To-Do ─────────────────────────────────────────────────────────────────────
+function renderScoutTodos() {
+  scoutEnsure();
+  const list = document.getElementById('scout-todos-list');
+  if (!list) return;
+  const q = _scoutTodosSearch.toLowerCase();
+  const todos = (S.scouting.todos || []).filter(t => {
+    if (_scoutTodoFilter === 'open' && t.done) return false;
+    if (_scoutTodoFilter === 'done' && !t.done) return false;
+    if (q && !t.text.toLowerCase().includes(q) && !(t.category||'').toLowerCase().includes(q)) return false;
+    return true;
+  });
+  const countEl = document.getElementById('scout-todos-count');
+  const all = S.scouting.todos || [];
+  if (countEl) countEl.textContent = all.filter(t=>!t.done).length + ' open / ' + all.length + ' total';
+  list.innerHTML = todos.length ? todos.map(t => `
+    <div class="scout-todo-item${t.done?' done':''}">
+      <button class="scout-todo-check${t.done?' done':''}" onclick="scoutToggleTodo('${esc(t.id)}')" title="Toggle done">${t.done?'✓':''}</button>
+      <span class="scout-todo-text">${esc(t.text)}</span>
+      ${t.category ? `<span class="scout-todo-cat">${esc(t.category)}</span>` : ''}
+      <button class="btn" style="font-size:11px;padding:3px 8px;color:var(--danger);flex-shrink:0;" onclick="scoutDeleteTodo('${esc(t.id)}')">🗑</button>
+    </div>`).join('') :
+    `<div class="empty-state" style="padding:30px;"><div class="empty-state-icon">✅</div><div>No to-do items match the current filter.</div></div>`;
+}
+
+function scoutToggleTodo(id) {
+  scoutEnsure();
+  const t = S.scouting.todos.find(t => t.id === id);
+  if (t) t.done = !t.done;
+  save(); renderScoutTodos(); updateNavBadges();
+}
+
+function scoutDeleteTodo(id) {
+  scoutEnsure();
+  S.scouting.todos = S.scouting.todos.filter(t => t.id !== id);
+  save(); renderScoutTodos(); updateNavBadges();
+}
+
+// ── Editor (Notes & Pages shared modal) ──────────────────────────────────────
+function scoutOpenEditor(type, id) {
+  scoutEnsure();
+  _scoutEditorType = type;
+  _scoutEditorId = id;
+  const items = type === 'note' ? S.scouting.notes : S.scouting.pages;
+  const item = id ? items.find(i => i.id === id) : null;
+  document.getElementById('scout-editor-modal-title').textContent = item ? 'Edit ' + (type==='note'?'Note':'Page') : 'New ' + (type==='note'?'Note':'Page');
+  document.getElementById('scout-editor-item-title').value = item ? item.title : '';
+  document.getElementById('scout-editor-content').value = item ? (item.content||'') : '';
+  document.getElementById('scout-editor-modal').classList.add('open');
+}
+
+function scoutCloseEditor() {
+  document.getElementById('scout-editor-modal').classList.remove('open');
+  _scoutEditorType = null;
+  _scoutEditorId = null;
+}
+
+function scoutSaveEditor() {
+  scoutEnsure();
+  const title = document.getElementById('scout-editor-item-title').value.trim();
+  const content = document.getElementById('scout-editor-content').value;
+  if (!title && !content) return;
+  const items = _scoutEditorType === 'note' ? S.scouting.notes : S.scouting.pages;
+  if (_scoutEditorId) {
+    const item = items.find(i => i.id === _scoutEditorId);
+    if (item) { item.title = title; item.content = content; item.updatedAt = Date.now(); }
+  } else {
+    const newItem = { id: uid(), title, content, addedAt: Date.now(), updatedAt: Date.now() };
+    items.unshift(newItem);
+  }
+  save();
+  scoutCloseEditor();
+  if (_scoutEditorType === 'note') renderScoutNotes();
+  else renderScoutPages();
+  updateNavBadges();
+}
+
+function scoutDeleteEditor() {
+  scoutEnsure();
+  if (!_scoutEditorId) { scoutCloseEditor(); return; }
+  if (_scoutEditorType === 'note') {
+    S.scouting.notes = S.scouting.notes.filter(i => i.id !== _scoutEditorId);
+    save(); scoutCloseEditor(); renderScoutNotes();
+  } else {
+    S.scouting.pages = S.scouting.pages.filter(i => i.id !== _scoutEditorId);
+    save(); scoutCloseEditor(); renderScoutPages();
+  }
+  updateNavBadges();
+}
+
+// ── Event wiring (runs once when DOM is ready) ────────────────────────────────
+(function wireScoutingEvents() {
+  // Sub-nav tab switching
+  document.addEventListener('click', function(e) {
+    const btn = e.target.closest('.scout-nav-btn');
+    if (!btn) return;
+    _scoutTab = btn.dataset.scoutTab;
+    renderScouting();
+  });
+
+  // Badge filter pills
+  document.addEventListener('click', function(e) {
+    const pill = e.target.closest('[data-sbf]');
+    if (!pill) return;
+    _scoutBadgeFilter = pill.dataset.sbf;
+    document.querySelectorAll('[data-sbf]').forEach(p => p.classList.toggle('active', p.dataset.sbf === _scoutBadgeFilter));
+    renderScoutBadges();
+  });
+
+  // Badge search
+  document.getElementById('scout-badge-search')?.addEventListener('input', e => { _scoutBadgeSearch = e.target.value; renderScoutBadges(); });
+
+  // Note search
+  document.getElementById('scout-notes-search')?.addEventListener('input', e => { _scoutNotesSearch = e.target.value; renderScoutNotes(); });
+
+  // Add Note button
+  document.getElementById('scout-add-note-btn')?.addEventListener('click', () => { scoutOpenEditor('note', null); });
+
+  // Video search
+  document.getElementById('scout-videos-search')?.addEventListener('input', e => { _scoutVideosSearch = e.target.value; renderScoutVideos(); });
+
+  // Add Video
+  const addVideoBtn = document.getElementById('scout-add-video-btn');
+  if (addVideoBtn) {
+    addVideoBtn.addEventListener('click', () => {
+      const form = document.getElementById('scout-add-video-form');
+      form.classList.toggle('hidden');
+    });
+  }
+  document.getElementById('scout-video-cancel-btn')?.addEventListener('click', () => {
+    document.getElementById('scout-add-video-form').classList.add('hidden');
+    document.getElementById('scout-video-url').value = '';
+    document.getElementById('scout-video-title').value = '';
+    document.getElementById('scout-video-notes').value = '';
+  });
+  document.getElementById('scout-video-save-btn')?.addEventListener('click', () => {
+    scoutEnsure();
+    const url = document.getElementById('scout-video-url').value.trim();
+    const title = document.getElementById('scout-video-title').value.trim();
+    const notes = document.getElementById('scout-video-notes').value.trim();
+    if (!url) { showToast('Please enter a URL.'); return; }
+    const ytId = extractYtId(url);
+    S.scouting.videos.unshift({ id:uid(), title:title||(ytId?'YouTube Video':'Video'), url, notes, addedAt:Date.now() });
+    save(); renderScoutVideos(); updateNavBadges();
+    document.getElementById('scout-add-video-form').classList.add('hidden');
+    document.getElementById('scout-video-url').value = '';
+    document.getElementById('scout-video-title').value = '';
+    document.getElementById('scout-video-notes').value = '';
+  });
+
+  // New Page
+  document.getElementById('scout-add-page-btn')?.addEventListener('click', () => scoutOpenEditor('page', null));
+
+  // Links search & form
+  document.getElementById('scout-links-search')?.addEventListener('input', e => { _scoutLinksSearch = e.target.value; renderScoutLinks(); });
+  const addLinkBtn = document.getElementById('scout-add-link-btn');
+  if (addLinkBtn) {
+    addLinkBtn.addEventListener('click', () => {
+      document.getElementById('scout-add-link-form').classList.toggle('hidden');
+    });
+  }
+  document.getElementById('scout-link-cancel-btn')?.addEventListener('click', () => {
+    document.getElementById('scout-add-link-form').classList.add('hidden');
+    ['scout-link-url','scout-link-title','scout-link-cat','scout-link-notes'].forEach(id => { const el = document.getElementById(id); if (el) el.value=''; });
+  });
+  document.getElementById('scout-link-save-btn')?.addEventListener('click', () => {
+    scoutEnsure();
+    const url = document.getElementById('scout-link-url').value.trim();
+    const title = document.getElementById('scout-link-title').value.trim();
+    const category = document.getElementById('scout-link-cat').value.trim();
+    const notes = document.getElementById('scout-link-notes').value.trim();
+    if (!url || !title) { showToast('Please enter a URL and title.'); return; }
+    S.scouting.links.unshift({ id:uid(), title, url, category, notes, addedAt:Date.now() });
+    save(); renderScoutLinks(); updateNavBadges();
+    document.getElementById('scout-add-link-form').classList.add('hidden');
+    ['scout-link-url','scout-link-title','scout-link-cat','scout-link-notes'].forEach(id => { const el = document.getElementById(id); if (el) el.value=''; });
+  });
+
+  // Resources search & filter & form
+  document.getElementById('scout-resources-search')?.addEventListener('input', e => { _scoutResSearch = e.target.value; renderScoutResources(); });
+  document.addEventListener('click', function(e) {
+    const pill = e.target.closest('[data-srf]');
+    if (!pill) return;
+    _scoutResFilter = pill.dataset.srf;
+    document.querySelectorAll('[data-srf]').forEach(p => p.classList.toggle('active', p.dataset.srf === _scoutResFilter));
+    renderScoutResources();
+  });
+  const addResBtn = document.getElementById('scout-add-resource-btn');
+  if (addResBtn) {
+    addResBtn.addEventListener('click', () => {
+      document.getElementById('scout-add-resource-form').classList.toggle('hidden');
+    });
+  }
+  document.getElementById('scout-res-cancel-btn')?.addEventListener('click', () => {
+    document.getElementById('scout-add-resource-form').classList.add('hidden');
+    ['scout-res-url','scout-res-title','scout-res-notes'].forEach(id => { const el = document.getElementById(id); if (el) el.value=''; });
+  });
+  document.getElementById('scout-res-save-btn')?.addEventListener('click', () => {
+    scoutEnsure();
+    const url = document.getElementById('scout-res-url').value.trim();
+    const title = document.getElementById('scout-res-title').value.trim();
+    const category = document.getElementById('scout-res-cat').value;
+    const notes = document.getElementById('scout-res-notes').value.trim();
+    if (!url || !title) { showToast('Please enter a URL and title.'); return; }
+    S.scouting.resources.unshift({ id:uid(), title, url, category, notes, addedAt:Date.now() });
+    save(); renderScoutResources(); updateNavBadges();
+    document.getElementById('scout-add-resource-form').classList.add('hidden');
+    ['scout-res-url','scout-res-title','scout-res-notes'].forEach(id => { const el = document.getElementById(id); if (el) el.value=''; });
+  });
+
+  // To-Do search & filter
+  document.getElementById('scout-todos-search')?.addEventListener('input', e => { _scoutTodosSearch = e.target.value; renderScoutTodos(); });
+  document.addEventListener('click', function(e) {
+    const pill = e.target.closest('[data-stf]');
+    if (!pill) return;
+    _scoutTodoFilter = pill.dataset.stf;
+    document.querySelectorAll('[data-stf]').forEach(p => p.classList.toggle('active', p.dataset.stf === _scoutTodoFilter));
+    renderScoutTodos();
+  });
+  document.getElementById('scout-todo-add-btn')?.addEventListener('click', () => {
+    scoutEnsure();
+    const text = document.getElementById('scout-todo-input').value.trim();
+    const category = document.getElementById('scout-todo-cat-input').value.trim();
+    if (!text) return;
+    S.scouting.todos.unshift({ id:uid(), text, category, done:false, addedAt:Date.now() });
+    save(); renderScoutTodos(); updateNavBadges();
+    document.getElementById('scout-todo-input').value = '';
+    document.getElementById('scout-todo-cat-input').value = '';
+  });
+  document.getElementById('scout-todo-input')?.addEventListener('keydown', e => {
+    if (e.key === 'Enter') document.getElementById('scout-todo-add-btn')?.click();
+  });
+
+  // Editor modal events
+  document.getElementById('scout-editor-close-btn')?.addEventListener('click', scoutCloseEditor);
+  document.getElementById('scout-editor-save-btn')?.addEventListener('click', scoutSaveEditor);
+  document.getElementById('scout-editor-delete-btn')?.addEventListener('click', scoutDeleteEditor);
+  document.getElementById('scout-editor-modal')?.addEventListener('click', function(e) {
+    if (e.target === this) scoutCloseEditor();
+  });
+
+  // Badge notes modal
+  document.getElementById('scout-badge-modal-close')?.addEventListener('click', () => {
+    document.getElementById('scout-badge-modal').classList.remove('open');
+  });
+  document.getElementById('scout-badge-modal')?.addEventListener('click', function(e) {
+    if (e.target === this) this.classList.remove('open');
+  });
+  document.getElementById('scout-badge-notes-save')?.addEventListener('click', () => {
+    scoutEnsure();
+    const notes = document.getElementById('scout-badge-notes-input').value;
+    const earnedDate = document.getElementById('scout-badge-earned-date').value;
+    if (!_scoutBadgeModalId) return;
+    if (!S.scouting.badges[_scoutBadgeModalId]) S.scouting.badges[_scoutBadgeModalId] = { earned:false, notes:'', earnedDate:'' };
+    S.scouting.badges[_scoutBadgeModalId].notes = notes;
+    S.scouting.badges[_scoutBadgeModalId].earnedDate = earnedDate;
+    save(); renderScoutBadges();
+    document.getElementById('scout-badge-modal').classList.remove('open');
+  });
+})();
+
+// ─── END SCOUTING ─────────────────────────────────────────────────────────────
+
 function renderShopping() {
   const grid = document.getElementById('shop-grid');
   if (!grid) return;
@@ -11056,7 +11963,7 @@ async function pollCloud() {
 setInterval(pollCloud, 10000); // poll every 10 seconds
 
 function buildPayload() {
-  return { version:'2.3', syncedAt:new Date().toISOString(), bookmarks:S.bookmarks, notes:S.notes, tasks:S.tasks, apps:S.apps, widgets:S.widgets, prompts:S.prompts, videos:S.videos, latmiyat:S.latmiyat, learning:S.learning, shopping:S.shopping, games:S.games, books:S.books, socialmedia:S.socialmedia, settings:S.settings };
+  return { version:'2.3', syncedAt:new Date().toISOString(), bookmarks:S.bookmarks, notes:S.notes, tasks:S.tasks, apps:S.apps, widgets:S.widgets, prompts:S.prompts, videos:S.videos, latmiyat:S.latmiyat, learning:S.learning, shopping:S.shopping, games:S.games, books:S.books, socialmedia:S.socialmedia, scouting:S.scouting, settings:S.settings };
 }
 
 function applyPayload(data) {
@@ -11084,6 +11991,7 @@ function applyPayload(data) {
     if(data.games)     S.games     = mergeArr(data.games,     S.games);
     if(data.books)       S.books       = mergeArr(data.books,       S.books);
     if(data.socialmedia) S.socialmedia = mergeArr(data.socialmedia, S.socialmedia);
+    if(data.scouting)    S.scouting    = data.scouting;
     if(data.settings && Array.isArray(data.settings.tabOrder)) S.settings.tabOrder = data.settings.tabOrder;
   } else {
     // Legacy version - map old folder field to flat category
