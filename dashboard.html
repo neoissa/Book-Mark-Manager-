@@ -667,8 +667,16 @@
     .bm-row-acts { display: flex; gap: 2px; opacity: 0; transition: opacity 0.13s; }
 
     /* ===== NOTES ===== */
-    .notes-wrap { display: grid; grid-template-columns: 190px 1fr; gap: 14px; height: calc(100vh - 92px); }
-    .notes-left { display: flex; flex-direction: column; gap: 4px; }
+    .notes-wrap { display: grid; grid-template-columns: 220px 1fr; gap: 14px; height: calc(100vh - 92px); }
+    .notes-left { display: flex; flex-direction: column; gap: 4px; overflow-y: auto; }
+    .notes-search {
+      flex-shrink: 0; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 7px; padding: 6px 10px; color: var(--text); font-size: 12.5px;
+      outline: none; transition: border-color 0.2s; font-family: inherit; width: 100%; box-sizing: border-box;
+    }
+    .notes-search:focus { border-color: var(--accent); }
+    .notes-search::placeholder { color: var(--text-3); }
+    .notes-count-badge { font-size: 10.5px; color: var(--text-3); text-align: center; padding: 2px 0; flex-shrink: 0; }
     .note-entry {
       padding: 8px 10px; border-radius: 8px; cursor: pointer; border: 1px solid transparent;
       transition: all 0.13s; font-size: 12.5px; color: var(--text-2);
@@ -677,7 +685,9 @@
     .note-entry.active { background: var(--accent-dim); border-color: var(--accent); color: var(--accent-light); }
     .note-entry .nd-main { font-weight: 600; font-size: 13.5px; }
     .note-entry .nd-sub { font-size: 10.5px; color: var(--text-3); margin-top: 1px; }
+    .note-entry .nd-preview { font-size: 11px; color: var(--text-3); margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 180px; }
     .note-entry.active .nd-sub { color: var(--accent); }
+    .note-entry.active .nd-preview { color: var(--accent); opacity: 0.75; }
     .nd-del {
       display: none; position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
       background: none; border: none; color: var(--danger); cursor: pointer;
@@ -691,18 +701,50 @@
       display: flex; flex-direction: column; overflow: hidden;
     }
     .notes-hdr {
-      padding: 11px 14px; border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 14px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
     }
-    .notes-hdr-title { font-size: 13.5px; font-weight: 600; color: var(--text); }
+    .notes-hdr-title { font-size: 13.5px; font-weight: 600; color: var(--text); flex: 1; min-width: 0; }
+    .notes-word-count { font-size: 11px; color: var(--text-3); white-space: nowrap; flex-shrink: 0; }
     .save-dot { font-size: 11.5px; color: var(--text-3); }
     .save-dot.ok { color: var(--success); }
+    .notes-hdr-btns { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .notes-hdr-btn {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px;
+      color: var(--text-2); cursor: pointer; font-size: 11.5px; padding: 3px 8px;
+      transition: all 0.13s; font-family: inherit; white-space: nowrap; line-height: 1.4;
+    }
+    .notes-hdr-btn:hover { background: var(--accent-dim); color: var(--accent-light); border-color: var(--accent); }
+    .notes-md-toolbar {
+      display: flex; align-items: center; gap: 4px; padding: 6px 14px;
+      border-bottom: 1px solid var(--border); flex-wrap: wrap; flex-shrink: 0;
+    }
+    .notes-md-btn {
+      background: none; border: 1px solid transparent; border-radius: 5px;
+      color: var(--text-3); cursor: pointer; font-size: 12px; padding: 3px 7px;
+      transition: all 0.13s; font-family: monospace; line-height: 1.3;
+    }
+    .notes-md-btn:hover { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+    .notes-md-sep { width: 1px; height: 16px; background: var(--border); margin: 0 2px; flex-shrink: 0; }
+    .notes-font-ctrl { display: flex; align-items: center; gap: 2px; margin-left: auto; }
+    .notes-font-btn {
+      background: none; border: 1px solid var(--border); border-radius: 5px;
+      color: var(--text-3); cursor: pointer; padding: 2px 6px; transition: all 0.13s;
+      font-family: inherit; line-height: 1.3;
+    }
+    .notes-font-btn:hover { background: var(--surface-2); color: var(--text); }
     .notes-ta {
       flex: 1; background: transparent; border: none; padding: 14px;
-      color: var(--text); font-size: 13.5px; line-height: 1.75; resize: none; outline: none;
+      color: var(--text); font-size: var(--note-font-size, 13.5px); line-height: 1.75; resize: none; outline: none;
       font-family: inherit;
     }
     .notes-ta::placeholder { color: var(--text-3); }
+    .notes-preview-pane {
+      display: none; flex: 1; padding: 14px; overflow-y: auto;
+      color: var(--text); font-size: var(--note-font-size, 13.5px); line-height: 1.75;
+    }
+    .notes-preview-pane.active { display: block; }
+    .notes-ta.hidden-ta { display: none; }
 
     /* ===== TASKS ===== */
     .tasks-top { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
@@ -757,6 +799,37 @@
     .task-txt { flex: 1; font-size: 13.5px; color: var(--text); line-height: 1.4; }
     .task-txt.done { text-decoration: line-through; color: var(--text-3); }
     .tdel { opacity: 0; transition: opacity 0.13s; }
+    .task-item:hover .tedit { opacity: 1; }
+    .tedit { opacity: 0; transition: opacity 0.13s; margin-right: 2px; }
+    .task-meta { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 2px; }
+    .task-due {
+      font-size: 10.5px; padding: 1px 6px; border-radius: 10px;
+      background: rgba(99,102,241,0.12); color: #818cf8;
+    }
+    .task-due.overdue { background: rgba(239,68,68,0.12); color: var(--danger); font-weight: 600; }
+    .task-due.today-due { background: rgba(245,158,11,0.12); color: var(--warning); font-weight: 600; }
+    .task-progress-wrap {
+      margin-bottom: 14px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 14px;
+    }
+    .task-progress-stats { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; flex-wrap: wrap; }
+    .task-stat-chip { font-size: 12px; color: var(--text-2); display: flex; align-items: center; gap: 4px; }
+    .task-stat-chip b { color: var(--text); font-weight: 700; }
+    .task-progress-bar-outer { background: var(--border); border-radius: 99px; height: 6px; overflow: hidden; }
+    .task-progress-bar-inner { height: 100%; background: var(--accent); border-radius: 99px; transition: width 0.35s; }
+    .task-edit-input {
+      flex: 1; background: var(--surface-2); border: 1px solid var(--accent); border-radius: 5px;
+      padding: 2px 8px; color: var(--text); font-size: 13.5px; outline: none; font-family: inherit;
+    }
+    .add-task-row { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+    .add-task-row-2 { display: flex; gap: 6px; margin-bottom: 14px; align-items: center; }
+    .task-due-in {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 7px;
+      padding: 7px 10px; color: var(--text); font-size: 12.5px; outline: none;
+      transition: border-color 0.2s; font-family: inherit; cursor: pointer; flex-shrink: 0;
+    }
+    .task-due-in:focus { border-color: var(--accent); }
+    .task-due-in::-webkit-calendar-picker-indicator { filter: invert(0.5); cursor: pointer; }
 
     /* ===== AI PROMPTS ===== */
     .prompts-top { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
@@ -2290,13 +2363,45 @@
           <input type="file" id="notes-import-file" accept=".json,.csv" style="display:none;">
         </div>
         <div class="notes-wrap">
-          <div class="notes-left" id="notes-date-list"></div>
+          <div class="notes-left" id="notes-sidebar">
+            <input class="notes-search" id="notes-search" type="search" placeholder="🔍 Search notes…" autocomplete="off">
+            <div class="notes-count-badge" id="notes-count-badge"></div>
+            <div id="notes-date-list" style="display:flex;flex-direction:column;gap:4px;overflow-y:auto;flex:1;"></div>
+          </div>
           <div class="notes-editor">
             <div class="notes-hdr">
               <div class="notes-hdr-title" id="note-title">Today's Notes</div>
+              <div class="notes-word-count" id="notes-word-count">0 words</div>
               <div class="save-dot ok" id="save-dot">✓ Saved</div>
+              <div class="notes-hdr-btns">
+                <button class="notes-hdr-btn" id="notes-copy-btn" title="Copy note to clipboard">📋 Copy</button>
+                <button class="notes-hdr-btn" id="notes-preview-btn" title="Toggle Markdown preview">👁 Preview</button>
+              </div>
             </div>
-            <textarea class="notes-ta" id="notes-ta" placeholder="Write anything… notes, ideas, reminders. Auto-saved. Use Markdown or plain text."></textarea>
+            <div class="notes-md-toolbar">
+              <button class="notes-md-btn" data-md="bold" title="Bold">𝐁</button>
+              <button class="notes-md-btn" data-md="italic" title="Italic">𝘐</button>
+              <button class="notes-md-btn" data-md="strike" title="Strikethrough">S̶</button>
+              <div class="notes-md-sep"></div>
+              <button class="notes-md-btn" data-md="h1" title="Heading 1">H1</button>
+              <button class="notes-md-btn" data-md="h2" title="Heading 2">H2</button>
+              <button class="notes-md-btn" data-md="h3" title="Heading 3">H3</button>
+              <div class="notes-md-sep"></div>
+              <button class="notes-md-btn" data-md="ul" title="Bullet list">• List</button>
+              <button class="notes-md-btn" data-md="ol" title="Numbered list">1. List</button>
+              <button class="notes-md-btn" data-md="todo" title="To-do item">☐ Todo</button>
+              <div class="notes-md-sep"></div>
+              <button class="notes-md-btn" data-md="code" title="Inline code">`code`</button>
+              <button class="notes-md-btn" data-md="codeblock" title="Code block">``` block</button>
+              <button class="notes-md-btn" data-md="link" title="Link">[link]</button>
+              <button class="notes-md-btn" data-md="hr" title="Divider">—</button>
+              <div class="notes-font-ctrl">
+                <button class="notes-font-btn" id="notes-font-dec" title="Decrease font size">A−</button>
+                <button class="notes-font-btn" id="notes-font-inc" title="Increase font size">A+</button>
+              </div>
+            </div>
+            <textarea class="notes-ta" id="notes-ta" placeholder="Write anything… notes, ideas, reminders. Auto-saved. Markdown supported."></textarea>
+            <div class="notes-preview-pane" id="notes-preview-pane"></div>
           </div>
         </div>
       </div>
@@ -2309,6 +2414,28 @@
           <button class="pill active" data-f="all">All</button>
           <button class="pill" data-f="active">Active</button>
           <button class="pill" data-f="done">Done</button>
+          <div class="notes-md-sep" style="height:18px;"></div>
+          <select id="task-sort" class="fin" style="font-size:12px;padding:4px 8px;width:auto;flex-shrink:0;" title="Sort tasks">
+            <option value="default">Sort: Default</option>
+            <option value="priority">Sort: Priority</option>
+            <option value="due">Sort: Due Date</option>
+            <option value="az">Sort: A → Z</option>
+            <option value="newest">Sort: Newest</option>
+          </select>
+          <button class="btn" id="task-clear-done-btn" title="Remove all completed tasks" style="font-size:12px;">🗑 Clear Done</button>
+          <button class="btn" id="tasks-export-btn" title="Export tasks" style="font-size:12px;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export
+          </button>
+          <button class="btn" id="tasks-import-btn" title="Import tasks" style="font-size:12px;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Import
+          </button>
+          <input type="file" id="tasks-import-file" accept=".json" style="display:none;">
+        </div>
+        <div id="task-progress-wrap" class="task-progress-wrap" style="display:none;">
+          <div class="task-progress-stats" id="task-progress-stats"></div>
+          <div class="task-progress-bar-outer"><div class="task-progress-bar-inner" id="task-progress-bar" style="width:0%"></div></div>
         </div>
         <div class="add-task-row">
           <select class="task-in task-sel fsel" id="task-pri">
@@ -2317,13 +2444,20 @@
             <option value="low">🟢 Low</option>
           </select>
           <input class="task-in" id="task-input" type="text" placeholder="Add new task… press Enter">
-          <select id="task-repeat" class="fin" style="font-size:12px;padding:5px 8px;width:auto;flex-shrink:0;">
-            <option value="none">No repeat</option>
-            <option value="daily">Daily</option>
-            <option value="weekly">Weekly</option>
-            <option value="monthly">Monthly</option>
-          </select>
           <button class="btn btn-primary" id="add-task-btn">Add</button>
+        </div>
+        <div class="add-task-row-2">
+          <select id="task-repeat" class="fin" style="font-size:12px;padding:6px 8px;width:auto;flex-shrink:0;">
+            <option value="none">🔁 No repeat</option>
+            <option value="daily">🔁 Daily</option>
+            <option value="weekly">🔁 Weekly</option>
+            <option value="monthly">🔁 Monthly</option>
+          </select>
+          <label style="font-size:12px;color:var(--text-3);flex-shrink:0;display:flex;align-items:center;gap:5px;">
+            📅 Due:
+            <input type="date" id="task-due" class="task-due-in" title="Due date (optional)">
+          </label>
+          <input class="task-in" id="task-tag-input" type="text" placeholder="🏷 Tag (optional)" style="max-width:160px;font-size:12.5px;padding:6px 10px;">
         </div>
         <div id="tasks-container"></div>
       </div>
@@ -6448,20 +6582,89 @@ document.querySelectorAll('.bm-modal-tab').forEach(btn => {
 
 // ─── NOTES ────────────────────────────────────────────────────────────────────
 let noteTimer;
+let noteFontSize = parseFloat(localStorage.getItem('mh_note_font') || '13.5');
+let notesPreviewing = false;
+let notesSearchQ = '';
+
+function updateNoteWordCount() {
+  const ta = document.getElementById('notes-ta');
+  const txt = (ta && ta.value) || '';
+  const words = txt.trim() ? txt.trim().split(/\s+/).length : 0;
+  const chars = txt.length;
+  const el = document.getElementById('notes-word-count');
+  if (el) el.textContent = `${words} word${words!==1?'s':''} · ${chars} char${chars!==1?'s':''}`;
+}
+
+function applyNoteFontSize() {
+  document.documentElement.style.setProperty('--note-font-size', noteFontSize + 'px');
+  localStorage.setItem('mh_note_font', noteFontSize);
+}
+
+// Simple Markdown → HTML renderer for preview
+function simpleMarkdown(md) {
+  if (!md) return '';
+  let html = esc(md);
+  // code blocks (must be before inline code)
+  html = html.replace(/```([\s\S]*?)```/g, (_,c)=>`<pre style="background:var(--surface-2);border:1px solid var(--border);border-radius:6px;padding:10px 12px;overflow-x:auto;font-size:12px;line-height:1.5;"><code>${c.trim()}</code></pre>`);
+  // headings
+  html = html.replace(/^### (.+)$/gm, '<h3 style="margin:14px 0 6px;font-size:1em;color:var(--text)">$1</h3>');
+  html = html.replace(/^## (.+)$/gm, '<h2 style="margin:16px 0 8px;font-size:1.15em;color:var(--text)">$1</h2>');
+  html = html.replace(/^# (.+)$/gm, '<h1 style="margin:18px 0 10px;font-size:1.3em;color:var(--text)">$1</h1>');
+  // hr
+  html = html.replace(/^---$/gm, '<hr style="border:none;border-top:1px solid var(--border);margin:14px 0;">');
+  // bold + italic
+  html = html.replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>');
+  html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  html = html.replace(/\*(.+?)\*/g, '<em>$1</em>');
+  // strikethrough
+  html = html.replace(/~~(.+?)~~/g, '<del>$1</del>');
+  // inline code
+  html = html.replace(/`([^`]+)`/g, '<code style="background:var(--surface-2);border:1px solid var(--border);border-radius:3px;padding:1px 5px;font-size:0.9em;">$1</code>');
+  // links
+  html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener" style="color:var(--accent-light);">$1</a>');
+  // todo items
+  html = html.replace(/^- \[ \] (.+)$/gm, '<div style="display:flex;align-items:center;gap:6px;padding:2px 0;"><span style="width:14px;height:14px;border:2px solid var(--border);border-radius:3px;display:inline-block;flex-shrink:0;"></span><span>$1</span></div>');
+  html = html.replace(/^- \[x\] (.+)$/gm, '<div style="display:flex;align-items:center;gap:6px;padding:2px 0;"><span style="width:14px;height:14px;border:2px solid var(--accent);background:var(--accent);border-radius:3px;display:inline-block;flex-shrink:0;"></span><span style="text-decoration:line-through;color:var(--text-3);">$1</span></div>');
+  // unordered lists
+  html = html.replace(/^[-*] (.+)$/gm, '<li style="margin:2px 0;padding-left:4px;">$1</li>');
+  html = html.replace(/(<li[^>]*>.*<\/li>)/gs, '<ul style="padding-left:18px;margin:6px 0;">$1</ul>');
+  // ordered lists
+  html = html.replace(/^\d+\. (.+)$/gm, '<li style="margin:2px 0;padding-left:4px;">$1</li>');
+  // paragraphs: double newlines → paragraph break
+  html = html.replace(/\n{2,}/g, '</p><p style="margin:0 0 10px;">');
+  html = '<p style="margin:0 0 10px;">' + html + '</p>';
+  html = html.replace(/\n/g, '<br>');
+  return html;
+}
+
 function renderNotes() {
-  const dates = [...new Set([today(),...Object.keys(S.notes)])].sort().reverse();
+  const allDates = [...new Set([today(),...Object.keys(S.notes)])].sort().reverse();
+  const q = notesSearchQ.trim().toLowerCase();
+  const dates = q
+    ? allDates.filter(d => d.includes(q) || (S.notes[d]||'').toLowerCase().includes(q))
+    : allDates;
   const cur = S.settings.noteDate||today();
-  document.getElementById('notes-date-list').innerHTML = dates.map(d=>`
+
+  const badge = document.getElementById('notes-count-badge');
+  if (badge) badge.textContent = q ? `${dates.length} of ${allDates.length} notes` : `${allDates.length} note${allDates.length!==1?'s':''}`;
+
+  document.getElementById('notes-date-list').innerHTML = dates.map(d=>{
+    const content = S.notes[d] || '';
+    const preview = content.replace(/[#*`\-~]/g,'').replace(/\s+/g,' ').trim().slice(0, 55) + (content.length > 55 ? '…' : '');
+    return `
     <div class="note-entry ${d===cur?'active':''}" data-date="${d}">
       <div class="nd-main">${fmtDate(d)}</div>
       <div class="nd-sub">${d}</div>
+      ${preview ? `<div class="nd-preview">${esc(preview)}</div>` : ''}
       <button class="nd-del" data-date="${d}" title="Delete note">✕</button>
-    </div>`).join('');
-  document.querySelectorAll('[data-date]').forEach(el => el.addEventListener('click', e => {
+    </div>`;
+  }).join('');
+
+  document.querySelectorAll('#notes-date-list [data-date]').forEach(el => el.addEventListener('click', e => {
     if (e.target.closest('.nd-del')) return;
     S.settings.noteDate=el.dataset.date; save(); loadNote(); renderNotes();
   }));
-  document.querySelectorAll('.nd-del').forEach(btn => btn.addEventListener('click', e => {
+  document.querySelectorAll('#notes-date-list .nd-del').forEach(btn => btn.addEventListener('click', e => {
     e.stopPropagation();
     const date = btn.dataset.date;
     if (!confirm(`Delete note for ${fmtDate(date)}?`)) return;
@@ -6477,14 +6680,25 @@ function renderNotes() {
 }
 function loadNote() {
   const d = S.settings.noteDate||today();
-  document.getElementById('notes-ta').value = S.notes[d]||'';
+  const ta = document.getElementById('notes-ta');
+  ta.value = S.notes[d]||'';
   document.getElementById('note-title').textContent = fmtDate(d)+' — Notes';
   document.getElementById('save-dot').textContent='✓ Saved'; document.getElementById('save-dot').className='save-dot ok';
+  updateNoteWordCount();
+  applyNoteFontSize();
+  if (notesPreviewing) renderNotePreview();
+}
+function renderNotePreview() {
+  const ta = document.getElementById('notes-ta');
+  const pane = document.getElementById('notes-preview-pane');
+  if (pane) pane.innerHTML = simpleMarkdown(ta.value);
 }
 document.getElementById('notes-ta').addEventListener('input', e=>{
   const d=S.settings.noteDate||today(); S.notes[d]=e.target.value;
   document.getElementById('save-dot').textContent='Saving…'; document.getElementById('save-dot').className='save-dot';
-  clearTimeout(noteTimer); noteTimer=setTimeout(()=>{ save(); document.getElementById('save-dot').textContent='✓ Saved'; document.getElementById('save-dot').className='save-dot ok'; },700);
+  updateNoteWordCount();
+  if (notesPreviewing) renderNotePreview();
+  clearTimeout(noteTimer); noteTimer=setTimeout(()=>{ save(); document.getElementById('save-dot').textContent='✓ Saved'; document.getElementById('save-dot').className='save-dot ok'; renderNotes(); },700);
 });
 document.getElementById('new-note-btn').onclick=()=>{ S.settings.noteDate=today(); save(); renderNotes(); };
 document.getElementById('notes-export-btn')?.addEventListener('click', () => {
@@ -6524,59 +6738,256 @@ document.getElementById('notes-import-file')?.addEventListener('change', (e) => 
   reader.readAsText(file);
 });
 
+// Notes search
+document.getElementById('notes-search')?.addEventListener('input', e => {
+  notesSearchQ = e.target.value;
+  renderNotes();
+});
+
+// Notes copy button
+document.getElementById('notes-copy-btn')?.addEventListener('click', () => {
+  const ta = document.getElementById('notes-ta');
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(ta.value).then(() => toast('Note copied!', 'ok')).catch(() => { ta.select(); document.execCommand('copy'); toast('Note copied!', 'ok'); });
+  } else { ta.select(); document.execCommand('copy'); toast('Note copied!', 'ok'); }
+});
+
+// Notes preview toggle
+document.getElementById('notes-preview-btn')?.addEventListener('click', () => {
+  notesPreviewing = !notesPreviewing;
+  const ta = document.getElementById('notes-ta');
+  const pane = document.getElementById('notes-preview-pane');
+  const btn = document.getElementById('notes-preview-btn');
+  if (notesPreviewing) {
+    ta.classList.add('hidden-ta'); pane.classList.add('active');
+    btn.textContent = '✏️ Edit'; renderNotePreview();
+  } else {
+    ta.classList.remove('hidden-ta'); pane.classList.remove('active');
+    btn.textContent = '👁 Preview';
+  }
+});
+
+// Notes font size controls
+document.getElementById('notes-font-dec')?.addEventListener('click', () => {
+  noteFontSize = Math.max(10, noteFontSize - 1.5); applyNoteFontSize();
+});
+document.getElementById('notes-font-inc')?.addEventListener('click', () => {
+  noteFontSize = Math.min(22, noteFontSize + 1.5); applyNoteFontSize();
+});
+
+// Markdown toolbar buttons
+document.querySelectorAll('.notes-md-btn[data-md]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const ta = document.getElementById('notes-ta');
+    if (!ta) return;
+    const start = ta.selectionStart, end = ta.selectionEnd;
+    const sel = ta.value.slice(start, end);
+    const before = ta.value.slice(0, start), after = ta.value.slice(end);
+    const md = btn.dataset.md;
+    let insert = '';
+    let cursorOffset = 0;
+    switch(md) {
+      case 'bold':       insert = `**${sel||'bold text'}**`; cursorOffset = sel ? insert.length : 2; break;
+      case 'italic':     insert = `*${sel||'italic text'}*`; cursorOffset = sel ? insert.length : 1; break;
+      case 'strike':     insert = `~~${sel||'strikethrough'}~~`; cursorOffset = sel ? insert.length : 2; break;
+      case 'h1':         insert = `\n# ${sel||'Heading 1'}`; cursorOffset = insert.length; break;
+      case 'h2':         insert = `\n## ${sel||'Heading 2'}`; cursorOffset = insert.length; break;
+      case 'h3':         insert = `\n### ${sel||'Heading 3'}`; cursorOffset = insert.length; break;
+      case 'ul':         insert = `\n- ${sel||'List item'}`; cursorOffset = insert.length; break;
+      case 'ol':         insert = `\n1. ${sel||'List item'}`; cursorOffset = insert.length; break;
+      case 'todo':       insert = `\n- [ ] ${sel||'Todo item'}`; cursorOffset = insert.length; break;
+      case 'code':       insert = `\`${sel||'code'}\``; cursorOffset = sel ? insert.length : 1; break;
+      case 'codeblock':  insert = `\n\`\`\`\n${sel||'code here'}\n\`\`\``; cursorOffset = insert.length; break;
+      case 'link':       insert = `[${sel||'link text'}](url)`; cursorOffset = sel ? insert.length - 1 : insert.length - 4; break;
+      case 'hr':         insert = `\n\n---\n\n`; cursorOffset = insert.length; break;
+      default: return;
+    }
+    ta.value = before + insert + after;
+    ta.focus();
+    const pos = start + cursorOffset;
+    ta.setSelectionRange(pos, pos);
+    ta.dispatchEvent(new Event('input', {bubbles:true}));
+  });
+});
+
 // ─── TASKS ────────────────────────────────────────────────────────────────────
 let tf='all';
+let taskSort = 'default';
+
+function getDueBadgeClass(due) {
+  if (!due) return '';
+  const t = today();
+  if (due < t) return 'overdue';
+  if (due === t) return 'today-due';
+  return '';
+}
+
 function renderTasks() {
   const all = S.tasks;
   const pending = all.filter(t=>!t.done).length;
+  const done = all.filter(t=>t.done).length;
   document.getElementById('tasks-badge').textContent = pending||'';
+
+  // Progress bar
+  const total = all.length;
+  const pw = document.getElementById('task-progress-wrap');
+  if (pw) {
+    if (total > 0) {
+      pw.style.display = '';
+      const pct = Math.round((done/total)*100);
+      document.getElementById('task-progress-bar').style.width = pct + '%';
+      document.getElementById('task-progress-stats').innerHTML =
+        `<span class="task-stat-chip"><b>${total}</b> total</span>` +
+        `<span class="task-stat-chip" style="color:var(--danger)"><b>${pending}</b> pending</span>` +
+        `<span class="task-stat-chip" style="color:var(--success)"><b>${done}</b> done</span>` +
+        `<span class="task-stat-chip" style="margin-left:auto;color:var(--accent-light)"><b>${pct}%</b> complete</span>`;
+    } else {
+      pw.style.display = 'none';
+    }
+  }
+
   const filtered = tf==='active'?all.filter(t=>!t.done):tf==='done'?all.filter(t=>t.done):all;
+
+  // Apply sort
+  const sorted = [...filtered].sort((a,b) => {
+    if (taskSort === 'priority') {
+      const po = {high:0,medium:1,low:2};
+      return (po[a.priority]??1) - (po[b.priority]??1);
+    }
+    if (taskSort === 'due') {
+      if (!a.due && !b.due) return 0;
+      if (!a.due) return 1; if (!b.due) return -1;
+      return a.due.localeCompare(b.due);
+    }
+    if (taskSort === 'az') return (a.text||'').localeCompare(b.text||'');
+    if (taskSort === 'newest') return (b.createdAt||0) - (a.createdAt||0);
+    return 0;
+  });
+
   const c = document.getElementById('tasks-container');
-  if(!filtered.length){ c.innerHTML=`<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><p>${tf==='done'?'No completed tasks.':tf==='active'?'All done! No pending tasks.':'No tasks yet — add one above.'}</p></div>`; return; }
+  if(!sorted.length){ c.innerHTML=`<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><p>${tf==='done'?'No completed tasks.':tf==='active'?'All done! No pending tasks.':'No tasks yet — add one above.'}</p></div>`; return; }
   const pri = p=>p==='high'?'p-h':p==='low'?'p-l':'p-m';
-  const row = t=>`
+  const row = t=>{
+    const dueCls = getDueBadgeClass(t.due);
+    const dueLabel = t.due ? (dueCls==='overdue'?`⚠️ Overdue: ${t.due}`:dueCls==='today-due'?`📅 Due today`:t.due) : '';
+    return `
     <div class="task-item" data-id="${t.id}">
       <div class="chk ${t.done?'on':''} tgl" data-id="${t.id}">${t.done?'<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>':''}</div>
       <div class="task-dot ${pri(t.priority)}"></div>
-      <div class="task-txt ${t.done?'done':''}">${esc(t.text)}${t.repeat && t.repeat!=='none' ? `<span class="task-repeat-badge">🔁 ${t.repeat}</span>` : ''}</div>
+      <div class="task-body" style="flex:1;min-width:0;">
+        <div class="task-txt ${t.done?'done':''}" data-id="${t.id}">${esc(t.text)}</div>
+        <div class="task-meta">
+          ${t.repeat && t.repeat!=='none' ? `<span class="task-repeat-badge">🔁 ${t.repeat}</span>` : ''}
+          ${t.due ? `<span class="task-due ${dueCls}" title="Due date">${dueLabel}</span>` : ''}
+          ${t.tag ? `<span class="task-repeat-badge" style="background:rgba(16,185,129,0.12);color:#34d399;">🏷 ${esc(t.tag)}</span>` : ''}
+        </div>
+      </div>
+      <button class="act-btn tedit" data-id="${t.id}" title="Edit task" style="color:var(--text-3);"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
       <button class="act-btn del tdel del-task" data-id="${t.id}" title="Delete"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
     </div>`;
+  };
 
-  if(tf==='all'||tf==='active') {
+  if (taskSort !== 'default') {
+    // Flat sorted list
+    c.innerHTML = sorted.map(row).join('');
+  } else if(tf==='all'||tf==='active') {
     const grp=(title,items)=>items.length?`<div class="task-grp-title">${title}</div>${items.map(row).join('')}`:'' ;
-    c.innerHTML = grp('🔴 High Priority', filtered.filter(t=>t.priority==='high'&&!t.done))
-      +grp('🟡 Medium Priority', filtered.filter(t=>t.priority==='medium'&&!t.done))
-      +grp('🟢 Low Priority', filtered.filter(t=>t.priority==='low'&&!t.done))
-      +(tf==='all'?grp('✅ Completed', filtered.filter(t=>t.done)):'');
+    c.innerHTML = grp('🔴 High Priority', sorted.filter(t=>t.priority==='high'&&!t.done))
+      +grp('🟡 Medium Priority', sorted.filter(t=>t.priority==='medium'&&!t.done))
+      +grp('🟢 Low Priority', sorted.filter(t=>t.priority==='low'&&!t.done))
+      +(tf==='all'?grp('✅ Completed', sorted.filter(t=>t.done)):'');
   } else {
-    c.innerHTML = '<div class="task-grp-title">✅ Completed</div>'+filtered.filter(t=>t.done).map(row).join('');
+    c.innerHTML = '<div class="task-grp-title">✅ Completed</div>'+sorted.filter(t=>t.done).map(row).join('');
   }
 
   c.querySelectorAll('.tgl').forEach(el=>el.addEventListener('click',()=>{
     const tid = el.dataset.id;
     const t = S.tasks.find(x=>x.id===tid);
     if(t) {
-      // If recurring and being marked done, create next instance
       if(t.repeat && t.repeat !== 'none' && t.done !== true) {
         S.tasks = S.tasks.filter(x => x.id !== tid);
-        S.tasks.push({id:uid(), text:t.text, priority:t.priority, status:'pending', repeat:t.repeat, createdAt:Date.now()});
+        S.tasks.push({id:uid(), text:t.text, priority:t.priority, status:'pending', repeat:t.repeat, due:t.due||null, tag:t.tag||'', createdAt:Date.now()});
         save(); renderTasks(); return;
       }
       t.done=!t.done; save(); renderTasks();
     }
   }));
   c.querySelectorAll('.del-task').forEach(el=>el.addEventListener('click',e=>{ e.stopPropagation(); S.tasks=S.tasks.filter(t=>t.id!==el.dataset.id); save(); renderTasks(); }));
+  c.querySelectorAll('.tedit').forEach(el=>el.addEventListener('click',e=>{
+    e.stopPropagation();
+    const tid = el.dataset.id;
+    const t = S.tasks.find(x=>x.id===tid);
+    if (!t) return;
+    const txtEl = c.querySelector(`.task-txt[data-id="${tid}"]`);
+    if (!txtEl) return;
+    const input = document.createElement('input');
+    input.className = 'task-edit-input'; input.value = t.text;
+    txtEl.replaceWith(input);
+    input.focus();
+    input.select();
+    const commit = () => {
+      const newTxt = input.value.trim();
+      if (newTxt) t.text = newTxt;
+      save(); renderTasks();
+    };
+    input.addEventListener('keydown', e2 => { if (e2.key==='Enter') commit(); if (e2.key==='Escape') renderTasks(); });
+    input.addEventListener('blur', commit);
+  }));
 }
 function addTask() {
   const txt=document.getElementById('task-input').value.trim(); if(!txt) return;
   const pri=document.getElementById('task-pri').value;
   const repeat=document.getElementById('task-repeat')?.value || 'none';
-  S.tasks.unshift({id:uid(),text:txt,priority:pri,status:'pending',repeat:repeat,createdAt:Date.now()});
-  document.getElementById('task-input').value=''; save(); renderTasks(); toast('Task added!','ok');
+  const due=document.getElementById('task-due')?.value || null;
+  const tag=document.getElementById('task-tag-input')?.value.trim() || '';
+  S.tasks.unshift({id:uid(),text:txt,priority:pri,status:'pending',repeat,due,tag,createdAt:Date.now()});
+  document.getElementById('task-input').value='';
+  if(document.getElementById('task-due')) document.getElementById('task-due').value='';
+  if(document.getElementById('task-tag-input')) document.getElementById('task-tag-input').value='';
+  save(); renderTasks(); toast('Task added!','ok');
 }
 document.getElementById('add-task-btn').onclick=addTask;
 document.getElementById('task-input').addEventListener('keydown',e=>{ if(e.key==='Enter') addTask(); });
 document.querySelectorAll('#panel-tasks .pill').forEach(btn=>btn.addEventListener('click',()=>{ tf=btn.dataset.f; document.querySelectorAll('#panel-tasks .pill').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); renderTasks(); }));
+
+document.getElementById('task-sort')?.addEventListener('change', e => { taskSort = e.target.value; renderTasks(); });
+
+document.getElementById('task-clear-done-btn')?.addEventListener('click', () => {
+  const n = S.tasks.filter(t=>t.done).length;
+  if (!n) { toast('No completed tasks to clear.','inf'); return; }
+  if (!confirm(`Remove ${n} completed task${n!==1?'s':''}?`)) return;
+  S.tasks = S.tasks.filter(t=>!t.done); save(); renderTasks(); toast(`Cleared ${n} completed task${n!==1?'s':''}.`,'ok');
+});
+
+document.getElementById('tasks-export-btn')?.addEventListener('click', () => {
+  exportTabJSON('tasks', S.tasks);
+});
+
+document.getElementById('tasks-import-btn')?.addEventListener('click', () => {
+  document.getElementById('tasks-import-file').click();
+});
+
+document.getElementById('tasks-import-file')?.addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const parsed = JSON.parse(ev.target.result);
+      const data = parsed.tasks || parsed;
+      if (!Array.isArray(data)) throw new Error('Invalid tasks format');
+      if (!confirm(`Import ${data.length} tasks? This will merge with your existing tasks.`)) { e.target.value=''; return; }
+      const existing = new Set(S.tasks.map(t=>t.id));
+      data.forEach(t => { if (!existing.has(t.id)) S.tasks.push(t); });
+      save(); renderTasks();
+      toast(`Imported ${data.length} tasks!`, 'ok');
+    } catch(err) {
+      toast('Import error: ' + err.message, 'err');
+    }
+    e.target.value = '';
+  };
+  reader.readAsText(file);
+});
 
 // ─── WIDGET SYSTEM ────────────────────────────────────────────────────────────
 const XSVG = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>`;
