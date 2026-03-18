@@ -4668,7 +4668,7 @@ tickClock(); setInterval(tickClock, 1000);
 // ─── TAB SWITCHING ────────────────────────────────────────────────────────────
 function switchTab(tab) {
   S.settings.tab = tab; save();
-  ['home','bookmarks','workbookmarks','notes','tasks','apps','widgets','prompts','videos','latmiyat','learning','shopping','games','noor','whiteboard','books','socialmedia','scouting','shiacalendar','settings'].forEach(t => {
+  ['home','bookmarks','workbookmarks','notes','tasks','apps','widgets','prompts','videos','latmiyat','learning','shopping','games','chess','noor','whiteboard','books','socialmedia','scouting','shiacalendar','settings'].forEach(t => {
     const p = document.getElementById(`panel-${t}`);
     if (p) p.classList.toggle('hidden', t!==tab);
   });
