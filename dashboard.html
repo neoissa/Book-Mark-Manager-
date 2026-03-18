@@ -7669,16 +7669,19 @@ function renderWidgets() {
         if (!links.length) { toast('No links to refresh.', 'inf'); return; }
         const btn = e.currentTarget;
         btn.disabled = true; btn.textContent = '⏳';
-        let refreshed = 0;
+        let updated = 0;
+        let unchanged = 0;
+        let failed = 0;
         await Promise.all(links.map(async link => {
           try {
             const title = await fetchPageTitle(link.url);
-            if (title && title !== link.url) { link.name = title; refreshed++; }
-          } catch {}
+            if (title && title !== link.url) { link.name = title; updated++; }
+            else unchanged++;
+          } catch { failed++; }
         }));
         btn.disabled = false; btn.textContent = '🔄';
         save(); renderWidgets();
-        toast(`Refreshed ${refreshed} name${refreshed !== 1 ? 's' : ''}.`, 'ok');
+        toast(`Updated ${updated} name${updated !== 1 ? 's' : ''}${unchanged ? ` (${unchanged} unchanged)` : ''}${failed ? ` (${failed} failed)` : ''}.`, (failed || unchanged) ? 'inf' : 'ok');
       });
       el.querySelectorAll('.ai-lp-remove').forEach(btn => {
         btn.addEventListener('click', e => {
@@ -7780,9 +7783,15 @@ function renderWidgets() {
         const btn = el.querySelector('.ai-lp-bulk-add-btn');
         if (btn) { btn.disabled = true; btn.textContent = `Fetching… 0/${lines.length}`; }
         let done = 0;
+        let unchanged = 0;
+        let failed = 0;
         const results = await Promise.all(lines.map(async url => {
           let name = domain(url);
-          try { const t = await fetchPageTitle(url); if (t && t !== url) name = t; } catch {}
+          try {
+            const t = await fetchPageTitle(url);
+            if (t && t !== url) name = t;
+            else unchanged++;
+          } catch { failed++; }
           done++;
           if (btn) btn.textContent = `Fetching… ${done}/${lines.length}`;
           return { name, url };
@@ -7792,7 +7801,7 @@ function renderWidgets() {
         widget.config.links.push(...results);
         widget.config._bulkAdding = false;
         save(); renderWidgets();
-        toast(`Added ${results.length} link${results.length !== 1 ? 's' : ''}!`, 'ok');
+        toast(`Added ${results.length} link${results.length !== 1 ? 's' : ''}${unchanged ? ` (${unchanged} kept default titles)` : ''}${failed ? ` (${failed} title fetch failures)` : ''}!`, (failed || unchanged) ? 'inf' : 'ok');
       });
       el.querySelector('.ai-lp-reset-btn')?.addEventListener('click', e => {
         e.stopPropagation();
