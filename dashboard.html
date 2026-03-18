@@ -1414,6 +1414,13 @@
     /* ===== SHOPPING PANEL ===== */
     .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; overflow-y: auto; padding-bottom: 16px; align-items: start; }
     .books-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; padding: 12px 16px; overflow-y: auto; flex: 1; }
+    .books-grid[data-size="compact"] { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+    .books-grid[data-size="large"]   { grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 14px; }
+    .books-grid[data-size="compact"] .book-card { padding: 10px; gap: 8px; }
+    .books-grid[data-size="compact"] .book-card-thumb { width: 32px; height: 42px; font-size: 16px; }
+    .books-grid[data-size="large"] .book-card { padding: 16px; gap: 14px; }
+    .books-grid[data-size="large"] .book-card-thumb { width: 64px; height: 86px; font-size: 32px; }
+    .books-grid[data-size="large"] .book-card-title { font-size: 14.5px; white-space: normal; -webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
     .book-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px; display: flex; gap: 12px; align-items: flex-start; transition: border-color 0.15s, box-shadow 0.15s; }
     .book-card:hover { border-color: var(--accent); box-shadow: 0 4px 14px rgba(0,0,0,0.08); }
     .book-card-thumb { width: 48px; height: 64px; border-radius: 6px; background: var(--surface-2); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 24px; overflow: hidden; }
@@ -1488,6 +1495,15 @@
 
     /* ── Social Media Learning tab ────────────────────────────────────────────── */
     .sm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; overflow-y: auto; padding: 12px 16px 16px; align-items: start; }
+    .sm-grid[data-size="compact"] { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; }
+    .sm-grid[data-size="large"]   { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; }
+    .sm-grid[data-size="compact"] .sm-card-body { padding: 8px 10px 8px; }
+    .sm-grid[data-size="compact"] .sm-card-title { font-size: 11.5px; -webkit-line-clamp: 1; }
+    .sm-grid[data-size="compact"] .sm-card-desc { display: none; }
+    .sm-grid[data-size="compact"] .sm-card-thumb-placeholder { font-size: 20px; }
+    .sm-grid[data-size="large"] .sm-card-body { padding: 14px 16px 14px; }
+    .sm-grid[data-size="large"] .sm-card-title { font-size: 14.5px; }
+    .sm-grid[data-size="large"] .sm-card-desc { font-size: 12.5px; }
     .sm-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; cursor: pointer; transition: all 0.15s; position: relative; }
     .sm-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.2); }
     .sm-card-accent { height: 4px; }
@@ -2578,6 +2594,17 @@
           <button class="pill" data-bkf="want">🔖 Want</button>
           <button class="pill" data-bkf="done">✅ Done</button>
           <input class="fin" id="books-search" type="text" placeholder="Search books…" autocomplete="off" style="max-width:160px;padding:5px 10px;font-size:12.5px;">
+          <div class="layout-toggle" title="Card size">
+            <button class="layout-btn" id="books-size-compact" title="Compact">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="5" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="3" y="12" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="5" rx="1"/></svg>
+            </button>
+            <button class="layout-btn active" id="books-size-medium" title="Medium">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="13" width="8" height="7" rx="1"/><rect x="14" y="13" width="7" height="7" rx="1"/></svg>
+            </button>
+            <button class="layout-btn" id="books-size-large" title="Large">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="8" rx="1"/><rect x="3" y="14" width="18" height="7" rx="1"/></svg>
+            </button>
+          </div>
           <button class="btn btn-primary" id="add-book-btn">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
             Add Book
@@ -2617,6 +2644,17 @@
           <button class="pill" data-smf="watching">🟡 Watching</button>
           <button class="pill" data-smf="watched">🟢 Watched</button>
           <input class="fin" id="sm-search" type="text" placeholder="Search…" autocomplete="off" style="max-width:160px;padding:5px 10px;font-size:12.5px;">
+          <div class="layout-toggle" title="Card size">
+            <button class="layout-btn" id="sm-size-compact" title="Compact">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="5" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="3" y="12" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="5" rx="1"/></svg>
+            </button>
+            <button class="layout-btn active" id="sm-size-medium" title="Medium">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="13" width="8" height="7" rx="1"/><rect x="14" y="13" width="7" height="7" rx="1"/></svg>
+            </button>
+            <button class="layout-btn" id="sm-size-large" title="Large">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="8" rx="1"/><rect x="3" y="14" width="18" height="7" rx="1"/></svg>
+            </button>
+          </div>
           <button class="btn btn-primary" id="add-sm-btn">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
             Add
@@ -9954,6 +9992,24 @@ document.getElementById('sm-save-btn')?.addEventListener('click', async () => {
   saveBtn.textContent = 'Save'; saveBtn.disabled = false;
 });
 document.getElementById('sm-search')?.addEventListener('input', e => { _smSearch = e.target.value; renderSocialMedia(); });
+// Size toggle for Social Media grid
+(function() {
+  function applySmSize(size) {
+    const grid = document.getElementById('sm-grid');
+    if (grid) { if (size === 'medium') grid.removeAttribute('data-size'); else grid.dataset.size = size; }
+    ['compact','medium','large'].forEach(s => {
+      const btn = document.getElementById('sm-size-' + s);
+      if (btn) btn.classList.toggle('active', s === size);
+    });
+    S.settings.smSize = size; save();
+  }
+  ['compact','medium','large'].forEach(s => {
+    document.getElementById('sm-size-' + s)?.addEventListener('click', () => applySmSize(s));
+  });
+  const saved = S.settings.smSize || 'medium';
+  if (saved !== 'medium') applySmSize(saved);
+  else { const btn = document.getElementById('sm-size-medium'); if (btn) btn.classList.add('active'); }
+})();
 document.querySelectorAll('[data-smf]').forEach(btn => {
   btn.addEventListener('click', () => {
     _smFilter = btn.dataset.smf;
@@ -10241,6 +10297,24 @@ document.getElementById('book-save-btn')?.addEventListener('click', async () => 
   document.getElementById('book-url-in').value = '';
 });
 document.getElementById('books-search')?.addEventListener('input', e => { _bookSearch = e.target.value; renderBooks(); });
+// Size toggle for Books grid
+(function() {
+  function applyBooksSize(size) {
+    const grid = document.getElementById('books-grid');
+    if (grid) { if (size === 'medium') grid.removeAttribute('data-size'); else grid.dataset.size = size; }
+    ['compact','medium','large'].forEach(s => {
+      const btn = document.getElementById('books-size-' + s);
+      if (btn) btn.classList.toggle('active', s === size);
+    });
+    S.settings.booksSize = size; save();
+  }
+  ['compact','medium','large'].forEach(s => {
+    document.getElementById('books-size-' + s)?.addEventListener('click', () => applyBooksSize(s));
+  });
+  const saved = S.settings.booksSize || 'medium';
+  if (saved !== 'medium') applyBooksSize(saved);
+  else { const btn = document.getElementById('books-size-medium'); if (btn) btn.classList.add('active'); }
+})();
 document.querySelectorAll('[data-bkf]').forEach(btn => {
   btn.addEventListener('click', () => {
     _bookFilter = btn.dataset.bkf;
