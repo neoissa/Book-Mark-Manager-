@@ -13084,7 +13084,7 @@ async function fetchCloudWithRetry(url, options, retries = 2) {
     } catch (err) {
       if (attempt >= retries || !shouldRetryCloudError(err)) throw err;
     }
-    await waitMs(CLOUD_RETRY_BASE_DELAY_MS * (attempt + 1));
+    await waitMs(CLOUD_RETRY_BASE_DELAY_MS * Math.pow(2, attempt));
   }
 }
 async function doAutoSync() {
