@@ -1846,6 +1846,8 @@
     .scout-editor-box textarea { resize:vertical; min-height:220px; }
 
     /* ===== MODAL ===== */
+    .overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.55);
       backdrop-filter: blur(5px); z-index: 900;
       display: flex; align-items: center; justify-content: center;
     }
@@ -4285,7 +4287,6 @@ function updateNavBadges() {
   setBadge('chess-badge',    chessTotal || '');
   setBadge('sm-badge',       (S.socialmedia||[]).length || '');
   setBadge('books-badge',    (S.books||[]).length || '');
-  setBadge('games-badge',    (S.games||[]).length || '');
   const sc = S.scouting || {};
   const scTotal = ((sc.notes||[]).length + (sc.videos||[]).length + (sc.pages||[]).length + (sc.links||[]).length + (sc.resources||[]).length + (sc.todos||[]).length);
   setBadge('scouting-badge', scTotal || '');
@@ -11394,17 +11395,29 @@ const CHESS_FAMOUS_GAMES_SEED = [
 
 function buildChessFamousGames() {
   const list = [];
+  const seenTitles = new Set();
   CHESS_FAMOUS_GAMES_SEED.forEach((g, idx) => {
     list.push({ id: 'famous-' + (idx + 1), title: g.title, annotation: g.annotation });
+    seenTitles.add((g.title || '').toLowerCase());
   });
+  const players = CHESS_PLAYERS.map(p => p.name);
+  const openings = CHESS_OPENINGS.map(o => o.name);
   let i = list.length + 1;
   while (i <= 500) {
     const base = CHESS_FAMOUS_GAMES_SEED[(i - 1) % CHESS_FAMOUS_GAMES_SEED.length];
+    const white = players[(i * 3) % players.length];
+    let black = players[(i * 7 + 5) % players.length];
+    if (white === black) black = players[(i * 7 + 6) % players.length];
+    const opening = openings[(i * 5) % openings.length];
+    const year = 1850 + ((i * 9) % 175);
+    let title = `${white} vs ${black} (${opening}, ${year})`;
+    if (seenTitles.has(title.toLowerCase())) title += ` #${i}`;
     list.push({
       id: 'famous-' + i,
-      title: base.title + ' · Archive #' + i,
-      annotation: base.annotation
+      title,
+      annotation: `${base.annotation} Theme: ${opening}.`
     });
+    seenTitles.add(title.toLowerCase());
     i++;
   }
   return list;
@@ -11531,6 +11544,21 @@ function renderChessPlayers() {
       <div class="chess-list-meta">${esc(p.era || '')}${p.peak ? ' · Peak ' + esc(p.peak) : ''}${p.years ? ' · ' + esc(p.years) : ''}</div>
     </div>
   </div>`).join('');
+}
+
+function isLikelyPgn(pgn) {
+  const text = (pgn || '').trim();
+  if (!text) return false;
+  return /\d+\.\s*[^\s]+/.test(text) || /\[Event\s+"[^"]*"\]/i.test(text);
+}
+
+function isLikelyFen(fen) {
+  const text = (fen || '').trim();
+  const parts = text.split(/\s+/);
+  if (parts.length < 4) return false;
+  const board = parts[0];
+  if (board.split('/').length !== 8) return false;
+  return /^[prnbqkPRNBQK1-8\/]+$/.test(board);
 }
 
 // ─── SCOUTING TAB ────────────────────────────────────────────────────────────
@@ -11999,7 +12027,11 @@ function scoutDeleteEditor() {
     if (playGameBtn) {
       const id = playGameBtn.dataset.chessPlayGame;
       const game = (S.chess?.savedGames || []).find(g => g.id === id);
-      if (game?.pgn) window.open('https://lichess.org/analysis/pgn/' + encodeURIComponent(game.pgn), '_blank', 'noopener');
+      if (game?.pgn && isLikelyPgn(game.pgn)) {
+        window.open('https://lichess.org/analysis/pgn/' + encodeURIComponent(game.pgn), '_blank', 'noopener');
+      } else {
+        toast('Invalid PGN format.', 'err');
+      }
       return;
     }
 
@@ -12007,7 +12039,11 @@ function scoutDeleteEditor() {
     if (playPosBtn) {
       const id = playPosBtn.dataset.chessPlayPos;
       const pos = (S.chess?.savedPositions || []).find(p => p.id === id);
-      if (pos?.fen) window.open('https://lichess.org/editor?fen=' + encodeURIComponent(pos.fen), '_blank', 'noopener');
+      if (pos?.fen && isLikelyFen(pos.fen)) {
+        window.open('https://lichess.org/editor?fen=' + encodeURIComponent(pos.fen), '_blank', 'noopener');
+      } else {
+        toast('Invalid FEN format.', 'err');
+      }
       return;
     }
 
@@ -12042,6 +12078,7 @@ function scoutDeleteEditor() {
     const annotation = noteEl?.value.trim() || '';
     const pgn = pgnEl?.value.trim() || '';
     if (!title || !pgn) { toast('Game title and PGN are required.', 'err'); return; }
+    if (!isLikelyPgn(pgn)) { toast('Please enter a valid PGN.', 'err'); return; }
     S.chess.savedGames.unshift({ id: uid(), title, annotation, pgn, addedAt: Date.now() });
     save();
     renderChessSaved();
@@ -12061,6 +12098,7 @@ function scoutDeleteEditor() {
     const annotation = noteEl?.value.trim() || '';
     const fen = fenEl?.value.trim() || '';
     if (!title || !fen) { toast('Position title and FEN are required.', 'err'); return; }
+    if (!isLikelyFen(fen)) { toast('Please enter a valid FEN.', 'err'); return; }
     S.chess.savedPositions.unshift({ id: uid(), title, annotation, fen, addedAt: Date.now() });
     save();
     renderChessSaved();
