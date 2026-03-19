@@ -11201,6 +11201,10 @@ let _mediaFilter = 'movies';
 let _mediaInputMode = 'link';
 let _mediaEditId = null;
 const mediaIsHttpUrl = (value) => /^https?:\/\//i.test((value || '').trim());
+const mediaIdsEqual = (a, b) => {
+  if (a === null || a === undefined || b === null || b === undefined) return false;
+  return String(a) === String(b);
+};
 function setMediaInputMode(mode) {
   _mediaInputMode = mode === 'note' ? 'note' : 'link';
   document.querySelectorAll('[data-media-input-mode]').forEach(btn => btn.classList.toggle('active', btn.dataset.mediaInputMode === _mediaInputMode));
@@ -11214,7 +11218,7 @@ function closeMediaModal() {
   setMediaInputMode('link');
 }
 function openMediaEditModal(id) {
-  const item = (S.media || []).find(r => r.id === id);
+  const item = (S.media || []).find(r => mediaIdsEqual(r.id, id));
   if (!item) return;
   _mediaEditId = id;
   const isLink = mediaIsHttpUrl(item.url);
@@ -11273,7 +11277,7 @@ function renderMedia() {
   }).join('');
   grid.querySelectorAll('.learn-card').forEach(card => {
     const id = card.dataset.mid;
-    const item = S.media.find(r => r.id === id);
+    const item = S.media.find(r => mediaIdsEqual(r.id, id));
     if (!item) return;
     card.addEventListener('click', e => {
       if (e.target.closest('.media-del-btn') || e.target.closest('.media-edit-btn')) return;
@@ -11291,7 +11295,7 @@ function renderMedia() {
   grid.querySelectorAll('.media-del-btn').forEach(btn => btn.addEventListener('click', e => {
     e.stopPropagation();
     const id = btn.dataset.mid;
-    S.media = S.media.filter(r => r.id !== id);
+    S.media = S.media.filter(r => !mediaIdsEqual(r.id, id));
     save(); renderMedia();
   }));
 }
@@ -11349,7 +11353,7 @@ document.getElementById('media-save-btn')?.addEventListener('click', async () =>
 document.getElementById('media-modal-close')?.addEventListener('click', closeMediaModal);
 document.getElementById('media-modal')?.addEventListener('click', e => { if (e.target === e.currentTarget) closeMediaModal(); });
 document.getElementById('media-edit-save')?.addEventListener('click', () => {
-  const item = (S.media || []).find(r => r.id === _mediaEditId);
+  const item = (S.media || []).find(r => mediaIdsEqual(r.id, _mediaEditId));
   if (!item) return;
   const isLink = mediaIsHttpUrl(item.url);
   if (isLink) {
