@@ -4801,7 +4801,44 @@ function today() { return new Date().toISOString().split('T')[0]; }
 function uid() { return crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2); }
 function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 function linkifyText(s) {
-  return esc(s).replace(/(https?:\/\/[^\s<>"']+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
+  const text = String(s || '');
+  const re = /https?:\/\/[^\s<>"']+/g;
+  let out = '', last = 0;
+  const countChar = (str, ch) => (str.match(new RegExp(`\\${ch}`,'g')) || []).length;
+  text.replace(re, (match, offset) => {
+    out += esc(text.slice(last, offset));
+    let urlText = match;
+    let trailing = '';
+    while (urlText.length) {
+      const ch = urlText.slice(-1);
+      if (/[.,;:!?]/.test(ch)) {
+        trailing = ch + trailing;
+        urlText = urlText.slice(0, -1);
+        continue;
+      }
+      if (ch === ')' && countChar(urlText,'(') < countChar(urlText,')')) {
+        trailing = ch + trailing;
+        urlText = urlText.slice(0, -1);
+        continue;
+      }
+      if (ch === ']' && countChar(urlText,'[') < countChar(urlText,']')) {
+        trailing = ch + trailing;
+        urlText = urlText.slice(0, -1);
+        continue;
+      }
+      break;
+    }
+    try {
+      const u = new URL(urlText);
+      out += `<a href="${esc(u.href)}" target="_blank" rel="noopener noreferrer">${esc(urlText)}</a>${esc(trailing)}`;
+    } catch {
+      out += esc(match);
+    }
+    last = offset + match.length;
+    return match;
+  });
+  out += esc(text.slice(last));
+  return out;
 }
 function favicon(url) { try { return `https://www.google.com/s2/favicons?domain=${new URL(url).hostname}&sz=32`; } catch { return ''; } }
 function domain(url) { try { return new URL(url).hostname.replace(/^www\./,''); } catch { return url; } }
