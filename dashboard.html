@@ -2895,7 +2895,7 @@
         </div>
         <div id="media-add-form" class="hidden" style="padding:0 0 12px 0;flex-shrink:0;">
           <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;">
-            <div style="flex:2;min-width:220px;"><label class="flbl" style="font-size:11px;font-weight:600;color:var(--text-3);margin-bottom:4px;display:block;">URL(s) * <span style="font-weight:400;">(one per line)</span></label><textarea class="fin" id="media-url-in" placeholder="https://...&#10;https://...&#10;One URL per line for bulk add" style="width:100%;min-height:80px;resize:vertical;font-family:monospace;font-size:11px;"></textarea></div>
+            <div style="flex:2;min-width:220px;"><label class="flbl" for="media-url-in" style="font-size:11px;font-weight:600;color:var(--text-3);margin-bottom:4px;display:block;">URL(s) * <span style="font-weight:400;">(one per line)</span></label><textarea class="fin" id="media-url-in" placeholder="https://...&#10;https://...&#10;One URL per line for bulk add" style="width:100%;min-height:80px;resize:vertical;font-family:monospace;font-size:11px;"></textarea></div>
             <div style="display:flex;gap:6px;flex-shrink:0;align-self:flex-end;">
               <button class="btn btn-primary" id="media-save-btn" style="font-size:12px;">Save</button>
               <button class="btn" id="media-cancel-btn" style="font-size:12px;">Cancel</button>
@@ -11218,14 +11218,26 @@ document.getElementById('media-save-btn')?.addEventListener('click', async () =>
   saveBtn.textContent = 'Saving…'; saveBtn.disabled = true;
   const urls = urlVal.split('\n').map(u => u.trim()).filter(Boolean);
   let addedCount = 0;
+  let skippedInvalid = 0;
+  let skippedDuplicate = 0;
+  const normalizeUrl = u => (u || '').trim().replace(/\/+$/,'').toLowerCase();
+  const existing = new Set((S.media || []).map(item => normalizeUrl(item.url)));
   for (const url of urls) {
-    if (!url.match(/^https?:\/\//i)) continue;
-    const title = await fetchPageTitle(url);
+    if (!url.match(/^https?:\/\//i)) { skippedInvalid++; continue; }
+    const key = normalizeUrl(url);
+    if (existing.has(key)) { skippedDuplicate++; continue; }
+    let title = url;
+    try { title = await fetchPageTitle(url); } catch { /* keep URL as title if fetch fails */ }
     S.media.push({ id: uid(), title, url, type: _mediaFilter, addedAt: Date.now() });
+    existing.add(key);
     addedCount++;
   }
   save(); renderMedia();
-  toast(`Added ${addedCount} item${addedCount !== 1 ? 's' : ''}!`, 'ok');
+  const skippedParts = [];
+  if (skippedInvalid) skippedParts.push(`${skippedInvalid} invalid`);
+  if (skippedDuplicate) skippedParts.push(`${skippedDuplicate} duplicate`);
+  const skippedMsg = skippedParts.length ? ` (${skippedParts.join(', ')} skipped)` : '';
+  toast(`Added ${addedCount} item${addedCount !== 1 ? 's' : ''}${skippedMsg}!`, 'ok');
   document.getElementById('media-add-form').classList.add('hidden');
   document.getElementById('media-url-in').value = '';
   saveBtn.textContent = 'Save'; saveBtn.disabled = false;
