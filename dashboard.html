@@ -3570,7 +3570,7 @@
       <textarea class="fin" id="media-link-in" placeholder="https://...&#10;https://..." style="min-height:120px;resize:vertical;font-family:monospace;font-size:11px;"></textarea>
     </div>
     <div class="fgrp hidden" id="media-note-group">
-      <label class="flbl" for="media-note-in">Notes * <span style="font-weight:400;">(one per line)</span></label>
+      <label class="flbl" for="media-note-in">Notes * <span style="font-weight:400;">(saved as typed)</span></label>
       <textarea class="fin" id="media-note-in" placeholder="Movie idea to watch later&#10;Recommended by a friend" style="min-height:120px;resize:vertical;"></textarea>
     </div>
     <div class="modal-footer">
@@ -11250,10 +11250,12 @@ document.getElementById('media-cancel-btn')?.addEventListener('click', () => {
 document.getElementById('media-save-btn')?.addEventListener('click', async () => {
   const saveBtn = document.getElementById('media-save-btn');
   const inputEl = _mediaInputMode === 'note' ? document.getElementById('media-note-in') : document.getElementById('media-link-in');
-  const inputVal = inputEl.value.trim();
-  if (!inputVal) { toast(_mediaInputMode === 'note' ? 'Note is required.' : 'Media link is required.', 'err'); return; }
+  const rawInputVal = inputEl.value;
+  if (!rawInputVal.trim()) { toast(_mediaInputMode === 'note' ? 'Note is required.' : 'Media link is required.', 'err'); return; }
   saveBtn.textContent = 'Saving…'; saveBtn.disabled = true;
-  const entries = inputVal.split('\n').map(u => u.trim()).filter(Boolean);
+  const entries = _mediaInputMode === 'note'
+    ? [rawInputVal]
+    : rawInputVal.trim().split('\n').map(u => u.trim()).filter(Boolean);
   let addedCount = 0;
   let skippedDuplicate = 0;
   let skippedInvalid = 0;
