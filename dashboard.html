@@ -11137,6 +11137,11 @@ const SM_PLATFORMS = {
   'twitch.tv': 'Twitch', 'pinterest.com': 'Pinterest',
   'threads.net': 'Threads', 'snapchat.com': 'Snapchat',
 };
+const SM_PROFILE_EXCLUDED_PATH_SEGMENTS = new Set(['p', 'reel', 'watch', 'video', 'posts', 'status']);
+const SM_PROFILE_MIN_LABEL_LENGTH = 2;
+function smHostMatches(host, baseHost) {
+  return host === baseHost || host.endsWith('.' + baseHost);
+}
 function smGetThumbnail(url) {
   try {
     const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
@@ -11186,27 +11191,27 @@ function smInferProfileName(url, platform = '') {
     if (!parts.length) return '';
     const first = decodeURIComponent(parts[0] || '');
     const second = decodeURIComponent(parts[1] || '');
-    if (!first || first === 'p' || first === 'reel' || first === 'watch' || first === 'video' || first === 'posts' || first === 'status') return '';
-    if (host.includes('instagram.com')) return `${platform || 'Instagram'} @${first.replace(/^@/, '')}`;
-    if (host.includes('twitter.com') || host.includes('x.com')) return `${platform || 'Twitter / X'} @${first.replace(/^@/, '')}`;
-    if (host.includes('tiktok.com')) return `${platform || 'TikTok'} ${first.startsWith('@') ? first : '@' + first}`;
-    if (host.includes('youtube.com')) {
+    if (!first || SM_PROFILE_EXCLUDED_PATH_SEGMENTS.has(first.toLowerCase())) return '';
+    if (smHostMatches(host, 'instagram.com')) return `${platform || 'Instagram'} @${first.replace(/^@/, '')}`;
+    if (smHostMatches(host, 'twitter.com') || smHostMatches(host, 'x.com')) return `${platform || 'Twitter / X'} @${first.replace(/^@/, '')}`;
+    if (smHostMatches(host, 'tiktok.com')) return `${platform || 'TikTok'} ${first.startsWith('@') ? first : '@' + first}`;
+    if (smHostMatches(host, 'youtube.com')) {
       if (first.startsWith('@')) return `${platform || 'YouTube'} ${first}`;
       if (first === 'channel' && second) return `${platform || 'YouTube'} Channel ${second}`;
       if ((first === 'c' || first === 'user') && second) return `${platform || 'YouTube'} @${second.replace(/^@/, '')}`;
       return `${platform || 'YouTube'} Channel`;
     }
-    if (host.includes('facebook.com') && first === 'profile.php' && u.searchParams.get('id')) return `${platform || 'Facebook'} Profile`;
-    if (host.includes('linkedin.com')) {
+    if (smHostMatches(host, 'facebook.com') && first === 'profile.php' && u.searchParams.get('id')) return `${platform || 'Facebook'} Profile`;
+    if (smHostMatches(host, 'linkedin.com')) {
       if ((first === 'in' || first === 'company') && second) return `${platform || 'LinkedIn'} ${second.replace(/[-_]/g, ' ')}`;
       return `${platform || 'LinkedIn'} Profile`;
     }
-    if (host.includes('twitch.tv')) return `${platform || 'Twitch'} @${first.replace(/^@/, '')}`;
-    if (host.includes('pinterest.com')) return `${platform || 'Pinterest'} @${first.replace(/^@/, '')}`;
-    if (host.includes('threads.net')) return `${platform || 'Threads'} @${first.replace(/^@/, '')}`;
-    if (host.includes('snapchat.com')) return `${platform || 'Snapchat'} @${first.replace(/^@/, '')}`;
+    if (smHostMatches(host, 'twitch.tv')) return `${platform || 'Twitch'} @${first.replace(/^@/, '')}`;
+    if (smHostMatches(host, 'pinterest.com')) return `${platform || 'Pinterest'} @${first.replace(/^@/, '')}`;
+    if (smHostMatches(host, 'threads.net')) return `${platform || 'Threads'} @${first.replace(/^@/, '')}`;
+    if (smHostMatches(host, 'snapchat.com')) return `${platform || 'Snapchat'} @${first.replace(/^@/, '')}`;
     const label = first.replace(/[-_]/g, ' ').trim();
-    if (label && label.length > 1) return `${platform || domain(url)} ${label}`;
+    if (label && label.length >= SM_PROFILE_MIN_LABEL_LENGTH) return `${platform || 'Profile'} ${label}`;
   } catch {}
   return '';
 }
@@ -11218,8 +11223,8 @@ function smResolveTitle(url, type, metaTitle, platform = '') {
     if (inferredProfile) return inferredProfile;
   }
   if (cleaned && cleaned !== url) return cleaned;
-  if (type === 'profile') return `${platform || domain(url)} Profile`;
-  return domain(url);
+  if (type === 'profile') return `${platform || 'Profile'} Profile`;
+  return platform || url;
 }
 
 function renderSocialMedia() {
