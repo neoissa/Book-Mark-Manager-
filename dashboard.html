@@ -13129,10 +13129,13 @@ function scoutDeleteEditor() {
   document.getElementById('scout-link-save-btn')?.addEventListener('click', () => {
     scoutEnsure();
     const url = document.getElementById('scout-link-url').value.trim();
-    const title = document.getElementById('scout-link-title').value.trim() || domain(url);
+    let title = document.getElementById('scout-link-title').value.trim();
     const category = document.getElementById('scout-link-cat').value.trim();
     const notes = document.getElementById('scout-link-notes').value.trim();
     if (!url) { toast('Please enter a URL.'); return; }
+    if (!url.match(/^https?:\/\//i)) { toast('URL must start with http:// or https://', 'err'); return; }
+    // Keep title optional: if auto-detect/user input is empty, use domain as a readable fallback.
+    if (!title) title = domain(url);
     if (_scoutLinkEditId) {
       const item = S.scouting.links.find(l => l.id === _scoutLinkEditId);
       if (item) {
@@ -13213,10 +13216,13 @@ function scoutDeleteEditor() {
   document.getElementById('scout-res-save-btn')?.addEventListener('click', () => {
     scoutEnsure();
     const url = document.getElementById('scout-res-url').value.trim();
-    const title = document.getElementById('scout-res-title').value.trim() || domain(url);
+    let title = document.getElementById('scout-res-title').value.trim();
     const category = document.getElementById('scout-res-cat').value;
     const notes = document.getElementById('scout-res-notes').value.trim();
     if (!url) { toast('Please enter a URL.'); return; }
+    if (!url.match(/^https?:\/\//i)) { toast('URL must start with http:// or https://', 'err'); return; }
+    // Keep title optional: if auto-detect/user input is empty, use domain as a readable fallback.
+    if (!title) title = domain(url);
     S.scouting.resources.unshift({ id:uid(), title, url, category, notes, addedAt:Date.now() });
     save(); renderScoutResources(); updateNavBadges();
     document.getElementById('scout-add-resource-form').classList.add('hidden');
