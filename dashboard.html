@@ -14292,7 +14292,7 @@ async function pollCloud() {
 setInterval(pollCloud, 10000); // poll every 10 seconds
 
 function buildPayload() {
-  return { version:'2.3', syncedAt:new Date().toISOString(), bookmarks:S.bookmarks, notes:S.notes, tasks:S.tasks, apps:S.apps, widgets:S.widgets, prompts:S.prompts, videos:S.videos, latmiyat:S.latmiyat, media:S.media, learning:S.learning, shopping:S.shopping, games:S.games, chess:S.chess, books:S.books, socialmedia:S.socialmedia, scouting:S.scouting, settings:S.settings };
+  return { version:'2.3', syncedAt:new Date().toISOString(), bookmarks:S.bookmarks, workbookmarks:S.workbookmarks, notes:S.notes, tasks:S.tasks, apps:S.apps, weather:S.weather, widgets:S.widgets, prompts:S.prompts, videos:S.videos, latmiyat:S.latmiyat, media:S.media, learning:S.learning, shopping:S.shopping, games:S.games, chess:S.chess, books:S.books, socialmedia:S.socialmedia, scouting:S.scouting, settings:S.settings };
 }
 
 function applyPayload(data) {
@@ -14319,9 +14319,11 @@ function applyPayload(data) {
   }
   if(data.version==='2.3'||data.version==='2.2'||data.version==='2.1'||data.version==='2.0') {
     if(data.bookmarks) S.bookmarks = mergeArr(data.bookmarks, S.bookmarks);
+    if(Object.prototype.hasOwnProperty.call(data, 'workbookmarks')) S.workbookmarks = mergeArr(data.workbookmarks, S.workbookmarks);
     if(data.notes)     S.notes     = data.notes;
     if(data.tasks)     S.tasks     = mergeArr(data.tasks,     S.tasks);
     if(data.apps)      S.apps      = data.apps;
+    if(Object.prototype.hasOwnProperty.call(data, 'weather') && isPlainObject(data.weather)) S.weather = data.weather;
     if(Object.prototype.hasOwnProperty.call(data, 'widgets')) S.widgets = mergeArr(data.widgets, S.widgets);
     else if (data.apps && !Object.prototype.hasOwnProperty.call(data, 'widgets')) S.widgets = migrateWidgets(); // upgrade old sync
     if(data.prompts)   S.prompts   = mergeArr(data.prompts,   S.prompts);
