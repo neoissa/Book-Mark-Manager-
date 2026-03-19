@@ -1676,6 +1676,40 @@
     .learn-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: var(--text-3); padding: 60px 20px; text-align: center; grid-column: 1/-1; }
     .learn-empty svg { opacity: .3; }
 
+    /* ── Media Watchlist tab ─────────────────────────────────────────────────── */
+    .media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; overflow-y: auto; padding: 12px 16px 16px; align-items: start; }
+    .media-grid[data-size="xs"]      { grid-template-columns: 1fr; gap: 3px; padding: 6px 12px 10px; }
+    .media-grid[data-size="compact"] { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; }
+    .media-grid[data-size="large"]   { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; }
+    .media-grid[data-size="xs"] .media-card { display: flex; flex-direction: row; align-items: stretch; border-radius: 8px; }
+    .media-grid[data-size="xs"] .media-card:hover { transform: none; }
+    .media-grid[data-size="xs"] .media-card-accent { width: 3px; height: auto; flex-shrink: 0; }
+    .media-grid[data-size="xs"] .media-card-thumb-wrap { width: 76px; flex-shrink: 0; }
+    .media-grid[data-size="xs"] .media-card-thumb { height: 44px; aspect-ratio: unset; }
+    .media-grid[data-size="xs"] .media-card-thumb-placeholder { height: 44px; aspect-ratio: unset; font-size: 14px; }
+    .media-grid[data-size="xs"] .media-card-body { padding: 0 10px; flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }
+    .media-grid[data-size="xs"] .media-card-platform { display: none; }
+    .media-grid[data-size="xs"] .media-card-title { margin-bottom: 0; -webkit-line-clamp: 1; font-size: 12px; flex: 1; min-width: 0; }
+    .media-grid[data-size="xs"] .media-card-meta { flex-wrap: nowrap; gap: 4px; flex-shrink: 0; }
+    .media-grid[data-size="compact"] .media-card-body { padding: 8px 10px 8px; }
+    .media-grid[data-size="compact"] .media-card-title { font-size: 11.5px; -webkit-line-clamp: 1; }
+    .media-grid[data-size="compact"] .media-card-thumb-placeholder { font-size: 20px; }
+    .media-grid[data-size="large"] .media-card-body { padding: 14px 16px 14px; }
+    .media-grid[data-size="large"] .media-card-title { font-size: 14.5px; }
+    .media-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; cursor: pointer; transition: all 0.15s; position: relative; }
+    .media-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.2); }
+    .media-card-accent { height: 4px; }
+    .media-card-thumb-wrap { overflow: hidden; background: var(--surface-2); line-height: 0; position: relative; }
+    .media-card-thumb { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; transition: transform .2s; }
+    .media-card:hover .media-card-thumb { transform: scale(1.04); }
+    .media-card-thumb-placeholder { width: 100%; aspect-ratio: 16/9; display: flex; align-items: center; justify-content: center; background: var(--surface-2); font-size: 28px; }
+    .media-card-body { padding: 12px 14px 12px; }
+    .media-card-platform { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; color: var(--text-3); margin-bottom: 4px; display: flex; align-items: center; gap: 5px; }
+    .media-card-title { font-size: 13.5px; font-weight: 700; color: var(--text); line-height: 1.4; margin-bottom: 5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .media-card-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .media-type-badge { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 20px; background: rgba(255,255,255,0.08); color: var(--text-3); border: 1px solid var(--border); }
+    .media-card:hover .media-del-btn { opacity: 1; }
+
     /* ── Social Media Learning tab ────────────────────────────────────────────── */
     .sm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; overflow-y: auto; padding: 12px 16px 16px; align-items: start; }
     .sm-grid[data-size="xs"]      { grid-template-columns: 1fr; gap: 3px; padding: 6px 12px 10px; }
@@ -2888,12 +2922,26 @@
           <button class="pill" data-mf="shows">Shows</button>
           <button class="pill" data-mf="others">Others</button>
           <input class="fin" id="media-search" type="text" placeholder="Search…" autocomplete="off" style="max-width:160px;padding:5px 10px;font-size:12.5px;">
+          <div class="layout-toggle" title="Card size">
+            <button class="layout-btn" id="media-size-xs" title="List (smallest)">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+            </button>
+            <button class="layout-btn" id="media-size-compact" title="Compact">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="5" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="3" y="12" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="5" rx="1"/></svg>
+            </button>
+            <button class="layout-btn active" id="media-size-medium" title="Medium">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="13" width="8" height="7" rx="1"/><rect x="14" y="13" width="7" height="7" rx="1"/></svg>
+            </button>
+            <button class="layout-btn" id="media-size-large" title="Large">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="8" rx="1"/><rect x="3" y="14" width="18" height="7" rx="1"/></svg>
+            </button>
+          </div>
           <button class="btn btn-primary" id="add-media-btn">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
             Add
           </button>
         </div>
-        <div class="learn-grid" id="media-grid"></div>
+        <div class="media-grid" id="media-grid"></div>
       </div>
 
       <!-- SHOPPING PANEL -->
@@ -3566,7 +3614,7 @@
       <button class="bm-modal-tab" data-media-input-mode="note">📝 Notes</button>
     </div>
     <div class="fgrp" id="media-link-group">
-      <label class="flbl" for="media-link-in">Media Link(s) * <span style="font-weight:400;">(one per line)</span></label>
+      <label class="flbl" for="media-link-in">Media Link(s) * <span style="font-weight:400;">(one per line, auto title/thumbnail)</span></label>
       <textarea class="fin" id="media-link-in" placeholder="https://...&#10;https://..." style="min-height:120px;resize:vertical;font-family:monospace;font-size:11px;"></textarea>
     </div>
     <div class="fgrp hidden" id="media-note-group">
@@ -4204,7 +4252,7 @@ const S = {
   prompts:    LS.get('mh_prompts', []),     // AI Prompts: { id, title, desc, prompt, platform, createdAt }
   videos:     LS.get('mh_videos',  []),     // Videos: { id, title, url, videoId, addedAt }
   latmiyat:   LS.get('mh_latmiyat', []),   // Latmiyat: { id, title, url, videoId, channel, addedAt }
-  media:      LS.get('mh_media', []),      // Media: { id, title, url, type, addedAt }
+  media:      LS.get('mh_media', []),      // Media: { id, title, url, type, thumb, addedAt }
   learning:   LS.get('mh_learning', []),   // Learning: { id, title, url, category, duration, status, notes, addedAt }
   shopping:   LS.get('mh_shopping', []),   // Shopping: { id, name, url, price, category, status, addedAt }
   games:      LS.get('mh_games', []),      // Games: { id, title, url, category, addedAt, status }
@@ -4219,6 +4267,7 @@ const S = {
     homeCards: ['today-tasks','prayer-mini','weather-mini','quran-mini','ramadan','focus-timer','tasks','habits','videos','countdown','prompts','recent-bm','recent-work-bm','recent-used-bm','recent-notes','media-player','today-events','stats','pinned'],
     pinnedLinks: [],
     tabReorder: false,
+    mediaSize: 'medium',
     tabOrder: ['home','bookmarks','workbookmarks','notes','tasks','apps','widgets','prompts','videos','latmiyat','media','learning','shopping','games','chess','noor','whiteboard','books','socialmedia','scouting','shiacalendar','settings'],
     ramadanSettings: {
       startDate: '2026-02-28',
@@ -11206,24 +11255,35 @@ function renderMedia() {
     </div>`;
     return;
   }
+  const typeColors = { movies: '#ef4444', shows: '#3b82f6', others: '#10b981' };
+  const typeLabels = { movies: '🎬 Movie', shows: '📺 Show', others: '🎞️ Other' };
+  const typeEmojis = { movies: '🎬', shows: '📺', others: '🎞️' };
   const domainIcon = url => `https://www.google.com/s2/favicons?sz=16&domain_url=${encodeURIComponent(url)}`;
   grid.innerHTML = list.map(item => {
     const isLink = /^https?:\/\//i.test((item.url || '').trim());
-    return `<div class="learn-card" data-mid="${esc(item.id)}">
-      <div class="learn-card-accent" style="background:${_mediaFilter==='movies'?'#ef4444':_mediaFilter==='shows'?'#3b82f6':'#10b981'};"></div>
-      <div class="learn-card-body">
-        <div class="learn-card-platform">
+    const itemType = item.type || 'movies';
+    const thumb = isLink ? (item.thumb || smGetThumbnail(item.url)) : '';
+    const thumbEmoji = typeEmojis[itemType] || '🎬';
+    return `<div class="media-card" data-mid="${esc(item.id)}">
+      <div class="media-card-accent" style="background:${typeColors[itemType] || 'var(--accent)'};"></div>
+      ${thumb
+        ? `<div class="media-card-thumb-wrap"><img class="media-card-thumb" src="${esc(thumb)}" alt="" loading="lazy" onerror="this.parentElement.innerHTML='<div class=\\'media-card-thumb-placeholder\\'>${thumbEmoji}</div>'"></div>`
+        : `<div class="media-card-thumb-wrap"><div class="media-card-thumb-placeholder">${thumbEmoji}</div></div>`}
+      <div class="media-card-body">
+        <div class="media-card-platform">
           ${isLink ? `<img src="${domainIcon(item.url)}" width="12" height="12" style="border-radius:2px;" onerror="this.style.display='none'">` : ''}
           ${isLink ? esc(domain(item.url)) : 'Note'}
+          &nbsp;·&nbsp;
+          <span class="media-type-badge">${typeLabels[itemType] || '🎞️ Other'}</span>
         </div>
-        <div class="learn-card-title">${esc(item.title || item.url)}</div>
-        <div class="learn-card-meta">
+        <div class="media-card-title">${esc(item.title || item.url)}</div>
+        <div class="media-card-meta">
           <button class="learn-del-btn media-del-btn" data-mid="${esc(item.id)}" title="Remove">✕</button>
         </div>
       </div>
     </div>`;
   }).join('');
-  grid.querySelectorAll('.learn-card').forEach(card => {
+  grid.querySelectorAll('.media-card').forEach(card => {
     const id = card.dataset.mid;
     const item = S.media.find(r => r.id === id);
     if (!item) return;
@@ -11268,11 +11328,18 @@ document.getElementById('media-save-btn')?.addEventListener('click', async () =>
       const key = normalizeUrl(entry);
       if (existing.has(key)) { skippedDuplicate++; continue; }
       let title = entry;
-      try { title = await fetchPageTitle(entry); } catch { /* keep URL as title if fetch fails */ }
-      S.media.push({ id: uid(), title, url: entry, type: _mediaFilter, addedAt: Date.now() });
+      let thumb = '';
+      try {
+        const meta = await fetchSMVideoMeta(entry);
+        title = (meta && meta.title) ? meta.title : title;
+        thumb = (meta && meta.thumb) ? meta.thumb : '';
+      } catch {
+        try { title = await fetchPageTitle(entry); } catch { /* keep URL as title if fetch fails */ }
+      }
+      S.media.push({ id: uid(), title, url: entry, type: _mediaFilter, thumb, addedAt: Date.now() });
       existing.add(key);
     } else {
-      S.media.push({ id: uid(), title: entry, url: '', type: _mediaFilter, addedAt: Date.now() });
+      S.media.push({ id: uid(), title: entry, url: '', type: _mediaFilter, thumb: '', addedAt: Date.now() });
     }
     addedCount++;
   }
@@ -11305,6 +11372,24 @@ document.querySelectorAll('[data-mf]').forEach(btn => {
     renderMedia();
   });
 });
+// Size toggle for Media grid
+(function() {
+  function applyMediaSize(size) {
+    const grid = document.getElementById('media-grid');
+    if (grid) { if (size === 'medium') grid.removeAttribute('data-size'); else grid.dataset.size = size; }
+    ['xs','compact','medium','large'].forEach(s => {
+      const btn = document.getElementById('media-size-' + s);
+      if (btn) btn.classList.toggle('active', s === size);
+    });
+    S.settings.mediaSize = size; save();
+  }
+  ['xs','compact','medium','large'].forEach(s => {
+    document.getElementById('media-size-' + s)?.addEventListener('click', () => applyMediaSize(s));
+  });
+  const saved = S.settings.mediaSize || 'medium';
+  if (saved !== 'medium') applyMediaSize(saved);
+  else { const btn = document.getElementById('media-size-medium'); if (btn) btn.classList.add('active'); }
+})();
 
 // ─── SOCIAL MEDIA LEARNING ───────────────────────────────────────────────────
 let _smSearch = '';
