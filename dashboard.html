@@ -10764,11 +10764,13 @@ document.getElementById('sm-edit-thumb')?.addEventListener('input', function() {
 
 document.getElementById('sm-edit-refetch')?.addEventListener('click', async function() {
   const url = document.getElementById('sm-edit-url').value.trim();
+  const type = document.getElementById('sm-edit-type')?.value || 'video';
   if (!url || !url.match(/^https?:\/\//i)) { toast('Enter a valid URL first.', 'err'); return; }
   this.textContent = '⏳'; this.disabled = true;
   try {
+    const platform = smPlatform(url);
     const meta = await fetchSMVideoMeta(url);
-    if (meta.title) document.getElementById('sm-edit-title').value = meta.title;
+    document.getElementById('sm-edit-title').value = smResolveTitle(url, type, meta.title, platform);
     if (meta.thumb) {
       document.getElementById('sm-edit-thumb').value = meta.thumb;
       document.getElementById('sm-edit-thumb-img').src = meta.thumb;
@@ -10796,8 +10798,9 @@ document.getElementById('sm-edit-save')?.addEventListener('click', () => {
   if (!url.match(/^https?:\/\//i)) { toast('URL must start with http:// or https://', 'err'); return; }
   const item = (S.socialmedia || []).find(r => r.id === _smEditId);
   if (!item) return;
-  item.title  = title;
-  item.platform = smPlatform(url);
+  const platform = smPlatform(url);
+  item.title  = title || smResolveTitle(url, type, '', platform);
+  item.platform = platform;
   item.url    = url;
   item.thumb  = thumb;
   item.notes  = notes;
@@ -11267,6 +11270,11 @@ const SM_PLATFORMS = {
   'twitch.tv': 'Twitch', 'pinterest.com': 'Pinterest',
   'threads.net': 'Threads', 'snapchat.com': 'Snapchat',
 };
+const SM_PROFILE_EXCLUDED_PATH_SEGMENTS = new Set(['p', 'reel', 'watch', 'video', 'posts', 'status']);
+const SM_PROFILE_MIN_LABEL_LENGTH = 2;
+function smHostMatches(host, baseHost) {
+  return host === baseHost || host.endsWith('.' + baseHost);
+}
 function smGetThumbnail(url) {
   try {
     const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
@@ -11285,7 +11293,7 @@ async function fetchSMVideoMeta(url) {
         const r = await fetch(`https://noembed.com/embed?url=${encodeURIComponent(url)}`);
         if (r.ok) { const d = await r.json(); if (d && d.title) return { title: d.title, thumb }; }
       } catch {}
-      return { title: url, thumb };
+      return { title: await fetchPageTitle(url), thumb };
     }
   } catch {}
   // Other platforms via noembed
@@ -11306,6 +11314,50 @@ function smPlatform(url) {
     for (const [k, v] of Object.entries(SM_PLATFORMS)) { if (host === k || host.endsWith('.' + k)) return v; }
     return host;
   } catch { return ''; }
+}
+
+function smInferProfileName(url, platform = '') {
+  try {
+    const u = new URL(url);
+    const host = u.hostname.replace(/^www\./, '');
+    const parts = u.pathname.split('/').filter(Boolean);
+    if (!parts.length) return '';
+    const first = decodeURIComponent(parts[0] || '');
+    const second = decodeURIComponent(parts[1] || '');
+    if (!first || SM_PROFILE_EXCLUDED_PATH_SEGMENTS.has(first.toLowerCase())) return '';
+    if (smHostMatches(host, 'instagram.com')) return `${platform || 'Instagram'} @${first.replace(/^@/, '')}`;
+    if (smHostMatches(host, 'twitter.com') || smHostMatches(host, 'x.com')) return `${platform || 'Twitter / X'} @${first.replace(/^@/, '')}`;
+    if (smHostMatches(host, 'tiktok.com')) return `${platform || 'TikTok'} ${first.startsWith('@') ? first : '@' + first}`;
+    if (smHostMatches(host, 'youtube.com')) {
+      if (first.startsWith('@')) return `${platform || 'YouTube'} ${first}`;
+      if (first === 'channel' && second) return `${platform || 'YouTube'} Channel ${second}`;
+      if ((first === 'c' || first === 'user') && second) return `${platform || 'YouTube'} @${second.replace(/^@/, '')}`;
+      return `${platform || 'YouTube'} Channel`;
+    }
+    if (smHostMatches(host, 'facebook.com') && first === 'profile.php' && u.searchParams.get('id')) return `${platform || 'Facebook'} Profile`;
+    if (smHostMatches(host, 'linkedin.com')) {
+      if ((first === 'in' || first === 'company') && second) return `${platform || 'LinkedIn'} ${second.replace(/[-_]/g, ' ')}`;
+      return `${platform || 'LinkedIn'} Profile`;
+    }
+    if (smHostMatches(host, 'twitch.tv')) return `${platform || 'Twitch'} @${first.replace(/^@/, '')}`;
+    if (smHostMatches(host, 'pinterest.com')) return `${platform || 'Pinterest'} @${first.replace(/^@/, '')}`;
+    if (smHostMatches(host, 'threads.net')) return `${platform || 'Threads'} @${first.replace(/^@/, '')}`;
+    if (smHostMatches(host, 'snapchat.com')) return `${platform || 'Snapchat'} @${first.replace(/^@/, '')}`;
+    const label = first.replace(/[-_]/g, ' ').trim();
+    if (label && label.length >= SM_PROFILE_MIN_LABEL_LENGTH) return `${platform || 'Profile'} ${label}`;
+  } catch {}
+  return '';
+}
+
+function smResolveTitle(url, type, metaTitle, platform = '') {
+  const cleaned = (metaTitle || '').trim();
+  if (type === 'profile') {
+    const inferredProfile = smInferProfileName(url, platform);
+    if (inferredProfile) return inferredProfile;
+  }
+  if (cleaned && cleaned !== url) return cleaned;
+  if (type === 'profile') return `${platform || 'Profile'} Profile`;
+  return platform || url;
 }
 
 function renderSocialMedia() {
@@ -11426,29 +11478,37 @@ document.getElementById('sm-save-btn')?.addEventListener('click', async () => {
   const type    = document.getElementById('sm-type-in').value;
   if (!urlVal) { toast('URL is required.', 'err'); return; }
   saveBtn.textContent = 'Saving…'; saveBtn.disabled = true;
-  const urls = urlVal.split('\n').map(u => u.trim()).filter(Boolean);
-  let addedCount = 0;
-  for (const url of urls) {
-    if (!url.match(/^https?:\/\//i)) continue;
-    const meta = await fetchSMVideoMeta(url);
-    S.socialmedia.push({
-      id: uid(),
-      title: meta.title,
-      thumb: meta.thumb || '',
-      url,
-      type,
-      platform: smPlatform(url),
-      status: type === 'profile' ? 'saved' : 'to-watch',
-      notes: '',
-      addedAt: Date.now()
-    });
-    addedCount++;
+  try {
+    const urls = urlVal.split('\n').map(u => u.trim()).filter(Boolean);
+    let addedCount = 0;
+    for (const url of urls) {
+      if (!url.match(/^https?:\/\//i)) continue;
+      const platform = smPlatform(url);
+      const meta = await fetchSMVideoMeta(url);
+      S.socialmedia.push({
+        id: uid(),
+        title: smResolveTitle(url, type, meta.title, platform),
+        thumb: meta.thumb || '',
+        url,
+        type,
+        platform,
+        status: type === 'profile' ? 'saved' : 'to-watch',
+        notes: '',
+        addedAt: Date.now()
+      });
+      addedCount++;
+    }
+    if (!addedCount) {
+      toast('No valid URL found. Use http:// or https://', 'err');
+      return;
+    }
+    save(); renderSocialMedia();
+    toast(`Added ${addedCount} item${addedCount !== 1 ? 's' : ''}!`, 'ok');
+    document.getElementById('sm-add-form').classList.add('hidden');
+    document.getElementById('sm-url-in').value = '';
+  } finally {
+    saveBtn.textContent = 'Save'; saveBtn.disabled = false;
   }
-  save(); renderSocialMedia();
-  toast(`Added ${addedCount} item${addedCount !== 1 ? 's' : ''}!`, 'ok');
-  document.getElementById('sm-add-form').classList.add('hidden');
-  document.getElementById('sm-url-in').value = '';
-  saveBtn.textContent = 'Save'; saveBtn.disabled = false;
 });
 document.getElementById('sm-search')?.addEventListener('input', e => { _smSearch = e.target.value; renderSocialMedia(); });
 // Size toggle for Social Media grid
@@ -14104,6 +14164,7 @@ document.getElementById('search-modal')?.addEventListener('click', e => { if (e.
 document.getElementById('global-search-btn')?.addEventListener('click', openSearch);
 document.getElementById('shortcuts-btn')?.addEventListener('click', () => document.getElementById('shortcuts-modal').classList.remove('hidden'));
 document.getElementById('shortcuts-close')?.addEventListener('click', () => document.getElementById('shortcuts-modal').classList.add('hidden'));
+document.getElementById('shortcuts-modal')?.addEventListener('click', e => { if (e.target === e.currentTarget) document.getElementById('shortcuts-modal').classList.add('hidden'); });
 // Keyboard shortcuts
 document.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && e.key === 'k') { e.preventDefault(); openSearch(); }
