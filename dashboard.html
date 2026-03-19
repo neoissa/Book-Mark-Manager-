@@ -4727,6 +4727,35 @@ let _suppressAutoSync = false; // must be declared before any save() call below
   save();
 })();
 
+(function importDefaultGames() {
+  if (LS.get('mh_games_defaults_loaded', false)) return;
+  if (S.games.length) {
+    LS.set('mh_games_defaults_loaded', true);
+    return;
+  }
+  var defaults = [
+    { id: '18a52bff-269d-422c-91cb-9414420477fc', title: 'home', url: 'https://www.chess.com/home', category: 'Games', addedAt: 1773564992447 },
+    { id: 'd4d42e2e-694e-45a5-8eab-95f8a09d7c75', title: 'apps', url: 'https://aistudio.google.com/apps', category: 'Games', addedAt: 1773564992447 },
+    { id: '0312830f-0f90-4462-83ab-12ddb799d55a', title: 'chess set', url: 'https://opengameart.org/content/chess-set', category: 'Games', addedAt: 1773564992448 },
+    { id: '499ea6d5-d417-460b-94fa-8e81e137ab10', title: 'classroom.chessbrainz.com', url: 'https://classroom.chessbrainz.com/', category: 'Games', addedAt: 1773564992448 },
+    { id: '14c2ea15-6d55-4852-b5f5-8a26fbcea8de', title: 'ducksum.com', url: 'https://ducksum.com/', category: 'Games', addedAt: 1773768512561 },
+    { id: 'bd5f939c-0a99-4262-a448-805ea4e406c7', title: 'Servers', url: 'https://play-cs.com/en/servers', category: 'Games', addedAt: 1773768593796 },
+    { id: '0ee9529a-4277-4923-86b6-5e99fa9aefbd', title: 'smashkarts.io', url: 'https://smashkarts.io/', category: 'Games', addedAt: 1773768593837 },
+    { id: 'f5ce9d02-27c6-46fd-9f54-e11e76f53aca', title: 'armedforces.io', url: 'https://armedforces.io/', category: 'Games', addedAt: 1773768593886 },
+    { id: '778b4d11-8d0e-4362-b31e-b8f3d6b57785', title: 'deadshot.io', url: 'https://deadshot.io/', category: 'Games', addedAt: 1773768594006 },
+    { id: '950137c4-ab8d-4623-8171-44ba90b75eb6', title: 'kirka.io', url: 'https://kirka.io/', category: 'Games', addedAt: 1773768594382 },
+    { id: 'b2ff9afb-8bc9-4dce-b467-aaec17c32faa', title: 'Drifted', url: 'https://www.drifted.com/', category: 'Games', addedAt: 1773790541985 },
+    { id: '69564c51-2160-478d-b893-6b047511d5ed', title: 'Geo-fs', url: 'https://www.geo-fs.com/', category: 'Games', addedAt: 1773790570084 },
+    { id: 'fdfb3a00-3817-46ae-b236-7570cc47808f', title: 'Dashboard', url: 'https://www.arcadespace.org/dashboard', category: 'Games', addedAt: 1773791742321 },
+    { id: '5c012dcd-2720-47b0-a8a7-5372f0b201f5', title: 'Gam', url: 'https://gam.onl/', category: 'Games', addedAt: 1773798952590 },
+    { id: '459bef8c-474b-46b4-b803-02466013058a', title: 'Flashcards', url: 'https://app.noctie.ai/flashcards', category: 'Games', addedAt: 1773826332787 },
+    { id: 'ee5f77c8-5201-4f2f-83e9-040923624845', title: 'Lichess', url: 'https://lichess.org/', category: 'Games', addedAt: 1773826373010 }
+  ];
+  S.games = S.games.concat(defaults);
+  LS.set('mh_games_defaults_loaded', true);
+  save();
+})();
+
 function save() {
   LS.set('mh_bm',       S.bookmarks);
   LS.set('mh_work_bm',  S.workbookmarks);
