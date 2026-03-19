@@ -13796,8 +13796,9 @@ function waitMs(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
 function isRetryableCloudStatus(status, headers) {
   if (status === 429 || status === 408 || status >= 500) return true;
   if (status !== 403) return false;
-  const remaining = String(headers?.get?.('X-RateLimit-Remaining') || '').trim();
-  const retryAfter = String(headers?.get?.('Retry-After') || '').trim();
+  const hasGet = !!headers && typeof headers.get === 'function';
+  const remaining = hasGet ? String(headers.get('X-RateLimit-Remaining') || '').trim() : '';
+  const retryAfter = hasGet ? String(headers.get('Retry-After') || '').trim() : '';
   return remaining === '0' || retryAfter !== '';
 }
 function isRetryableCloudError(err) {
