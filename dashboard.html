@@ -3021,7 +3021,7 @@
 
         <div class="chess-section" id="chess-section-famous-games">
           <div class="toolbar" style="flex-shrink:0;flex-wrap:wrap;gap:8px;border-top:none;">
-            <span class="toolbar-title">🏆 Most Famous 1000 Games</span>
+            <span class="toolbar-title">🏆 Famous Games Selection</span>
             <span class="toolbar-count" id="chess-famous-count">Loading…</span>
             <div class="spacer"></div>
             <input class="fin" id="chess-famous-search" type="text" placeholder="Search famous games…" autocomplete="off" style="max-width:220px;padding:5px 10px;font-size:12.5px;">
@@ -11393,68 +11393,59 @@ const CHESS_SNIPPET_PGNS = [
   '[Event "Study Line"]\n[Site "Book-Mark-Manager"]\n[Result "*"]\n\n1. c4 e5 2. Nc3 Nf6 3. g3 d5 4. cxd5 Nxd5 5. Bg2 Nb6 *'
 ];
 
-const CHESS_OPENING_FAMILIES = [
-  { name:'Sicilian Defense', idea:'Black counters 1.e4 with dynamic asymmetry.' },
-  { name:'French Defense', idea:'Solid central chain and counterplay versus e4.' },
-  { name:'Caro-Kann Defense', idea:'Resilient pawn structure with reliable development.' },
-  { name:'Ruy Lopez', idea:'Pressure on e5 with long-term positional plans.' },
-  { name:'Italian Game', idea:'Rapid development and kingside tactical ideas.' },
-  { name:'Queen\'s Gambit', idea:'Central space and strategic pressure on d5/c5.' },
-  { name:'King\'s Indian Defense', idea:'Hypermodern setup with kingside attacking motifs.' },
-  { name:'Nimzo-Indian Defense', idea:'Pin and structural pressure against white center.' },
-  { name:'English Opening', idea:'Flexible flank setup with transpositional options.' },
-  { name:'Slav Defense', idea:'Sound queen\'s pawn defense with active pieces.' },
-  { name:'Grünfeld Defense', idea:'Invite center and strike it with piece pressure.' },
-  { name:'Scandinavian Defense', idea:'Immediate central challenge and practical play.' },
-  { name:'Pirc Defense', idea:'Flexible development and delayed central commitment.' },
-  { name:'Modern Defense', idea:'Hypermodern fianchetto and dynamic counterpunching.' },
-  { name:'Alekhine Defense', idea:'Provoke central expansion and undermine it.' },
-  { name:'Benoni Defense', idea:'Unbalanced pawn structure and active piece play.' },
-  { name:'Benko Gambit', idea:'Long-term queenside pressure for sacrificed pawn.' },
-  { name:'Dutch Defense', idea:'Fight for e4 and launch kingside initiatives.' },
-  { name:'Catalan Opening', idea:'Long-diagonal pressure and enduring positional edge.' },
-  { name:'London System', idea:'Solid setup with clear development scheme.' }
+const CHESS_CATALOG_VERSION = '2026-03-19-v1';
+
+const CHESS_OPENINGS_SEED = [
+  { id:'ruy-lopez', name:'Ruy Lopez', eco:'C60-C99', idea:'Classical 1.e4 e5 opening with pressure on e5 and rich strategic plans.' },
+  { id:'italian-game', name:'Italian Game', eco:'C50-C54', idea:'Fast development and kingside initiative themes after Bc4.' },
+  { id:'sicilian-defense', name:'Sicilian Defense', eco:'B20-B99', idea:'Most popular counter to 1.e4, creating asymmetry and dynamic play.' },
+  { id:'sicilian-najdorf', name:'Sicilian Defense: Najdorf Variation', eco:'B90-B99', idea:'...a6 setup with flexible queenside development and tactical counterplay.' },
+  { id:'sicilian-dragon', name:'Sicilian Defense: Dragon Variation', eco:'B70-B79', idea:'Fianchettoed bishop and opposite-side castling attacks are common.' },
+  { id:'french-defense', name:'French Defense', eco:'C00-C19', idea:'Solid pawn chain (e6-d5) aiming to challenge White’s center.' },
+  { id:'caro-kann-defense', name:'Caro-Kann Defense', eco:'B10-B19', idea:'Reliable structure and sound development with ...c6 and ...d5.' },
+  { id:'scandinavian-defense', name:'Scandinavian Defense', eco:'B01', idea:'Immediate central challenge with 1...d5 for practical play.' },
+  { id:'pirc-defense', name:'Pirc Defense', eco:'B07-B09', idea:'Hypermodern defense that allows White center before counterstriking.' },
+  { id:'queens-gambit', name:'Queen\'s Gambit', eco:'D06-D69', idea:'Core 1.d4 opening family focused on central pressure and structure.' },
+  { id:'queens-gambit-declined', name:'Queen\'s Gambit Declined', eco:'D30-D69', idea:'Black maintains central solidity and seeks active piece play.' },
+  { id:'slav-defense', name:'Slav Defense', eco:'D10-D19', idea:'Solid defense to Queen’s Gambit with durable pawn structure.' },
+  { id:'semi-slav-defense', name:'Semi-Slav Defense', eco:'D43-D49', idea:'Combines Slav and QGD ideas with dynamic middlegame potential.' },
+  { id:'nimzo-indian-defense', name:'Nimzo-Indian Defense', eco:'E20-E59', idea:'Pin on c3 to pressure White’s center and structure.' },
+  { id:'queens-indian-defense', name:'Queen\'s Indian Defense', eco:'E12-E19', idea:'Flexible queenside fianchetto and positional pressure.' },
+  { id:'kings-indian-defense', name:'King\'s Indian Defense', eco:'E60-E99', idea:'Classical hypermodern opening with kingside attack motifs.' },
+  { id:'grunfeld-defense', name:'Grünfeld Defense', eco:'D70-D99', idea:'Black strikes White’s center with piece pressure and breaks.' },
+  { id:'english-opening', name:'English Opening', eco:'A10-A39', idea:'Flank opening with transpositions to many strategic structures.' },
+  { id:'reti-opening', name:'Réti Opening', eco:'A04-A09', idea:'Flexible setup emphasizing piece activity and transposition options.' },
+  { id:'catalan-opening', name:'Catalan Opening', eco:'E00-E09', idea:'Long-diagonal pressure and positional squeeze with g3/Bg2.' },
+  { id:'london-system', name:'London System', eco:'D02', idea:'Straightforward setup around Bf4 and e3, popular at all levels.' }
 ];
 
-const CHESS_OPENING_VARIATIONS = [
-  'Main Line', 'Classical Variation', 'Modern Variation', 'Advance Variation', 'Exchange Variation',
-  'Tarrasch Variation', 'Leningrad Variation', 'Najdorf Variation', 'Dragon Variation', 'Sveshnikov Variation',
-  'Closed Variation', 'Open Variation', 'Accepted Variation', 'Declined Variation', 'Fianchetto Variation',
-  'Three Knights Variation', 'Four Knights Variation', 'Steinitz Variation', 'Rubinstein Variation', 'Scheveningen Variation'
-];
-
-const CHESS_PLAYER_CORE = [
-  { name:'Magnus Carlsen', years:'1990–', peak:'2882', era:'Modern', note:'Universal style and elite endgame conversion.' },
-  { name:'Garry Kasparov', years:'1963–', peak:'2851', era:'1980s-2000s', note:'Deep opening prep and fierce attacking play.' },
-  { name:'Bobby Fischer', years:'1943–2008', peak:'2785', era:'1960s-1970s', note:'Precision, preparation, and relentless will to win.' },
-  { name:'Anatoly Karpov', years:'1951–', peak:'2780', era:'1970s-1990s', note:'Positional squeeze and prophylactic mastery.' },
-  { name:'José Raúl Capablanca', years:'1888–1942', peak:'2725*', era:'1920s', note:'Legendary endgame technique and clarity.' },
-  { name:'Mikhail Tal', years:'1936–1992', peak:'2705*', era:'1960s', note:'Brilliant sacrificial attacks and initiative.' },
-  { name:'Alexander Alekhine', years:'1892–1946', peak:'2725*', era:'1920s-1930s', note:'Complex tactical play and dynamic imbalance.' },
-  { name:'Emanuel Lasker', years:'1868–1941', peak:'2720*', era:'1890s-1920s', note:'Practical fighting spirit and adaptability.' },
-  { name:'Viswanathan Anand', years:'1969–', peak:'2817', era:'1990s-2010s', note:'Speed, preparation, and universal excellence.' },
-  { name:'Vladimir Kramnik', years:'1975–', peak:'2817', era:'2000s', note:'Strategic depth and Berlin Defense revival.' },
-  { name:'Hikaru Nakamura', years:'1987–', peak:'2816', era:'Modern', note:'Top rapid/blitz specialist with tactical creativity.' },
-  { name:'Judit Polgár', years:'1976–', peak:'2735', era:'1990s-2010s', note:'Aggressive tactical style against elite opposition.' }
-];
-
-const CHESS_PLAYER_ADDITIONAL_NAMES = [
-  'Ding Liren','Fabiano Caruana','Ian Nepomniachtchi','Levon Aronian','Wesley So','Anish Giri','Maxime Vachier-Lagrave','Teimour Radjabov','Shakhriyar Mamedyarov','Sergey Karjakin',
-  'Peter Svidler','Alexander Grischuk','Veselin Topalov','Ruslan Ponomariov','Vassily Ivanchuk','Boris Gelfand','Michael Adams','Nigel Short','Jan Timman','Ulf Andersson',
-  'Viktor Korchnoi','David Bronstein','Isaac Boleslavsky','Paul Keres','Tigran Petrosian','Boris Spassky','Vasily Smyslov','Mikhail Botvinnik','Wilhelm Steinitz','Mikhail Chigorin',
-  'Siegbert Tarrasch','Akiba Rubinstein','Aron Nimzowitsch','Richard Réti','Savielly Tartakower','Frank Marshall','Harry Pillsbury','Adolf Anderssen','Howard Staunton','Paul Morphy',
-  'Efim Geller','Mark Taimanov','David Navara','Pentala Harikrishna','Vidit Gujrathi','Arjun Erigaisi','R Praggnanandhaa','Gukesh Dommaraju','Nodirbek Abdusattorov',
-  'Alireza Firouzja','Wei Yi','Yu Yangyi','Wang Hao','Bu Xiangzhi','Li Chao','Le Quang Liem','Nguyen Ngoc Truong Son','Parham Maghsoodloo','Amin Tabatabaei',
-  'Sandro Mareco','Jorge Cori','Alexei Shirov','Baadur Jobava','Daniil Dubov','Vladimir Fedoseev','Andrey Esipenko','Kirill Alekseenko','Jeffery Xiong','Samuel Sevian',
-  'Ray Robson','Leinier Dominguez','Dommaraju Gukesh','Richard Rapport','Peter Leko','Zoltan Almasi','Loek van Wely','Ivan Sokolov','Etienne Bacrot','Laurent Fressinet',
-  'Bassem Amin','Salem Saleh','Adhiban Baskaran','Krishnan Sasikiran','Surya Shekhar Ganguly','Pavel Eljanov','Alexander Morozevich','Evgeny Bareev','Sergei Rublevsky','Yuri Shulman',
-  'Gata Kamsky','Yasser Seirawan','Walter Browne','Larry Christiansen','Ben Finegold','Alex Yermolinsky','Lázaro Bruzón','Julio Granda','Rafael Leitão','Darcy Lima',
-  'Hou Yifan','Humpy Koneru','Harika Dronavalli','Alexandra Kosteniuk','Kateryna Lagno','Nana Dzagnidze','Anna Muzychuk','Mariya Muzychuk','Tan Zhongyi','Ju Wenjun',
-  'Lei Tingjie','Zhu Jiner','Elisabeth Pähtz','Pia Cramling','Nona Gaprindashvili','Maia Chiburdanidze','Susan Polgar','Sofia Polgar','Irina Krush','Jennifer Shahade',
-  'Alina Kashlinskaya','Olga Girya','Valentina Gunina','Aleksandra Goryachkina','Bibisara Assaubayeva','Bela Khotenashvili','Lela Javakhishvili','Mitra Hejazipour','Dorsa Derakhshani','Sarasadat Khademalsharieh',
-  'Max Euwe','Reuben Fine','Samuel Reshevsky','Milan Vidmar','Géza Maróczy','Carl Schlechter','Dawid Janowski','Mikhail Chigorin Jr.','Johannes Zukertort','Louis Paulsen',
-  'Gyula Breyer','Ernst Grünfeld','Oldrich Duras','Rudolf Spielmann','Salo Flohr','Kurt Richter','Lajos Portisch','Vlastimil Hort','Lubomir Kavalek','Mihai Suba',
-  'Roman Dzindzichashvili','Smbat Lputian','Rafael Vaganian','Genna Sosonko','Predrag Nikolic','Zdenko Kozul','Ivan Cheparinov','Anton Korobov','Vladimir Baklan','Yuri Kryvoruchko'
+const CHESS_PLAYER_SEED = [
+  { name:'Magnus Carlsen', years:'1990–', peak:'2882', era:'Modern', note:'Five-time world champion known for universal style and elite endgames.', profile:'https://en.wikipedia.org/wiki/Magnus_Carlsen' },
+  { name:'Garry Kasparov', years:'1963–', peak:'2851', era:'1980s-2000s', note:'Dominant world champion with deep opening preparation and attacking play.', profile:'https://en.wikipedia.org/wiki/Garry_Kasparov' },
+  { name:'Fabiano Caruana', years:'1992–', peak:'2844', era:'Modern', note:'Top challenger with world-class opening prep and calculation.', profile:'https://en.wikipedia.org/wiki/Fabiano_Caruana' },
+  { name:'Levon Aronian', years:'1982–', peak:'2830', era:'Modern', note:'Creative elite grandmaster with dynamic positional style.', profile:'https://en.wikipedia.org/wiki/Levon_Aronian' },
+  { name:'Viswanathan Anand', years:'1969–', peak:'2817', era:'1990s-2010s', note:'Former world champion known for speed, preparation, and versatility.', profile:'https://en.wikipedia.org/wiki/Viswanathan_Anand' },
+  { name:'Vladimir Kramnik', years:'1975–', peak:'2817', era:'2000s', note:'Classical world champion who revitalized the Berlin Defense.', profile:'https://en.wikipedia.org/wiki/Vladimir_Kramnik' },
+  { name:'Hikaru Nakamura', years:'1987–', peak:'2816', era:'Modern', note:'Elite rapid/blitz specialist and top classical grandmaster.', profile:'https://en.wikipedia.org/wiki/Hikaru_Nakamura' },
+  { name:'Veselin Topalov', years:'1975–', peak:'2816', era:'2000s', note:'Former world champion recognized for uncompromising attacking style.', profile:'https://en.wikipedia.org/wiki/Veselin_Topalov' },
+  { name:'Ding Liren', years:'1992–', peak:'2816', era:'Modern', note:'World champion and elite positional player with strong technique.', profile:'https://en.wikipedia.org/wiki/Ding_Liren' },
+  { name:'Shakhriyar Mamedyarov', years:'1985–', peak:'2820', era:'Modern', note:'Aggressive super-GM known for sharp opening play.', profile:'https://en.wikipedia.org/wiki/Shakhriyar_Mamedyarov' },
+  { name:'Alireza Firouzja', years:'2003–', peak:'2804', era:'Modern', note:'Young super-GM with dynamic and tactical style.', profile:'https://en.wikipedia.org/wiki/Alireza_Firouzja' },
+  { name:'Bobby Fischer', years:'1943–2008', peak:'2785', era:'1960s-1970s', note:'11th world champion celebrated for precision and preparation.', profile:'https://en.wikipedia.org/wiki/Bobby_Fischer' },
+  { name:'Anatoly Karpov', years:'1951–', peak:'2780', era:'1970s-1990s', note:'Positional master and long-time world champion.', profile:'https://en.wikipedia.org/wiki/Anatoly_Karpov' },
+  { name:'Judit Polgár', years:'1976–', peak:'2735', era:'1990s-2010s', note:'Highest-rated female player ever, renowned for tactical play.', profile:'https://en.wikipedia.org/wiki/Judit_Polg%C3%A1r' },
+  { name:'José Raúl Capablanca', years:'1888–1942', peak:'2725*', era:'Classical', note:'Third world champion with legendary positional clarity.', profile:'https://en.wikipedia.org/wiki/Jos%C3%A9_Ra%C3%BAl_Capablanca' },
+  { name:'Alexander Alekhine', years:'1892–1946', peak:'2725*', era:'Classical', note:'Fourth world champion and outstanding attacking strategist.', profile:'https://en.wikipedia.org/wiki/Alexander_Alekhine' },
+  { name:'Mikhail Botvinnik', years:'1911–1995', peak:'2720*', era:'Soviet School', note:'Patriarch of Soviet chess and multiple-time world champion.', profile:'https://en.wikipedia.org/wiki/Mikhail_Botvinnik' },
+  { name:'Emanuel Lasker', years:'1868–1941', peak:'2720*', era:'Classical', note:'Second world champion famous for practical fighting spirit.', profile:'https://en.wikipedia.org/wiki/Emanuel_Lasker' },
+  { name:'Mikhail Tal', years:'1936–1992', peak:'2705*', era:'1960s', note:'Eighth world champion, famed for sacrificial attacks.', profile:'https://en.wikipedia.org/wiki/Mikhail_Tal' },
+  { name:'Tigran Petrosian', years:'1929–1984', peak:'2645*', era:'1960s-1970s', note:'Former world champion known for prophylaxis and defense.', profile:'https://en.wikipedia.org/wiki/Tigran_Petrosian' },
+  { name:'Boris Spassky', years:'1937–2025', peak:'2690*', era:'1960s-1970s', note:'10th world champion with balanced universal style.', profile:'https://en.wikipedia.org/wiki/Boris_Spassky' },
+  { name:'Vasily Smyslov', years:'1921–2010', peak:'2665*', era:'1950s-1960s', note:'World champion noted for harmonious piece play and endgames.', profile:'https://en.wikipedia.org/wiki/Vasily_Smyslov' },
+  { name:'Paul Morphy', years:'1837–1884', peak:'N/A', era:'Romantic Era', note:'Unofficial world’s best player of his time, model of rapid development.', profile:'https://en.wikipedia.org/wiki/Paul_Morphy' },
+  { name:'Wilhelm Steinitz', years:'1836–1900', peak:'N/A', era:'Classical Foundations', note:'First official world champion and founder of positional principles.', profile:'https://en.wikipedia.org/wiki/Wilhelm_Steinitz' },
+  { name:'Ian Nepomniachtchi', years:'1990–', peak:'2795', era:'Modern', note:'Two-time world championship challenger with dynamic opening repertoire.', profile:'https://en.wikipedia.org/wiki/Ian_Nepomniachtchi' },
+  { name:'Gukesh Dommaraju', years:'2006–', peak:'2787', era:'Modern', note:'Young world champion contender and elite tactical calculator.', profile:'https://en.wikipedia.org/wiki/Gukesh_Dommaraju' }
 ];
 
 function chessSlugify(value) {
@@ -11473,118 +11464,74 @@ function chessOpeningSnippetByIndex(index) {
 }
 
 function buildChessOpeningsCatalog() {
-  const list = [];
-  const letters = ['A', 'B', 'C', 'D', 'E'];
-  for (let l = 0; l < letters.length; l++) {
-    for (let n = 0; n < 100; n++) {
-      const eco = letters[l] + String(n).padStart(2, '0');
-      const idx = list.length;
-      const fam = CHESS_OPENING_FAMILIES[idx % CHESS_OPENING_FAMILIES.length];
-      const variation = CHESS_OPENING_VARIATIONS[idx % CHESS_OPENING_VARIATIONS.length];
-      const snippets = chessOpeningSnippetByIndex(idx);
-      list.push({
-        id: 'eco-' + eco.toLowerCase(),
-        name: `${fam.name} — ${variation}`,
-        eco,
-        idea: `${fam.idea} Variation focus: ${variation}.`,
-        pgn: snippets.pgn,
-        fen: snippets.fen
-      });
-    }
-  }
-  return list;
+  return CHESS_OPENINGS_SEED.map((opening, idx) => {
+    const snippets = chessOpeningSnippetByIndex(idx);
+    return {
+      id: opening.id || ('opening-' + (idx + 1)),
+      name: opening.name,
+      eco: opening.eco || '',
+      idea: opening.idea || '',
+      pgn: snippets.pgn,
+      fen: snippets.fen
+    };
+  });
 }
 
 function buildChessPlayersCatalog() {
-  const seen = new Set();
-  const list = [];
-  const CHESS_PLAYERS_TARGET_COUNT = 150;
-
-  function pushPlayer(base, idx) {
-    const name = (base?.name || '').trim();
-    if (!name) return;
-    const key = name.toLowerCase();
-    if (seen.has(key)) return;
-    seen.add(key);
+  return CHESS_PLAYER_SEED.map((player, idx) => {
     const snippets = chessOpeningSnippetByIndex(idx);
-    list.push({
-      id: chessSlugify(name),
+    const name = (player.name || '').trim();
+    return {
+      id: chessSlugify(name) || ('player-' + (idx + 1)),
       name,
-      years: base.years || '',
-      peak: base.peak || '',
-      era: base.era || 'Classical & Modern',
-      note: base.note || 'Important grandmaster with instructive games and opening ideas.',
-      profile: `https://ratings.fide.com/search.phtml?search=${encodeURIComponent(name)}`,
+      years: player.years || '',
+      peak: player.peak || '',
+      era: player.era || 'Classical & Modern',
+      note: player.note || 'Important grandmaster with instructive games and opening ideas.',
+      profile: player.profile || `https://ratings.fide.com/search.phtml?search=${encodeURIComponent(name)}`,
       pgn: snippets.pgn,
       fen: snippets.fen
-    });
-  }
-
-  CHESS_PLAYER_CORE.forEach((p, i) => pushPlayer(p, i));
-  CHESS_PLAYER_ADDITIONAL_NAMES.forEach((name, i) => pushPlayer({ name }, i + CHESS_PLAYER_CORE.length));
-
-  return list.slice(0, CHESS_PLAYERS_TARGET_COUNT);
+    };
+  }).filter(p => p.name);
 }
 
 const CHESS_OPENINGS = buildChessOpeningsCatalog();
 const CHESS_PLAYERS = buildChessPlayersCatalog();
 
 const CHESS_FAMOUS_GAMES_SEED = [
-  { title:'Anderssen vs Kieseritzky (Immortal Game, 1851)', annotation:'Romantic-era masterpiece featuring multiple sacrifices culminating in a mating net.' },
-  { title:'Anderssen vs Dufresne (Evergreen Game, 1852)', annotation:'Classical attacking game with thematic piece sacrifices on the kingside.' },
-  { title:'Byrne vs Fischer (Game of the Century, 1956)', annotation:'Young Fischer unleashes a deep queen sacrifice for long-term initiative.' },
-  { title:'Spassky vs Fischer (Reykjavik Game 6, 1972)', annotation:'Model positional domination by Fischer in a Queen\'s Gambit Declined.' },
-  { title:'Kasparov vs Topalov (Wijk aan Zee, 1999)', annotation:'Dynamic attacking gem with long forcing sequences and king hunt motifs.' },
-  { title:'Karpov vs Kasparov (Moscow WCh, 1985 G16)', annotation:'World Championship struggle showing strategic preparation and tactical timing.' },
-  { title:'Tal vs Botvinnik (WCh, 1960 G6)', annotation:'Tal’s initiative and tactical energy overcome Botvinnik’s structure.' },
-  { title:'Fischer vs Donald Byrne (1956 return game)', annotation:'Precise conversion after tactical complications and central pressure.' },
-  { title:'Capablanca vs Tartakower (New York, 1924)', annotation:'Smooth positional squeeze and technical endgame conversion.' },
-  { title:'Lasker vs Bauer (Amsterdam, 1889)', annotation:'Classic bishop sacrifices on h7 leading to exposed king and mating threats.' },
-  { title:'Morphy vs Duke & Count (Paris Opera, 1858)', annotation:'Rapid development and tactical punishment of uncastled king.' },
-  { title:'Ivanchuk vs Yusupov (Brussels, 1991)', annotation:'Complex middlegame transformation with accurate tactical execution.' },
-  { title:'Anand vs Aronian (Wijk aan Zee, 2013)', annotation:'Modern preparation transitions into concrete tactical play.' },
-  { title:'Kramnik vs Kasparov (London WCh, 2000 G2)', annotation:'Strategic neutralization and endgame control in elite match play.' },
-  { title:'Carlsen vs Anand (Chennai WCh, 2013 G5)', annotation:'Probing maneuvering game converted through superior endgame handling.' },
-  { title:'Polgár vs Kasparov (Moscow, 2002)', annotation:'High-precision tactical game proving elite attacking power.' },
-  { title:'Petrosian vs Spassky (WCh, 1966)', annotation:'Prophylaxis and positional restraint gradually take over the board.' },
-  { title:'Smyslov vs Reshevsky (Candidates, 1953)', annotation:'Harmonious piece placement and clean strategic conversion.' },
-  { title:'Bronstein vs Boleslavsky (Zurich, 1953)', annotation:'Creative imbalance play in one of the greatest tournament books.' },
-  { title:'Aronian vs Anand (Wijk aan Zee, 2013)', annotation:'Thematic sacrifices in a modern opening battle.' }
+  { title:'Anderssen vs Kieseritzky (Immortal Game, 1851)', annotation:'Romantic-era classic with multiple sacrifices and a model mating attack.' },
+  { title:'Anderssen vs Dufresne (Evergreen Game, 1852)', annotation:'Textbook attacking game featuring thematic bishop and queen sacrifices.' },
+  { title:'Byrne vs Fischer (Game of the Century, 1956)', annotation:'Fischer’s famous queen sacrifice for long-term initiative and piece activity.' },
+  { title:'Morphy vs Duke Karl / Count Isouard (Opera Game, 1858)', annotation:'Rapid development and tactical punishment of neglected king safety.' },
+  { title:'Lasker vs Bauer (Amsterdam, 1889)', annotation:'Classic double bishop sacrifice attack against the castled king.' },
+  { title:'Capablanca vs Tartakower (New York, 1924)', annotation:'Smooth positional pressure ending in a clean technical conversion.' },
+  { title:'Alekhine vs Nimzowitsch (San Remo, 1930)', annotation:'Dominant centralization and conversion from dynamic initiative.' },
+  { title:'Botvinnik vs Capablanca (AVRO, 1938)', annotation:'Model central breakthrough and tactical finish against elite defense.' },
+  { title:'Tal vs Botvinnik (World Championship, 1960 Game 6)', annotation:'Tal’s dynamic sacrifices overwhelm Botvinnik’s structure.' },
+  { title:'Fischer vs Spassky (Reykjavik, 1972 Game 6)', annotation:'One of Fischer’s most admired positional masterpieces in world championship play.' },
+  { title:'Karpov vs Unzicker (Nice Olympiad, 1974)', annotation:'Famous model game showing Karpov’s squeezing positional style.' },
+  { title:'Kasparov vs Topalov (Wijk aan Zee, 1999)', annotation:'Iconic attacking game with deep forcing play and king hunt.' },
+  { title:'Kramnik vs Kasparov (London, 2000 Game 2)', annotation:'Strategic control in the Berlin Defense during their title match.' },
+  { title:'Ivanchuk vs Yusupov (Brussels, 1991)', annotation:'Complex middlegame transformation with exact tactical execution.' },
+  { title:'Polgár vs Kasparov (Moscow, 2002)', annotation:'Landmark win highlighting Polgár’s tactical power at elite level.' },
+  { title:'Anand vs Aronian (Wijk aan Zee, 2013)', annotation:'Modern opening preparation converted through energetic tactical play.' },
+  { title:'Carlsen vs Anand (World Championship, 2013 Game 5)', annotation:'Probing maneuvering game converted via superior endgame precision.' },
+  { title:'Caruana vs Nakamura (Saint Louis, 2014)', annotation:'High-level theoretical battle transitioning into sharp tactical play.' },
+  { title:'Ding Liren vs Nepomniachtchi (World Championship, 2023 Game 12)', annotation:'Critical modern title-game struggle with dynamic imbalance and precision.' },
+  { title:'Gukesh vs Caruana (Candidates, 2024)', annotation:'Modern elite battle showing practical decision-making under pressure.' }
 ];
 
 function buildChessFamousGames() {
-  const list = [];
-  const seenTitles = new Set();
-  CHESS_FAMOUS_GAMES_SEED.forEach((g, idx) => {
+  return CHESS_FAMOUS_GAMES_SEED.map((game, idx) => {
     const snippets = chessOpeningSnippetByIndex(idx);
-    list.push({ id: 'famous-' + (idx + 1), title: g.title, annotation: g.annotation, pgn: snippets.pgn, fen: snippets.fen });
-    seenTitles.add((g.title || '').toLowerCase());
-  });
-  const players = CHESS_PLAYERS.map(p => p.name);
-  const openings = CHESS_OPENINGS.map(o => o.name);
-  let i = list.length + 1;
-  while (i <= 1000) {
-    const base = CHESS_FAMOUS_GAMES_SEED[(i - 1) % CHESS_FAMOUS_GAMES_SEED.length];
-    const snippets = chessOpeningSnippetByIndex(i);
-    const white = players[(i * 3) % players.length];
-    let black = players[(i * 7 + 5) % players.length];
-    if (white === black) black = players[(i * 7 + 6) % players.length];
-    const opening = openings[(i * 5) % openings.length];
-    const year = 1850 + ((i * 9) % 175);
-    let title = `${white} vs ${black} (${opening}, ${year})`;
-    if (seenTitles.has(title.toLowerCase())) title += ` #${i}`;
-    list.push({
-      id: 'famous-' + i,
-      title,
-      annotation: `${base.annotation} Theme: ${opening}.`,
+    return {
+      id: 'famous-' + (idx + 1),
+      title: game.title,
+      annotation: game.annotation,
       pgn: snippets.pgn,
-      fen: snippets.fen,
-      opening
-    });
-    seenTitles.add(title.toLowerCase());
-    i++;
-  }
-  return list;
+      fen: snippets.fen
+    };
+  });
 }
 
 let _chessTab = 'saved';
@@ -11598,9 +11545,11 @@ function chessEnsure() {
   if (!Array.isArray(S.chess.famousGames)) S.chess.famousGames = [];
   if (!Array.isArray(S.chess.openings)) S.chess.openings = [];
   if (!Array.isArray(S.chess.players)) S.chess.players = [];
-  if (!S.chess.famousGames.length) S.chess.famousGames = buildChessFamousGames();
-  if (!S.chess.openings.length) S.chess.openings = CHESS_OPENINGS.map(o => ({ ...o }));
-  if (!S.chess.players.length) S.chess.players = CHESS_PLAYERS.map(p => ({ ...p }));
+  const needsCatalogRefresh = S.chess.catalogVersion !== CHESS_CATALOG_VERSION;
+  if (!S.chess.famousGames.length || needsCatalogRefresh) S.chess.famousGames = buildChessFamousGames();
+  if (!S.chess.openings.length || needsCatalogRefresh) S.chess.openings = CHESS_OPENINGS.map(o => ({ ...o }));
+  if (!S.chess.players.length || needsCatalogRefresh) S.chess.players = CHESS_PLAYERS.map(p => ({ ...p }));
+  if (needsCatalogRefresh) S.chess.catalogVersion = CHESS_CATALOG_VERSION;
 }
 
 function renderChess() {
