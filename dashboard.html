@@ -2893,15 +2893,6 @@
             Add
           </button>
         </div>
-        <div id="media-add-form" class="hidden" style="padding:0 0 12px 0;flex-shrink:0;">
-          <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;">
-            <div style="flex:2;min-width:220px;"><label class="flbl" for="media-url-in" style="font-size:11px;font-weight:600;color:var(--text-3);margin-bottom:4px;display:block;">Links or Notes * <span style="font-weight:400;">(one per line)</span></label><textarea class="fin" id="media-url-in" placeholder="https://...&#10;Movie idea to watch later&#10;One link or note per line" style="width:100%;min-height:80px;resize:vertical;font-family:monospace;font-size:11px;"></textarea></div>
-            <div style="display:flex;gap:6px;flex-shrink:0;align-self:flex-end;">
-              <button class="btn btn-primary" id="media-save-btn" style="font-size:12px;">Save</button>
-              <button class="btn" id="media-cancel-btn" style="font-size:12px;">Cancel</button>
-            </div>
-          </div>
-        </div>
         <div class="learn-grid" id="media-grid"></div>
       </div>
 
@@ -3559,6 +3550,32 @@
     <div class="modal-footer">
       <button class="btn" id="bm-cancel">Cancel</button>
       <button class="btn btn-primary" id="bm-save">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Media Add Modal -->
+<div class="overlay hidden" id="media-modal">
+  <div class="modal" style="max-width:560px;">
+    <div class="modal-title">
+      🎬 Add to Media Watchlist
+      <button class="btn-icon modal-close" id="media-modal-close"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="bm-modal-tabs" id="media-modal-tabs">
+      <button class="bm-modal-tab active" data-media-input-mode="link">🔗 Media Link</button>
+      <button class="bm-modal-tab" data-media-input-mode="note">📝 Notes</button>
+    </div>
+    <div class="fgrp" id="media-link-group">
+      <label class="flbl" for="media-link-in">Media Link(s) * <span style="font-weight:400;">(one per line)</span></label>
+      <textarea class="fin" id="media-link-in" placeholder="https://...&#10;https://..." style="min-height:120px;resize:vertical;font-family:monospace;font-size:11px;"></textarea>
+    </div>
+    <div class="fgrp hidden" id="media-note-group">
+      <label class="flbl" for="media-note-in">Notes * <span style="font-weight:400;">(one per line)</span></label>
+      <textarea class="fin" id="media-note-in" placeholder="Movie idea to watch later&#10;Recommended by a friend" style="min-height:120px;resize:vertical;"></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" id="media-save-btn">Save</button>
+      <button class="btn" id="media-cancel-btn">Cancel</button>
     </div>
   </div>
 </div>
@@ -11155,6 +11172,19 @@ document.getElementById('learning-import-file')?.addEventListener('change', (e) 
 // ─── MEDIA WATCHLIST ──────────────────────────────────────────────────────────
 let _mediaSearch = '';
 let _mediaFilter = 'movies';
+let _mediaInputMode = 'link';
+function setMediaInputMode(mode) {
+  _mediaInputMode = mode === 'note' ? 'note' : 'link';
+  document.querySelectorAll('[data-media-input-mode]').forEach(btn => btn.classList.toggle('active', btn.dataset.mediaInputMode === _mediaInputMode));
+  document.getElementById('media-link-group')?.classList.toggle('hidden', _mediaInputMode !== 'link');
+  document.getElementById('media-note-group')?.classList.toggle('hidden', _mediaInputMode !== 'note');
+}
+function closeMediaModal() {
+  document.getElementById('media-modal')?.classList.add('hidden');
+  document.getElementById('media-link-in').value = '';
+  document.getElementById('media-note-in').value = '';
+  setMediaInputMode('link');
+}
 function renderMedia() {
   const grid = document.getElementById('media-grid');
   if (!grid) return;
@@ -11210,26 +11240,28 @@ function renderMedia() {
   }));
 }
 document.getElementById('add-media-btn')?.addEventListener('click', () => {
-  document.getElementById('media-add-form').classList.remove('hidden');
-  document.getElementById('media-url-in').focus();
+  document.getElementById('media-modal').classList.remove('hidden');
+  setMediaInputMode('link');
+  document.getElementById('media-link-in').focus();
 });
 document.getElementById('media-cancel-btn')?.addEventListener('click', () => {
-  document.getElementById('media-add-form').classList.add('hidden');
-  document.getElementById('media-url-in').value = '';
+  closeMediaModal();
 });
 document.getElementById('media-save-btn')?.addEventListener('click', async () => {
   const saveBtn = document.getElementById('media-save-btn');
-  const urlVal = document.getElementById('media-url-in').value.trim();
-  if (!urlVal) { toast('Link or note is required.', 'err'); return; }
+  const inputEl = _mediaInputMode === 'note' ? document.getElementById('media-note-in') : document.getElementById('media-link-in');
+  const inputVal = inputEl.value.trim();
+  if (!inputVal) { toast(_mediaInputMode === 'note' ? 'Note is required.' : 'Media link is required.', 'err'); return; }
   saveBtn.textContent = 'Saving…'; saveBtn.disabled = true;
-  const entries = urlVal.split('\n').map(u => u.trim()).filter(Boolean);
+  const entries = inputVal.split('\n').map(u => u.trim()).filter(Boolean);
   let addedCount = 0;
   let skippedDuplicate = 0;
   const normalizeUrl = u => (u || '').trim().replace(/\/+$/,'').toLowerCase();
   const existing = new Set((S.media || []).map(item => normalizeUrl(item.url)));
   for (const entry of entries) {
-    const isLink = /^https?:\/\//i.test(entry);
+    const isLink = _mediaInputMode === 'link';
     if (isLink) {
+      if (!/^https?:\/\//i.test(entry)) continue;
       const key = normalizeUrl(entry);
       if (existing.has(key)) { skippedDuplicate++; continue; }
       let title = entry;
@@ -11241,14 +11273,26 @@ document.getElementById('media-save-btn')?.addEventListener('click', async () =>
     }
     addedCount++;
   }
+  if (!addedCount && _mediaInputMode === 'link') {
+    saveBtn.textContent = 'Save'; saveBtn.disabled = false;
+    toast('Please enter valid http(s) media link(s).', 'err');
+    return;
+  }
   save(); renderMedia();
   const skippedParts = [];
   if (skippedDuplicate) skippedParts.push(`${skippedDuplicate} duplicate`);
   const skippedMsg = skippedParts.length ? ` (${skippedParts.join(', ')} skipped)` : '';
   toast(`Added ${addedCount} item${addedCount !== 1 ? 's' : ''}${skippedMsg}!`, 'ok');
-  document.getElementById('media-add-form').classList.add('hidden');
-  document.getElementById('media-url-in').value = '';
+  closeMediaModal();
   saveBtn.textContent = 'Save'; saveBtn.disabled = false;
+});
+document.getElementById('media-modal-close')?.addEventListener('click', closeMediaModal);
+document.getElementById('media-modal')?.addEventListener('click', e => { if (e.target === e.currentTarget) closeMediaModal(); });
+document.querySelectorAll('[data-media-input-mode]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    setMediaInputMode(btn.dataset.mediaInputMode);
+    (_mediaInputMode === 'note' ? document.getElementById('media-note-in') : document.getElementById('media-link-in'))?.focus();
+  });
 });
 document.getElementById('media-search')?.addEventListener('input', e => { _mediaSearch = e.target.value; renderMedia(); });
 document.querySelectorAll('[data-mf]').forEach(btn => {
