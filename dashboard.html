@@ -3021,7 +3021,7 @@
 
         <div class="chess-section" id="chess-section-famous-games">
           <div class="toolbar" style="flex-shrink:0;flex-wrap:wrap;gap:8px;border-top:none;">
-            <span class="toolbar-title">🏆 Famous Games Collection</span>
+            <span class="toolbar-title">🏆 Famous Games Selection</span>
             <span class="toolbar-count" id="chess-famous-count">Loading…</span>
             <div class="spacer"></div>
             <input class="fin" id="chess-famous-search" type="text" placeholder="Search famous games…" autocomplete="off" style="max-width:220px;padding:5px 10px;font-size:12.5px;">
@@ -11472,8 +11472,7 @@ function buildChessOpeningsCatalog() {
       eco: opening.eco || '',
       idea: opening.idea || '',
       pgn: snippets.pgn,
-      fen: snippets.fen,
-      profile: 'https://www.365chess.com/chess-openings/'
+      fen: snippets.fen
     };
   });
 }
@@ -11489,7 +11488,7 @@ function buildChessPlayersCatalog() {
       peak: player.peak || '',
       era: player.era || 'Classical & Modern',
       note: player.note || 'Important grandmaster with instructive games and opening ideas.',
-      profile: player.profile || 'https://www.chess.com/players',
+      profile: player.profile || `https://ratings.fide.com/search.phtml?search=${encodeURIComponent(name)}`,
       pgn: snippets.pgn,
       fen: snippets.fen
     };
@@ -11530,8 +11529,7 @@ function buildChessFamousGames() {
       title: game.title,
       annotation: game.annotation,
       pgn: snippets.pgn,
-      fen: snippets.fen,
-      profile: 'https://www.chess.com/analysis/collection/the-best-chess-games-of-all-time-annotated-KWuSgD8A/4EuNGvtJLW/analysis'
+      fen: snippets.fen
     };
   });
 }
