@@ -12595,7 +12595,6 @@ function renderScouting() {
 
 function renderScoutingSection(section) {
   scoutEnsure();
-  applyScoutSize(S.settings.scoutSize || 'medium', true);
   if (section === 'badges')    renderScoutBadges();
   if (section === 'notes')     renderScoutNotes();
   if (section === 'videos')    renderScoutVideos();
@@ -13115,9 +13114,6 @@ function scoutDeleteEditor() {
   SCOUT_SIZE_OPTIONS.forEach(s => {
     document.getElementById('scout-size-' + s)?.addEventListener('click', () => applyScoutSize(s));
   });
-  const savedScoutSize = S.settings.scoutSize || 'medium';
-  applyScoutSize(savedScoutSize, true);
-
   document.getElementById('scout-export-btn')?.addEventListener('click', () => {
     exportTabJSON('scouting', S.scouting || {});
   });
