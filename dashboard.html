@@ -3391,7 +3391,7 @@
           <div id="scout-add-link-form" class="hidden" style="padding:0 14px 12px;flex-shrink:0;">
             <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;">
               <div style="flex:3;min-width:220px;"><label class="flbl">URL *</label><input class="fin" id="scout-link-url" type="url" placeholder="https://…" style="width:100%;"></div>
-              <div style="flex:2;min-width:160px;"><label class="flbl">Name *</label><input class="fin" id="scout-link-title" type="text" placeholder="Merit badge link name" style="width:100%;"></div>
+              <div style="flex:2;min-width:160px;"><label class="flbl">Name</label><input class="fin" id="scout-link-title" type="text" placeholder="Auto-detected or enter name" style="width:100%;"></div>
               <div style="flex:1;min-width:120px;"><label class="flbl">Category</label><input class="fin" id="scout-link-cat" type="text" placeholder="e.g. BSA Official" style="width:100%;"></div>
               <div style="flex:2;min-width:160px;"><label class="flbl">Notes</label><input class="fin" id="scout-link-notes" type="text" placeholder="Optional" style="width:100%;"></div>
               <div style="display:flex;gap:6px;flex-shrink:0;align-self:flex-end;">
@@ -3423,7 +3423,7 @@
           <div id="scout-add-resource-form" class="hidden" style="padding:0 14px 12px;flex-shrink:0;">
             <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;">
               <div style="flex:3;min-width:220px;"><label class="flbl">URL *</label><input class="fin" id="scout-res-url" type="url" placeholder="https://…" style="width:100%;"></div>
-              <div style="flex:2;min-width:160px;"><label class="flbl">Title *</label><input class="fin" id="scout-res-title" type="text" placeholder="Resource title" style="width:100%;"></div>
+              <div style="flex:2;min-width:160px;"><label class="flbl">Title</label><input class="fin" id="scout-res-title" type="text" placeholder="Auto-detected or enter title" style="width:100%;"></div>
               <div style="flex:1;min-width:120px;"><label class="flbl">Category</label>
                 <select class="fin" id="scout-res-cat" style="width:100%;">
                   <option value="activities">🎯 Activities</option>
@@ -6977,6 +6977,49 @@ document.getElementById('wbm-modal-close')?.addEventListener('click', closeWorkB
 document.getElementById('wbm-cancel')?.addEventListener('click', closeWorkBMModal);
 document.getElementById('wbm-save')?.addEventListener('click', saveWorkBM);
 document.getElementById('work-bm-modal')?.addEventListener('click', e => { if (e.target === e.currentTarget) closeWorkBMModal(); });
+
+// ─── AUTO-DETECT WORK BOOKMARK NAME (SIDEBAR MODAL) ─────────────────────────
+(function() {
+  const urlInput = document.getElementById('wbm-url');
+  const nameInput = document.getElementById('wbm-name');
+  if (!urlInput || !nameInput) return;
+  let debounceTimer = null;
+  let lastUrl = '';
+  let wasAutoDetected = false;
+  async function autoDetect(url) {
+    if (!url.match(/^https?:\/\//i)) return;
+    if (url === lastUrl) return;
+    lastUrl = url;
+    if (nameInput.value.trim() && !wasAutoDetected) return;
+    try {
+      const title = await fetchPageTitle(url);
+      if ((!nameInput.value.trim() || wasAutoDetected) && title && title !== url) {
+        nameInput.value = title;
+        wasAutoDetected = true;
+      }
+    } catch {}
+  }
+  nameInput.addEventListener('input', e => { if (e.isTrusted) wasAutoDetected = false; });
+  urlInput.addEventListener('input', () => {
+    clearTimeout(debounceTimer);
+    const url = urlInput.value.trim();
+    if (!url) {
+      lastUrl = '';
+      if (wasAutoDetected) { nameInput.value = ''; wasAutoDetected = false; }
+      return;
+    }
+    debounceTimer = setTimeout(() => autoDetect(url), 600);
+  });
+  urlInput.addEventListener('paste', () => {
+    setTimeout(() => {
+      const url = urlInput.value.trim();
+      if (url.match(/^https?:\/\//i)) {
+        clearTimeout(debounceTimer);
+        autoDetect(url);
+      }
+    }, 0);
+  });
+})();
 
 // Work BM search
 let workSrchT;
@@ -12966,6 +13009,47 @@ function scoutDeleteEditor() {
     document.getElementById('scout-video-title').value = '';
     document.getElementById('scout-video-notes').value = '';
   });
+  (function setupScoutVideoAutoDetectTitle() {
+    const urlInput = document.getElementById('scout-video-url');
+    const titleInput = document.getElementById('scout-video-title');
+    if (!urlInput || !titleInput) return;
+    let debounceTimer = null;
+    let lastUrl = '';
+    let wasAutoDetected = false;
+    async function autoDetect(url) {
+      if (!url.match(/^https?:\/\//i)) return;
+      if (url === lastUrl) return;
+      lastUrl = url;
+      if (titleInput.value.trim() && !wasAutoDetected) return;
+      try {
+        const detected = await fetchPageTitle(url);
+        if ((!titleInput.value.trim() || wasAutoDetected) && detected && detected !== url) {
+          titleInput.value = detected;
+          wasAutoDetected = true;
+        }
+      } catch {}
+    }
+    titleInput.addEventListener('input', e => { if (e.isTrusted) wasAutoDetected = false; });
+    urlInput.addEventListener('input', () => {
+      clearTimeout(debounceTimer);
+      const url = urlInput.value.trim();
+      if (!url) {
+        lastUrl = '';
+        if (wasAutoDetected) { titleInput.value = ''; wasAutoDetected = false; }
+        return;
+      }
+      debounceTimer = setTimeout(() => autoDetect(url), 600);
+    });
+    urlInput.addEventListener('paste', () => {
+      setTimeout(() => {
+        const url = urlInput.value.trim();
+        if (url.match(/^https?:\/\//i)) {
+          clearTimeout(debounceTimer);
+          autoDetect(url);
+        }
+      }, 0);
+    });
+  })();
   document.getElementById('scout-video-save-btn')?.addEventListener('click', () => {
     scoutEnsure();
     const url = document.getElementById('scout-video-url').value.trim();
@@ -13001,13 +13085,54 @@ function scoutDeleteEditor() {
     document.getElementById('scout-add-link-form').classList.add('hidden');
     scoutResetLinkEditor();
   });
+  (function setupScoutLinkAutoDetectTitle() {
+    const urlInput = document.getElementById('scout-link-url');
+    const titleInput = document.getElementById('scout-link-title');
+    if (!urlInput || !titleInput) return;
+    let debounceTimer = null;
+    let lastUrl = '';
+    let wasAutoDetected = false;
+    async function autoDetect(url) {
+      if (!url.match(/^https?:\/\//i)) return;
+      if (url === lastUrl) return;
+      lastUrl = url;
+      if (titleInput.value.trim() && !wasAutoDetected) return;
+      try {
+        const detected = await fetchPageTitle(url);
+        if ((!titleInput.value.trim() || wasAutoDetected) && detected && detected !== url) {
+          titleInput.value = detected;
+          wasAutoDetected = true;
+        }
+      } catch {}
+    }
+    titleInput.addEventListener('input', e => { if (e.isTrusted) wasAutoDetected = false; });
+    urlInput.addEventListener('input', () => {
+      clearTimeout(debounceTimer);
+      const url = urlInput.value.trim();
+      if (!url) {
+        lastUrl = '';
+        if (wasAutoDetected) { titleInput.value = ''; wasAutoDetected = false; }
+        return;
+      }
+      debounceTimer = setTimeout(() => autoDetect(url), 600);
+    });
+    urlInput.addEventListener('paste', () => {
+      setTimeout(() => {
+        const url = urlInput.value.trim();
+        if (url.match(/^https?:\/\//i)) {
+          clearTimeout(debounceTimer);
+          autoDetect(url);
+        }
+      }, 0);
+    });
+  })();
   document.getElementById('scout-link-save-btn')?.addEventListener('click', () => {
     scoutEnsure();
     const url = document.getElementById('scout-link-url').value.trim();
-    const title = document.getElementById('scout-link-title').value.trim();
+    const title = document.getElementById('scout-link-title').value.trim() || domain(url);
     const category = document.getElementById('scout-link-cat').value.trim();
     const notes = document.getElementById('scout-link-notes').value.trim();
-    if (!url || !title) { toast('Please enter a URL and title.'); return; }
+    if (!url) { toast('Please enter a URL.'); return; }
     if (_scoutLinkEditId) {
       const item = S.scouting.links.find(l => l.id === _scoutLinkEditId);
       if (item) {
@@ -13044,13 +13169,54 @@ function scoutDeleteEditor() {
     document.getElementById('scout-add-resource-form').classList.add('hidden');
     ['scout-res-url','scout-res-title','scout-res-notes'].forEach(id => { const el = document.getElementById(id); if (el) el.value=''; });
   });
+  (function setupScoutResourceAutoDetectTitle() {
+    const urlInput = document.getElementById('scout-res-url');
+    const titleInput = document.getElementById('scout-res-title');
+    if (!urlInput || !titleInput) return;
+    let debounceTimer = null;
+    let lastUrl = '';
+    let wasAutoDetected = false;
+    async function autoDetect(url) {
+      if (!url.match(/^https?:\/\//i)) return;
+      if (url === lastUrl) return;
+      lastUrl = url;
+      if (titleInput.value.trim() && !wasAutoDetected) return;
+      try {
+        const detected = await fetchPageTitle(url);
+        if ((!titleInput.value.trim() || wasAutoDetected) && detected && detected !== url) {
+          titleInput.value = detected;
+          wasAutoDetected = true;
+        }
+      } catch {}
+    }
+    titleInput.addEventListener('input', e => { if (e.isTrusted) wasAutoDetected = false; });
+    urlInput.addEventListener('input', () => {
+      clearTimeout(debounceTimer);
+      const url = urlInput.value.trim();
+      if (!url) {
+        lastUrl = '';
+        if (wasAutoDetected) { titleInput.value = ''; wasAutoDetected = false; }
+        return;
+      }
+      debounceTimer = setTimeout(() => autoDetect(url), 600);
+    });
+    urlInput.addEventListener('paste', () => {
+      setTimeout(() => {
+        const url = urlInput.value.trim();
+        if (url.match(/^https?:\/\//i)) {
+          clearTimeout(debounceTimer);
+          autoDetect(url);
+        }
+      }, 0);
+    });
+  })();
   document.getElementById('scout-res-save-btn')?.addEventListener('click', () => {
     scoutEnsure();
     const url = document.getElementById('scout-res-url').value.trim();
-    const title = document.getElementById('scout-res-title').value.trim();
+    const title = document.getElementById('scout-res-title').value.trim() || domain(url);
     const category = document.getElementById('scout-res-cat').value;
     const notes = document.getElementById('scout-res-notes').value.trim();
-    if (!url || !title) { toast('Please enter a URL and title.'); return; }
+    if (!url) { toast('Please enter a URL.'); return; }
     S.scouting.resources.unshift({ id:uid(), title, url, category, notes, addedAt:Date.now() });
     save(); renderScoutResources(); updateNavBadges();
     document.getElementById('scout-add-resource-form').classList.add('hidden');
