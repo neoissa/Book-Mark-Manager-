@@ -13069,12 +13069,34 @@ function scheduleAutoSync() {
 // - NO CONFLICT RESOLUTION: cloud always overwrites local on pull
 // - NO VERSION HISTORY: only current snapshot is stored
 // - NO ENCRYPTION: data stored as plain JSON in GitHub Gist
+const CLOUD_RETRY_BASE_DELAY_MS = 800;
+const CLOUD_RETRY_MAX_DELAY_MS = 5000;
+function waitMs(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+function isRetryableCloudStatus(status) { return status === 429 || status === 408 || status >= 500; }
+function isRetryableCloudError(err) {
+  const msg = String(err?.message || '').toLowerCase();
+  const name = String(err?.name || '').toLowerCase();
+  return msg.includes('network') || msg.includes('fetch') || msg.includes('timeout') || name === 'typeerror' || name === 'aborterror';
+}
+async function fetchCloudWithRetry(url, options, retries = 2) {
+  let attempt = 0;
+  while (true) {
+    try {
+      const res = await fetch(url, options);
+      if (res.ok || !isRetryableCloudStatus(res.status) || attempt === retries) return res;
+    } catch (err) {
+      if (attempt === retries || !isRetryableCloudError(err)) throw err;
+    }
+    await waitMs(Math.min(CLOUD_RETRY_MAX_DELAY_MS, CLOUD_RETRY_BASE_DELAY_MS * Math.pow(2, attempt)));
+    attempt++;
+  }
+}
 async function doAutoSync() {
   if (!CLOUD.token || !CLOUD.gistId) return;
   setSyncDot('syncing');
   const payload = buildPayload();
   try {
-    const res = await fetch(`${GH_API}/gists/${CLOUD.gistId}`, {
+    const res = await fetchCloudWithRetry(`${GH_API}/gists/${CLOUD.gistId}`, {
       method: 'PATCH',
       headers: { 'Authorization':`token ${CLOUD.token}`, 'Content-Type':'application/json', 'Accept':'application/vnd.github+json' },
       body: JSON.stringify({ files:{ [GIST_FILE]:{ content: JSON.stringify(payload,null,2) } } })
@@ -13107,7 +13129,7 @@ async function pollCloud() {
   try {
     const headers = { 'Authorization':`token ${CLOUD.token}`, 'Accept':'application/vnd.github+json' };
     if (CLOUD.etag) headers['If-None-Match'] = CLOUD.etag; // ask server: changed since last fetch?
-    const res = await fetch(`${GH_API}/gists/${CLOUD.gistId}`, { headers });
+    const res = await fetchCloudWithRetry(`${GH_API}/gists/${CLOUD.gistId}`, { headers }, 1); // single retry keeps poll loop lightweight
     if (res.status === 304) { _polling = false; return; } // not modified — done instantly
     if (!res.ok)            { _polling = false; return; }
     const newEtag = res.headers.get('ETag');
@@ -13212,7 +13234,7 @@ async function cloudSetup() {
   const btn = document.getElementById('cloud-create-btn');
   if(btn){ btn.textContent='Creating…'; btn.disabled=true; }
   try {
-    const res = await fetch(`${GH_API}/gists`, {
+    const res = await fetchCloudWithRetry(`${GH_API}/gists`, {
       method: 'POST',
       headers: { 'Authorization':`token ${token}`, 'Content-Type':'application/json', 'Accept':'application/vnd.github+json' },
       body: JSON.stringify({ description:'MyHub Dashboard Data', public:false, files:{ [GIST_FILE]:{ content: JSON.stringify(buildPayload(),null,2) } } })
@@ -13249,7 +13271,7 @@ async function cloudPush() {
   const btn = document.getElementById('cloud-push-btn');
   if(btn){ btn.textContent='Pushing…'; btn.disabled=true; }
   try {
-    const res = await fetch(`${GH_API}/gists/${CLOUD.gistId}`, {
+    const res = await fetchCloudWithRetry(`${GH_API}/gists/${CLOUD.gistId}`, {
       method: 'PATCH',
       headers: { 'Authorization':`token ${CLOUD.token}`, 'Content-Type':'application/json', 'Accept':'application/vnd.github+json' },
       body: JSON.stringify({ files:{ [GIST_FILE]:{ content: JSON.stringify(buildPayload(),null,2) } } })
@@ -13272,7 +13294,7 @@ async function cloudPull() {
   const btn = document.getElementById('cloud-pull-btn');
   if(btn){ btn.textContent='Pulling…'; btn.disabled=true; }
   try {
-    const res = await fetch(`${GH_API}/gists/${CLOUD.gistId}`, {
+    const res = await fetchCloudWithRetry(`${GH_API}/gists/${CLOUD.gistId}`, {
       headers: { 'Authorization':`token ${CLOUD.token}`, 'Accept':'application/vnd.github+json' }
     });
     if(!res.ok){ const e=await res.json(); throw new Error(e.message||`HTTP ${res.status}`); }
@@ -13304,7 +13326,7 @@ async function forceSync() {
   setSyncDot('syncing');
   try {
     // Fetch without If-None-Match so we always get fresh data, bypassing the ETag cache
-    const res = await fetch(`${GH_API}/gists/${CLOUD.gistId}`, {
+    const res = await fetchCloudWithRetry(`${GH_API}/gists/${CLOUD.gistId}`, {
       headers: { 'Authorization':`token ${CLOUD.token}`, 'Accept':'application/vnd.github+json' }
     });
     if(!res.ok){ const e=await res.json(); throw new Error(e.message||`HTTP ${res.status}`); }
@@ -14678,7 +14700,7 @@ function init() {
     setSyncDot('syncing');
     setTimeout(async()=>{
       try {
-        const res = await fetch(`${GH_API}/gists/${CLOUD.gistId}`, {
+        const res = await fetchCloudWithRetry(`${GH_API}/gists/${CLOUD.gistId}`, {
           headers:{ 'Authorization':`token ${CLOUD.token}`, 'Accept':'application/vnd.github+json' }
         });
         if(res.ok){
