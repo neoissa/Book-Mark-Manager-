@@ -2929,7 +2929,7 @@
             <button class="layout-btn" id="media-size-compact" title="Compact">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="5" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="3" y="12" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="5" rx="1"/></svg>
             </button>
-            <button class="layout-btn active" id="media-size-medium" title="Medium">
+            <button class="layout-btn" id="media-size-medium" title="Medium">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="13" width="8" height="7" rx="1"/><rect x="14" y="13" width="7" height="7" rx="1"/></svg>
             </button>
             <button class="layout-btn" id="media-size-large" title="Large">
@@ -3614,7 +3614,7 @@
       <button class="bm-modal-tab" data-media-input-mode="note">📝 Notes</button>
     </div>
     <div class="fgrp" id="media-link-group">
-      <label class="flbl" for="media-link-in">Media Link(s) * <span style="font-weight:400;">(one per line, auto title/thumbnail)</span></label>
+      <label class="flbl" for="media-link-in">Media Link(s) * <span style="font-weight:400;">(one per line, auto-fetched for supported platforms)</span></label>
       <textarea class="fin" id="media-link-in" placeholder="https://...&#10;https://..." style="min-height:120px;resize:vertical;font-family:monospace;font-size:11px;"></textarea>
     </div>
     <div class="fgrp hidden" id="media-note-group">
@@ -11266,9 +11266,12 @@ function renderMedia() {
     const thumbEmoji = typeEmojis[itemType] || '🎬';
     return `<div class="media-card" data-mid="${esc(item.id)}">
       <div class="media-card-accent" style="background:${typeColors[itemType] || 'var(--accent)'};"></div>
-      ${thumb
-        ? `<div class="media-card-thumb-wrap"><img class="media-card-thumb" src="${esc(thumb)}" alt="" loading="lazy" onerror="this.parentElement.innerHTML='<div class=\\'media-card-thumb-placeholder\\'>${thumbEmoji}</div>'"></div>`
-        : `<div class="media-card-thumb-wrap"><div class="media-card-thumb-placeholder">${thumbEmoji}</div></div>`}
+      <div class="media-card-thumb-wrap">
+        ${thumb
+          ? `<img class="media-card-thumb" src="${esc(thumb)}" alt="${esc(item.title || `${itemType} from ${domain(item.url)}`)}" loading="lazy" onerror="this.style.display='none';const ph=this.parentElement.querySelector('.media-card-thumb-placeholder');if(ph) ph.style.display='flex'">`
+          : ''}
+        <div class="media-card-thumb-placeholder"${thumb ? ` style="display:none;"` : ''}>${thumbEmoji}</div>
+      </div>
       <div class="media-card-body">
         <div class="media-card-platform">
           ${isLink ? `<img src="${domainIcon(item.url)}" width="12" height="12" style="border-radius:2px;" onerror="this.style.display='none'">` : ''}
@@ -11331,8 +11334,8 @@ document.getElementById('media-save-btn')?.addEventListener('click', async () =>
       let thumb = '';
       try {
         const meta = await fetchSMVideoMeta(entry);
-        title = (meta && meta.title) ? meta.title : title;
-        thumb = (meta && meta.thumb) ? meta.thumb : '';
+        title = meta?.title ?? title;
+        thumb = meta?.thumb ?? '';
       } catch {
         try { title = await fetchPageTitle(entry); } catch { /* keep URL as title if fetch fails */ }
       }
@@ -11374,21 +11377,28 @@ document.querySelectorAll('[data-mf]').forEach(btn => {
 });
 // Size toggle for Media grid
 (function() {
+  const MEDIA_SIZES = ['xs','compact','medium','large'];
   function applyMediaSize(size) {
     const grid = document.getElementById('media-grid');
-    if (grid) { if (size === 'medium') grid.removeAttribute('data-size'); else grid.dataset.size = size; }
-    ['xs','compact','medium','large'].forEach(s => {
+    if (grid) {
+      if (size === 'medium') grid.removeAttribute('data-size');
+      else grid.dataset.size = size;
+    }
+    MEDIA_SIZES.forEach(s => {
       const btn = document.getElementById('media-size-' + s);
       if (btn) btn.classList.toggle('active', s === size);
     });
     S.settings.mediaSize = size; save();
   }
-  ['xs','compact','medium','large'].forEach(s => {
+  MEDIA_SIZES.forEach(s => {
     document.getElementById('media-size-' + s)?.addEventListener('click', () => applyMediaSize(s));
   });
   const saved = S.settings.mediaSize || 'medium';
   if (saved !== 'medium') applyMediaSize(saved);
-  else { const btn = document.getElementById('media-size-medium'); if (btn) btn.classList.add('active'); }
+  else {
+    const btn = document.getElementById('media-size-medium');
+    if (btn) btn.classList.add('active');
+  }
 })();
 
 // ─── SOCIAL MEDIA LEARNING ───────────────────────────────────────────────────
