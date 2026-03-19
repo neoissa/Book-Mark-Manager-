@@ -3600,8 +3600,8 @@
       </label>
     </div>
     <div class="modal-footer">
-      <button class="btn" id="media-edit-cancel">Cancel</button>
       <button class="btn btn-primary" id="media-edit-save">Save</button>
+      <button class="btn" id="media-edit-cancel">Cancel</button>
     </div>
   </div>
 </div>
@@ -11200,6 +11200,7 @@ let _mediaSearch = '';
 let _mediaFilter = 'movies';
 let _mediaInputMode = 'link';
 let _mediaEditId = null;
+const mediaIsHttpUrl = (value) => /^https?:\/\//i.test((value || '').trim());
 function setMediaInputMode(mode) {
   _mediaInputMode = mode === 'note' ? 'note' : 'link';
   document.querySelectorAll('[data-media-input-mode]').forEach(btn => btn.classList.toggle('active', btn.dataset.mediaInputMode === _mediaInputMode));
@@ -11216,7 +11217,7 @@ function openMediaEditModal(id) {
   const item = (S.media || []).find(r => r.id === id);
   if (!item) return;
   _mediaEditId = id;
-  const isLink = /^https?:\/\//i.test((item.url || '').trim());
+  const isLink = mediaIsHttpUrl(item.url);
   document.getElementById('media-edit-title').value = item.title || '';
   document.getElementById('media-edit-url').value = item.url || '';
   document.getElementById('media-edit-note').value = isLink ? '' : (item.title || '');
@@ -11253,7 +11254,8 @@ function renderMedia() {
   }
   const domainIcon = url => `https://www.google.com/s2/favicons?sz=16&domain_url=${encodeURIComponent(url)}`;
   grid.innerHTML = list.map(item => {
-    const isLink = /^https?:\/\//i.test((item.url || '').trim());
+    const isLink = mediaIsHttpUrl(item.url);
+    const editLabel = isLink ? 'Edit media link' : 'View / edit note';
     return `<div class="learn-card" data-mid="${esc(item.id)}">
       <div class="learn-card-accent" style="background:${_mediaFilter==='movies'?'#ef4444':_mediaFilter==='shows'?'#3b82f6':'#10b981'};"></div>
       <div class="learn-card-body">
@@ -11263,7 +11265,7 @@ function renderMedia() {
         </div>
         <div class="learn-card-title">${esc(item.title || item.url)}</div>
         <div class="learn-card-meta">
-          <button class="learn-edit-btn media-edit-btn" data-mid="${esc(item.id)}" aria-label="Edit media item" title="${isLink ? 'Edit link' : 'View / edit note'}">✏</button>
+          <button class="learn-edit-btn media-edit-btn" data-mid="${esc(item.id)}" aria-label="${editLabel}" title="${editLabel}"><span aria-hidden="true">✏</span></button>
           <button class="learn-del-btn media-del-btn" data-mid="${esc(item.id)}" title="Remove">✕</button>
         </div>
       </div>
@@ -11275,7 +11277,7 @@ function renderMedia() {
     if (!item) return;
     card.addEventListener('click', e => {
       if (e.target.closest('.media-del-btn') || e.target.closest('.media-edit-btn')) return;
-      if (item.url && /^https?:\/\//i.test(item.url)) {
+      if (mediaIsHttpUrl(item.url)) {
         window.open(item.url, '_blank');
       } else {
         openMediaEditModal(id);
@@ -11318,7 +11320,7 @@ document.getElementById('media-save-btn')?.addEventListener('click', async () =>
   for (const entry of entries) {
     const isLink = _mediaInputMode === 'link';
     if (isLink) {
-      if (!/^https?:\/\//i.test(entry)) { skippedInvalid++; continue; }
+      if (!mediaIsHttpUrl(entry)) { skippedInvalid++; continue; }
       const key = normalizeUrl(entry);
       if (existing.has(key)) { skippedDuplicate++; continue; }
       let title = entry;
@@ -11349,12 +11351,12 @@ document.getElementById('media-modal')?.addEventListener('click', e => { if (e.t
 document.getElementById('media-edit-save')?.addEventListener('click', () => {
   const item = (S.media || []).find(r => r.id === _mediaEditId);
   if (!item) return;
-  const isLink = /^https?:\/\//i.test((item.url || '').trim());
+  const isLink = mediaIsHttpUrl(item.url);
   if (isLink) {
     const title = document.getElementById('media-edit-title').value.trim();
     const url = document.getElementById('media-edit-url').value.trim();
     if (!url) { toast('Link is required.', 'err'); return; }
-    if (!/^https?:\/\//i.test(url)) { toast('Link must start with http:// or https://', 'err'); return; }
+    if (!mediaIsHttpUrl(url)) { toast('Link must start with http:// or https://', 'err'); return; }
     item.title = title || url;
     item.url = url;
   } else {
