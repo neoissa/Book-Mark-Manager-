@@ -2895,7 +2895,7 @@
         </div>
         <div id="media-add-form" class="hidden" style="padding:0 0 12px 0;flex-shrink:0;">
           <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;">
-            <div style="flex:2;min-width:220px;"><label class="flbl" for="media-url-in" style="font-size:11px;font-weight:600;color:var(--text-3);margin-bottom:4px;display:block;">URL(s) * <span style="font-weight:400;">(one per line)</span></label><textarea class="fin" id="media-url-in" placeholder="https://...&#10;https://...&#10;One URL per line for bulk add" style="width:100%;min-height:80px;resize:vertical;font-family:monospace;font-size:11px;"></textarea></div>
+            <div style="flex:2;min-width:220px;"><label class="flbl" for="media-url-in" style="font-size:11px;font-weight:600;color:var(--text-3);margin-bottom:4px;display:block;">Links or Notes * <span style="font-weight:400;">(one per line)</span></label><textarea class="fin" id="media-url-in" placeholder="https://...&#10;Movie idea to watch later&#10;One link or note per line" style="width:100%;min-height:80px;resize:vertical;font-family:monospace;font-size:11px;"></textarea></div>
             <div style="display:flex;gap:6px;flex-shrink:0;align-self:flex-end;">
               <button class="btn btn-primary" id="media-save-btn" style="font-size:12px;">Save</button>
               <button class="btn" id="media-cancel-btn" style="font-size:12px;">Cancel</button>
@@ -11172,31 +11172,34 @@ function renderMedia() {
     grid.innerHTML = `<div class="learn-empty">
       <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v16M17 4v16"/><path d="M2 9h20M2 15h20"/></svg>
       <div style="font-size:14px;font-weight:700;">No ${esc(_mediaFilter)} yet</div>
-      <div style="font-size:12.5px;">Save links for things to watch later</div>
+      <div style="font-size:12.5px;">Save links or notes for things to watch later</div>
     </div>`;
     return;
   }
   const domainIcon = url => `https://www.google.com/s2/favicons?sz=16&domain_url=${encodeURIComponent(url)}`;
-  grid.innerHTML = list.map(item => `<div class="learn-card" data-mid="${esc(item.id)}">
+  grid.innerHTML = list.map(item => {
+    const isLink = /^https?:\/\//i.test((item.url || '').trim());
+    return `<div class="learn-card" data-mid="${esc(item.id)}">
       <div class="learn-card-accent" style="background:${_mediaFilter==='movies'?'#ef4444':_mediaFilter==='shows'?'#3b82f6':'#10b981'};"></div>
       <div class="learn-card-body">
         <div class="learn-card-platform">
-          <img src="${domainIcon(item.url)}" width="12" height="12" style="border-radius:2px;" onerror="this.style.display='none'">
-          ${esc(domain(item.url))}
+          ${isLink ? `<img src="${domainIcon(item.url)}" width="12" height="12" style="border-radius:2px;" onerror="this.style.display='none'">` : ''}
+          ${isLink ? esc(domain(item.url)) : 'Note'}
         </div>
         <div class="learn-card-title">${esc(item.title || item.url)}</div>
         <div class="learn-card-meta">
           <button class="learn-del-btn media-del-btn" data-mid="${esc(item.id)}" title="Remove">✕</button>
         </div>
       </div>
-    </div>`).join('');
+    </div>`;
+  }).join('');
   grid.querySelectorAll('.learn-card').forEach(card => {
     const id = card.dataset.mid;
     const item = S.media.find(r => r.id === id);
     if (!item) return;
     card.addEventListener('click', e => {
       if (e.target.closest('.media-del-btn')) return;
-      window.open(item.url, '_blank');
+      if (item.url && /^https?:\/\//i.test(item.url)) window.open(item.url, '_blank');
     });
   });
   grid.querySelectorAll('.media-del-btn').forEach(btn => btn.addEventListener('click', e => {
@@ -11217,27 +11220,29 @@ document.getElementById('media-cancel-btn')?.addEventListener('click', () => {
 document.getElementById('media-save-btn')?.addEventListener('click', async () => {
   const saveBtn = document.getElementById('media-save-btn');
   const urlVal = document.getElementById('media-url-in').value.trim();
-  if (!urlVal) { toast('URL is required.', 'err'); return; }
+  if (!urlVal) { toast('Link or note is required.', 'err'); return; }
   saveBtn.textContent = 'Saving…'; saveBtn.disabled = true;
-  const urls = urlVal.split('\n').map(u => u.trim()).filter(Boolean);
+  const entries = urlVal.split('\n').map(u => u.trim()).filter(Boolean);
   let addedCount = 0;
-  let skippedInvalid = 0;
   let skippedDuplicate = 0;
   const normalizeUrl = u => (u || '').trim().replace(/\/+$/,'').toLowerCase();
   const existing = new Set((S.media || []).map(item => normalizeUrl(item.url)));
-  for (const url of urls) {
-    if (!url.match(/^https?:\/\//i)) { skippedInvalid++; continue; }
-    const key = normalizeUrl(url);
-    if (existing.has(key)) { skippedDuplicate++; continue; }
-    let title = url;
-    try { title = await fetchPageTitle(url); } catch { /* keep URL as title if fetch fails */ }
-    S.media.push({ id: uid(), title, url, type: _mediaFilter, addedAt: Date.now() });
-    existing.add(key);
+  for (const entry of entries) {
+    const isLink = /^https?:\/\//i.test(entry);
+    if (isLink) {
+      const key = normalizeUrl(entry);
+      if (existing.has(key)) { skippedDuplicate++; continue; }
+      let title = entry;
+      try { title = await fetchPageTitle(entry); } catch { /* keep URL as title if fetch fails */ }
+      S.media.push({ id: uid(), title, url: entry, type: _mediaFilter, addedAt: Date.now() });
+      existing.add(key);
+    } else {
+      S.media.push({ id: uid(), title: entry, url: '', type: _mediaFilter, addedAt: Date.now() });
+    }
     addedCount++;
   }
   save(); renderMedia();
   const skippedParts = [];
-  if (skippedInvalid) skippedParts.push(`${skippedInvalid} invalid`);
   if (skippedDuplicate) skippedParts.push(`${skippedDuplicate} duplicate`);
   const skippedMsg = skippedParts.length ? ` (${skippedParts.join(', ')} skipped)` : '';
   toast(`Added ${addedCount} item${addedCount !== 1 ? 's' : ''}${skippedMsg}!`, 'ok');
