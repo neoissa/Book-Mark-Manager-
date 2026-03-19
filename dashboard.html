@@ -11230,6 +11230,7 @@ function importTabData(e, name, applyFn) {
       } else {
         const data = JSON.parse(ev.target.result);
         items = data[name] || data;
+        // Scouting exports are object-shaped ({notes,badges,videos,...}) while most tabs use arrays.
         if (!Array.isArray(items) && !(name === 'scouting' && items && typeof items === 'object')) throw new Error('Invalid format');
       }
       const importCount = Array.isArray(items) ? items.length : Object.keys(items || {}).length;
@@ -12604,9 +12605,11 @@ function renderScoutingSection(section) {
   if (section === 'todos')     renderScoutTodos();
 }
 
+const SCOUT_SIZE_OPTIONS = ['xs','compact','medium','large'];
+
 function applyScoutSize(size, skipSave = false) {
-  const v = ['xs','compact','medium','large'].includes(size) ? size : 'medium';
-  ['xs','compact','medium','large'].forEach(s => {
+  const v = SCOUT_SIZE_OPTIONS.includes(size) ? size : 'medium';
+  SCOUT_SIZE_OPTIONS.forEach(s => {
     const btn = document.getElementById('scout-size-' + s);
     if (btn) btn.classList.toggle('active', s === v);
   });
@@ -13109,15 +13112,11 @@ function scoutDeleteEditor() {
   // Badge search
   document.getElementById('scout-badge-search')?.addEventListener('input', e => { _scoutBadgeSearch = e.target.value; renderScoutBadges(); });
 
-  ['xs','compact','medium','large'].forEach(s => {
+  SCOUT_SIZE_OPTIONS.forEach(s => {
     document.getElementById('scout-size-' + s)?.addEventListener('click', () => applyScoutSize(s));
   });
   const savedScoutSize = S.settings.scoutSize || 'medium';
-  if (savedScoutSize !== 'medium') applyScoutSize(savedScoutSize, true);
-  else {
-    const btn = document.getElementById('scout-size-medium');
-    if (btn) btn.classList.add('active');
-  }
+  applyScoutSize(savedScoutSize, true);
 
   document.getElementById('scout-export-btn')?.addEventListener('click', () => {
     exportTabJSON('scouting', S.scouting || {});
