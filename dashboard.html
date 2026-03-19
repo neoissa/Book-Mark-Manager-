@@ -13793,7 +13793,13 @@ function scheduleAutoSync() {
 const CLOUD_RETRY_BASE_DELAY_MS = 800;
 const CLOUD_RETRY_MAX_DELAY_MS = 5000;
 function waitMs(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
-function isRetryableCloudStatus(status) { return status === 429 || status === 408 || status >= 500; }
+function isRetryableCloudStatus(status, headers) {
+  if (status === 429 || status === 408 || status >= 500) return true;
+  if (status !== 403) return false;
+  const remaining = String(headers?.get?.('X-RateLimit-Remaining') || '').trim();
+  const retryAfter = String(headers?.get?.('Retry-After') || '').trim();
+  return remaining === '0' || retryAfter !== '';
+}
 function isRetryableCloudError(err) {
   const msg = String(err?.message || '').toLowerCase();
   const name = String(err?.name || '').toLowerCase();
@@ -13804,7 +13810,7 @@ async function fetchCloudWithRetry(url, options, retries = 2) {
   while (true) {
     try {
       const res = await fetch(url, options);
-      if (res.ok || !isRetryableCloudStatus(res.status) || attempt === retries) return res;
+      if (res.ok || !isRetryableCloudStatus(res.status, res.headers) || attempt === retries) return res;
     } catch (err) {
       if (attempt === retries || !isRetryableCloudError(err)) throw err;
     }
