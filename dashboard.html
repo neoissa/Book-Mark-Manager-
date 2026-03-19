@@ -1806,6 +1806,9 @@
 
     /* ===== SCOUTING PANEL ===== */
     .scouting-subnav { display:flex; gap:4px; flex-wrap:wrap; padding:10px 14px 0; flex-shrink:0; border-bottom:1px solid var(--border); background:var(--surface-2); }
+    .scout-subnav-tools { margin-left:auto; display:flex; align-items:center; gap:6px; padding-bottom:8px; }
+    .scout-subnav-tools .btn { font-size:11.5px; padding:4px 9px; }
+    .scout-subnav-tools .layout-toggle { gap:2px; }
     .scout-nav-btn { background:none; border:none; padding:7px 14px; border-radius:8px 8px 0 0; cursor:pointer; font-size:12.5px; font-weight:600; color:var(--text-3); transition:all 0.15s; border-bottom:2px solid transparent; margin-bottom:-1px; }
     .scout-nav-btn:hover { color:var(--text); background:var(--surface); }
     .scout-nav-btn.active { color:var(--accent); border-bottom-color:var(--accent); background:var(--surface); }
@@ -1815,6 +1818,9 @@
     /* Badge grid */
     .badge-filter-bar { display:flex; gap:6px; flex-wrap:wrap; align-items:center; padding:10px 14px; flex-shrink:0; }
     .badge-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px,1fr)); gap:10px; overflow-y:auto; padding:0 14px 14px; align-items:start; }
+    .badge-grid[data-size="xs"]      { grid-template-columns:1fr; gap:4px; }
+    .badge-grid[data-size="compact"] { grid-template-columns:repeat(auto-fill, minmax(180px,1fr)); gap:8px; }
+    .badge-grid[data-size="large"]   { grid-template-columns:repeat(auto-fill, minmax(300px,1fr)); gap:14px; }
     .badge-card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:12px 14px; display:flex; flex-direction:column; gap:6px; transition:all 0.15s; position:relative; }
     .badge-card:hover { border-color:var(--accent); box-shadow:0 4px 16px rgba(0,0,0,0.18); }
     .badge-card.earned { border-color:#16a34a; background:rgba(22,163,74,0.07); }
@@ -1829,6 +1835,9 @@
     .badge-card-notes { font-size:11px; color:var(--text-3); font-style:italic; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     /* Notes */
     .scout-notes-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:10px; overflow-y:auto; padding:0 14px 14px; align-items:start; }
+    .scout-notes-grid[data-size="xs"]      { grid-template-columns:1fr; gap:5px; }
+    .scout-notes-grid[data-size="compact"] { grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:8px; }
+    .scout-notes-grid[data-size="large"]   { grid-template-columns:repeat(auto-fill,minmax(360px,1fr)); gap:14px; }
     .scout-note-card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:14px; display:flex; flex-direction:column; gap:6px; cursor:pointer; transition:all 0.15s; }
     .scout-note-card:hover { border-color:var(--accent); box-shadow:0 4px 16px rgba(0,0,0,0.18); }
     .scout-note-title { font-size:13px; font-weight:700; color:var(--text); }
@@ -1836,12 +1845,18 @@
     .scout-note-date { font-size:10.5px; color:var(--text-3); }
     /* Pages (internal wiki pages) */
     .scout-pages-list { display:flex; flex-direction:column; gap:8px; overflow-y:auto; padding:0 14px 14px; }
+    .scout-pages-list[data-size="xs"] .scout-page-card { padding:8px 10px; border-radius:8px; }
+    .scout-pages-list[data-size="compact"] .scout-page-card { padding:10px 12px; }
+    .scout-pages-list[data-size="large"] .scout-page-card { padding:14px 16px; }
     .scout-page-card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:12px 14px; display:flex; align-items:center; gap:10px; cursor:pointer; transition:all 0.15s; }
     .scout-page-card:hover { border-color:var(--accent); }
     .scout-page-title { font-size:13px; font-weight:700; color:var(--text); flex:1; }
     .scout-page-meta { font-size:10.5px; color:var(--text-3); }
     /* Videos */
     .scout-video-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:10px; overflow-y:auto; padding:0 14px 14px; align-items:start; }
+    .scout-video-grid[data-size="xs"]      { grid-template-columns:1fr; gap:4px; }
+    .scout-video-grid[data-size="compact"] { grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:8px; }
+    .scout-video-grid[data-size="large"]   { grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:14px; }
     .scout-video-card { background:var(--surface); border:1px solid var(--border); border-radius:10px; overflow:hidden; cursor:pointer; transition:all 0.15s; }
     .scout-video-card:hover { border-color:var(--accent); transform:translateY(-2px); box-shadow:0 6px 20px rgba(0,0,0,0.2); }
     .scout-video-thumb { height:80px; background:var(--surface-2); display:flex; align-items:center; justify-content:center; overflow:hidden; }
@@ -1851,6 +1866,9 @@
     .scout-video-note { font-size:11px; color:var(--text-3); }
     /* Links */
     .scout-links-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:10px; overflow-y:auto; padding:0 14px 14px; align-items:start; }
+    .scout-links-grid[data-size="xs"]      { grid-template-columns:1fr; gap:4px; }
+    .scout-links-grid[data-size="compact"] { grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:8px; }
+    .scout-links-grid[data-size="large"]   { grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:14px; }
     .scout-link-card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:12px 14px; display:flex; flex-direction:column; gap:5px; cursor:pointer; transition:all 0.15s; }
     .scout-link-card:hover { border-color:var(--accent); transform:translateY(-2px); box-shadow:0 4px 16px rgba(0,0,0,0.18); }
     .scout-link-title { font-size:13px; font-weight:700; color:var(--text); }
@@ -1859,6 +1877,9 @@
     .scout-link-cat { display:inline-block; background:var(--surface-2); border-radius:4px; padding:1px 7px; font-size:10.5px; color:var(--text-3); }
     /* Resources */
     .scout-res-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:10px; overflow-y:auto; padding:0 14px 14px; align-items:start; }
+    .scout-res-grid[data-size="xs"]      { grid-template-columns:1fr; gap:4px; }
+    .scout-res-grid[data-size="compact"] { grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:8px; }
+    .scout-res-grid[data-size="large"]   { grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:14px; }
     .scout-res-card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:12px 14px; display:flex; flex-direction:column; gap:5px; cursor:pointer; transition:all 0.15s; }
     .scout-res-card:hover { border-color:var(--accent); transform:translateY(-2px); box-shadow:0 4px 16px rgba(0,0,0,0.18); }
     .scout-res-title { font-size:13px; font-weight:700; color:var(--text); }
@@ -1869,6 +1890,9 @@
     .scout-res-cat-other      { background:var(--surface-2); color:var(--text-3); }
     /* Todos */
     .scout-todos-list { display:flex; flex-direction:column; gap:6px; overflow-y:auto; padding:0 14px 14px; }
+    .scout-todos-list[data-size="xs"] .scout-todo-item { padding:7px 10px; }
+    .scout-todos-list[data-size="compact"] .scout-todo-item { padding:9px 12px; }
+    .scout-todos-list[data-size="large"] .scout-todo-item { padding:12px 16px; }
     .scout-todo-item { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:10px 14px; display:flex; align-items:center; gap:10px; transition:all 0.15s; }
     .scout-todo-item.done .scout-todo-text { text-decoration:line-through; color:var(--text-3); }
     .scout-todo-check { width:18px; height:18px; border-radius:4px; border:2px solid var(--border); cursor:pointer; flex-shrink:0; display:flex; align-items:center; justify-content:center; transition:all 0.15s; background:none; }
@@ -3303,6 +3327,31 @@
           <button class="scout-nav-btn" data-scout-tab="links">🔗 Merit Links</button>
           <button class="scout-nav-btn" data-scout-tab="resources">🏕️ Resources</button>
           <button class="scout-nav-btn" data-scout-tab="todos">✅ To-Do</button>
+          <div class="scout-subnav-tools">
+            <div class="layout-toggle" title="Scouting view size">
+              <button class="layout-btn" id="scout-size-xs" title="List (smallest)">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+              </button>
+              <button class="layout-btn" id="scout-size-compact" title="Compact">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="5" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="3" y="12" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="5" rx="1"/></svg>
+              </button>
+              <button class="layout-btn active" id="scout-size-medium" title="Medium">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="13" width="8" height="7" rx="1"/><rect x="14" y="13" width="7" height="7" rx="1"/></svg>
+              </button>
+              <button class="layout-btn" id="scout-size-large" title="Large">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="8" rx="1"/><rect x="3" y="14" width="18" height="7" rx="1"/></svg>
+              </button>
+            </div>
+            <button class="btn" id="scout-export-btn" title="Export Scouting data">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Export
+            </button>
+            <button class="btn" id="scout-import-btn" title="Import Scouting data">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Import
+            </button>
+            <input type="file" id="scout-import-file" accept=".json,.csv" style="display:none;">
+          </div>
         </div>
 
         <!-- ── MERIT BADGES ─────────────────────────────────────── -->
@@ -11181,11 +11230,12 @@ function importTabData(e, name, applyFn) {
       } else {
         const data = JSON.parse(ev.target.result);
         items = data[name] || data;
-        if (!Array.isArray(items)) throw new Error('Invalid format');
+        if (!Array.isArray(items) && !(name === 'scouting' && items && typeof items === 'object')) throw new Error('Invalid format');
       }
-      if (!confirm(`Import ${items.length} ${name} items? This will add them to your existing data.`)) { e.target.value=''; return; }
+      const importCount = Array.isArray(items) ? items.length : Object.keys(items || {}).length;
+      if (!confirm(`Import ${importCount} ${name} items? This will add them to your existing data.`)) { e.target.value=''; return; }
       applyFn(items);
-      toast(`Imported ${items.length} ${name} items!`, 'ok');
+      toast(`Imported ${importCount} ${name} items!`, 'ok');
     } catch(err) {
       toast('Import error: ' + err.message, 'err');
     }
@@ -12533,6 +12583,7 @@ function scoutEnsureStarterData() {
 function renderScouting() {
   scoutEnsureStarterData();
   scoutEnsure();
+  applyScoutSize(S.settings.scoutSize || 'medium', true);
   renderScoutingSection(_scoutTab);
   // Sync sub-nav active state
   document.querySelectorAll('.scout-nav-btn').forEach(b =>
@@ -12543,6 +12594,7 @@ function renderScouting() {
 
 function renderScoutingSection(section) {
   scoutEnsure();
+  applyScoutSize(S.settings.scoutSize || 'medium', true);
   if (section === 'badges')    renderScoutBadges();
   if (section === 'notes')     renderScoutNotes();
   if (section === 'videos')    renderScoutVideos();
@@ -12550,6 +12602,31 @@ function renderScoutingSection(section) {
   if (section === 'links')     renderScoutLinks();
   if (section === 'resources') renderScoutResources();
   if (section === 'todos')     renderScoutTodos();
+}
+
+function applyScoutSize(size, skipSave = false) {
+  const v = ['xs','compact','medium','large'].includes(size) ? size : 'medium';
+  ['xs','compact','medium','large'].forEach(s => {
+    const btn = document.getElementById('scout-size-' + s);
+    if (btn) btn.classList.toggle('active', s === v);
+  });
+  const byId = [
+    'scout-badge-grid',
+    'scout-notes-grid',
+    'scout-video-grid',
+    'scout-pages-list',
+    'scout-links-grid',
+    'scout-res-grid',
+    'scout-todos-list'
+  ];
+  byId.forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (v === 'medium') el.removeAttribute('data-size');
+    else el.dataset.size = v;
+  });
+  S.settings.scoutSize = v;
+  if (!skipSave) save();
 }
 
 // ── Merit Badges ─────────────────────────────────────────────────────────────
@@ -13031,6 +13108,40 @@ function scoutDeleteEditor() {
 
   // Badge search
   document.getElementById('scout-badge-search')?.addEventListener('input', e => { _scoutBadgeSearch = e.target.value; renderScoutBadges(); });
+
+  ['xs','compact','medium','large'].forEach(s => {
+    document.getElementById('scout-size-' + s)?.addEventListener('click', () => applyScoutSize(s));
+  });
+  const savedScoutSize = S.settings.scoutSize || 'medium';
+  if (savedScoutSize !== 'medium') applyScoutSize(savedScoutSize, true);
+  else {
+    const btn = document.getElementById('scout-size-medium');
+    if (btn) btn.classList.add('active');
+  }
+
+  document.getElementById('scout-export-btn')?.addEventListener('click', () => {
+    exportTabJSON('scouting', S.scouting || {});
+  });
+  document.getElementById('scout-import-btn')?.addEventListener('click', () => {
+    document.getElementById('scout-import-file')?.click();
+  });
+  document.getElementById('scout-import-file')?.addEventListener('change', (e) => {
+    importTabData(e, 'scouting', (items) => {
+      const payload = Array.isArray(items) ? { notes: items } : (items || {});
+      S.scouting = {
+        notes: Array.isArray(payload.notes) ? payload.notes : (S.scouting.notes || []),
+        badges: payload.badges && typeof payload.badges === 'object' ? payload.badges : (S.scouting.badges || {}),
+        videos: Array.isArray(payload.videos) ? payload.videos : (S.scouting.videos || []),
+        pages: Array.isArray(payload.pages) ? payload.pages : (S.scouting.pages || []),
+        links: Array.isArray(payload.links) ? payload.links : (S.scouting.links || []),
+        resources: Array.isArray(payload.resources) ? payload.resources : (S.scouting.resources || []),
+        todos: Array.isArray(payload.todos) ? payload.todos : (S.scouting.todos || [])
+      };
+      save();
+      renderScouting();
+      updateNavBadges();
+    });
+  });
 
   // Note search
   document.getElementById('scout-notes-search')?.addEventListener('input', e => { _scoutNotesSearch = e.target.value; renderScoutNotes(); });
