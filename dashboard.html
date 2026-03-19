@@ -3350,7 +3350,7 @@
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
               Import
             </button>
-            <input type="file" id="scout-import-file" accept=".json,.csv" style="display:none;">
+            <input type="file" id="scout-import-file" accept=".json" style="display:none;">
           </div>
         </div>
 
@@ -11234,9 +11234,10 @@ function importTabData(e, name, applyFn) {
         if (!Array.isArray(items) && !(name === 'scouting' && items && typeof items === 'object')) throw new Error('Invalid format');
       }
       const importCount = Array.isArray(items) ? items.length : Object.keys(items || {}).length;
-      if (!confirm(`Import ${importCount} ${name} items? This will add them to your existing data.`)) { e.target.value=''; return; }
+      const importUnit = Array.isArray(items) ? 'items' : 'sections';
+      if (!confirm(`Import ${importCount} ${name} ${importUnit}? This will add them to your existing data.`)) { e.target.value=''; return; }
       applyFn(items);
-      toast(`Imported ${importCount} ${name} items!`, 'ok');
+      toast(`Imported ${importCount} ${name} ${importUnit}!`, 'ok');
     } catch(err) {
       toast('Import error: ' + err.message, 'err');
     }
@@ -12624,8 +12625,7 @@ function applyScoutSize(size, skipSave = false) {
   byId.forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
-    if (v === 'medium') el.removeAttribute('data-size');
-    else el.dataset.size = v;
+    el.dataset.size = v;
   });
   S.settings.scoutSize = v;
   if (!skipSave) save();
