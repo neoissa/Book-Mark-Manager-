@@ -2391,6 +2391,10 @@
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
             Import
           </button>
+          <button class="btn" id="clear-personal-bm-btn" title="Clear All Personal Bookmarks" style="font-size:12px;padding:4px 10px;color:#ef4444;">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+            Clear All
+          </button>
           <input type="file" id="bm-import-file" accept=".json" style="display:none;">
           <div class="layout-toggle">
             <button class="layout-btn" id="lay-grid" title="Grid">
@@ -6227,11 +6231,25 @@ function saveWorkBM() {
 }
 
 function clearWorkBookmarks() {
+  if (!S.workbookmarks.length) { toast('No work bookmarks to clear.', 'inf'); return; }
   if (!confirm(`Clear all ${S.workbookmarks.length} work bookmarks? This cannot be undone.`)) return;
   S.workbookmarks = [];
   save();
+  renderSidebar();
   renderWorkBookmarks();
+  updateNavBadges();
   toast('All work bookmarks cleared.', 'inf');
+}
+
+function clearPersonalBookmarks() {
+  if (!S.bookmarks.length) { toast('No personal bookmarks to clear.', 'inf'); return; }
+  if (!confirm(`Clear all ${S.bookmarks.length} personal bookmarks? This cannot be undone.`)) return;
+  S.bookmarks = [];
+  save();
+  renderSidebar();
+  renderBookmarks();
+  updateNavBadges();
+  toast('All personal bookmarks cleared.', 'inf');
 }
 
 function deleteWorkBM(id) {
@@ -6954,6 +6972,7 @@ document.getElementById('work-export-btn')?.addEventListener('click', exportWork
 // Work BM panel
 document.getElementById('add-work-bm-btn')?.addEventListener('click', openAddWorkBM);
 document.getElementById('clear-work-bm-btn')?.addEventListener('click', clearWorkBookmarks);
+document.getElementById('clear-personal-bm-btn')?.addEventListener('click', clearPersonalBookmarks);
 document.getElementById('wbm-modal-close')?.addEventListener('click', closeWorkBMModal);
 document.getElementById('wbm-cancel')?.addEventListener('click', closeWorkBMModal);
 document.getElementById('wbm-save')?.addEventListener('click', saveWorkBM);
