@@ -1825,10 +1825,13 @@
     .badge-card:hover { border-color:var(--accent); box-shadow:0 4px 16px rgba(0,0,0,0.18); }
     .badge-card.earned { border-color:#16a34a; background:rgba(22,163,74,0.07); }
     .badge-card-name { font-size:13px; font-weight:700; color:var(--text); }
+    .badge-card-name-row { display:flex; align-items:center; gap:6px; }
+    .badge-card-icon { font-size:14px; line-height:1; flex-shrink:0; }
     .badge-card-cat { font-size:11px; color:var(--text-3); }
     .badge-eagle { background:#d97706; color:#fff; border-radius:4px; padding:1px 6px; font-size:10px; font-weight:700; display:inline-flex; align-items:center; gap:3px; }
     .badge-eagle-alt { background:#92400e; color:#fff; border-radius:4px; padding:1px 6px; font-size:10px; font-weight:700; }
     .badge-earned-badge { background:#16a34a; color:#fff; border-radius:4px; padding:1px 6px; font-size:10px; font-weight:700; }
+    .badge-updated-tag { background:#2563eb; color:#fff; border-radius:4px; padding:1px 6px; font-size:10px; font-weight:700; }
     .badge-card-actions { display:flex; gap:6px; align-items:center; margin-top:4px; flex-wrap:wrap; }
     .badge-check-btn { background:none; border:1.5px solid var(--border); border-radius:6px; padding:3px 10px; cursor:pointer; font-size:11px; color:var(--text-2); transition:all 0.15s; }
     .badge-check-btn:hover, .badge-check-btn.earned { background:#16a34a; border-color:#16a34a; color:#fff; }
@@ -1872,6 +1875,8 @@
     .scout-link-card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:12px 14px; display:flex; flex-direction:column; gap:5px; cursor:pointer; transition:all 0.15s; }
     .scout-link-card:hover { border-color:var(--accent); transform:translateY(-2px); box-shadow:0 4px 16px rgba(0,0,0,0.18); }
     .scout-link-title { font-size:13px; font-weight:700; color:var(--text); }
+    .scout-link-title-row { display:flex; align-items:center; gap:6px; }
+    .scout-link-icon { font-size:14px; line-height:1; flex-shrink:0; }
     .scout-link-url { font-size:11px; color:var(--accent); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .scout-link-note { font-size:11px; color:var(--text-3); }
     .scout-link-cat { display:inline-block; background:var(--surface-2); border-radius:4px; padding:1px 7px; font-size:10.5px; color:var(--text-3); }
@@ -3360,8 +3365,9 @@
             <span class="toolbar-title">🏅 Merit Badges</span>
             <span class="toolbar-count" id="scout-badge-count">0 earned</span>
             <div class="spacer"></div>
-            <a class="btn scout-quick-link" href="https://www.usscouts.org/meritbadges.asp" target="_blank" rel="noopener noreferrer" title="USScouts merit badge resources" aria-label="Open USScouts merit badge resources in new tab">USScouts ↗</a>
-            <a class="btn scout-quick-link" href="https://scoutsmarts.com/every-merit-badge-explained/" target="_blank" rel="noopener noreferrer" title="ScoutSmarts merit badge guide" aria-label="Open ScoutSmarts merit badge guide in new tab">ScoutSmarts ↗</a>
+            <a class="btn scout-quick-link" href="https://www.usscouts.org/meritbadges.asp" target="_blank" rel="noopener noreferrer" title="USScouts merit badge resources" aria-label="Open USScouts merit badge resources in new tab">🧭 USScouts ↗</a>
+            <a class="btn scout-quick-link" href="https://scoutsmarts.com/every-merit-badge-explained/" target="_blank" rel="noopener noreferrer" title="ScoutSmarts merit badge guide" aria-label="Open ScoutSmarts merit badge guide in new tab">🗺️ ScoutSmarts ↗</a>
+            <a class="btn scout-quick-link" href="https://www.scouting.org/wp-content/uploads/2025/12/Major-Requirement-Changes-as-of-1_1_2026.pdf" target="_blank" rel="noopener noreferrer" title="Major Requirement Changes as of 1/1/2026 PDF" aria-label="Open major requirement changes as of 1/1/2026 PDF in new tab">📄 2026 Changes ↗</a>
             <input class="fin" id="scout-badge-search" type="text" placeholder="Search badges…" autocomplete="off" style="max-width:180px;padding:5px 10px;font-size:12.5px;">
             <button class="pill active" data-sbf="all">All</button>
             <button class="pill" data-sbf="eagle">⭐ Eagle Required</button>
@@ -12434,6 +12440,7 @@ const SCOUTING_MERIT_BADGES = [
   { id:'hiking',                   name:'Hiking',                          eagle:true,  alt:'swimming|cycling',         cat:'Outdoor',            url:'https://www.scouting.org/merit-badges/hiking/' },
   { id:'cycling',                  name:'Cycling',                         eagle:true,  alt:'swimming|hiking',          cat:'Sports',             url:'https://www.scouting.org/merit-badges/cycling/' },
   // ── Popular Electives ────────────────────────────────────────────────────
+  { id:'archaeology',              name:'Archaeology',                     eagle:false, alt:null, cat:'STEM',               url:'https://www.scouting.org/merit-badges/archaeology/' },
   { id:'american-business',        name:'American Business',               eagle:false, alt:null, cat:'Business',          url:'https://www.scouting.org/merit-badges/american-business/' },
   { id:'american-cultures',        name:'American Cultures',               eagle:false, alt:null, cat:'Citizenship',        url:'https://www.scouting.org/merit-badges/american-cultures/' },
   { id:'american-heritage',        name:'American Heritage',               eagle:false, alt:null, cat:'Citizenship',        url:'https://www.scouting.org/merit-badges/american-heritage/' },
@@ -12450,8 +12457,10 @@ const SCOUTING_MERIT_BADGES = [
   { id:'chess',                    name:'Chess',                           eagle:false, alt:null, cat:'Arts & Hobbies',     url:'https://www.scouting.org/merit-badges/chess/' },
   { id:'climbing',                 name:'Climbing',                        eagle:false, alt:null, cat:'Outdoor',            url:'https://www.scouting.org/merit-badges/climbing/' },
   { id:'coin-collecting',          name:'Coin Collecting',                 eagle:false, alt:null, cat:'Arts & Hobbies',     url:'https://www.scouting.org/merit-badges/coin-collecting/' },
+  { id:'composite-materials',      name:'Composite Materials',             eagle:false, alt:null, cat:'STEM',               url:'https://www.scouting.org/merit-badges/composite-materials/' },
   { id:'computer',                 name:'Computer',                        eagle:false, alt:null, cat:'STEM',               url:'https://www.scouting.org/merit-badges/computer/' },
   { id:'crime-prevention',         name:'Crime Prevention',                eagle:false, alt:null, cat:'Safety',             url:'https://www.scouting.org/merit-badges/crime-prevention/' },
+  { id:'canoeing',                 name:'Canoeing',                        eagle:false, alt:null, cat:'Aquatics',           url:'https://www.scouting.org/merit-badges/canoeing/' },
   { id:'digital-technology',       name:'Digital Technology',              eagle:false, alt:null, cat:'STEM',               url:'https://www.scouting.org/merit-badges/digital-technology/' },
   { id:'dog-care',                 name:'Dog Care',                        eagle:false, alt:null, cat:'Nature',             url:'https://www.scouting.org/merit-badges/dog-care/' },
   { id:'electricity',              name:'Electricity',                     eagle:false, alt:null, cat:'STEM',               url:'https://www.scouting.org/merit-badges/electricity/' },
@@ -12459,6 +12468,7 @@ const SCOUTING_MERIT_BADGES = [
   { id:'energy',                   name:'Energy',                          eagle:false, alt:null, cat:'STEM',               url:'https://www.scouting.org/merit-badges/energy/' },
   { id:'engineering',              name:'Engineering',                     eagle:false, alt:null, cat:'STEM',               url:'https://www.scouting.org/merit-badges/engineering/' },
   { id:'entrepreneurship',         name:'Entrepreneurship',                eagle:false, alt:null, cat:'Business',           url:'https://www.scouting.org/merit-badges/entrepreneurship/' },
+  { id:'exploration',              name:'Exploration',                     eagle:false, alt:null, cat:'Outdoor',            url:'https://www.scouting.org/merit-badges/exploration/' },
   { id:'fire-safety',              name:'Fire Safety',                     eagle:false, alt:null, cat:'Safety',             url:'https://www.scouting.org/merit-badges/fire-safety/' },
   { id:'fish-and-wildlife',        name:'Fish and Wildlife Management',    eagle:false, alt:null, cat:'Nature',             url:'https://www.scouting.org/merit-badges/fish-and-wildlife-management/' },
   { id:'fishing',                  name:'Fishing',                         eagle:false, alt:null, cat:'Outdoor',            url:'https://www.scouting.org/merit-badges/fishing/' },
@@ -12467,9 +12477,11 @@ const SCOUTING_MERIT_BADGES = [
   { id:'game-design',              name:'Game Design',                     eagle:false, alt:null, cat:'STEM',               url:'https://www.scouting.org/merit-badges/game-design/' },
   { id:'gardening',                name:'Gardening',                       eagle:false, alt:null, cat:'Nature',             url:'https://www.scouting.org/merit-badges/gardening/' },
   { id:'geology',                  name:'Geology',                         eagle:false, alt:null, cat:'STEM',               url:'https://www.scouting.org/merit-badges/geology/' },
+  { id:'graphic-arts',             name:'Graphic Arts',                    eagle:false, alt:null, cat:'Arts & Hobbies',     url:'https://www.scouting.org/merit-badges/graphic-arts/' },
   { id:'home-repairs',             name:'Home Repairs',                    eagle:false, alt:null, cat:'Skills',             url:'https://www.scouting.org/merit-badges/home-repairs/' },
   { id:'horsemanship',             name:'Horsemanship',                    eagle:false, alt:null, cat:'Sports',             url:'https://www.scouting.org/merit-badges/horsemanship/' },
   { id:'insect-study',             name:'Insect Study',                    eagle:false, alt:null, cat:'Nature',             url:'https://www.scouting.org/merit-badges/insect-study/' },
+  { id:'inventing',                name:'Inventing',                       eagle:false, alt:null, cat:'STEM',               url:'https://www.scouting.org/merit-badges/inventing/' },
   { id:'journalism',               name:'Journalism',                      eagle:false, alt:null, cat:'Arts & Hobbies',     url:'https://www.scouting.org/merit-badges/journalism/' },
   { id:'kayaking',                 name:'Kayaking',                        eagle:false, alt:null, cat:'Aquatics',           url:'https://www.scouting.org/merit-badges/kayaking/' },
   { id:'law',                      name:'Law',                             eagle:false, alt:null, cat:'Citizenship',        url:'https://www.scouting.org/merit-badges/law/' },
@@ -12512,8 +12524,42 @@ const SCOUTING_MERIT_BADGES = [
   { id:'woodwork',                 name:'Woodwork',                        eagle:false, alt:null, cat:'Skills',             url:'https://www.scouting.org/merit-badges/woodwork/' },
 ];
 const SCOUTING_LATEST_MERIT_BADGE_TOTAL = 140;
+const SCOUTING_MAJOR_CHANGES_2026_URL = 'https://www.scouting.org/wp-content/uploads/2025/12/Major-Requirement-Changes-as-of-1_1_2026.pdf';
+const SCOUTING_MAJOR_REQUIREMENT_CHANGE_2026_IDS = new Set([
+  'archaeology',
+  'athletics',
+  'automotive-maintenance',
+  'bird-study',
+  'canoeing',
+  'chess',
+  'citizenship-community',
+  'citizenship-nation',
+  'citizenship-world',
+  'coin-collecting',
+  'composite-materials',
+  'cycling',
+  'digital-technology',
+  'emergency-preparedness',
+  'engineering',
+  'exploration',
+  'family-life',
+  'fishing',
+  'fly-fishing',
+  'forestry',
+  'geology',
+  'graphic-arts',
+  'home-repairs',
+  'horsemanship',
+  'inventing',
+  'journalism',
+  'kayaking',
+  'law',
+  'lifesaving',
+  'mammal-study',
+]);
 const SCOUTSMARTS_MERIT_GUIDE_URL = 'https://scoutsmarts.com/every-merit-badge-explained/';
 const SCOUTING_STARTER_LINKS = [
+  { title: 'Major Requirement Changes (1/1/2026)', url: SCOUTING_MAJOR_CHANGES_2026_URL, category: 'Updates', notes: 'Official Scouting America PDF with major merit badge requirement changes for 2026.' },
   { title: 'USScouts Merit Badges', url: 'https://www.usscouts.org/meritbadges.asp', category: 'Merit Badges', notes: 'USScouts index with worksheets, requirement updates, and history.' },
   { title: 'USScouts Merit Badge Revision Dates', url: 'https://www.usscouts.org/mb/mbbooks.asp', category: 'Updates', notes: 'Track requirement/pamphlet revision dates to stay current.' },
   { title: 'ScoutSmarts Merit Badge Guide', url: SCOUTSMARTS_MERIT_GUIDE_URL, category: 'Guides', notes: 'Difficulty ranking and practical guidance for each badge.' },
@@ -12660,17 +12706,19 @@ function renderScoutBadges() {
     const ed = earnedMap[b.id] || {};
     const earnedCls = ed.earned ? ' earned' : '';
     const eagleTag = b.eagle ? `<span class="badge-eagle">⭐ Eagle${b.alt ? ' (alt)' : ' Req.'}</span>` : '';
+    const updatedTag = SCOUTING_MAJOR_REQUIREMENT_CHANGE_2026_IDS.has(b.id) ? `<span class="badge-updated-tag" title="Major requirements changed as of 1/1/2026">🆕 2026 Update</span>` : '';
     const earnedTag = ed.earned ? `<span class="badge-earned-badge">✅ Earned${ed.earnedDate ? ' · ' + esc(ed.earnedDate) : ''}</span>` : '';
     const notesSnip = ed.notes ? `<div class="badge-card-notes" title="${esc(ed.notes)}">${esc(ed.notes)}</div>` : '';
+    const icon = SCOUTING_MAJOR_REQUIREMENT_CHANGE_2026_IDS.has(b.id) ? '🆕' : '🏅';
     return `<div class="badge-card${earnedCls}" data-bid="${esc(b.id)}">
       <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:6px;">
         <div>
-          <div class="badge-card-name">${esc(b.name)}</div>
+          <div class="badge-card-name-row"><span class="badge-card-icon">${icon}</span><div class="badge-card-name">${esc(b.name)}</div></div>
           <div class="badge-card-cat">${esc(b.cat)}</div>
         </div>
         <a href="${esc(b.url)}" target="_blank" rel="noopener noreferrer" class="btn" style="font-size:11px;padding:3px 8px;flex-shrink:0;" title="View on BSA.org">BSA ↗</a>
       </div>
-      <div style="display:flex;gap:5px;flex-wrap:wrap;">${eagleTag}${earnedTag}</div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;">${updatedTag}${eagleTag}${earnedTag}</div>
       ${notesSnip}
       <div class="badge-card-actions">
         <button class="badge-check-btn${ed.earned ? ' earned' : ''}" onclick="scoutToggleBadge('${esc(b.id)}')">${ed.earned ? '✅ Earned' : '○ Mark Earned'}</button>
@@ -12802,9 +12850,19 @@ function renderScoutLinks() {
   );
   const countEl = document.getElementById('scout-links-count');
   if (countEl) countEl.textContent = (S.scouting.links||[]).length + ' links';
+  const pickLinkIcon = (link) => {
+    const title = (link.title || '').toLowerCase();
+    const category = (link.category || '').toLowerCase();
+    const url = (link.url || '').toLowerCase();
+    if (url.endsWith('.pdf') || title.includes('pdf') || title.includes('requirements change')) return '📄';
+    if (category.includes('official') || category.includes('updates')) return '🧭';
+    if (title.includes('guide')) return '🗺️';
+    if (url.includes('youtube.com') || url.includes('youtu.be')) return '🎥';
+    return '🔗';
+  };
   grid.innerHTML = list.length ? list.map(l => `
     <div class="scout-link-card">
-      <div class="scout-link-title">${esc(l.title)||'Untitled'}</div>
+      <div class="scout-link-title-row"><span class="scout-link-icon">${pickLinkIcon(l)}</span><div class="scout-link-title">${esc(l.title)||'Untitled'}</div></div>
       <div class="scout-link-url">${esc(l.url)}</div>
       ${l.category ? `<div><span class="scout-link-cat">${esc(l.category)}</span></div>` : ''}
       ${l.notes ? `<div class="scout-link-note">${esc(l.notes)}</div>` : ''}
