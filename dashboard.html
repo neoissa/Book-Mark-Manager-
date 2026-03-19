@@ -3580,6 +3580,32 @@
   </div>
 </div>
 
+<!-- Edit Media Item Modal -->
+<div class="overlay hidden" id="media-edit-modal">
+  <div class="modal" style="max-width:460px;">
+    <div class="modal-title">
+      <span style="font-size:16px;line-height:1;margin-right:4px;" aria-hidden="true">✏️</span>
+      <span id="media-edit-heading">Edit Media Item</span>
+      <button class="btn-icon modal-close" id="media-edit-close"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div style="margin-top:8px;display:flex;flex-direction:column;gap:8px;">
+      <label style="font-size:12px;color:var(--text-2);">Title
+        <input class="fin" id="media-edit-title" placeholder="Optional title" style="display:block;margin-top:3px;width:100%;box-sizing:border-box;">
+      </label>
+      <label style="font-size:12px;color:var(--text-2);" id="media-edit-url-wrap">Link
+        <input class="fin" id="media-edit-url" placeholder="https://…" style="display:block;margin-top:3px;width:100%;box-sizing:border-box;font-family:monospace;font-size:11px;">
+      </label>
+      <label style="font-size:12px;color:var(--text-2);" id="media-edit-note-wrap">Note
+        <textarea class="fin" id="media-edit-note" placeholder="Write note…" style="display:block;margin-top:3px;width:100%;box-sizing:border-box;min-height:90px;resize:vertical;font-size:12px;"></textarea>
+      </label>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" id="media-edit-save">Save</button>
+      <button class="btn" id="media-edit-cancel">Cancel</button>
+    </div>
+  </div>
+</div>
+
 <!-- Work BM modal -->
 <div class="overlay hidden" id="work-bm-modal">
   <div class="modal">
@@ -11173,6 +11199,8 @@ document.getElementById('learning-import-file')?.addEventListener('change', (e) 
 let _mediaSearch = '';
 let _mediaFilter = 'movies';
 let _mediaInputMode = 'link';
+let _mediaEditId = null;
+const mediaIsHttpUrl = (value) => /^https?:\/\//i.test((value || '').trim());
 function setMediaInputMode(mode) {
   _mediaInputMode = mode === 'note' ? 'note' : 'link';
   document.querySelectorAll('[data-media-input-mode]').forEach(btn => btn.classList.toggle('active', btn.dataset.mediaInputMode === _mediaInputMode));
@@ -11184,6 +11212,24 @@ function closeMediaModal() {
   document.getElementById('media-link-in').value = '';
   document.getElementById('media-note-in').value = '';
   setMediaInputMode('link');
+}
+function openMediaEditModal(id) {
+  const item = (S.media || []).find(r => r.id === id);
+  if (!item) return;
+  _mediaEditId = id;
+  const isLink = mediaIsHttpUrl(item.url);
+  document.getElementById('media-edit-title').value = item.title || '';
+  document.getElementById('media-edit-url').value = item.url || '';
+  document.getElementById('media-edit-note').value = isLink ? '' : (item.title || '');
+  document.getElementById('media-edit-heading').textContent = isLink ? 'Edit Media Link' : 'View / Edit Note';
+  document.getElementById('media-edit-url-wrap')?.classList.toggle('hidden', !isLink);
+  document.getElementById('media-edit-note-wrap')?.classList.toggle('hidden', isLink);
+  document.getElementById('media-edit-modal')?.classList.remove('hidden');
+  setTimeout(() => (isLink ? document.getElementById('media-edit-url') : document.getElementById('media-edit-note'))?.focus(), 60);
+}
+function closeMediaEditModal() {
+  document.getElementById('media-edit-modal')?.classList.add('hidden');
+  _mediaEditId = null;
 }
 function renderMedia() {
   const grid = document.getElementById('media-grid');
@@ -11208,7 +11254,8 @@ function renderMedia() {
   }
   const domainIcon = url => `https://www.google.com/s2/favicons?sz=16&domain_url=${encodeURIComponent(url)}`;
   grid.innerHTML = list.map(item => {
-    const isLink = /^https?:\/\//i.test((item.url || '').trim());
+    const isLink = mediaIsHttpUrl(item.url);
+    const editLabel = isLink ? 'Edit media link' : 'View / edit note';
     return `<div class="learn-card" data-mid="${esc(item.id)}">
       <div class="learn-card-accent" style="background:${_mediaFilter==='movies'?'#ef4444':_mediaFilter==='shows'?'#3b82f6':'#10b981'};"></div>
       <div class="learn-card-body">
@@ -11218,6 +11265,7 @@ function renderMedia() {
         </div>
         <div class="learn-card-title">${esc(item.title || item.url)}</div>
         <div class="learn-card-meta">
+          <button class="learn-edit-btn media-edit-btn" data-mid="${esc(item.id)}" aria-label="${editLabel}" title="${editLabel}"><span aria-hidden="true">✏</span></button>
           <button class="learn-del-btn media-del-btn" data-mid="${esc(item.id)}" title="Remove">✕</button>
         </div>
       </div>
@@ -11228,8 +11276,16 @@ function renderMedia() {
     const item = S.media.find(r => r.id === id);
     if (!item) return;
     card.addEventListener('click', e => {
-      if (e.target.closest('.media-del-btn')) return;
-      if (item.url && /^https?:\/\//i.test(item.url)) window.open(item.url, '_blank');
+      if (e.target.closest('.media-del-btn') || e.target.closest('.media-edit-btn')) return;
+      if (mediaIsHttpUrl(item.url)) {
+        window.open(item.url, '_blank');
+      } else {
+        openMediaEditModal(id);
+      }
+    });
+    card.querySelector('.media-edit-btn')?.addEventListener('click', e => {
+      e.stopPropagation();
+      openMediaEditModal(id);
     });
   });
   grid.querySelectorAll('.media-del-btn').forEach(btn => btn.addEventListener('click', e => {
@@ -11264,7 +11320,7 @@ document.getElementById('media-save-btn')?.addEventListener('click', async () =>
   for (const entry of entries) {
     const isLink = _mediaInputMode === 'link';
     if (isLink) {
-      if (!/^https?:\/\//i.test(entry)) { skippedInvalid++; continue; }
+      if (!mediaIsHttpUrl(entry)) { skippedInvalid++; continue; }
       const key = normalizeUrl(entry);
       if (existing.has(key)) { skippedDuplicate++; continue; }
       let title = entry;
@@ -11292,6 +11348,30 @@ document.getElementById('media-save-btn')?.addEventListener('click', async () =>
 });
 document.getElementById('media-modal-close')?.addEventListener('click', closeMediaModal);
 document.getElementById('media-modal')?.addEventListener('click', e => { if (e.target === e.currentTarget) closeMediaModal(); });
+document.getElementById('media-edit-save')?.addEventListener('click', () => {
+  const item = (S.media || []).find(r => r.id === _mediaEditId);
+  if (!item) return;
+  const isLink = mediaIsHttpUrl(item.url);
+  if (isLink) {
+    const title = document.getElementById('media-edit-title').value.trim();
+    const url = document.getElementById('media-edit-url').value.trim();
+    if (!url) { toast('Link is required.', 'err'); return; }
+    if (!mediaIsHttpUrl(url)) { toast('Link must start with http:// or https://', 'err'); return; }
+    item.title = title || url;
+    item.url = url;
+  } else {
+    const note = document.getElementById('media-edit-note').value.trim();
+    if (!note) { toast('Note is required.', 'err'); return; }
+    item.title = note;
+    item.url = '';
+  }
+  save(); renderMedia();
+  toast(isLink ? 'Media link updated!' : 'Note updated!', 'ok');
+  closeMediaEditModal();
+});
+document.getElementById('media-edit-close')?.addEventListener('click', closeMediaEditModal);
+document.getElementById('media-edit-cancel')?.addEventListener('click', closeMediaEditModal);
+document.getElementById('media-edit-modal')?.addEventListener('click', e => { if (e.target === e.currentTarget) closeMediaEditModal(); });
 document.querySelectorAll('[data-media-input-mode]').forEach(btn => {
   btn.addEventListener('click', () => {
     setMediaInputMode(btn.dataset.mediaInputMode);
