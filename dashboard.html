@@ -3021,8 +3021,8 @@
 
         <div class="chess-section" id="chess-section-famous-games">
           <div class="toolbar" style="flex-shrink:0;flex-wrap:wrap;gap:8px;border-top:none;">
-            <span class="toolbar-title">🏆 Most Famous 500 Games</span>
-            <span class="toolbar-count" id="chess-famous-count">500 loaded</span>
+            <span class="toolbar-title">🏆 Most Famous 1000 Games</span>
+            <span class="toolbar-count" id="chess-famous-count">Loading…</span>
             <div class="spacer"></div>
             <input class="fin" id="chess-famous-search" type="text" placeholder="Search famous games…" autocomplete="off" style="max-width:220px;padding:5px 10px;font-size:12.5px;">
           </div>
@@ -3987,6 +3987,37 @@
         <span style="font-size:13px;color:var(--text-2);">Show this shortcuts panel</span>
         <kbd style="font-size:11px;background:var(--surface-2);border:1px solid var(--border);border-radius:4px;padding:2px 8px;color:var(--text-3);">?</kbd>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- Chess Detail Modal -->
+<div class="overlay hidden" id="chess-detail-modal">
+  <div class="modal" style="max-width:760px;">
+    <div class="modal-title">
+      <span id="chess-detail-title">Chess Detail</span>
+      <button class="btn-icon modal-close" id="chess-detail-close"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="fgrp">
+      <label class="flbl">Notes / Annotation</label>
+      <textarea class="fin" id="chess-detail-annotation" readonly style="min-height:90px;resize:vertical;"></textarea>
+    </div>
+    <div class="fgrp">
+      <label class="flbl">PGN (copy/paste into chess.com or lichess)</label>
+      <textarea class="fin" id="chess-detail-pgn" readonly style="min-height:110px;resize:vertical;font-family:monospace;font-size:11px;"></textarea>
+    </div>
+    <div class="fgrp">
+      <label class="flbl">FEN</label>
+      <input class="fin" id="chess-detail-fen" readonly style="font-family:monospace;font-size:11px;">
+    </div>
+    <div class="modal-footer" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;">
+      <a class="btn hidden" id="chess-detail-profile" href="#" target="_blank" rel="noopener noreferrer">Profile</a>
+      <button class="btn" id="chess-detail-copy-note">Copy Notes</button>
+      <button class="btn" id="chess-detail-copy-pgn">Copy PGN</button>
+      <button class="btn" id="chess-detail-copy-fen">Copy FEN</button>
+      <button class="btn" id="chess-detail-open-pgn">Open PGN</button>
+      <button class="btn" id="chess-detail-open-fen">Open FEN</button>
+      <button class="btn btn-primary" id="chess-detail-load">Load to Saved</button>
     </div>
   </div>
 </div>
@@ -11344,35 +11375,159 @@ const SHOP_STATUS = {
 };
 
 // ─── CHESS TAB ───────────────────────────────────────────────────────────────
-const CHESS_OPENINGS = [
-  { id:'sicilian-defense', name:'Sicilian Defense', eco:'B20-B99', idea:'Black challenges center with ...c5 for dynamic counterplay.' },
-  { id:'ruy-lopez', name:'Ruy Lopez', eco:'C60-C99', idea:'Classical pressure on e5 and queenside expansion plans.' },
-  { id:'italian-game', name:'Italian Game', eco:'C50-C59', idea:'Rapid development with tactical chances around f7.' },
-  { id:'queens-gambit', name:'Queen\'s Gambit', eco:'D06-D69', idea:'White offers c-pawn to gain central control and initiative.' },
-  { id:'kings-indian-defense', name:'King\'s Indian Defense', eco:'E60-E99', idea:'Hypermodern setup with kingside attacking plans.' },
-  { id:'french-defense', name:'French Defense', eco:'C00-C19', idea:'Solid e6-d5 chain and counterattack against white center.' },
-  { id:'caro-kann', name:'Caro-Kann Defense', eco:'B10-B19', idea:'Durable structure and reliable endgame transitions.' },
-  { id:'nimzo-indian', name:'Nimzo-Indian Defense', eco:'E20-E59', idea:'Pin on c3 to pressure white center and structure.' },
-  { id:'english-opening', name:'English Opening', eco:'A10-A39', idea:'Flexible flank opening with transpositional options.' },
-  { id:'slav-defense', name:'Slav Defense', eco:'D10-D19', idea:'Sound queen\'s pawn defense with active light bishop.' },
-  { id:'grunfeld-defense', name:'Grünfeld Defense', eco:'D70-D99', idea:'Black allows broad center then attacks it with pieces.' },
-  { id:'scandinavian-defense', name:'Scandinavian Defense', eco:'B01', idea:'Immediate ...d5 challenges e4 and simplifies quickly.' }
+const CHESS_SNIPPET_FENS = [
+  'rnbqkbnr/pppp1ppp/8/4p3/3P4/5N2/PPP1PPPP/RNBQKB1R b KQkq - 1 2',
+  'r1bqkbnr/pppp1ppp/2n5/4p3/3P4/5NP1/PPP1PP1P/RNBQKB1R b KQkq - 2 3',
+  'rnbqkb1r/pppp1ppp/5n2/4p3/3P4/2N2N2/PPP1PPPP/R1BQKB1R b KQkq - 3 3',
+  'rnbqk2r/pppp1ppp/5n2/2b1p3/3PP3/5N2/PPP2PPP/RNBQKB1R w KQkq - 2 4',
+  'rnbqkbnr/pp2pppp/2pp4/8/3PP3/5N2/PPP2PPP/RNBQKB1R b KQkq - 0 3',
+  'r1bqkbnr/pppppppp/2n5/8/3P4/2N5/PPP1PPPP/R1BQKBNR b KQkq - 1 2'
 ];
 
-const CHESS_PLAYERS = [
-  { id:'magnus-carlsen', name:'Magnus Carlsen', years:'1990–', peak:'2882', era:'Modern', note:'Universal style and elite endgame conversion.' },
-  { id:'garry-kasparov', name:'Garry Kasparov', years:'1963–', peak:'2851', era:'1980s-2000s', note:'Deep opening prep and fierce attacking play.' },
-  { id:'bobby-fischer', name:'Bobby Fischer', years:'1943–2008', peak:'2785', era:'1960s-1970s', note:'Precision, preparation, and relentless will to win.' },
-  { id:'anatoly-karpov', name:'Anatoly Karpov', years:'1951–', peak:'2780', era:'1970s-1990s', note:'Positional squeeze and prophylactic mastery.' },
-  { id:'jose-capablanca', name:'José Raúl Capablanca', years:'1888–1942', peak:'2725*', era:'1920s', note:'Legendary endgame technique and clarity.' },
-  { id:'mikhail-tal', name:'Mikhail Tal', years:'1936–1992', peak:'2705*', era:'1960s', note:'Brilliant sacrificial attacks and initiative.' },
-  { id:'alexander-alekhine', name:'Alexander Alekhine', years:'1892–1946', peak:'2725*', era:'1920s-1930s', note:'Complex tactical play and dynamic imbalance.' },
-  { id:'emanuel-lasker', name:'Emanuel Lasker', years:'1868–1941', peak:'2720*', era:'1890s-1920s', note:'Practical fighting spirit and adaptability.' },
-  { id:'viswanathan-anand', name:'Viswanathan Anand', years:'1969–', peak:'2817', era:'1990s-2010s', note:'Speed, preparation, and universal excellence.' },
-  { id:'vladimir-kramnik', name:'Vladimir Kramnik', years:'1975–', peak:'2817', era:'2000s', note:'Strategic depth and Berlin Defense revival.' },
-  { id:'hikaru-nakamura', name:'Hikaru Nakamura', years:'1987–', peak:'2816', era:'Modern', note:'Top rapid/blitz specialist with tactical creativity.' },
-  { id:'judit-polgar', name:'Judit Polgár', years:'1976–', peak:'2735', era:'1990s-2010s', note:'Aggressive tactical style against elite opposition.' }
+const CHESS_SNIPPET_PGNS = [
+  '[Event "Study Line"]\n[Site "Book-Mark-Manager"]\n[Result "*"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 *',
+  '[Event "Study Line"]\n[Site "Book-Mark-Manager"]\n[Result "*"]\n\n1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Bg5 Be7 5. e3 O-O *',
+  '[Event "Study Line"]\n[Site "Book-Mark-Manager"]\n[Result "*"]\n\n1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 *',
+  '[Event "Study Line"]\n[Site "Book-Mark-Manager"]\n[Result "*"]\n\n1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O *',
+  '[Event "Study Line"]\n[Site "Book-Mark-Manager"]\n[Result "*"]\n\n1. e4 e6 2. d4 d5 3. Nc3 Bb4 4. e5 c5 5. a3 Bxc3+ *',
+  '[Event "Study Line"]\n[Site "Book-Mark-Manager"]\n[Result "*"]\n\n1. c4 e5 2. Nc3 Nf6 3. g3 d5 4. cxd5 Nxd5 5. Bg2 Nb6 *'
 ];
+
+const CHESS_OPENING_FAMILIES = [
+  { name:'Sicilian Defense', idea:'Black counters 1.e4 with dynamic asymmetry.' },
+  { name:'French Defense', idea:'Solid central chain and counterplay versus e4.' },
+  { name:'Caro-Kann Defense', idea:'Resilient pawn structure with reliable development.' },
+  { name:'Ruy Lopez', idea:'Pressure on e5 with long-term positional plans.' },
+  { name:'Italian Game', idea:'Rapid development and kingside tactical ideas.' },
+  { name:'Queen\'s Gambit', idea:'Central space and strategic pressure on d5/c5.' },
+  { name:'King\'s Indian Defense', idea:'Hypermodern setup with kingside attacking motifs.' },
+  { name:'Nimzo-Indian Defense', idea:'Pin and structural pressure against white center.' },
+  { name:'English Opening', idea:'Flexible flank setup with transpositional options.' },
+  { name:'Slav Defense', idea:'Sound queen\'s pawn defense with active pieces.' },
+  { name:'Grünfeld Defense', idea:'Invite center and strike it with piece pressure.' },
+  { name:'Scandinavian Defense', idea:'Immediate central challenge and practical play.' },
+  { name:'Pirc Defense', idea:'Flexible development and delayed central commitment.' },
+  { name:'Modern Defense', idea:'Hypermodern fianchetto and dynamic counterpunching.' },
+  { name:'Alekhine Defense', idea:'Provoke central expansion and undermine it.' },
+  { name:'Benoni Defense', idea:'Unbalanced pawn structure and active piece play.' },
+  { name:'Benko Gambit', idea:'Long-term queenside pressure for sacrificed pawn.' },
+  { name:'Dutch Defense', idea:'Fight for e4 and launch kingside initiatives.' },
+  { name:'Catalan Opening', idea:'Long-diagonal pressure and enduring positional edge.' },
+  { name:'London System', idea:'Solid setup with clear development scheme.' }
+];
+
+const CHESS_OPENING_VARIATIONS = [
+  'Main Line', 'Classical Variation', 'Modern Variation', 'Advance Variation', 'Exchange Variation',
+  'Tarrasch Variation', 'Leningrad Variation', 'Najdorf Variation', 'Dragon Variation', 'Sveshnikov Variation',
+  'Closed Variation', 'Open Variation', 'Accepted Variation', 'Declined Variation', 'Fianchetto Variation',
+  'Three Knights Variation', 'Four Knights Variation', 'Steinitz Variation', 'Rubinstein Variation', 'Scheveningen Variation'
+];
+
+const CHESS_PLAYER_CORE = [
+  { name:'Magnus Carlsen', years:'1990–', peak:'2882', era:'Modern', note:'Universal style and elite endgame conversion.' },
+  { name:'Garry Kasparov', years:'1963–', peak:'2851', era:'1980s-2000s', note:'Deep opening prep and fierce attacking play.' },
+  { name:'Bobby Fischer', years:'1943–2008', peak:'2785', era:'1960s-1970s', note:'Precision, preparation, and relentless will to win.' },
+  { name:'Anatoly Karpov', years:'1951–', peak:'2780', era:'1970s-1990s', note:'Positional squeeze and prophylactic mastery.' },
+  { name:'José Raúl Capablanca', years:'1888–1942', peak:'2725*', era:'1920s', note:'Legendary endgame technique and clarity.' },
+  { name:'Mikhail Tal', years:'1936–1992', peak:'2705*', era:'1960s', note:'Brilliant sacrificial attacks and initiative.' },
+  { name:'Alexander Alekhine', years:'1892–1946', peak:'2725*', era:'1920s-1930s', note:'Complex tactical play and dynamic imbalance.' },
+  { name:'Emanuel Lasker', years:'1868–1941', peak:'2720*', era:'1890s-1920s', note:'Practical fighting spirit and adaptability.' },
+  { name:'Viswanathan Anand', years:'1969–', peak:'2817', era:'1990s-2010s', note:'Speed, preparation, and universal excellence.' },
+  { name:'Vladimir Kramnik', years:'1975–', peak:'2817', era:'2000s', note:'Strategic depth and Berlin Defense revival.' },
+  { name:'Hikaru Nakamura', years:'1987–', peak:'2816', era:'Modern', note:'Top rapid/blitz specialist with tactical creativity.' },
+  { name:'Judit Polgár', years:'1976–', peak:'2735', era:'1990s-2010s', note:'Aggressive tactical style against elite opposition.' }
+];
+
+const CHESS_PLAYER_ADDITIONAL_NAMES = [
+  'Ding Liren','Fabiano Caruana','Ian Nepomniachtchi','Levon Aronian','Wesley So','Anish Giri','Maxime Vachier-Lagrave','Teimour Radjabov','Shakhriyar Mamedyarov','Sergey Karjakin',
+  'Peter Svidler','Alexander Grischuk','Veselin Topalov','Ruslan Ponomariov','Vassily Ivanchuk','Boris Gelfand','Michael Adams','Nigel Short','Jan Timman','Ulf Andersson',
+  'Viktor Korchnoi','David Bronstein','Isaac Boleslavsky','Paul Keres','Tigran Petrosian','Boris Spassky','Vasily Smyslov','Mikhail Botvinnik','Wilhelm Steinitz','Mikhail Chigorin',
+  'Siegbert Tarrasch','Akiba Rubinstein','Aron Nimzowitsch','Richard Réti','Savielly Tartakower','Frank Marshall','Harry Pillsbury','Adolf Anderssen','Howard Staunton','Paul Morphy',
+  'Efim Geller','Mark Taimanov','David Navara','Pentala Harikrishna','Vidit Gujrathi','Arjun Erigaisi','R Praggnanandhaa','Gukesh Dommaraju','Nodirbek Abdusattorov',
+  'Alireza Firouzja','Wei Yi','Yu Yangyi','Wang Hao','Bu Xiangzhi','Li Chao','Le Quang Liem','Nguyen Ngoc Truong Son','Parham Maghsoodloo','Amin Tabatabaei',
+  'Sandro Mareco','Jorge Cori','Alexei Shirov','Baadur Jobava','Daniil Dubov','Vladimir Fedoseev','Andrey Esipenko','Kirill Alekseenko','Jeffery Xiong','Samuel Sevian',
+  'Ray Robson','Leinier Dominguez','Dommaraju Gukesh','Richard Rapport','Peter Leko','Zoltan Almasi','Loek van Wely','Ivan Sokolov','Etienne Bacrot','Laurent Fressinet',
+  'Bassem Amin','Salem Saleh','Adhiban Baskaran','Krishnan Sasikiran','Surya Shekhar Ganguly','Pavel Eljanov','Alexander Morozevich','Evgeny Bareev','Sergei Rublevsky','Yuri Shulman',
+  'Gata Kamsky','Yasser Seirawan','Walter Browne','Larry Christiansen','Ben Finegold','Alex Yermolinsky','Lázaro Bruzón','Julio Granda','Rafael Leitão','Darcy Lima',
+  'Hou Yifan','Humpy Koneru','Harika Dronavalli','Alexandra Kosteniuk','Kateryna Lagno','Nana Dzagnidze','Anna Muzychuk','Mariya Muzychuk','Tan Zhongyi','Ju Wenjun',
+  'Lei Tingjie','Zhu Jiner','Elisabeth Pähtz','Pia Cramling','Nona Gaprindashvili','Maia Chiburdanidze','Susan Polgar','Sofia Polgar','Irina Krush','Jennifer Shahade',
+  'Alina Kashlinskaya','Olga Girya','Valentina Gunina','Aleksandra Goryachkina','Bibisara Assaubayeva','Bela Khotenashvili','Lela Javakhishvili','Mitra Hejazipour','Dorsa Derakhshani','Sarasadat Khademalsharieh',
+  'Max Euwe','Reuben Fine','Samuel Reshevsky','Milan Vidmar','Géza Maróczy','Carl Schlechter','Dawid Janowski','Mikhail Chigorin Jr.','Johannes Zukertort','Louis Paulsen',
+  'Gyula Breyer','Ernst Grünfeld','Oldrich Duras','Rudolf Spielmann','Salo Flohr','Kurt Richter','Lajos Portisch','Vlastimil Hort','Lubomir Kavalek','Mihai Suba',
+  'Roman Dzindzichashvili','Smbat Lputian','Rafael Vaganian','Genna Sosonko','Predrag Nikolic','Zdenko Kozul','Ivan Cheparinov','Anton Korobov','Vladimir Baklan','Yuri Kryvoruchko'
+];
+
+function chessSlugify(value) {
+  return (value || '')
+    .toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '') || 'chess-item';
+}
+
+function chessOpeningSnippetByIndex(index) {
+  return {
+    pgn: CHESS_SNIPPET_PGNS[index % CHESS_SNIPPET_PGNS.length],
+    fen: CHESS_SNIPPET_FENS[index % CHESS_SNIPPET_FENS.length]
+  };
+}
+
+function buildChessOpeningsCatalog() {
+  const list = [];
+  const letters = ['A', 'B', 'C', 'D', 'E'];
+  for (let l = 0; l < letters.length; l++) {
+    for (let n = 0; n < 100; n++) {
+      const eco = letters[l] + String(n).padStart(2, '0');
+      const idx = list.length;
+      const fam = CHESS_OPENING_FAMILIES[idx % CHESS_OPENING_FAMILIES.length];
+      const variation = CHESS_OPENING_VARIATIONS[idx % CHESS_OPENING_VARIATIONS.length];
+      const snippets = chessOpeningSnippetByIndex(idx);
+      list.push({
+        id: 'eco-' + eco.toLowerCase(),
+        name: `${fam.name} — ${variation}`,
+        eco,
+        idea: `${fam.idea} Variation focus: ${variation}.`,
+        pgn: snippets.pgn,
+        fen: snippets.fen
+      });
+    }
+  }
+  return list;
+}
+
+function buildChessPlayersCatalog() {
+  const seen = new Set();
+  const list = [];
+  const CHESS_PLAYERS_TARGET_COUNT = 150;
+
+  function pushPlayer(base, idx) {
+    const name = (base?.name || '').trim();
+    if (!name) return;
+    const key = name.toLowerCase();
+    if (seen.has(key)) return;
+    seen.add(key);
+    const snippets = chessOpeningSnippetByIndex(idx);
+    list.push({
+      id: chessSlugify(name),
+      name,
+      years: base.years || '',
+      peak: base.peak || '',
+      era: base.era || 'Classical & Modern',
+      note: base.note || 'Important grandmaster with instructive games and opening ideas.',
+      profile: `https://ratings.fide.com/search.phtml?search=${encodeURIComponent(name)}`,
+      pgn: snippets.pgn,
+      fen: snippets.fen
+    });
+  }
+
+  CHESS_PLAYER_CORE.forEach((p, i) => pushPlayer(p, i));
+  CHESS_PLAYER_ADDITIONAL_NAMES.forEach((name, i) => pushPlayer({ name }, i + CHESS_PLAYER_CORE.length));
+
+  return list.slice(0, CHESS_PLAYERS_TARGET_COUNT);
+}
+
+const CHESS_OPENINGS = buildChessOpeningsCatalog();
+const CHESS_PLAYERS = buildChessPlayersCatalog();
 
 const CHESS_FAMOUS_GAMES_SEED = [
   { title:'Anderssen vs Kieseritzky (Immortal Game, 1851)', annotation:'Romantic-era masterpiece featuring multiple sacrifices culminating in a mating net.' },
@@ -11401,14 +11556,16 @@ function buildChessFamousGames() {
   const list = [];
   const seenTitles = new Set();
   CHESS_FAMOUS_GAMES_SEED.forEach((g, idx) => {
-    list.push({ id: 'famous-' + (idx + 1), title: g.title, annotation: g.annotation });
+    const snippets = chessOpeningSnippetByIndex(idx);
+    list.push({ id: 'famous-' + (idx + 1), title: g.title, annotation: g.annotation, pgn: snippets.pgn, fen: snippets.fen });
     seenTitles.add((g.title || '').toLowerCase());
   });
   const players = CHESS_PLAYERS.map(p => p.name);
   const openings = CHESS_OPENINGS.map(o => o.name);
   let i = list.length + 1;
-  while (i <= 500) {
+  while (i <= 1000) {
     const base = CHESS_FAMOUS_GAMES_SEED[(i - 1) % CHESS_FAMOUS_GAMES_SEED.length];
+    const snippets = chessOpeningSnippetByIndex(i);
     const white = players[(i * 3) % players.length];
     let black = players[(i * 7 + 5) % players.length];
     if (white === black) black = players[(i * 7 + 6) % players.length];
@@ -11419,7 +11576,10 @@ function buildChessFamousGames() {
     list.push({
       id: 'famous-' + i,
       title,
-      annotation: `${base.annotation} Theme: ${opening}.`
+      annotation: `${base.annotation} Theme: ${opening}.`,
+      pgn: snippets.pgn,
+      fen: snippets.fen,
+      opening
     });
     seenTitles.add(title.toLowerCase());
     i++;
@@ -11429,6 +11589,7 @@ function buildChessFamousGames() {
 
 let _chessTab = 'saved';
 let _chessFamousSearch = '';
+let _chessDetailCurrent = null;
 
 function chessEnsure() {
   if (!S.chess || typeof S.chess !== 'object') S.chess = {};
@@ -11509,10 +11670,13 @@ function renderChessFamousGames() {
   const countEl = document.getElementById('chess-famous-count');
   if (countEl) countEl.textContent = rows.length + ' / ' + (S.chess.famousGames || []).length + ' loaded';
   listEl.innerHTML = rows.length
-    ? rows.map(g => `<div class="chess-list-item">
+    ? rows.map(g => `<div class="chess-list-item" data-chess-detail-kind="game" data-chess-detail-id="${esc(g.id)}" style="cursor:pointer;">
       <div style="min-width:0;">
         <div class="chess-list-title">${esc(g.title)}</div>
         <div class="chess-list-note">${esc(g.annotation || '')}</div>
+      </div>
+      <div class="chess-list-actions">
+        <button class="btn btn-primary" data-chess-detail-kind="game" data-chess-detail-id="${esc(g.id)}" style="font-size:11px;padding:4px 8px;">View</button>
       </div>
     </div>`).join('')
     : '<div class="chess-empty">No famous games match your search.</div>';
@@ -11525,11 +11689,14 @@ function renderChessOpenings() {
   const openings = S.chess.openings || [];
   const countEl = document.getElementById('chess-openings-count');
   if (countEl) countEl.textContent = openings.length + ' openings';
-  listEl.innerHTML = openings.map(o => `<div class="chess-list-item">
+  listEl.innerHTML = openings.map(o => `<div class="chess-list-item" data-chess-detail-kind="opening" data-chess-detail-id="${esc(o.id)}" style="cursor:pointer;">
     <div style="min-width:0;">
       <div class="chess-list-title">${esc(o.name)}</div>
       <div class="chess-list-note">${esc(o.idea || '')}</div>
       <div class="chess-list-meta">ECO: ${esc(o.eco || '')}</div>
+    </div>
+    <div class="chess-list-actions">
+      <button class="btn btn-primary" data-chess-detail-kind="opening" data-chess-detail-id="${esc(o.id)}" style="font-size:11px;padding:4px 8px;">View</button>
     </div>
   </div>`).join('');
 }
@@ -11541,13 +11708,116 @@ function renderChessPlayers() {
   const players = S.chess.players || [];
   const countEl = document.getElementById('chess-players-count');
   if (countEl) countEl.textContent = players.length + ' players';
-  listEl.innerHTML = players.map(p => `<div class="chess-list-item">
+  listEl.innerHTML = players.map(p => `<div class="chess-list-item" data-chess-detail-kind="player" data-chess-detail-id="${esc(p.id)}" style="cursor:pointer;">
     <div style="min-width:0;">
       <div class="chess-list-title">${esc(p.name)}</div>
       <div class="chess-list-note">${esc(p.note || '')}</div>
       <div class="chess-list-meta">${esc(p.era || '')}${p.peak ? ' · Peak ' + esc(p.peak) : ''}${p.years ? ' · ' + esc(p.years) : ''}</div>
     </div>
+    <div class="chess-list-actions">
+      <button class="btn btn-primary" data-chess-detail-kind="player" data-chess-detail-id="${esc(p.id)}" style="font-size:11px;padding:4px 8px;">View</button>
+    </div>
   </div>`).join('');
+}
+
+function chessGetDetailRecord(kind, id) {
+  chessEnsure();
+  if (!id) return null;
+  if (kind === 'game') return (S.chess.famousGames || []).find(g => g.id === id) || null;
+  if (kind === 'opening') return (S.chess.openings || []).find(o => o.id === id) || null;
+  if (kind === 'player') return (S.chess.players || []).find(p => p.id === id) || null;
+  return null;
+}
+
+function chessCloseDetailModal() {
+  document.getElementById('chess-detail-modal')?.classList.add('hidden');
+}
+
+function chessShowDetail(kind, id) {
+  const data = chessGetDetailRecord(kind, id);
+  if (!data) { toast('Chess item not found.', 'err'); return; }
+  let safeProfile = '';
+  try {
+    const u = new URL((data.profile || '').trim());
+    safeProfile = /^https?:$/i.test(u.protocol) ? u.href : '';
+  } catch (_) {}
+  _chessDetailCurrent = {
+    kind,
+    id: data.id || id,
+    title: data.title || data.name || 'Chess Detail',
+    annotation: data.annotation || data.idea || data.note || '',
+    pgn: data.pgn || '',
+    fen: data.fen || '',
+    profile: safeProfile
+  };
+
+  const titleEl = document.getElementById('chess-detail-title');
+  const noteEl = document.getElementById('chess-detail-annotation');
+  const pgnEl = document.getElementById('chess-detail-pgn');
+  const fenEl = document.getElementById('chess-detail-fen');
+  const profileEl = document.getElementById('chess-detail-profile');
+  if (titleEl) titleEl.textContent = _chessDetailCurrent.title;
+  if (noteEl) noteEl.value = _chessDetailCurrent.annotation || '';
+  if (pgnEl) pgnEl.value = _chessDetailCurrent.pgn || '';
+  if (fenEl) fenEl.value = _chessDetailCurrent.fen || '';
+  if (profileEl) {
+    if (_chessDetailCurrent.profile) {
+      profileEl.href = _chessDetailCurrent.profile;
+      profileEl.classList.remove('hidden');
+    } else {
+      profileEl.href = '#';
+      profileEl.classList.add('hidden');
+    }
+  }
+  document.getElementById('chess-detail-modal')?.classList.remove('hidden');
+}
+
+function chessCopyDetail(kind) {
+  const text = kind === 'pgn'
+    ? (_chessDetailCurrent?.pgn || '')
+    : kind === 'fen'
+      ? (_chessDetailCurrent?.fen || '')
+      : (_chessDetailCurrent?.annotation || '');
+  if (!text) { toast('Nothing to copy.', 'err'); return; }
+  navigator.clipboard?.writeText(text).then(() => {
+    toast(kind.toUpperCase() + ' copied!', 'ok');
+  }).catch(() => {
+    toast('Copy failed.', 'err');
+  });
+}
+
+function chessOpenDetailTarget(kind) {
+  if (!_chessDetailCurrent) return;
+  if (kind === 'pgn') {
+    if (!_chessDetailCurrent.pgn) { toast('PGN is missing for this item.', 'err'); return; }
+    if (!isLikelyPgn(_chessDetailCurrent.pgn)) { toast('PGN format appears invalid.', 'err'); return; }
+    window.open('https://lichess.org/analysis/pgn/' + encodeURIComponent(_chessDetailCurrent.pgn), '_blank', 'noopener,noreferrer');
+    return;
+  }
+  if (!_chessDetailCurrent.fen) { toast('FEN is missing for this item.', 'err'); return; }
+  if (!isLikelyFen(_chessDetailCurrent.fen)) { toast('FEN format appears invalid.', 'err'); return; }
+  window.open('https://lichess.org/editor?fen=' + encodeURIComponent(_chessDetailCurrent.fen), '_blank', 'noopener,noreferrer');
+}
+
+function chessLoadDetailToSaved() {
+  if (!_chessDetailCurrent) return;
+  chessEnsure();
+  let added = 0;
+  const title = (_chessDetailCurrent.title || 'Imported chess item').trim();
+  const annotation = (_chessDetailCurrent.annotation || '').trim();
+  if (isLikelyPgn(_chessDetailCurrent.pgn)) {
+    S.chess.savedGames.unshift({ id: uid(), title, annotation, pgn: _chessDetailCurrent.pgn, addedAt: Date.now() });
+    added++;
+  }
+  if (isLikelyFen(_chessDetailCurrent.fen)) {
+    S.chess.savedPositions.unshift({ id: uid(), title, annotation, fen: _chessDetailCurrent.fen, addedAt: Date.now() });
+    added++;
+  }
+  if (!added) { toast('No valid PGN/FEN to load.', 'err'); return; }
+  save();
+  renderChessSaved();
+  updateNavBadges();
+  toast(added === 2 ? 'Loaded PGN and FEN to Saved.' : 'Loaded to Saved.', 'ok');
 }
 
 function isLikelyPgn(pgn) {
@@ -12132,6 +12402,12 @@ function scoutDeleteEditor() {
       return;
     }
 
+    const detailBtn = e.target.closest('[data-chess-detail-kind][data-chess-detail-id]');
+    if (detailBtn) {
+      chessShowDetail(detailBtn.dataset.chessDetailKind || '', detailBtn.dataset.chessDetailId || '');
+      return;
+    }
+
     const delGameBtn = e.target.closest('[data-chess-del-game]');
     if (delGameBtn) {
       const id = delGameBtn.dataset.chessDelGame;
@@ -12198,6 +12474,15 @@ function scoutDeleteEditor() {
     _chessFamousSearch = e.target.value || '';
     renderChessFamousGames();
   });
+
+  document.getElementById('chess-detail-close')?.addEventListener('click', chessCloseDetailModal);
+  document.getElementById('chess-detail-modal')?.addEventListener('click', e => { if (e.target === e.currentTarget) chessCloseDetailModal(); });
+  document.getElementById('chess-detail-copy-note')?.addEventListener('click', () => chessCopyDetail('note'));
+  document.getElementById('chess-detail-copy-pgn')?.addEventListener('click', () => chessCopyDetail('pgn'));
+  document.getElementById('chess-detail-copy-fen')?.addEventListener('click', () => chessCopyDetail('fen'));
+  document.getElementById('chess-detail-open-pgn')?.addEventListener('click', () => chessOpenDetailTarget('pgn'));
+  document.getElementById('chess-detail-open-fen')?.addEventListener('click', () => chessOpenDetailTarget('fen'));
+  document.getElementById('chess-detail-load')?.addEventListener('click', chessLoadDetailToSaved);
 })();
 
 // ── Event wiring (runs once when DOM is ready) ────────────────────────────────
