@@ -4800,6 +4800,46 @@ function save() {
 function today() { return new Date().toISOString().split('T')[0]; }
 function uid() { return crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2); }
 function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function linkifyText(s) {
+  const text = String(s || '');
+  const re = /https?:\/\/[^\s<>"']+/g;
+  let out = '', last = 0;
+  const countChar = (str, ch) => (str.match(new RegExp(`\\${ch}`,'g')) || []).length;
+  text.replace(re, (match, offset) => {
+    out += esc(text.slice(last, offset));
+    let urlText = match;
+    let trailing = '';
+    while (urlText.length) {
+      const ch = urlText.slice(-1);
+      if (/[.,;:!?]/.test(ch)) {
+        trailing = ch + trailing;
+        urlText = urlText.slice(0, -1);
+        continue;
+      }
+      if (ch === ')' && countChar(urlText,'(') < countChar(urlText,')')) {
+        trailing = ch + trailing;
+        urlText = urlText.slice(0, -1);
+        continue;
+      }
+      if (ch === ']' && countChar(urlText,'[') < countChar(urlText,']')) {
+        trailing = ch + trailing;
+        urlText = urlText.slice(0, -1);
+        continue;
+      }
+      break;
+    }
+    try {
+      const u = new URL(urlText);
+      out += `<a href="${esc(u.href)}" target="_blank" rel="noopener noreferrer">${esc(urlText)}</a>${esc(trailing)}`;
+    } catch {
+      out += esc(match);
+    }
+    last = offset + match.length;
+    return match;
+  });
+  out += esc(text.slice(last));
+  return out;
+}
 function favicon(url) { try { return `https://www.google.com/s2/favicons?domain=${new URL(url).hostname}&sz=32`; } catch { return ''; } }
 function domain(url) { try { return new URL(url).hostname.replace(/^www\./,''); } catch { return url; } }
 function fmtDate(d) {
@@ -7542,7 +7582,7 @@ function renderTasks() {
       <div class="chk ${t.done?'on':''} tgl" data-id="${t.id}">${t.done?'<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>':''}</div>
       <div class="task-dot ${pri(t.priority)}"></div>
       <div class="task-body" style="flex:1;min-width:0;">
-        <div class="task-txt ${t.done?'done':''}" data-id="${t.id}">${esc(t.text)}</div>
+        <div class="task-txt ${t.done?'done':''}" data-id="${t.id}">${linkifyText(t.text)}</div>
         <div class="task-meta">
           ${t.repeat && t.repeat!=='none' ? `<span class="task-repeat-badge">🔁 ${t.repeat}</span>` : ''}
           ${t.due ? `<span class="task-due ${dueCls}" title="Due date">${dueLabel}</span>` : ''}
