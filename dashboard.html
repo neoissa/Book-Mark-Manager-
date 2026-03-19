@@ -7100,7 +7100,8 @@ document.getElementById('work-bm-modal')?.addEventListener('click', e => { if (e
     const url = urlInput.value.trim();
     if (!url) {
       lastUrl = '';
-      if (wasAutoDetected) { nameInput.value = ''; wasAutoDetected = false; }
+      nameInput.value = '';
+      wasAutoDetected = false;
       return;
     }
     debounceTimer = setTimeout(() => autoDetect(url), 600);
@@ -7272,7 +7273,8 @@ document.getElementById('bm-w-desc').addEventListener('keydown', e=>{ if(e.key==
     if (!url) {
       clearPreview();
       lastUrl = '';
-      if (wasAutoDetected) { nameInput.value = ''; wasAutoDetected = false; }
+      nameInput.value = '';
+      wasAutoDetected = false;
       return;
     }
     if (url.match(/^https?:\/\//i)) updateFaviconPreview(url);
@@ -7363,7 +7365,8 @@ document.querySelectorAll('#bm-modal-tabs .bm-modal-tab').forEach(btn => {
     if (!url) {
       clearPreview();
       lastUrl = '';
-      if (wasAutoDetected) { nameInput.value = ''; wasAutoDetected = false; }
+      nameInput.value = '';
+      wasAutoDetected = false;
       return;
     }
     if (url.match(/^https?:\/\//i)) updateFaviconPreview(url);
@@ -8212,7 +8215,11 @@ function renderWidgets() {
         addUrl.addEventListener('input', () => {
           clearTimeout(_ailpAutoTimer);
           const url = addUrl.value.trim();
-          if (!url) { if (favPreview) { favPreview.src = ''; favPreview.style.display = 'none'; } return; }
+          if (!url) {
+            if (addName) addName.value = '';
+            if (favPreview) { favPreview.src = ''; favPreview.style.display = 'none'; }
+            return;
+          }
           _ailpAutoTimer = setTimeout(() => autoDetectAILP(url), 600);
         });
         addUrl.addEventListener('paste', () => {
@@ -8331,7 +8338,11 @@ function renderWidgets() {
         urlIn.addEventListener('input', () => {
           clearTimeout(_bklAutoTimer);
           const url = urlIn.value.trim();
-          if (!url) { if (favPreview) { favPreview.src = ''; favPreview.style.display = 'none'; } return; }
+          if (!url) {
+            if (nameIn) nameIn.value = '';
+            if (favPreview) { favPreview.src = ''; favPreview.style.display = 'none'; }
+            return;
+          }
           _bklAutoTimer = setTimeout(() => updatePreviewAndName(url), 600);
         });
         urlIn.addEventListener('paste', () => {
@@ -10243,7 +10254,12 @@ document.getElementById('wac-save').addEventListener('click', () => {
   urlInput.addEventListener('input', () => {
     clearTimeout(debounceTimer);
     const url = urlInput.value.trim();
-    if (!url) { status.classList.remove('show'); lastUrl = ''; return; }
+    if (!url) {
+      nameInput.value = '';
+      status.classList.remove('show');
+      lastUrl = '';
+      return;
+    }
     debounceTimer = setTimeout(() => autoDetectApp(url), 600);
   });
   urlInput.addEventListener('paste', () => {
@@ -13187,7 +13203,8 @@ function scoutDeleteEditor() {
       const url = urlInput.value.trim();
       if (!url) {
         lastUrl = '';
-        if (wasAutoDetected) { titleInput.value = ''; wasAutoDetected = false; }
+        titleInput.value = '';
+        wasAutoDetected = false;
         return;
       }
       debounceTimer = setTimeout(() => autoDetect(url), 600);
@@ -13263,7 +13280,8 @@ function scoutDeleteEditor() {
       const url = urlInput.value.trim();
       if (!url) {
         lastUrl = '';
-        if (wasAutoDetected) { titleInput.value = ''; wasAutoDetected = false; }
+        titleInput.value = '';
+        wasAutoDetected = false;
         return;
       }
       debounceTimer = setTimeout(() => autoDetect(url), 600);
@@ -13350,7 +13368,8 @@ function scoutDeleteEditor() {
       const url = urlInput.value.trim();
       if (!url) {
         lastUrl = '';
-        if (wasAutoDetected) { titleInput.value = ''; wasAutoDetected = false; }
+        titleInput.value = '';
+        wasAutoDetected = false;
         return;
       }
       debounceTimer = setTimeout(() => autoDetect(url), 600);
