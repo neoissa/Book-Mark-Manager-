@@ -7779,7 +7779,7 @@ function renderClockWidget(w) {
     <div class="widget-header">
       <span class="widget-title"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> ${esc(label)}</span>
       <div style="display:flex;align-items:center;gap:3px;">
-        <button class="widget-gear-btn clock-cfg-btn" title="Set timezone / label">⚙</button>
+        <button class="widget-gear-btn clock-cfg-btn" title="Set timezone / label" aria-label="Set timezone / label"><i class="fa-solid fa-gear" aria-hidden="true"></i></button>
         ${widgetControls(w)}
       </div>
     </div>
@@ -7824,7 +7824,7 @@ function renderWebAppWidget(w) {
         ${esc(w.config.name)}
       </span>
       <div style="display:flex;align-items:center;gap:3px;">
-        <button class="widget-gear-btn webapp-cfg-btn" title="Edit app">⚙</button>
+        <button class="widget-gear-btn webapp-cfg-btn" title="Edit app" aria-label="Edit app"><i class="fa-solid fa-pen" aria-hidden="true"></i></button>
         ${widgetControls(w)}
       </div>
     </div>
@@ -7860,8 +7860,8 @@ function renderApps() {
   } else {
     html = apps.map(w => `
       <div class="app-card" data-app-id="${esc(w.id)}">
-        <button class="app-card-edit" data-app-id="${esc(w.id)}" title="Edit">⚙</button>
-        <button class="app-card-del" data-app-id="${esc(w.id)}" title="Remove">✕</button>
+        <button class="app-card-edit" data-app-id="${esc(w.id)}" title="Edit" aria-label="Edit app"><i class="fa-solid fa-pen" aria-hidden="true"></i></button>
+        <button class="app-card-del" data-app-id="${esc(w.id)}" title="Remove" aria-label="Remove app"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
         <div class="app-card-icon">
           <img src="${favicon(w.config.url)}" width="30" height="30" onerror="this.src='';this.onerror=null;this.parentElement.innerHTML='🌐';">
         </div>
@@ -8487,7 +8487,7 @@ function renderPrayerTimesWidget(w) {
     <div class="widget-header">
       <span class="widget-title">🕌 Prayer Times</span>
       <div style="display:flex;align-items:center;gap:3px;">
-        <button class="widget-gear-btn prayer-cfg-btn" title="Edit city / method">⚙</button>
+        <button class="widget-gear-btn prayer-cfg-btn" title="Edit city / method" aria-label="Edit city / method"><i class="fa-solid fa-gear" aria-hidden="true"></i></button>
         ${widgetControls(w)}
       </div>
     </div>
@@ -8543,8 +8543,8 @@ function renderAILaunchpadWidget(w) {
     ? `<div class="ai-lp-card ai-lp-edit-card" data-idx="${i}" title="${esc(a.name)}">
         <img src="${favicon(a.url)}" width="22" height="22" onerror="this.src='';this.style.display='none'">
         <span class="ai-lp-name">${esc(a.name)}</span>
-        <button class="ai-lp-edit bkl-edit" data-idx="${i}" title="Edit">✏</button>
-        <button class="ai-lp-remove" data-idx="${i}" title="Remove">✕</button>
+        <button class="ai-lp-edit bkl-edit" data-idx="${i}" title="Edit" aria-label="Edit link"><i class="fa-solid fa-pen" aria-hidden="true"></i></button>
+        <button class="ai-lp-remove" data-idx="${i}" title="Remove" aria-label="Remove link"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
        </div>`
     : `<a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer" class="ai-lp-card" title="${esc(a.name)}">
         <img src="${favicon(a.url)}" width="22" height="22" onerror="this.src='';this.style.display='none'">
@@ -8581,7 +8581,7 @@ function renderAILaunchpadWidget(w) {
       <span class="widget-title">🤖 AI Launchpad</span>
       <div style="display:flex;align-items:center;gap:3px;">
         <button class="widget-gear-btn ai-lp-refresh-btn" title="Refresh names &amp; icons for all links" style="font-size:12px;">🔄</button>
-        <button class="widget-gear-btn ai-lp-edit-btn" title="${editing ? 'Done editing' : 'Edit platforms'}" style="${editing ? 'color:var(--accent);' : ''}">✏</button>
+        <button class="widget-gear-btn ai-lp-edit-btn" title="${editing ? 'Done editing' : 'Edit platforms'}" aria-label="${editing ? 'Done editing' : 'Edit platforms'}" style="${editing ? 'color:var(--accent);' : ''}"><i class="fa-solid ${editing ? 'fa-check' : 'fa-pen'}" aria-hidden="true"></i></button>
         ${widgetControls(w)}
       </div>
     </div>
@@ -8628,8 +8628,8 @@ function renderBookmarksListWidget(w) {
         ? `<div class="ai-lp-card bkl-lp-card bkl-edit-mode-card" title="${esc(item.name)}">
             ${bklFaviconImg(item.url, 22, 22)}
             <span class="ai-lp-name">${esc(item.name)}</span>
-            <button class="bkl-edit" data-iid="${esc(item.id)}" title="Edit">✏</button>
-            <button class="bkl-del" data-iid="${esc(item.id)}" title="Remove">✕</button>
+            <button class="bkl-edit" data-iid="${esc(item.id)}" title="Edit" aria-label="Edit bookmark"><i class="fa-solid fa-pen" aria-hidden="true"></i></button>
+            <button class="bkl-del" data-iid="${esc(item.id)}" title="Remove" aria-label="Remove bookmark"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
            </div>`
         : `<a href="${esc(item.url)}" target="_blank" rel="noopener noreferrer" class="ai-lp-card" title="${esc(item.name)}">
             ${bklFaviconImg(item.url, 22, 22)}
@@ -8664,8 +8664,8 @@ function renderBookmarksListWidget(w) {
       <span class="widget-title">🔖 ${esc(title)}</span>
       <div style="display:flex;align-items:center;gap:3px;">
         <button class="widget-gear-btn bkl-refresh-btn" title="Refresh names &amp; icons for all links" style="font-size:12px;">🔄</button>
-        <button class="widget-gear-btn bkl-edit-toggle-btn" title="${editing ? 'Done editing' : 'Edit links'}" style="${editing ? 'color:var(--accent);' : ''}">✏</button>
-        <button class="widget-gear-btn bkl-cfg-btn" title="Rename list">⚙</button>
+        <button class="widget-gear-btn bkl-edit-toggle-btn" title="${editing ? 'Done editing' : 'Edit links'}" aria-label="${editing ? 'Done editing' : 'Edit links'}" style="${editing ? 'color:var(--accent);' : ''}"><i class="fa-solid ${editing ? 'fa-check' : 'fa-pen'}" aria-hidden="true"></i></button>
+        <button class="widget-gear-btn bkl-cfg-btn" title="Rename list" aria-label="Rename list"><i class="fa-solid fa-gear" aria-hidden="true"></i></button>
         ${widgetControls(w)}
       </div>
     </div>
