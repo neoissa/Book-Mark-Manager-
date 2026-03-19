@@ -4790,37 +4790,28 @@ function save() {
   LS.set('mh_apps',     S.apps);
   LS.set('mh_weather',  S.weather);
   LS.set('mh_settings', S.settings);
-  try { runTabAutoBackup(); } catch(e) {}
+  try { runTabAutoBackup(); } catch(e) { console.warn('Tab auto-backup failed:', e); }
   // Trigger auto-sync after any data change (suppressed during pull operations)
   if (!_suppressAutoSync) { try { scheduleAutoSync(); } catch(e) {} }
   // Keep badge counts in sync with state
   try { updateNavBadges(); } catch(e) {}
 }
 
-const TAB_AUTO_BACKUP_INTERVAL_MS = 5 * 60 * 1000;
-const TAB_AUTO_BACKUP_KEYS = {
-  bookmarks: 'bookmarks',
-  workbookmarks: 'workbookmarks',
-  notes: 'notes',
-  tasks: 'tasks',
+var TAB_AUTO_BACKUP_INTERVAL_MS = 5 * 60 * 1000;
+var TAB_AUTO_BACKUP_MAX_BYTES = 450 * 1024;
+var TAB_AUTO_BACKUP_KEYS = {
+  // Tabs without their own export/import backup controls
   apps: 'apps',
-  widgets: 'widgets',
-  prompts: 'prompts',
-  videos: 'videos',
-  latmiyat: 'latmiyat',
   media: 'media',
-  learning: 'learning',
-  shopping: 'shopping',
-  games: 'games',
   chess: 'chess',
-  books: 'books',
-  socialmedia: 'socialmedia',
   scouting: 'scouting',
   settings: 'settings'
 };
-let _tabAutoBackupAt = LS.get('mh_tab_auto_backup_at', {});
+var _tabAutoBackupAt = LS.get('mh_tab_auto_backup_at', {});
 
 function runTabAutoBackup(force = false) {
+  if (!TAB_AUTO_BACKUP_KEYS || typeof TAB_AUTO_BACKUP_KEYS !== 'object') return;
+  if (!TAB_AUTO_BACKUP_INTERVAL_MS) return;
   const now = Date.now();
   let changed = false;
   Object.entries(TAB_AUTO_BACKUP_KEYS).forEach(([name, stateKey]) => {
@@ -4828,8 +4819,10 @@ function runTabAutoBackup(force = false) {
     if (!force && now - last < TAB_AUTO_BACKUP_INTERVAL_MS) return;
     const data = S[stateKey];
     if (data === undefined) return;
-    const count = Array.isArray(data) ? data.length : Object.keys(data || {}).length;
-    LS.set(`mh_auto_backup_${name}`, { backedUpAt: new Date(now).toISOString(), count, data });
+    let serialized = '';
+    try { serialized = JSON.stringify(data); } catch(e) { return; }
+    if (TAB_AUTO_BACKUP_MAX_BYTES && serialized.length > TAB_AUTO_BACKUP_MAX_BYTES) return;
+    LS.set(`mh_auto_backup_${name}`, { data });
     _tabAutoBackupAt[name] = now;
     changed = true;
   });
@@ -15435,7 +15428,7 @@ function initMobileNav() {
 
 function init() {
   chessEnsure();
-  runTabAutoBackup();
+  try { runTabAutoBackup(); } catch(e) { console.warn('Initial tab auto-backup failed:', e); }
   renderNav();
   renderSidebar();
   renderBookmarks();
