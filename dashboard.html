@@ -11256,12 +11256,13 @@ document.getElementById('media-save-btn')?.addEventListener('click', async () =>
   const entries = inputVal.split('\n').map(u => u.trim()).filter(Boolean);
   let addedCount = 0;
   let skippedDuplicate = 0;
+  let skippedInvalid = 0;
   const normalizeUrl = u => (u || '').trim().replace(/\/+$/,'').toLowerCase();
-  const existing = new Set((S.media || []).map(item => normalizeUrl(item.url)));
+  const existing = new Set((S.media || []).map(item => normalizeUrl(item.url)).filter(Boolean));
   for (const entry of entries) {
     const isLink = _mediaInputMode === 'link';
     if (isLink) {
-      if (!/^https?:\/\//i.test(entry)) continue;
+      if (!/^https?:\/\//i.test(entry)) { skippedInvalid++; continue; }
       const key = normalizeUrl(entry);
       if (existing.has(key)) { skippedDuplicate++; continue; }
       let title = entry;
@@ -11280,6 +11281,7 @@ document.getElementById('media-save-btn')?.addEventListener('click', async () =>
   }
   save(); renderMedia();
   const skippedParts = [];
+  if (skippedInvalid) skippedParts.push(`${skippedInvalid} invalid`);
   if (skippedDuplicate) skippedParts.push(`${skippedDuplicate} duplicate`);
   const skippedMsg = skippedParts.length ? ` (${skippedParts.join(', ')} skipped)` : '';
   toast(`Added ${addedCount} item${addedCount !== 1 ? 's' : ''}${skippedMsg}!`, 'ok');
