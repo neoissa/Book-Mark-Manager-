@@ -4790,10 +4790,50 @@ function save() {
   LS.set('mh_apps',     S.apps);
   LS.set('mh_weather',  S.weather);
   LS.set('mh_settings', S.settings);
+  try { runTabAutoBackup(); } catch(e) {}
   // Trigger auto-sync after any data change (suppressed during pull operations)
   if (!_suppressAutoSync) { try { scheduleAutoSync(); } catch(e) {} }
   // Keep badge counts in sync with state
   try { updateNavBadges(); } catch(e) {}
+}
+
+const TAB_AUTO_BACKUP_INTERVAL_MS = 5 * 60 * 1000;
+const TAB_AUTO_BACKUP_KEYS = {
+  bookmarks: 'bookmarks',
+  workbookmarks: 'workbookmarks',
+  notes: 'notes',
+  tasks: 'tasks',
+  apps: 'apps',
+  widgets: 'widgets',
+  prompts: 'prompts',
+  videos: 'videos',
+  latmiyat: 'latmiyat',
+  media: 'media',
+  learning: 'learning',
+  shopping: 'shopping',
+  games: 'games',
+  chess: 'chess',
+  books: 'books',
+  socialmedia: 'socialmedia',
+  scouting: 'scouting',
+  settings: 'settings'
+};
+let _tabAutoBackupAt = LS.get('mh_tab_auto_backup_at', {});
+
+function runTabAutoBackup(force = false) {
+  const now = Date.now();
+  let changed = false;
+  Object.entries(TAB_AUTO_BACKUP_KEYS).forEach(([name, stateKey]) => {
+    const last = Number(_tabAutoBackupAt[name] || 0);
+    if (!force && now - last < TAB_AUTO_BACKUP_INTERVAL_MS) return;
+    const data = S[stateKey];
+    if (data === undefined) return;
+    const count = Array.isArray(data) ? data.length : Object.keys(data || {}).length;
+    LS.set(`mh_auto_backup_${name}`, { backedUpAt: new Date(now).toISOString(), count, data });
+    _tabAutoBackupAt[name] = now;
+    changed = true;
+  });
+  if (changed) LS.set('mh_tab_auto_backup_at', _tabAutoBackupAt);
 }
 
 // ─── UTILS ────────────────────────────────────────────────────────────────────
@@ -15395,6 +15435,7 @@ function initMobileNav() {
 
 function init() {
   chessEnsure();
+  runTabAutoBackup();
   renderNav();
   renderSidebar();
   renderBookmarks();
