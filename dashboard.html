@@ -3029,6 +3029,15 @@
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
             Add
           </button>
+          <button class="btn" id="media-export-btn" title="Export Media" style="font-size:12px;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export
+          </button>
+          <button class="btn" id="media-import-btn" title="Import Media" style="font-size:12px;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Import
+          </button>
+          <input type="file" id="media-import-file" accept=".json" style="display:none;">
         </div>
         <div class="media-grid" id="media-grid"></div>
       </div>
@@ -11767,6 +11776,15 @@ document.querySelectorAll('[data-mf]').forEach(btn => {
   const saved = S.settings.mediaSize || 'medium';
   applyMediaSize(saved);
 })();
+document.getElementById('media-export-btn')?.addEventListener('click', () => {
+  exportTabJSON('media', S.media || []);
+});
+document.getElementById('media-import-btn')?.addEventListener('click', () => {
+  document.getElementById('media-import-file')?.click();
+});
+document.getElementById('media-import-file')?.addEventListener('change', e => {
+  importTabData(e, 'media', (items) => { S.media = (S.media || []).concat(items); save(); renderMedia(); });
+});
 
 // ─── SOCIAL MEDIA LEARNING ───────────────────────────────────────────────────
 let _smSearch = '';
