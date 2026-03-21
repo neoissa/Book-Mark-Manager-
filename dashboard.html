@@ -215,6 +215,7 @@
 
     /* ===== RESET ===== */
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    a { color: var(--accent); }
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
       background: var(--bg);
@@ -4939,7 +4940,7 @@ function linkifyText(s) {
     }
     try {
       const u = new URL(urlText);
-      out += `<a href="${esc(u.href)}" target="_blank" rel="noopener noreferrer">${esc(urlText)}</a>${esc(trailing)}`;
+      out += `<a href="${esc(u.href)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);" onclick="event.stopPropagation()">${esc(urlText)}</a>${esc(trailing)}`;
     } catch {
       out += esc(match);
     }
@@ -6115,7 +6116,7 @@ function renderBookmarks(q='') {
               <div class="bm-domain">${esc(domain(b.url))}</div>
             </div>
           </div>
-          ${b.description?`<div class="bm-desc">${esc(b.description)}</div>`:''}
+          ${b.description?`<div class="bm-desc">${linkifyText(b.description)}</div>`:''}
           <div class="bm-footer">
             <span class="bm-tag" style="background:${catBg};color:${catColor};border:1px solid ${catBorder};">${esc(b.category||'Uncategorized')}</span>
             ${(b.tags||[]).slice(0,2).map(t=>`<span style="font-size:10px;color:var(--text-3);background:var(--surface-2);padding:2px 6px;border-radius:99px;">#${esc(t)}</span>`).join('')}
@@ -6320,7 +6321,7 @@ function renderWorkBMCard(b, isDuplicate) {
         <div class="bm-domain">${esc(domain(b.url))}</div>
       </div>
     </div>
-    ${b.description?`<div class="bm-desc">${esc(b.description)}</div>`:''}
+    ${b.description?`<div class="bm-desc">${linkifyText(b.description)}</div>`:''}
     <div class="bm-footer">
       <span class="bm-tag" style="background:${catBg};color:${catColor};border:1px solid ${catBorder};">${esc(b.category||'Work')}</span>
     </div>
@@ -7484,6 +7485,15 @@ function simpleMarkdown(md) {
   html = html.replace(/`([^`]+)`/g, '<code style="background:var(--surface-2);border:1px solid var(--border);border-radius:3px;padding:1px 5px;font-size:0.9em;">$1</code>');
   // links
   html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener" style="color:var(--accent-light);">$1</a>');
+  // auto-link bare URLs (not already inside an <a> tag)
+  { let inA = false;
+    html = html.replace(/(<\/a>|<a [^>]*>|https?:\/\/[^\s<"']+)/g, m => {
+      if (m.startsWith('<a ')) { inA = true; return m; }
+      if (m.startsWith('</a>')) { inA = false; return m; }
+      if (inA) return m;
+      return `<a href="${m}" target="_blank" rel="noopener" style="color:var(--accent-light);">${m}</a>`;
+    });
+  }
   // todo items
   html = html.replace(/^- \[ \] (.+)$/gm, '<div style="display:flex;align-items:center;gap:6px;padding:2px 0;"><span style="width:14px;height:14px;border:2px solid var(--border);border-radius:3px;display:inline-block;flex-shrink:0;"></span><span>$1</span></div>');
   html = html.replace(/^- \[x\] (.+)$/gm, '<div style="display:flex;align-items:center;gap:6px;padding:2px 0;"><span style="width:14px;height:14px;border:2px solid var(--accent);background:var(--accent);border-radius:3px;display:inline-block;flex-shrink:0;"></span><span style="text-decoration:line-through;color:var(--text-3);">$1</span></div>');
@@ -11424,7 +11434,7 @@ function renderLearning() {
           ${r.duration ? `&nbsp;·&nbsp; ⏱ ${esc(r.duration)}` : ''}
         </div>
         <div class="learn-card-title">${esc(r.title)}</div>
-        ${r.notes ? `<div class="learn-card-desc">${esc(r.notes)}</div>` : ''}
+        ${r.notes ? `<div class="learn-card-desc">${linkifyText(r.notes)}</div>` : ''}
         <div class="learn-card-meta">
           <button class="learn-status ${st}" data-lid="${esc(r.id)}">${LEARN_STATUS[st].label}</button>
           <button class="learn-edit-btn" data-lid="${esc(r.id)}" aria-label="Edit learning resource" title="Edit">✏</button>
@@ -11930,7 +11940,7 @@ function renderSocialMedia() {
           <span class="sm-type-badge">${isProfile ? '👤 Profile' : '▶️ Watch Later'}</span>
         </div>
         <div class="sm-card-title">${esc(r.title || r.url)}</div>
-        ${r.notes ? `<div class="sm-card-desc">${esc(r.notes)}</div>` : ''}
+        ${r.notes ? `<div class="sm-card-desc">${linkifyText(r.notes)}</div>` : ''}
         <div class="sm-card-meta">
           ${!isProfile
             ? `<button class="sm-status ${st}" data-smid="${esc(r.id)}">${SM_VIDEO_STATUS[st]?.label || st}</button>`
@@ -12280,7 +12290,7 @@ function renderChessSaved() {
     ? S.chess.savedGames.map(g => `<div class="chess-list-item" data-chess-game-id="${esc(g.id)}">
       <div style="min-width:0;">
         <div class="chess-list-title">${esc(g.title || 'Untitled game')}</div>
-        ${g.annotation ? `<div class="chess-list-note">${esc(g.annotation)}</div>` : ''}
+        ${g.annotation ? `<div class="chess-list-note">${linkifyText(g.annotation)}</div>` : ''}
         <div class="chess-list-meta">PGN ${g.pgn ? `${g.pgn.length} chars` : 'not set'}</div>
       </div>
       <div class="chess-list-actions">
@@ -12294,7 +12304,7 @@ function renderChessSaved() {
     ? S.chess.savedPositions.map(p => `<div class="chess-list-item" data-chess-pos-id="${esc(p.id)}">
       <div style="min-width:0;">
         <div class="chess-list-title">${esc(p.title || 'Untitled position')}</div>
-        ${p.annotation ? `<div class="chess-list-note">${esc(p.annotation)}</div>` : ''}
+        ${p.annotation ? `<div class="chess-list-note">${linkifyText(p.annotation)}</div>` : ''}
         <div class="chess-list-meta">FEN ${p.fen ? `${p.fen.length} chars` : 'not set'}</div>
       </div>
       <div class="chess-list-actions">
@@ -12320,7 +12330,7 @@ function renderChessFamousGames() {
     ? rows.map(g => `<div class="chess-list-item" data-chess-detail-kind="game" data-chess-detail-id="${esc(g.id)}" style="cursor:pointer;">
       <div style="min-width:0;">
         <div class="chess-list-title">${esc(g.title)}</div>
-        <div class="chess-list-note">${esc(g.annotation || '')}</div>
+        ${g.annotation ? `<div class="chess-list-note">${linkifyText(g.annotation)}</div>` : ''}
       </div>
       <div class="chess-list-actions">
         <button class="btn btn-primary" data-chess-detail-kind="game" data-chess-detail-id="${esc(g.id)}" style="font-size:11px;padding:4px 8px;">View</button>
@@ -12772,7 +12782,7 @@ function renderScoutBadges() {
     const eagleTag = b.eagle ? `<span class="badge-eagle">⭐ Eagle${b.alt ? ' (alt)' : ' Req.'}</span>` : '';
     const updatedTag = SCOUTING_MAJOR_REQUIREMENT_CHANGE_2026_IDS.has(b.id) ? `<span class="badge-updated-tag" title="Major requirements changed as of 1/1/2026">🆕 2026 Update</span>` : '';
     const earnedTag = ed.earned ? `<span class="badge-earned-badge">✅ Earned${ed.earnedDate ? ' · ' + esc(ed.earnedDate) : ''}</span>` : '';
-    const notesSnip = ed.notes ? `<div class="badge-card-notes" title="${esc(ed.notes)}">${esc(ed.notes)}</div>` : '';
+    const notesSnip = ed.notes ? `<div class="badge-card-notes" title="${esc(ed.notes)}">${linkifyText(ed.notes)}</div>` : '';
     const icon = SCOUTING_MAJOR_REQUIREMENT_CHANGE_2026_IDS.has(b.id) ? '🆕' : '🏅';
     return `<div class="badge-card${earnedCls}" data-bid="${esc(b.id)}">
       <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:6px;">
@@ -12850,7 +12860,7 @@ function renderScoutVideos() {
       <div class="scout-video-thumb" onclick="window.open('${esc(v.url)}','_blank')" title="Open video">${thumb}</div>
       <div class="scout-video-body">
         <div class="scout-video-title">${esc(v.title)||'Untitled Video'}</div>
-        ${v.notes ? `<div class="scout-video-note">${esc(v.notes)}</div>` : ''}
+        ${v.notes ? `<div class="scout-video-note">${linkifyText(v.notes)}</div>` : ''}
         <div style="display:flex;gap:6px;margin-top:6px;">
           <a href="${esc(v.url)}" target="_blank" rel="noopener noreferrer" class="btn" style="font-size:11px;padding:3px 8px;">▶ Watch</a>
           <button class="btn" style="font-size:11px;padding:3px 8px;color:var(--danger);" onclick="scoutDeleteVideo('${esc(v.id)}')">🗑</button>
@@ -12929,7 +12939,7 @@ function renderScoutLinks() {
       <div class="scout-link-title-row"><span class="scout-link-icon">${pickLinkIcon(l)}</span><div class="scout-link-title">${esc(l.title)||'Untitled'}</div></div>
       <div class="scout-link-url">${esc(l.url)}</div>
       ${l.category ? `<div><span class="scout-link-cat">${esc(l.category)}</span></div>` : ''}
-      ${l.notes ? `<div class="scout-link-note">${esc(l.notes)}</div>` : ''}
+      ${l.notes ? `<div class="scout-link-note">${linkifyText(l.notes)}</div>` : ''}
       <div style="display:flex;gap:6px;margin-top:4px;">
         <a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" class="btn" style="font-size:11px;padding:3px 8px;">↗ View</a>
         <button class="btn" style="font-size:11px;padding:3px 8px;" onclick="scoutEditLink('${esc(l.id)}')">✏️ Edit</button>
@@ -12990,7 +13000,7 @@ function renderScoutResources() {
       <div class="scout-res-title">${esc(r.title)||'Untitled'}</div>
       <div class="scout-link-url">${esc(r.url)}</div>
       <div><span class="scout-res-cat scout-res-cat-${esc(r.category||'other')}">${catEmoji[r.category]||'🔖'} ${esc(r.category||'other')}</span></div>
-      ${r.notes ? `<div class="scout-link-note">${esc(r.notes)}</div>` : ''}
+      ${r.notes ? `<div class="scout-link-note">${linkifyText(r.notes)}</div>` : ''}
       <div style="display:flex;gap:6px;margin-top:4px;">
         <button class="btn" style="font-size:11px;padding:3px 8px;color:var(--danger);" onclick="event.stopPropagation();scoutDeleteResource('${esc(r.id)}')">🗑</button>
       </div>
@@ -14076,7 +14086,7 @@ function renderPrompts() {
         </div>
       </div>
       <div class="prompt-card-body">
-        ${p.desc ? `<div class="prompt-desc">${esc(p.desc)}</div>` : ''}
+        ${p.desc ? `<div class="prompt-desc">${linkifyText(p.desc)}</div>` : ''}
         <div class="prompt-preview">${esc(preview)}</div>
         <div class="prompt-actions">
           <button class="prompt-copy-btn" data-pid="${p.id}">
