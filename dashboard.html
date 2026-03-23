@@ -1934,6 +1934,54 @@
     .scout-editor-box { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:24px; width:min(680px,96vw); max-height:90vh; display:flex; flex-direction:column; gap:14px; }
     .scout-editor-box textarea { resize:vertical; min-height:220px; }
 
+    /* ===== 3D PRINTING TAB ===== */
+    .tdp-subnav { display:flex; gap:4px; flex-wrap:wrap; padding:10px 14px 0; flex-shrink:0; border-bottom:1px solid var(--border); background:var(--surface-2); }
+    .tdp-subnav-tools { margin-left:auto; display:flex; align-items:center; gap:6px; padding-bottom:8px; }
+    .tdp-subnav-tools .btn { font-size:11.5px; padding:4px 9px; }
+    .tdp-subnav-tools .layout-toggle { gap:2px; }
+    .tdp-nav-btn { background:none; border:none; padding:7px 14px; border-radius:8px 8px 0 0; cursor:pointer; font-size:12.5px; font-weight:600; color:var(--text-3); transition:all 0.15s; border-bottom:2px solid transparent; margin-bottom:-1px; }
+    .tdp-nav-btn:hover { color:var(--text); background:var(--surface); }
+    .tdp-nav-btn.active { color:var(--accent); border-bottom-color:var(--accent); background:var(--surface); }
+    .tdp-section { display:none; flex:1; overflow:hidden; flex-direction:column; }
+    .tdp-section.active { display:flex; }
+    .tdp-notes-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:10px; overflow-y:auto; padding:0 14px 14px; align-items:start; }
+    .tdp-notes-grid[data-size="xs"]      { grid-template-columns:1fr; gap:5px; }
+    .tdp-notes-grid[data-size="compact"] { grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:8px; }
+    .tdp-notes-grid[data-size="large"]   { grid-template-columns:repeat(auto-fill,minmax(360px,1fr)); gap:14px; }
+    .tdp-note-card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:14px; display:flex; flex-direction:column; gap:6px; cursor:pointer; transition:all 0.15s; }
+    .tdp-note-card:hover { border-color:var(--accent); box-shadow:0 4px 16px rgba(0,0,0,0.18); }
+    .tdp-video-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:10px; overflow-y:auto; padding:0 14px 14px; align-items:start; }
+    .tdp-video-grid[data-size="xs"]      { grid-template-columns:1fr; gap:4px; }
+    .tdp-video-grid[data-size="compact"] { grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:8px; }
+    .tdp-video-grid[data-size="large"]   { grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:14px; }
+    .tdp-video-card { background:var(--surface); border:1px solid var(--border); border-radius:10px; overflow:hidden; transition:all 0.15s; }
+    .tdp-video-card:hover { border-color:var(--accent); transform:translateY(-2px); box-shadow:0 6px 20px rgba(0,0,0,0.2); }
+    .tdp-video-thumb { width:100%; aspect-ratio:16/9; overflow:hidden; display:flex; align-items:center; justify-content:center; background:var(--surface-2); cursor:pointer; }
+    .tdp-video-thumb img { width:100%; height:100%; object-fit:cover; }
+    .tdp-video-body { padding:10px 12px 12px; display:flex; flex-direction:column; gap:4px; }
+    .tdp-video-title { font-size:13px; font-weight:600; color:var(--text); line-height:1.35; }
+    .tdp-video-note { font-size:11.5px; color:var(--text-2); }
+    .tdp-links-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:10px; overflow-y:auto; padding:0 14px 14px; align-items:start; }
+    .tdp-links-grid[data-size="xs"]      { grid-template-columns:1fr; gap:4px; }
+    .tdp-links-grid[data-size="compact"] { grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:8px; }
+    .tdp-links-grid[data-size="large"]   { grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:14px; }
+    .tdp-link-card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:12px 14px; display:flex; flex-direction:column; gap:5px; transition:all 0.15s; }
+    .tdp-link-card:hover { border-color:var(--accent); transform:translateY(-2px); box-shadow:0 4px 16px rgba(0,0,0,0.18); }
+    .tdp-prints-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:10px; overflow-y:auto; padding:0 14px 14px; align-items:start; }
+    .tdp-prints-grid[data-size="xs"]      { grid-template-columns:1fr; gap:4px; }
+    .tdp-prints-grid[data-size="compact"] { grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:8px; }
+    .tdp-prints-grid[data-size="large"]   { grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:14px; }
+    .tdp-print-card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:12px 14px; display:flex; flex-direction:column; gap:5px; transition:all 0.15s; }
+    .tdp-print-card:hover { border-color:var(--accent); transform:translateY(-2px); box-shadow:0 4px 16px rgba(0,0,0,0.18); }
+    .tdp-card-title { font-size:13px; font-weight:600; color:var(--text); line-height:1.35; }
+    .tdp-card-url { font-size:11px; color:var(--text-3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .tdp-card-cat { display:inline-block; font-size:10.5px; background:var(--surface-2); color:var(--text-2); border-radius:5px; padding:1px 7px; }
+    .tdp-card-note { font-size:11.5px; color:var(--text-2); }
+    /* 3D Printing notes editor modal */
+    .tdp-editor-modal { display:none; position:fixed; inset:0; z-index:1100; background:rgba(0,0,0,0.6); backdrop-filter:blur(4px); align-items:center; justify-content:center; }
+    .tdp-editor-modal.open { display:flex; }
+    .tdp-editor-box { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:24px; width:min(680px,96vw); max-height:90vh; display:flex; flex-direction:column; gap:14px; overflow-y:auto; }
+
     /* ===== MODAL ===== */
     .overlay {
       position: fixed; inset: 0; background: rgba(0,0,0,0.55);
@@ -3605,6 +3653,153 @@
         </div>
       </div>
 
+      <!-- 3D PRINTING PANEL -->
+      <div id="panel-printing3d" class="panel hidden" style="display:flex;flex-direction:column;height:100%;overflow:hidden;">
+        <!-- Sub-navigation -->
+        <div class="tdp-subnav" id="tdp-subnav">
+          <button class="tdp-nav-btn active" data-tdp-tab="links">🔗 Links</button>
+          <button class="tdp-nav-btn" data-tdp-tab="videos">🎥 Videos</button>
+          <button class="tdp-nav-btn" data-tdp-tab="notes">📋 Notes</button>
+          <button class="tdp-nav-btn" data-tdp-tab="prints">🖨️ Prints</button>
+          <div class="tdp-subnav-tools">
+            <div class="layout-toggle" title="3D Printing view size">
+              <button class="layout-btn" id="tdp-size-xs" title="List (smallest)">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+              </button>
+              <button class="layout-btn" id="tdp-size-compact" title="Compact">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="5" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="3" y="12" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="5" rx="1"/></svg>
+              </button>
+              <button class="layout-btn active" id="tdp-size-medium" title="Medium">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="13" width="8" height="7" rx="1"/><rect x="14" y="13" width="7" height="7" rx="1"/></svg>
+              </button>
+              <button class="layout-btn" id="tdp-size-large" title="Large">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="8" rx="1"/><rect x="3" y="14" width="18" height="7" rx="1"/></svg>
+              </button>
+            </div>
+            <button class="btn" id="tdp-export-btn" title="Export 3D Printing data">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Export
+            </button>
+            <button class="btn" id="tdp-import-btn" title="Import 3D Printing data">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Import
+            </button>
+            <input type="file" id="tdp-import-file" accept=".json" style="display:none;">
+          </div>
+        </div>
+
+        <!-- ── LINKS ────────────────────────────────────────────── -->
+        <div class="tdp-section active" id="tdp-section-links" style="overflow:hidden;">
+          <div class="toolbar" style="flex-shrink:0;flex-wrap:wrap;gap:8px;border-top:none;">
+            <span class="toolbar-title">🔗 3D Printing Links</span>
+            <span class="toolbar-count" id="tdp-links-count">0 links</span>
+            <div class="spacer"></div>
+            <input class="fin" id="tdp-links-search" type="text" placeholder="Search links…" autocomplete="off" style="max-width:180px;padding:5px 10px;font-size:12.5px;">
+            <button class="btn btn-primary" id="tdp-add-link-btn">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+              Add Link
+            </button>
+          </div>
+          <div id="tdp-add-link-form" class="hidden" style="padding:0 14px 12px;flex-shrink:0;">
+            <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;">
+              <div style="flex:3;min-width:220px;"><label class="flbl">URL *</label><input class="fin" id="tdp-link-url" type="url" placeholder="https://…" style="width:100%;"></div>
+              <div style="flex:2;min-width:200px;"><label class="flbl">Title</label><input class="fin fin-title" id="tdp-link-title" type="text" placeholder="Auto-detected from URL (edit if needed)" style="width:100%;"></div>
+              <div style="flex:1;min-width:120px;"><label class="flbl">Category</label><input class="fin" id="tdp-link-cat" type="text" placeholder="e.g. Slicer, Community" style="width:100%;"></div>
+              <div style="flex:2;min-width:160px;"><label class="flbl">Notes</label><input class="fin" id="tdp-link-notes" type="text" placeholder="Optional" style="width:100%;"></div>
+              <div style="display:flex;gap:6px;flex-shrink:0;align-self:flex-end;">
+                <button class="btn btn-primary" id="tdp-link-save-btn" style="font-size:12px;">Save</button>
+                <button class="btn" id="tdp-link-cancel-btn" style="font-size:12px;">Cancel</button>
+              </div>
+            </div>
+          </div>
+          <div class="tdp-links-grid" id="tdp-links-grid"></div>
+        </div>
+
+        <!-- ── VIDEOS ────────────────────────────────────────────── -->
+        <div class="tdp-section" id="tdp-section-videos" style="overflow:hidden;">
+          <div class="toolbar" style="flex-shrink:0;flex-wrap:wrap;gap:8px;border-top:none;">
+            <span class="toolbar-title">🎥 3D Printing Videos</span>
+            <span class="toolbar-count" id="tdp-videos-count">0 videos</span>
+            <div class="spacer"></div>
+            <input class="fin" id="tdp-videos-search" type="text" placeholder="Search videos…" autocomplete="off" style="max-width:180px;padding:5px 10px;font-size:12.5px;">
+            <button class="btn btn-primary" id="tdp-add-video-btn">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+              Add Video
+            </button>
+          </div>
+          <div id="tdp-add-video-form" class="hidden" style="padding:0 14px 12px;flex-shrink:0;">
+            <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;">
+              <div style="flex:3;min-width:220px;"><label class="flbl">URL *</label><input class="fin" id="tdp-video-url" type="url" placeholder="https://youtube.com/watch?v=…" style="width:100%;"></div>
+              <div style="flex:2;min-width:160px;"><label class="flbl">Title</label><input class="fin" id="tdp-video-title" type="text" placeholder="Auto-detected or enter title" style="width:100%;"></div>
+              <div style="flex:2;min-width:160px;"><label class="flbl">Notes</label><input class="fin" id="tdp-video-notes" type="text" placeholder="Optional notes" style="width:100%;"></div>
+              <div style="display:flex;gap:6px;flex-shrink:0;align-self:flex-end;">
+                <button class="btn btn-primary" id="tdp-video-save-btn" style="font-size:12px;">Save</button>
+                <button class="btn" id="tdp-video-cancel-btn" style="font-size:12px;">Cancel</button>
+              </div>
+            </div>
+          </div>
+          <div class="tdp-video-grid" id="tdp-video-grid"></div>
+        </div>
+
+        <!-- ── NOTES ────────────────────────────────────────────── -->
+        <div class="tdp-section" id="tdp-section-notes" style="overflow:hidden;">
+          <div class="toolbar" style="flex-shrink:0;flex-wrap:wrap;gap:8px;border-top:none;">
+            <span class="toolbar-title">📋 3D Printing Notes</span>
+            <span class="toolbar-count" id="tdp-notes-count">0 notes</span>
+            <div class="spacer"></div>
+            <input class="fin" id="tdp-notes-search" type="text" placeholder="Search notes…" autocomplete="off" style="max-width:180px;padding:5px 10px;font-size:12.5px;">
+            <button class="btn btn-primary" id="tdp-add-note-btn">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+              Add Note
+            </button>
+          </div>
+          <div class="tdp-notes-grid" id="tdp-notes-grid"></div>
+        </div>
+
+        <!-- ── PRINTS ────────────────────────────────────────────── -->
+        <div class="tdp-section" id="tdp-section-prints" style="overflow:hidden;">
+          <div class="toolbar" style="flex-shrink:0;flex-wrap:wrap;gap:8px;border-top:none;">
+            <span class="toolbar-title">🖨️ 3D Prints</span>
+            <span class="toolbar-count" id="tdp-prints-count">0 prints</span>
+            <div class="spacer"></div>
+            <input class="fin" id="tdp-prints-search" type="text" placeholder="Search prints…" autocomplete="off" style="max-width:180px;padding:5px 10px;font-size:12.5px;">
+            <button class="btn btn-primary" id="tdp-add-print-btn">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+              Add Print
+            </button>
+          </div>
+          <div id="tdp-add-print-form" class="hidden" style="padding:0 14px 12px;flex-shrink:0;">
+            <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;">
+              <div style="flex:3;min-width:220px;"><label class="flbl">URL *</label><input class="fin" id="tdp-print-url" type="url" placeholder="https://www.thingiverse.com/thing:…" style="width:100%;"></div>
+              <div style="flex:2;min-width:200px;"><label class="flbl">Title</label><input class="fin fin-title" id="tdp-print-title" type="text" placeholder="Auto-detected or enter title" style="width:100%;"></div>
+              <div style="flex:1;min-width:120px;"><label class="flbl">Category</label><input class="fin" id="tdp-print-cat" type="text" placeholder="e.g. Tools, Hobby" style="width:100%;"></div>
+              <div style="flex:2;min-width:160px;"><label class="flbl">Notes</label><input class="fin" id="tdp-print-notes" type="text" placeholder="Optional" style="width:100%;"></div>
+              <div style="display:flex;gap:6px;flex-shrink:0;align-self:flex-end;">
+                <button class="btn btn-primary" id="tdp-print-save-btn" style="font-size:12px;">Save</button>
+                <button class="btn" id="tdp-print-cancel-btn" style="font-size:12px;">Cancel</button>
+              </div>
+            </div>
+          </div>
+          <div class="tdp-prints-grid" id="tdp-prints-grid"></div>
+        </div>
+      </div>
+
+      <!-- 3D Printing note editor modal -->
+      <div id="tdp-editor-modal" class="tdp-editor-modal" role="dialog" aria-modal="true">
+        <div class="tdp-editor-box">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <span id="tdp-editor-modal-title" style="font-size:15px;font-weight:700;color:var(--text);">Edit Note</span>
+            <button class="btn" id="tdp-editor-close-btn" style="font-size:12px;">✕ Close</button>
+          </div>
+          <input class="fin" id="tdp-editor-item-title" type="text" placeholder="Title" style="width:100%;font-size:14px;font-weight:600;">
+          <textarea class="fin" id="tdp-editor-content" placeholder="Write your notes here…" style="width:100%;min-height:240px;resize:vertical;font-size:13px;line-height:1.6;"></textarea>
+          <div style="display:flex;justify-content:flex-end;gap:8px;">
+            <button class="btn" id="tdp-editor-delete-btn" style="font-size:12px;color:var(--danger);">🗑 Delete</button>
+            <button class="btn btn-primary" id="tdp-editor-save-btn" style="font-size:12px;">💾 Save</button>
+          </div>
+        </div>
+      </div>
+
       <!-- SHIA CALENDAR PANEL -->
       <div id="panel-shiacalendar" class="panel hidden" style="display:flex;flex-direction:column;height:100%;">
         <div class="toolbar" style="flex-shrink:0;flex-wrap:wrap;gap:8px;">
@@ -4414,6 +4609,7 @@ const S = {
   books:      LS.get('mh_books', []),      // Books: { id, title, url, author, category, status, addedAt }
   socialmedia: LS.get('mh_socialmedia', []), // Social Media Learning: { id, title, url, type, platform, status, notes, addedAt }
   scouting:   LS.get('mh_scouting', { notes:[], badges:{}, videos:[], pages:[], links:[], resources:[], todos:[] }), // Scouting: sub-sections for notes/badges/videos/pages/links/resources/todos
+  printing3d: LS.get('mh_printing3d', { links:[], videos:[], notes:[], prints:[] }), // 3D Printing: links/videos/notes/prints
   settings:   LS.get('mh_settings', {
     theme: 'dark', layout: 'list',
     userName: 'User',
@@ -4422,7 +4618,7 @@ const S = {
     homeCards: ['today-tasks','prayer-mini','weather-mini','quran-mini','ramadan','focus-timer','tasks','habits','videos','countdown','prompts','recent-bm','recent-work-bm','recent-used-bm','recent-notes','media-player','today-events','stats','pinned'],
     pinnedLinks: [],
     tabReorder: false,
-    tabOrder: ['home','bookmarks','workbookmarks','notes','tasks','apps','widgets','prompts','videos','latmiyat','media','learning','shopping','games','chess','noor','whiteboard','books','socialmedia','scouting','shiacalendar','settings'],
+    tabOrder: ['home','bookmarks','workbookmarks','notes','tasks','apps','widgets','prompts','videos','latmiyat','media','learning','shopping','games','chess','noor','whiteboard','books','socialmedia','scouting','shiacalendar','printing3d','settings'],
     ramadanSettings: {
       startDate: '2026-02-28',
       days: 30,
@@ -4458,6 +4654,7 @@ const NAV_TABS = {
   socialmedia:{ label: 'Social Learning', badge: 'sm-badge',            color: '#e1306c', icon: '<i class="fa-solid fa-share-nodes tab-icon" aria-hidden="true"></i>' },
   shiacalendar:{ label: 'Shia Calendar', badge: null,                  color: '#7e22ce', icon: '<i class="fa-solid fa-moon tab-icon" aria-hidden="true"></i>' },
   scouting:   { label: 'Scouting',       badge: 'scouting-badge',      color: '#16a34a', icon: '<i class="fa-solid fa-campground tab-icon" aria-hidden="true"></i>' },
+  printing3d: { label: '3D Printing',    badge: 'printing3d-badge',    color: '#f97316', icon: '<i class="fa-solid fa-print tab-icon" aria-hidden="true"></i>' },
   settings:   { label: 'Settings',       badge: null,                  color: '#64748b', icon: '<i class="fa-solid fa-gear tab-icon" aria-hidden="true"></i>' },
 };
 const DEFAULT_TAB_ORDER = Object.keys(NAV_TABS);
@@ -4574,6 +4771,9 @@ function updateNavBadges() {
   const sc = S.scouting || {};
   const scTotal = ((sc.notes||[]).length + (sc.videos||[]).length + (sc.pages||[]).length + (sc.links||[]).length + (sc.resources||[]).length + (sc.todos||[]).length);
   setBadge('scouting-badge', scTotal || '');
+  const tdp = S.printing3d || {};
+  const tdpTotal = ((tdp.links||[]).length + (tdp.videos||[]).length + (tdp.notes||[]).length + (tdp.prints||[]).length);
+  setBadge('printing3d-badge', tdpTotal || '');
 }
 
 function moveTab(tabId, dir) {
@@ -4905,6 +5105,7 @@ function save() {
   LS.set('mh_books',    S.books);
   LS.set('mh_socialmedia', S.socialmedia);
   LS.set('mh_scouting',    S.scouting);
+  LS.set('mh_printing3d',  S.printing3d);
   // Keep legacy keys in sync for cloud-compat with older versions
   LS.set('mh_apps',     S.apps);
   LS.set('mh_weather',  S.weather);
@@ -5028,7 +5229,7 @@ tickClock(); setInterval(tickClock, 1000);
 // ─── TAB SWITCHING ────────────────────────────────────────────────────────────
 function switchTab(tab) {
   S.settings.tab = tab; save();
-  ['home','bookmarks','workbookmarks','notes','tasks','apps','widgets','prompts','videos','latmiyat','media','learning','shopping','games','chess','noor','whiteboard','books','socialmedia','scouting','shiacalendar','settings'].forEach(t => {
+  ['home','bookmarks','workbookmarks','notes','tasks','apps','widgets','prompts','videos','latmiyat','media','learning','shopping','games','chess','noor','whiteboard','books','socialmedia','scouting','shiacalendar','printing3d','settings'].forEach(t => {
     const p = document.getElementById(`panel-${t}`);
     if (p) p.classList.toggle('hidden', t!==tab);
   });
@@ -5058,6 +5259,7 @@ function switchTab(tab) {
   if (tab==='books')          renderBooks();
   if (tab==='socialmedia')    renderSocialMedia();
   if (tab==='scouting')       renderScouting();
+  if (tab==='printing3d')     renderPrinting3D();
   if (tab==='shiacalendar')   {} // iframe-based, no render needed
   if (tab==='settings')       renderSettings();
 }
@@ -14410,7 +14612,7 @@ async function pollCloud() {
 setInterval(pollCloud, 10000); // poll every 10 seconds
 
 function buildPayload() {
-  return { version:'2.3', syncedAt:new Date().toISOString(), bookmarks:S.bookmarks, workbookmarks:S.workbookmarks, notes:S.notes, tasks:S.tasks, apps:S.apps, weather:S.weather, widgets:S.widgets, prompts:S.prompts, videos:S.videos, latmiyat:S.latmiyat, media:S.media, learning:S.learning, shopping:S.shopping, games:S.games, chess:S.chess, books:S.books, socialmedia:S.socialmedia, scouting:S.scouting, settings:S.settings };
+  return { version:'2.3', syncedAt:new Date().toISOString(), bookmarks:S.bookmarks, workbookmarks:S.workbookmarks, notes:S.notes, tasks:S.tasks, apps:S.apps, weather:S.weather, widgets:S.widgets, prompts:S.prompts, videos:S.videos, latmiyat:S.latmiyat, media:S.media, learning:S.learning, shopping:S.shopping, games:S.games, chess:S.chess, books:S.books, socialmedia:S.socialmedia, scouting:S.scouting, printing3d:S.printing3d, settings:S.settings };
 }
 
 function applyPayload(data) {
@@ -14455,6 +14657,7 @@ function applyPayload(data) {
     if(data.books)       S.books       = mergeArr(data.books,       S.books);
     if(data.socialmedia) S.socialmedia = mergeArr(data.socialmedia, S.socialmedia);
     if(data.scouting)    S.scouting    = data.scouting;
+    if(data.printing3d)  S.printing3d  = data.printing3d;
     if (data.settings && typeof data.settings === 'object' && !Array.isArray(data.settings)) {
       S.settings = mergeSettings(S.settings, data.settings);
     }
@@ -15999,6 +16202,483 @@ function init() {
     }, 1200);
   }
 }
+
+// ─── 3D PRINTING TAB ─────────────────────────────────────────────────────────
+let _tdpTab = 'links';
+let _tdpLinksSearch = '';
+let _tdpVideosSearch = '';
+let _tdpNotesSearch = '';
+let _tdpPrintsSearch = '';
+let _tdpLinkEditId = null;
+let _tdpPrintEditId = null;
+let _tdpEditorId = null;
+
+function tdpEnsure() {
+  if (!S.printing3d) S.printing3d = {};
+  if (!Array.isArray(S.printing3d.links))  S.printing3d.links  = [];
+  if (!Array.isArray(S.printing3d.videos)) S.printing3d.videos = [];
+  if (!Array.isArray(S.printing3d.notes))  S.printing3d.notes  = [];
+  if (!Array.isArray(S.printing3d.prints)) S.printing3d.prints = [];
+}
+
+const TDP_SIZE_OPTIONS = ['xs','compact','medium','large'];
+
+function applyTdpSize(size, skipSave = false) {
+  const v = TDP_SIZE_OPTIONS.includes(size) ? size : 'medium';
+  TDP_SIZE_OPTIONS.forEach(s => {
+    const btn = document.getElementById('tdp-size-' + s);
+    if (btn) btn.classList.toggle('active', s === v);
+  });
+  ['tdp-links-grid','tdp-video-grid','tdp-notes-grid','tdp-prints-grid'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.dataset.size = v;
+  });
+  S.settings.tdpSize = v;
+  if (!skipSave) save();
+}
+
+function renderPrinting3D() {
+  tdpEnsure();
+  applyTdpSize(S.settings.tdpSize || 'medium', true);
+  renderTdpSection(_tdpTab);
+  document.querySelectorAll('.tdp-nav-btn').forEach(b =>
+    b.classList.toggle('active', b.dataset.tdpTab === _tdpTab));
+  document.querySelectorAll('.tdp-section').forEach(s =>
+    s.classList.toggle('active', s.id === 'tdp-section-' + _tdpTab));
+}
+
+function renderTdpSection(section) {
+  tdpEnsure();
+  if (section === 'links')  renderTdpLinks();
+  if (section === 'videos') renderTdpVideos();
+  if (section === 'notes')  renderTdpNotes();
+  if (section === 'prints') renderTdpPrints();
+}
+
+// ── Links ─────────────────────────────────────────────────────────────────────
+function renderTdpLinks() {
+  tdpEnsure();
+  const grid = document.getElementById('tdp-links-grid');
+  if (!grid) return;
+  const q = _tdpLinksSearch.toLowerCase();
+  const list = (S.printing3d.links || []).filter(l =>
+    !q || l.title.toLowerCase().includes(q) || (l.url||'').toLowerCase().includes(q) || (l.category||'').toLowerCase().includes(q)
+  );
+  const countEl = document.getElementById('tdp-links-count');
+  if (countEl) countEl.textContent = (S.printing3d.links||[]).length + ' links';
+  grid.innerHTML = list.length ? list.map(l => `
+    <div class="tdp-link-card">
+      <div class="tdp-card-title">🔗 ${esc(l.title)||'Untitled'}</div>
+      <div class="tdp-card-url">${esc(l.url)}</div>
+      ${l.category ? `<div><span class="tdp-card-cat">${esc(l.category)}</span></div>` : ''}
+      ${l.notes ? `<div class="tdp-card-note">${linkifyText(l.notes)}</div>` : ''}
+      <div style="display:flex;gap:6px;margin-top:4px;">
+        <a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" class="btn" style="font-size:11px;padding:3px 8px;">↗ View</a>
+        <button class="btn" style="font-size:11px;padding:3px 8px;" onclick="tdpEditLink('${esc(l.id)}')">✏️ Edit</button>
+        <button class="btn" style="font-size:11px;padding:3px 8px;color:var(--danger);" onclick="tdpDeleteLink('${esc(l.id)}')">🗑</button>
+      </div>
+    </div>`).join('') :
+    `<div class="empty" style="grid-column:1/-1;"><p>🔗 No links yet. Click <strong>Add Link</strong> to get started.</p></div>`;
+}
+
+function tdpResetLinkEditor() {
+  _tdpLinkEditId = null;
+  const saveBtn = document.getElementById('tdp-link-save-btn');
+  if (saveBtn) saveBtn.textContent = 'Save';
+  ['tdp-link-url','tdp-link-title','tdp-link-cat','tdp-link-notes'].forEach(id => {
+    const el = document.getElementById(id); if (el) el.value = '';
+  });
+}
+
+function tdpEditLink(id) {
+  tdpEnsure();
+  const item = (S.printing3d.links || []).find(l => l.id === id);
+  if (!item) return;
+  _tdpLinkEditId = id;
+  const form = document.getElementById('tdp-add-link-form');
+  if (form) form.classList.remove('hidden');
+  const saveBtn = document.getElementById('tdp-link-save-btn');
+  if (saveBtn) saveBtn.textContent = 'Update';
+  document.getElementById('tdp-link-url').value = item.url || '';
+  document.getElementById('tdp-link-title').value = item.title || '';
+  document.getElementById('tdp-link-cat').value = item.category || '';
+  document.getElementById('tdp-link-notes').value = item.notes || '';
+}
+
+function tdpDeleteLink(id) {
+  tdpEnsure();
+  S.printing3d.links = S.printing3d.links.filter(l => l.id !== id);
+  if (_tdpLinkEditId === id) tdpResetLinkEditor();
+  save(); renderTdpLinks(); updateNavBadges();
+}
+
+// ── Videos ────────────────────────────────────────────────────────────────────
+function renderTdpVideos() {
+  tdpEnsure();
+  const grid = document.getElementById('tdp-video-grid');
+  if (!grid) return;
+  const q = _tdpVideosSearch.toLowerCase();
+  const list = (S.printing3d.videos || []).filter(v =>
+    !q || v.title.toLowerCase().includes(q) || (v.notes||'').toLowerCase().includes(q)
+  );
+  const countEl = document.getElementById('tdp-videos-count');
+  if (countEl) countEl.textContent = (S.printing3d.videos||[]).length + ' videos';
+  grid.innerHTML = list.length ? list.map(v => {
+    const ytId = extractYtId(v.url||'');
+    const thumb = ytId ? `<img src="https://img.youtube.com/vi/${esc(ytId)}/mqdefault.jpg" alt="" loading="lazy" onerror="this.style.display='none'">` : `<span style="font-size:28px;">🎥</span>`;
+    return `<div class="tdp-video-card">
+      <div class="tdp-video-thumb" onclick="window.open('${esc(v.url)}','_blank')" title="Open video">${thumb}</div>
+      <div class="tdp-video-body">
+        <div class="tdp-video-title">${esc(v.title)||'Untitled Video'}</div>
+        ${v.notes ? `<div class="tdp-video-note">${linkifyText(v.notes)}</div>` : ''}
+        <div style="display:flex;gap:6px;margin-top:6px;">
+          <a href="${esc(v.url)}" target="_blank" rel="noopener noreferrer" class="btn" style="font-size:11px;padding:3px 8px;">▶ Watch</a>
+          <button class="btn" style="font-size:11px;padding:3px 8px;color:var(--danger);" onclick="tdpDeleteVideo('${esc(v.id)}')">🗑</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('') :
+  `<div class="empty" style="grid-column:1/-1;"><p>🎥 No videos yet. Click <strong>Add Video</strong> to get started.</p></div>`;
+}
+
+function tdpDeleteVideo(id) {
+  tdpEnsure();
+  S.printing3d.videos = S.printing3d.videos.filter(v => v.id !== id);
+  save(); renderTdpVideos(); updateNavBadges();
+}
+
+// ── Notes ─────────────────────────────────────────────────────────────────────
+function renderTdpNotes() {
+  tdpEnsure();
+  const grid = document.getElementById('tdp-notes-grid');
+  if (!grid) return;
+  const q = _tdpNotesSearch.toLowerCase();
+  const list = (S.printing3d.notes || []).filter(n =>
+    !q || n.title.toLowerCase().includes(q) || (n.content||'').toLowerCase().includes(q)
+  );
+  const countEl = document.getElementById('tdp-notes-count');
+  if (countEl) countEl.textContent = (S.printing3d.notes||[]).length + ' notes';
+  grid.innerHTML = list.length ? list.map(n => `
+    <div class="tdp-note-card" onclick="tdpOpenEditor('${esc(n.id)}')">
+      <div class="tdp-card-title">${esc(n.title)||'Untitled'}</div>
+      <div class="tdp-card-note">${esc((n.content||'').slice(0,120))}${(n.content||'').length>120?'…':''}</div>
+      <div style="font-size:10.5px;color:var(--text-3);">${n.addedAt ? new Date(n.addedAt).toLocaleDateString() : ''}</div>
+    </div>`).join('') :
+    `<div class="empty" style="grid-column:1/-1;"><p>📋 No notes yet. Click <strong>Add Note</strong> to get started.</p></div>`;
+}
+
+function tdpOpenEditor(id) {
+  tdpEnsure();
+  _tdpEditorId = id || null;
+  const item = id ? (S.printing3d.notes || []).find(n => n.id === id) : null;
+  document.getElementById('tdp-editor-modal-title').textContent = item ? 'Edit Note' : 'New Note';
+  document.getElementById('tdp-editor-item-title').value = item ? item.title : '';
+  document.getElementById('tdp-editor-content').value = item ? (item.content||'') : '';
+  document.getElementById('tdp-editor-modal').classList.add('open');
+}
+
+function tdpCloseEditor() {
+  document.getElementById('tdp-editor-modal').classList.remove('open');
+  _tdpEditorId = null;
+}
+
+function tdpSaveEditor() {
+  tdpEnsure();
+  const title = document.getElementById('tdp-editor-item-title').value.trim();
+  const content = document.getElementById('tdp-editor-content').value;
+  if (!title && !content) { tdpCloseEditor(); return; }
+  if (_tdpEditorId) {
+    const item = (S.printing3d.notes || []).find(n => n.id === _tdpEditorId);
+    if (item) { item.title = title; item.content = content; item.updatedAt = Date.now(); }
+  } else {
+    S.printing3d.notes.unshift({ id: uid(), title, content, addedAt: Date.now(), updatedAt: Date.now() });
+  }
+  save(); tdpCloseEditor(); renderTdpNotes(); updateNavBadges();
+}
+
+function tdpDeleteEditorNote() {
+  tdpEnsure();
+  if (!_tdpEditorId) { tdpCloseEditor(); return; }
+  S.printing3d.notes = S.printing3d.notes.filter(n => n.id !== _tdpEditorId);
+  save(); tdpCloseEditor(); renderTdpNotes(); updateNavBadges();
+}
+
+// ── Prints ────────────────────────────────────────────────────────────────────
+function renderTdpPrints() {
+  tdpEnsure();
+  const grid = document.getElementById('tdp-prints-grid');
+  if (!grid) return;
+  const q = _tdpPrintsSearch.toLowerCase();
+  const list = (S.printing3d.prints || []).filter(p =>
+    !q || p.title.toLowerCase().includes(q) || (p.url||'').toLowerCase().includes(q) || (p.category||'').toLowerCase().includes(q)
+  );
+  const countEl = document.getElementById('tdp-prints-count');
+  if (countEl) countEl.textContent = (S.printing3d.prints||[]).length + ' prints';
+  grid.innerHTML = list.length ? list.map(p => `
+    <div class="tdp-print-card">
+      <div class="tdp-card-title">🖨️ ${esc(p.title)||'Untitled'}</div>
+      <div class="tdp-card-url">${esc(p.url)}</div>
+      ${p.category ? `<div><span class="tdp-card-cat">${esc(p.category)}</span></div>` : ''}
+      ${p.notes ? `<div class="tdp-card-note">${linkifyText(p.notes)}</div>` : ''}
+      <div style="display:flex;gap:6px;margin-top:4px;">
+        <a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer" class="btn" style="font-size:11px;padding:3px 8px;">↗ View</a>
+        <button class="btn" style="font-size:11px;padding:3px 8px;" onclick="tdpEditPrint('${esc(p.id)}')">✏️ Edit</button>
+        <button class="btn" style="font-size:11px;padding:3px 8px;color:var(--danger);" onclick="tdpDeletePrint('${esc(p.id)}')">🗑</button>
+      </div>
+    </div>`).join('') :
+    `<div class="empty" style="grid-column:1/-1;"><p>🖨️ No prints yet. Click <strong>Add Print</strong> to get started.</p></div>`;
+}
+
+function tdpResetPrintEditor() {
+  _tdpPrintEditId = null;
+  const saveBtn = document.getElementById('tdp-print-save-btn');
+  if (saveBtn) saveBtn.textContent = 'Save';
+  ['tdp-print-url','tdp-print-title','tdp-print-cat','tdp-print-notes'].forEach(id => {
+    const el = document.getElementById(id); if (el) el.value = '';
+  });
+}
+
+function tdpEditPrint(id) {
+  tdpEnsure();
+  const item = (S.printing3d.prints || []).find(p => p.id === id);
+  if (!item) return;
+  _tdpPrintEditId = id;
+  const form = document.getElementById('tdp-add-print-form');
+  if (form) form.classList.remove('hidden');
+  const saveBtn = document.getElementById('tdp-print-save-btn');
+  if (saveBtn) saveBtn.textContent = 'Update';
+  document.getElementById('tdp-print-url').value = item.url || '';
+  document.getElementById('tdp-print-title').value = item.title || '';
+  document.getElementById('tdp-print-cat').value = item.category || '';
+  document.getElementById('tdp-print-notes').value = item.notes || '';
+}
+
+function tdpDeletePrint(id) {
+  tdpEnsure();
+  S.printing3d.prints = S.printing3d.prints.filter(p => p.id !== id);
+  if (_tdpPrintEditId === id) tdpResetPrintEditor();
+  save(); renderTdpPrints(); updateNavBadges();
+}
+
+// ── Event wiring ──────────────────────────────────────────────────────────────
+(function wirePrinting3DEvents() {
+  // Sub-nav tab switching
+  document.addEventListener('click', function(e) {
+    const btn = e.target.closest('.tdp-nav-btn');
+    if (!btn) return;
+    _tdpTab = btn.dataset.tdpTab;
+    renderPrinting3D();
+  });
+
+  // Size toggle
+  TDP_SIZE_OPTIONS.forEach(s => {
+    document.getElementById('tdp-size-' + s)?.addEventListener('click', () => applyTdpSize(s));
+  });
+
+  // Export / Import
+  document.getElementById('tdp-export-btn')?.addEventListener('click', () => {
+    exportTabJSON('printing3d', S.printing3d || {});
+  });
+  document.getElementById('tdp-import-btn')?.addEventListener('click', () => {
+    document.getElementById('tdp-import-file')?.click();
+  });
+  document.getElementById('tdp-import-file')?.addEventListener('change', (e) => {
+    importTabData(e, 'printing3d', (items) => {
+      const payload = Array.isArray(items) ? { links: items } : (items || {});
+      S.printing3d = {
+        links:  Array.isArray(payload.links)  ? payload.links  : (S.printing3d.links  || []),
+        videos: Array.isArray(payload.videos) ? payload.videos : (S.printing3d.videos || []),
+        notes:  Array.isArray(payload.notes)  ? payload.notes  : (S.printing3d.notes  || []),
+        prints: Array.isArray(payload.prints) ? payload.prints : (S.printing3d.prints || []),
+      };
+      save(); renderPrinting3D(); updateNavBadges();
+    });
+  });
+
+  // Links search & form
+  document.getElementById('tdp-links-search')?.addEventListener('input', e => { _tdpLinksSearch = e.target.value; renderTdpLinks(); });
+  const addLinkBtn = document.getElementById('tdp-add-link-btn');
+  if (addLinkBtn) {
+    addLinkBtn.addEventListener('click', () => {
+      _tdpLinkEditId = null;
+      const form = document.getElementById('tdp-add-link-form');
+      if (!form) return;
+      const opening = form.classList.contains('hidden');
+      form.classList.toggle('hidden');
+      if (opening) tdpResetLinkEditor();
+    });
+  }
+  document.getElementById('tdp-link-cancel-btn')?.addEventListener('click', () => {
+    document.getElementById('tdp-add-link-form').classList.add('hidden');
+    tdpResetLinkEditor();
+  });
+  // Auto-detect title for links
+  (function setupTdpLinkAutoTitle() {
+    const urlInput = document.getElementById('tdp-link-url');
+    const titleInput = document.getElementById('tdp-link-title');
+    if (!urlInput || !titleInput) return;
+    let timer = null, lastUrl = '', wasAuto = false;
+    async function autoDetect(url) {
+      if (!url.match(/^https?:\/\//i) || url === lastUrl) return;
+      lastUrl = url;
+      if (titleInput.value.trim() && !wasAuto) return;
+      try {
+        const detected = await fetchPageTitle(url);
+        if ((!titleInput.value.trim() || wasAuto) && detected && detected !== url) { titleInput.value = detected; wasAuto = true; }
+      } catch {}
+    }
+    titleInput.addEventListener('input', e => { if (e.isTrusted) wasAuto = false; });
+    urlInput.addEventListener('input', () => {
+      clearTimeout(timer);
+      const url = urlInput.value.trim();
+      if (!url) { lastUrl = ''; titleInput.value = ''; wasAuto = false; return; }
+      timer = setTimeout(() => autoDetect(url), 600);
+    });
+    urlInput.addEventListener('paste', () => { setTimeout(() => { const url = urlInput.value.trim(); if (url.match(/^https?:\/\//i)) { clearTimeout(timer); autoDetect(url); } }, 0); });
+  })();
+  document.getElementById('tdp-link-save-btn')?.addEventListener('click', () => {
+    tdpEnsure();
+    const url = document.getElementById('tdp-link-url').value.trim();
+    let title = document.getElementById('tdp-link-title').value.trim();
+    const category = document.getElementById('tdp-link-cat').value.trim();
+    const notes = document.getElementById('tdp-link-notes').value.trim();
+    if (!url) { toast('Please enter a URL.'); return; }
+    if (!url.match(/^https?:\/\//i)) { toast('URL must start with http:// or https://', 'err'); return; }
+    if (!title) title = domain(url);
+    if (_tdpLinkEditId) {
+      const item = S.printing3d.links.find(l => l.id === _tdpLinkEditId);
+      if (item) { item.title = title; item.url = url; item.category = category; item.notes = notes; item.updatedAt = Date.now(); }
+    } else {
+      S.printing3d.links.unshift({ id:uid(), title, url, category, notes, addedAt:Date.now() });
+    }
+    save(); renderTdpLinks(); updateNavBadges();
+    document.getElementById('tdp-add-link-form').classList.add('hidden');
+    tdpResetLinkEditor();
+  });
+
+  // Videos search & form
+  document.getElementById('tdp-videos-search')?.addEventListener('input', e => { _tdpVideosSearch = e.target.value; renderTdpVideos(); });
+  const addVideoBtn = document.getElementById('tdp-add-video-btn');
+  if (addVideoBtn) {
+    addVideoBtn.addEventListener('click', () => {
+      document.getElementById('tdp-add-video-form').classList.toggle('hidden');
+    });
+  }
+  document.getElementById('tdp-video-cancel-btn')?.addEventListener('click', () => {
+    document.getElementById('tdp-add-video-form').classList.add('hidden');
+    document.getElementById('tdp-video-url').value = '';
+    document.getElementById('tdp-video-title').value = '';
+    document.getElementById('tdp-video-notes').value = '';
+  });
+  // Auto-detect title for videos
+  (function setupTdpVideoAutoTitle() {
+    const urlInput = document.getElementById('tdp-video-url');
+    const titleInput = document.getElementById('tdp-video-title');
+    if (!urlInput || !titleInput) return;
+    let timer = null, lastUrl = '', wasAuto = false;
+    async function autoDetect(url) {
+      if (!url.match(/^https?:\/\//i) || url === lastUrl) return;
+      lastUrl = url;
+      if (titleInput.value.trim() && !wasAuto) return;
+      try {
+        const detected = await fetchPageTitle(url);
+        if ((!titleInput.value.trim() || wasAuto) && detected && detected !== url) { titleInput.value = detected; wasAuto = true; }
+      } catch {}
+    }
+    titleInput.addEventListener('input', e => { if (e.isTrusted) wasAuto = false; });
+    urlInput.addEventListener('input', () => {
+      clearTimeout(timer);
+      const url = urlInput.value.trim();
+      if (!url) { lastUrl = ''; titleInput.value = ''; wasAuto = false; return; }
+      timer = setTimeout(() => autoDetect(url), 600);
+    });
+    urlInput.addEventListener('paste', () => { setTimeout(() => { const url = urlInput.value.trim(); if (url.match(/^https?:\/\//i)) { clearTimeout(timer); autoDetect(url); } }, 0); });
+  })();
+  document.getElementById('tdp-video-save-btn')?.addEventListener('click', () => {
+    tdpEnsure();
+    const url = document.getElementById('tdp-video-url').value.trim();
+    const title = document.getElementById('tdp-video-title').value.trim();
+    const notes = document.getElementById('tdp-video-notes').value.trim();
+    if (!url) { toast('Please enter a URL.'); return; }
+    const ytId = extractYtId(url);
+    S.printing3d.videos.unshift({ id:uid(), title:title||(ytId?'YouTube Video':'Video'), url, notes, addedAt:Date.now() });
+    save(); renderTdpVideos(); updateNavBadges();
+    document.getElementById('tdp-add-video-form').classList.add('hidden');
+    document.getElementById('tdp-video-url').value = '';
+    document.getElementById('tdp-video-title').value = '';
+    document.getElementById('tdp-video-notes').value = '';
+  });
+
+  // Notes search & editor
+  document.getElementById('tdp-notes-search')?.addEventListener('input', e => { _tdpNotesSearch = e.target.value; renderTdpNotes(); });
+  document.getElementById('tdp-add-note-btn')?.addEventListener('click', () => tdpOpenEditor(null));
+  document.getElementById('tdp-editor-close-btn')?.addEventListener('click', tdpCloseEditor);
+  document.getElementById('tdp-editor-modal')?.addEventListener('click', e => { if (e.target === e.currentTarget) tdpCloseEditor(); });
+  document.getElementById('tdp-editor-save-btn')?.addEventListener('click', tdpSaveEditor);
+  document.getElementById('tdp-editor-delete-btn')?.addEventListener('click', tdpDeleteEditorNote);
+
+  // Prints search & form
+  document.getElementById('tdp-prints-search')?.addEventListener('input', e => { _tdpPrintsSearch = e.target.value; renderTdpPrints(); });
+  const addPrintBtn = document.getElementById('tdp-add-print-btn');
+  if (addPrintBtn) {
+    addPrintBtn.addEventListener('click', () => {
+      _tdpPrintEditId = null;
+      const form = document.getElementById('tdp-add-print-form');
+      if (!form) return;
+      const opening = form.classList.contains('hidden');
+      form.classList.toggle('hidden');
+      if (opening) tdpResetPrintEditor();
+    });
+  }
+  document.getElementById('tdp-print-cancel-btn')?.addEventListener('click', () => {
+    document.getElementById('tdp-add-print-form').classList.add('hidden');
+    tdpResetPrintEditor();
+  });
+  // Auto-detect title for prints
+  (function setupTdpPrintAutoTitle() {
+    const urlInput = document.getElementById('tdp-print-url');
+    const titleInput = document.getElementById('tdp-print-title');
+    if (!urlInput || !titleInput) return;
+    let timer = null, lastUrl = '', wasAuto = false;
+    async function autoDetect(url) {
+      if (!url.match(/^https?:\/\//i) || url === lastUrl) return;
+      lastUrl = url;
+      if (titleInput.value.trim() && !wasAuto) return;
+      try {
+        const detected = await fetchPageTitle(url);
+        if ((!titleInput.value.trim() || wasAuto) && detected && detected !== url) { titleInput.value = detected; wasAuto = true; }
+      } catch {}
+    }
+    titleInput.addEventListener('input', e => { if (e.isTrusted) wasAuto = false; });
+    urlInput.addEventListener('input', () => {
+      clearTimeout(timer);
+      const url = urlInput.value.trim();
+      if (!url) { lastUrl = ''; titleInput.value = ''; wasAuto = false; return; }
+      timer = setTimeout(() => autoDetect(url), 600);
+    });
+    urlInput.addEventListener('paste', () => { setTimeout(() => { const url = urlInput.value.trim(); if (url.match(/^https?:\/\//i)) { clearTimeout(timer); autoDetect(url); } }, 0); });
+  })();
+  document.getElementById('tdp-print-save-btn')?.addEventListener('click', () => {
+    tdpEnsure();
+    const url = document.getElementById('tdp-print-url').value.trim();
+    let title = document.getElementById('tdp-print-title').value.trim();
+    const category = document.getElementById('tdp-print-cat').value.trim();
+    const notes = document.getElementById('tdp-print-notes').value.trim();
+    if (!url) { toast('Please enter a URL.'); return; }
+    if (!url.match(/^https?:\/\//i)) { toast('URL must start with http:// or https://', 'err'); return; }
+    if (!title) title = domain(url);
+    if (_tdpPrintEditId) {
+      const item = S.printing3d.prints.find(p => p.id === _tdpPrintEditId);
+      if (item) { item.title = title; item.url = url; item.category = category; item.notes = notes; item.updatedAt = Date.now(); }
+    } else {
+      S.printing3d.prints.unshift({ id:uid(), title, url, category, notes, addedAt:Date.now() });
+    }
+    save(); renderTdpPrints(); updateNavBadges();
+    document.getElementById('tdp-add-print-form').classList.add('hidden');
+    tdpResetPrintEditor();
+  });
+})();
 
 init();
 // After init, try geolocation auto-detect (async, non-blocking)
