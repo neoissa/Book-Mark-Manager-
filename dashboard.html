@@ -258,13 +258,56 @@
       position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
       color: var(--text-3); pointer-events: none;
     }
-    .header-right { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+    .header-right { display: flex; align-items: center; gap: 6px; margin-left: auto; min-width: 0; }
     .hdr-clock {
       font-size: 12.5px; color: var(--text-2); background: var(--surface-2);
       border: 1px solid var(--border); border-radius: 7px; padding: 4px 10px;
       white-space: nowrap; cursor: default;
     }
     .hdr-clock .t { font-weight: 700; color: var(--accent-light); }
+    .hdr-media {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 8px;
+      min-width: 0;
+      max-width: 360px;
+      flex: 1 1 auto;
+    }
+    .hdr-media .mc-art {
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    .hdr-media .mc-info { min-width: 0; }
+    .hdr-media .mc-title {
+      font-size: 11.5px;
+      line-height: 1.1;
+    }
+    .hdr-media .mc-artist {
+      font-size: 10.5px;
+      margin-top: 1px;
+    }
+    .hdr-media .mc-state {
+      font-size: 9px;
+      margin-top: 1px;
+      letter-spacing: .2px;
+    }
+    .hdr-media .mc-controls {
+      gap: 4px;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+    .hdr-media .mc-btn {
+      padding: 4px 6px;
+      font-size: 11px;
+      border-radius: 6px;
+      line-height: 1;
+    }
     .hdr-cal-link {
       font-size: 11.5px; font-weight: 700; text-decoration: none; white-space: nowrap;
       padding: 4px 10px; border-radius: 7px; border: 1px solid transparent;
@@ -2309,7 +2352,7 @@
 
       /* Header adjustments */
       .header { padding: 0 10px; gap: 8px; }
-      .hdr-clock, .hdr-cal-link { display: none; }
+      .hdr-clock, .hdr-cal-link, .hdr-media { display: none; }
       .header-right .btn:not(#add-bm-btn):not(#sync-btn) { display: none; }
       /* Show the add bookmark btn as icon-only on very small screens */
       @media (max-width: 400px) {
@@ -2404,6 +2447,21 @@
       <div class="hdr-clock" id="hdr-clock">
         <span class="t" id="hdr-time">00:00</span>
         <span id="hdr-date"> Mon, Jan 1</span>
+      </div>
+      <div class="hdr-media" id="hdr-media-player">
+        <div class="mc-art" id="hdr-mc-art">🎵</div>
+        <div class="mc-info">
+          <div class="mc-title" id="hdr-mc-title">Nothing playing</div>
+          <div class="mc-artist" id="hdr-mc-artist">–</div>
+          <div class="mc-state" id="hdr-mc-state"></div>
+        </div>
+        <div class="mc-controls">
+          <button class="mc-btn" id="hdr-mc-prev" title="Previous / −10s" aria-label="Previous / rewind 10 seconds">⏮</button>
+          <button class="mc-btn" id="hdr-mc-play" title="Play / Pause" aria-label="Play or pause media">⏯</button>
+          <button class="mc-btn" id="hdr-mc-next" title="Next / +10s" aria-label="Next / forward 10 seconds">⏭</button>
+          <button class="mc-btn" id="hdr-mc-stop" title="Stop" aria-label="Stop media">⏹</button>
+        </div>
+        <audio id="hdr-mc-audio" style="display:none;"></audio>
       </div>
       <a class="hdr-cal-link usa" href="https://www.timeanddate.com/calendar/" target="_blank" rel="noopener noreferrer" aria-label="Open USA Official Calendar in new tab">USA Calendar</a>
       <a class="hdr-cal-link shia" href="https://www.islamicfinder.org/islamic-calendar/" target="_blank" rel="noopener noreferrer" aria-label="Open Shi'a Official Calendar in new tab">Shi'a Calendar</a>
@@ -5840,30 +5898,6 @@ function renderHome() {
         </div>
       </div>` : ''}
 
-      ${show('media-player') ? `
-      <div class="h-card hb-3" ${cardAttrs('media-player', '--hc-color:#1db954;')}>
-        <div class="h-card-label">🎵 Media Player</div>
-        <div class="mc-now-playing" id="home-mc-np">
-          <div class="mc-art" id="home-mc-art">🎵</div>
-          <div class="mc-info">
-            <div class="mc-title" id="home-mc-title">Nothing playing</div>
-            <div class="mc-artist" id="home-mc-artist">–</div>
-            <div class="mc-state" id="home-mc-state"></div>
-          </div>
-        </div>
-        <div class="mc-controls">
-          <button class="mc-btn" id="home-mc-prev" title="Previous / −10s">⏮</button>
-          <button class="mc-btn" id="home-mc-play" title="Play / Pause">⏯</button>
-          <button class="mc-btn" id="home-mc-next" title="Next / +10s">⏭</button>
-          <button class="mc-btn" id="home-mc-stop" title="Stop">⏹</button>
-        </div>
-        <div class="mc-url-row">
-          <input class="mc-url-input" id="home-mc-url" type="url" placeholder="Paste audio URL and press ▶ Load…" value="${esc(S.settings._homeMediaPlayer?.url || '')}">
-          <button class="mc-url-btn" id="home-mc-load">▶ Load</button>
-        </div>
-        <audio id="home-mc-audio" style="display:none;"></audio>
-      </div>` : ''}
-
       ${show('today-events') ? `
       <div class="h-card hb-3" ${cardAttrs('today-events', '--hc-color:#b45309;')}>
         <div class="h-card-label">📅 Today's Events
@@ -6193,18 +6227,18 @@ function bindHomeEvents() {
 
 
 function initHomeMediaPlayer() {
-  const audio    = document.getElementById('home-mc-audio');
-  const titleEl  = document.getElementById('home-mc-title');
-  const artistEl = document.getElementById('home-mc-artist');
-  const stateEl  = document.getElementById('home-mc-state');
-  const artEl    = document.getElementById('home-mc-art');
-  const urlIn    = document.getElementById('home-mc-url');
-  const loadBtn  = document.getElementById('home-mc-load');
-  const playBtn  = document.getElementById('home-mc-play');
-  const prevBtn  = document.getElementById('home-mc-prev');
-  const nextBtn  = document.getElementById('home-mc-next');
-  const stopBtn  = document.getElementById('home-mc-stop');
+  if (window._homeMediaPlayerInited) return;
+  const audio    = document.getElementById('hdr-mc-audio');
+  const titleEl  = document.getElementById('hdr-mc-title');
+  const artistEl = document.getElementById('hdr-mc-artist');
+  const stateEl  = document.getElementById('hdr-mc-state');
+  const artEl    = document.getElementById('hdr-mc-art');
+  const playBtn  = document.getElementById('hdr-mc-play');
+  const prevBtn  = document.getElementById('hdr-mc-prev');
+  const nextBtn  = document.getElementById('hdr-mc-next');
+  const stopBtn  = document.getElementById('hdr-mc-stop');
   if (!audio) return;
+  window._homeMediaPlayerInited = true;
 
   // ── Render state snapshot into the card UI ──────────────────────────────────
   function applyState(st) {
@@ -6258,23 +6292,6 @@ function initHomeMediaPlayer() {
     });
   }
 
-  // ── Load URL button ──────────────────────────────────────────────────────────
-  loadBtn.addEventListener('click', () => {
-    const url = urlIn.value.trim();
-    if (!url) return;
-    audio.src = url;
-    if (!S.settings._homeMediaPlayer) S.settings._homeMediaPlayer = {};
-    S.settings._homeMediaPlayer.url = url;
-    save();
-    _mhMedia.registerAudio(audio, {
-      title:  'Audio Stream',
-      artist: (() => { try { return new URL(url).hostname; } catch(e) { return ''; } })(),
-      artUrl: '',
-    });
-    audio.play().catch(() => toast('Could not play audio. Check the URL or autoplay settings.', 'err'));
-  });
-  urlIn.addEventListener('keydown', e => { if (e.key === 'Enter') loadBtn.click(); });
-
   // ── Playback controls → dispatch through global state manager ───────────────
   playBtn.addEventListener('click', () => { _mhMedia.togglePlay(); });
 
@@ -6282,7 +6299,6 @@ function initHomeMediaPlayer() {
     _mhMedia.stop();
     if (!S.settings._homeMediaPlayer) S.settings._homeMediaPlayer = {};
     S.settings._homeMediaPlayer.url = '';
-    if (urlIn) urlIn.value = '';
     save();
   });
 
