@@ -2449,19 +2449,19 @@
         <span id="hdr-date"> Mon, Jan 1</span>
       </div>
       <div class="hdr-media" id="hdr-media-player">
-        <div class="mc-art" id="home-mc-art">🎵</div>
+        <div class="mc-art" id="hdr-mc-art">🎵</div>
         <div class="mc-info">
-          <div class="mc-title" id="home-mc-title">Nothing playing</div>
-          <div class="mc-artist" id="home-mc-artist">–</div>
-          <div class="mc-state" id="home-mc-state"></div>
+          <div class="mc-title" id="hdr-mc-title">Nothing playing</div>
+          <div class="mc-artist" id="hdr-mc-artist">–</div>
+          <div class="mc-state" id="hdr-mc-state"></div>
         </div>
         <div class="mc-controls">
-          <button class="mc-btn" id="home-mc-prev" title="Previous / −10s" aria-label="Previous / rewind 10 seconds">⏮</button>
-          <button class="mc-btn" id="home-mc-play" title="Play / Pause" aria-label="Play or pause media">⏯</button>
-          <button class="mc-btn" id="home-mc-next" title="Next / +10s" aria-label="Next / forward 10 seconds">⏭</button>
-          <button class="mc-btn" id="home-mc-stop" title="Stop" aria-label="Stop media">⏹</button>
+          <button class="mc-btn" id="hdr-mc-prev" title="Previous / −10s" aria-label="Previous / rewind 10 seconds">⏮</button>
+          <button class="mc-btn" id="hdr-mc-play" title="Play / Pause" aria-label="Play or pause media">⏯</button>
+          <button class="mc-btn" id="hdr-mc-next" title="Next / +10s" aria-label="Next / forward 10 seconds">⏭</button>
+          <button class="mc-btn" id="hdr-mc-stop" title="Stop" aria-label="Stop media">⏹</button>
         </div>
-        <audio id="home-mc-audio" style="display:none;"></audio>
+        <audio id="hdr-mc-audio" style="display:none;"></audio>
       </div>
       <a class="hdr-cal-link usa" href="https://www.timeanddate.com/calendar/" target="_blank" rel="noopener noreferrer" aria-label="Open USA Official Calendar in new tab">USA Calendar</a>
       <a class="hdr-cal-link shia" href="https://www.islamicfinder.org/islamic-calendar/" target="_blank" rel="noopener noreferrer" aria-label="Open Shi'a Official Calendar in new tab">Shi'a Calendar</a>
@@ -6212,17 +6212,15 @@ function bindHomeEvents() {
 
 function initHomeMediaPlayer() {
   if (window._homeMediaPlayerInited) return;
-  const audio    = document.getElementById('home-mc-audio');
-  const titleEl  = document.getElementById('home-mc-title');
-  const artistEl = document.getElementById('home-mc-artist');
-  const stateEl  = document.getElementById('home-mc-state');
-  const artEl    = document.getElementById('home-mc-art');
-  const urlIn    = document.getElementById('home-mc-url');
-  const loadBtn  = document.getElementById('home-mc-load');
-  const playBtn  = document.getElementById('home-mc-play');
-  const prevBtn  = document.getElementById('home-mc-prev');
-  const nextBtn  = document.getElementById('home-mc-next');
-  const stopBtn  = document.getElementById('home-mc-stop');
+  const audio    = document.getElementById('hdr-mc-audio');
+  const titleEl  = document.getElementById('hdr-mc-title');
+  const artistEl = document.getElementById('hdr-mc-artist');
+  const stateEl  = document.getElementById('hdr-mc-state');
+  const artEl    = document.getElementById('hdr-mc-art');
+  const playBtn  = document.getElementById('hdr-mc-play');
+  const prevBtn  = document.getElementById('hdr-mc-prev');
+  const nextBtn  = document.getElementById('hdr-mc-next');
+  const stopBtn  = document.getElementById('hdr-mc-stop');
   if (!audio) return;
   window._homeMediaPlayerInited = true;
 
@@ -6278,25 +6276,6 @@ function initHomeMediaPlayer() {
     });
   }
 
-  // ── Load URL button ──────────────────────────────────────────────────────────
-  const onLoadClick = () => {
-    if (!urlIn) return;
-    const url = urlIn.value.trim();
-    if (!url) return;
-    audio.src = url;
-    if (!S.settings._homeMediaPlayer) S.settings._homeMediaPlayer = {};
-    S.settings._homeMediaPlayer.url = url;
-    save();
-    _mhMedia.registerAudio(audio, {
-      title:  'Audio Stream',
-      artist: (() => { try { return new URL(url).hostname; } catch(e) { return ''; } })(),
-      artUrl: '',
-    });
-    audio.play().catch(() => toast('Could not play audio. Check the URL or autoplay settings.', 'err'));
-  };
-  loadBtn?.addEventListener('click', onLoadClick);
-  urlIn?.addEventListener('keydown', e => { if (e.key === 'Enter') onLoadClick(); });
-
   // ── Playback controls → dispatch through global state manager ───────────────
   playBtn.addEventListener('click', () => { _mhMedia.togglePlay(); });
 
@@ -6304,7 +6283,6 @@ function initHomeMediaPlayer() {
     _mhMedia.stop();
     if (!S.settings._homeMediaPlayer) S.settings._homeMediaPlayer = {};
     S.settings._homeMediaPlayer.url = '';
-    if (urlIn) urlIn.value = '';
     save();
   });
 
