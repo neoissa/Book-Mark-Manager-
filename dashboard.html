@@ -2753,6 +2753,9 @@
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
               Add App
             </button>
+            <button class="btn" id="apps-export-btn" title="Export apps backup" aria-label="Export apps backup">Export</button>
+            <button class="btn" id="apps-import-btn" title="Import apps backup" aria-label="Import apps backup">Import</button>
+            <input type="file" id="apps-import-file" accept=".json" style="display:none;">
           </div>
 
           <!-- Apps grid -->
@@ -10515,6 +10518,58 @@ document.getElementById('widgets-import-btn')?.addEventListener('click', () => {
 document.getElementById('widgets-import-file')?.addEventListener('change', (e) => {
   importTabData(e, 'widgets', (importedWidgets) => { S.widgets = (S.widgets || []).concat(importedWidgets); save(); renderWidgets(); renderApps(); });
 });
+document.getElementById('apps-export-btn')?.addEventListener('click', () => {
+  const apps = (S.widgets || []).filter(w => w && w.type === 'webapp');
+  exportTabJSON('apps', apps);
+});
+document.getElementById('apps-import-btn')?.addEventListener('click', () => {
+  document.getElementById('apps-import-file')?.click();
+});
+document.getElementById('apps-import-file')?.addEventListener('change', (e) => {
+  importTabData(e, 'apps', (importedApps) => {
+    const source = Array.isArray(importedApps)
+      ? importedApps
+      : Array.isArray(importedApps?.widgets)
+        ? importedApps.widgets
+        : Array.isArray(importedApps?.apps)
+          ? importedApps.apps
+          : [];
+    const existingUrlSet = new Set((S.widgets || [])
+      .filter(w => w && w.type === 'webapp' && w.config?.url)
+      .map(w => w.config.url.trim().toLowerCase()));
+    const normalized = source.map(item => {
+      if (item?.type === 'webapp' && item.config?.url) {
+        const cleanUrl = String(item.config.url).trim();
+        if (!cleanUrl.match(/^https?:\/\//i)) return null;
+        return {
+          id: item.id || uid(),
+          type: 'webapp',
+          size: item.size || 1,
+          config: { name: (item.config.name || domain(cleanUrl)).trim(), url: cleanUrl }
+        };
+      }
+      if (item?.url && typeof item.url === 'string') {
+        const cleanUrl = item.url.trim();
+        if (!cleanUrl.match(/^https?:\/\//i)) return null;
+        return {
+          id: item.id || uid(),
+          type: 'webapp',
+          size: 1,
+          config: { name: String(item.name || domain(cleanUrl)).trim(), url: cleanUrl }
+        };
+      }
+      return null;
+    }).filter(Boolean).filter(app => {
+      const key = app.config.url.trim().toLowerCase();
+      if (existingUrlSet.has(key)) return false;
+      existingUrlSet.add(key);
+      return true;
+    });
+    if (!normalized.length) { toast('No new valid apps found in import.', 'inf'); return; }
+    S.widgets = (S.widgets || []).concat(normalized);
+    save(); renderWidgets(); renderApps();
+  });
+});
 document.getElementById('wg-close').addEventListener('click', () => document.getElementById('widget-gallery-modal').classList.add('hidden'));
 document.getElementById('widget-gallery-modal').addEventListener('click', e => { if(e.target===e.currentTarget) e.currentTarget.classList.add('hidden'); });
 
@@ -10623,13 +10678,44 @@ const WCM_CONFIG = {
       <label class="field-label" style="margin-top:10px;">URL</label>
       <input class="field-input" id="wcm-wa-url" placeholder="https://…" type="url">`,
     populate: (w) => { document.getElementById('wcm-wa-name').value = w.config.name||''; document.getElementById('wcm-wa-url').value = w.config.url||''; },
-    getConfig: () => ({ name: document.getElementById('wcm-wa-name').value.trim(), url: document.getElementById('wcm-wa-url').value.trim() }),
-    validate: () => {
+    getConfig: () => {
       const name = document.getElementById('wcm-wa-name').value.trim();
+      const url = document.getElementById('wcm-wa-url').value.trim();
+      return { name: name || domain(url), url };
+    },
+    validate: () => {
       const url  = document.getElementById('wcm-wa-url').value.trim();
-      if (!name || !url) { toast('Name and URL are required.', 'err'); return false; }
+      if (!url) { toast('URL is required.', 'err'); return false; }
       if (!url.match(/^https?:\/\//i)) { toast('URL must start with https://', 'err'); return false; }
       return true;
+    },
+    onFieldsReady: () => {
+      const nameInput = document.getElementById('wcm-wa-name');
+      const urlInput = document.getElementById('wcm-wa-url');
+      if (!nameInput || !urlInput) return;
+      const APP_NAME_AUTODETECT_DEBOUNCE_MS = 600;
+      let debounceTimer = null;
+      let lastDetectedUrl = '';
+      let nameEdited = false;
+      nameInput.addEventListener('input', () => { nameEdited = !!nameInput.value.trim(); });
+      const detect = async () => {
+        const url = urlInput.value.trim();
+        if (!url.match(/^https?:\/\//i) || nameEdited || url === lastDetectedUrl) return;
+        lastDetectedUrl = url;
+        try {
+          const title = await fetchPageTitle(url);
+          if (!nameInput.value.trim() && title && title !== url) nameInput.value = title;
+        } catch {}
+      };
+      urlInput.addEventListener('input', () => {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(detect, APP_NAME_AUTODETECT_DEBOUNCE_MS);
+      });
+      urlInput.addEventListener('paste', () => {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(detect, 0);
+      });
+      if (urlInput.value.trim()) debounceTimer = setTimeout(detect, 0);
     },
     defaultSize: 1,
   },
@@ -10699,6 +10785,7 @@ function openWidgetConfigModal(type, editWidgetId) {
   document.getElementById('wcm-fields').innerHTML  = cfg.fields();
   document.getElementById('wcm-save').textContent  = cfg.btnLabel(!!editWidgetId);
   if (editWidgetId) { const w = S.widgets.find(x => x.id===editWidgetId); if (w && cfg.populate) cfg.populate(w); }
+  if (cfg.onFieldsReady) cfg.onFieldsReady();
   modal.classList.remove('hidden');
   setTimeout(() => { const fi = modal.querySelector('input,select'); if(fi) fi.focus(); }, 60);
 }
@@ -10787,7 +10874,7 @@ document.getElementById('wcm-save').addEventListener('click', () => {
     S.widgets.push(newW);
     if (_wcmType==='prayer-times') fetchPrayerTimesForWidget(newW.id, newW.config.city, newW.config.country, newW.config.method);
   }
-  save(); renderWidgets();
+  save(); renderWidgets(); if (_wcmType === 'webapp') renderApps();
   const wt = WIDGET_TYPES.find(x => x.type===_wcmType);
   toast(`${wt?.label||_wcmType} widget ${_wcmEditId?'updated':'added'}!`, 'ok');
   closeWidgetConfigModal();
