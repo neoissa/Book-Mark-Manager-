@@ -2601,6 +2601,7 @@
           <button class="pill" data-wgroup="dre">🔧 DRE Links</button>
           <button class="pill" data-wgroup="tools">🛠️ Tools</button>
           <button class="pill" data-wgroup="hr">👥 HR Links</button>
+          <button class="pill" data-wgroup="apps">📱 Apps</button>
         </div>
         <div class="work-subcat-bar" id="work-subcat-bar" style="display:none;"></div>
         <div id="work-bm-container" style="flex:1; overflow-y:auto;"></div>
@@ -4034,6 +4035,12 @@
           <option>Time &amp; Attend</option>
           <option>Services</option>
         </optgroup>
+        <optgroup label="📱 Apps">
+          <option>Communication Apps</option>
+          <option>Productivity Apps</option>
+          <option>Project Apps</option>
+          <option>Meeting Apps</option>
+        </optgroup>
       </select>
     </div>
     <div class="fgrp"><label class="flbl">Description</label><input class="fin" id="wbm-desc" type="text" placeholder="Optional short description"></div>
@@ -5057,7 +5064,16 @@ let _suppressAutoSync = false; // must be declared before any save() call below
 
 (function importDefaultWorkBookmarks() {
   if (LS.get('mh_work_bm_defaults_loaded', false)) return;
-  var raw = [];
+  var raw = [
+    ['Gmail','https://mail.google.com/','Communication Apps'],
+    ['Google Drive','https://drive.google.com/','Productivity Apps'],
+    ['Google Calendar','https://calendar.google.com/','Meeting Apps'],
+    ['Slack','https://slack.com/signin','Communication Apps'],
+    ['Microsoft Teams','https://teams.microsoft.com/','Meeting Apps'],
+    ['Notion','https://www.notion.so/','Productivity Apps'],
+    ['Jira','https://www.atlassian.com/software/jira','Project Apps'],
+    ['Trello','https://trello.com/','Project Apps']
+  ];
   var base = Date.now();
   var newBms = raw.map(function(r, i) {
     return { id: uid(), name: r[0], url: r[1], category: r[2], description: '', createdAt: base - (raw.length - i) * 500 };
@@ -6404,6 +6420,8 @@ const WORK_CATEGORY_GROUPS = [
     subcats: ['Eng Tools','Config Mgmt','Validation','Bitbucket','Confluence','DFSS Quality','Val Resources','AV Tools','UC Project','External Tools'] },
   { id: 'hr',    name: '👥 HR Links',           color: '#ec4899',
     subcats: ['Benefits','Training','Career','Time & Attend','Services'] },
+  { id: 'apps',  name: '📱 Apps',               color: '#8b5cf6',
+    subcats: ['Communication Apps','Productivity Apps','Project Apps','Meeting Apps'] },
 ];
 let workBmGroupFilter = 'all';
 let workBmSubcatFilter = 'all';
