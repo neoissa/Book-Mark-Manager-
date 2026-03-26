@@ -10693,13 +10693,14 @@ const WCM_CONFIG = {
       const nameInput = document.getElementById('wcm-wa-name');
       const urlInput = document.getElementById('wcm-wa-url');
       if (!nameInput || !urlInput) return;
+      const APP_NAME_AUTODETECT_DEBOUNCE_MS = 600;
       let debounceTimer = null;
       let lastDetectedUrl = '';
       let nameEdited = false;
       nameInput.addEventListener('input', () => { nameEdited = !!nameInput.value.trim(); });
       const detect = async () => {
         const url = urlInput.value.trim();
-        if (!url.match(/^https?:\/\//i) || nameEdited || !url || url === lastDetectedUrl) return;
+        if (!url.match(/^https?:\/\//i) || nameEdited || url === lastDetectedUrl) return;
         lastDetectedUrl = url;
         try {
           const title = await fetchPageTitle(url);
@@ -10708,7 +10709,7 @@ const WCM_CONFIG = {
       };
       urlInput.addEventListener('input', () => {
         clearTimeout(debounceTimer);
-        debounceTimer = setTimeout(detect, 600);
+        debounceTimer = setTimeout(detect, APP_NAME_AUTODETECT_DEBOUNCE_MS);
       });
       urlInput.addEventListener('paste', () => {
         setTimeout(() => {
