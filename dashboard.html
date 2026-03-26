@@ -2753,8 +2753,8 @@
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
               Add App
             </button>
-            <button class="btn" id="apps-export-btn" title="Export apps backup">Export</button>
-            <button class="btn" id="apps-import-btn" title="Import apps backup">Import</button>
+            <button class="btn" id="apps-export-btn" title="Export apps backup" aria-label="Export apps backup">Export</button>
+            <button class="btn" id="apps-import-btn" title="Import apps backup" aria-label="Import apps backup">Import</button>
             <input type="file" id="apps-import-file" accept=".json" style="display:none;">
           </div>
 
@@ -10712,10 +10712,8 @@ const WCM_CONFIG = {
         debounceTimer = setTimeout(detect, APP_NAME_AUTODETECT_DEBOUNCE_MS);
       });
       urlInput.addEventListener('paste', () => {
-        setTimeout(() => {
-          clearTimeout(debounceTimer);
-          debounceTimer = setTimeout(detect, 0);
-        }, 0);
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(detect, 0);
       });
       if (urlInput.value.trim()) debounceTimer = setTimeout(detect, 0);
     },
