@@ -1174,6 +1174,12 @@
     .bkl-edit-mode-card .bkl-edit { opacity: 0.85 !important; }
     .bkl-edit-mode-card .bkl-del:hover { opacity: 1 !important; transform: scale(1.15); }
     .bkl-edit-mode-card .bkl-edit:hover { opacity: 1 !important; transform: scale(1.15); }
+    /* Drag handle for item reordering in edit mode */
+    .bkl-drag-handle { position: absolute; bottom: 2px; right: 2px; font-size: 11px; line-height: 1; color: var(--text-3); cursor: grab; padding: 1px 2px; border-radius: 3px; transition: color 0.12s, opacity 0.12s; opacity: 0.5; user-select: none; }
+    .bkl-edit-mode-card:hover .bkl-drag-handle { opacity: 1; color: var(--accent); }
+    .bkl-edit-mode-card[draggable="true"] { cursor: default; }
+    .bkl-edit-mode-card.bkl-item-dragging { opacity: 0.4; }
+    .bkl-edit-mode-card.bkl-item-drag-over { outline: 2px dashed var(--accent); outline-offset: -2px; background: rgba(124,92,252,0.12); }
 
     /* Drag-and-drop reordering — Glassmorphic feedback */
     .widget-instance.drag-over { 
@@ -8718,6 +8724,42 @@ function renderWidgets() {
         widget.config.items = (widget.config.items || []).filter(i => i.id !== iid);
         save(); renderWidgets();
       }));
+
+      // Item drag-and-drop reordering within the widget (edit mode only)
+      let _bklDragIid = null;
+      el.querySelectorAll('.bkl-edit-mode-card[data-iid]').forEach(card => {
+        card.addEventListener('dragstart', e => {
+          _bklDragIid = card.dataset.iid;
+          card.classList.add('bkl-item-dragging');
+          e.dataTransfer.effectAllowed = 'move';
+          e.stopPropagation(); // prevent widget-level drag from firing
+        });
+        card.addEventListener('dragend', () => {
+          card.classList.remove('bkl-item-dragging');
+          el.querySelectorAll('.bkl-item-drag-over').forEach(x => x.classList.remove('bkl-item-drag-over'));
+          _bklDragIid = null;
+        });
+        card.addEventListener('dragover', e => {
+          e.preventDefault(); e.stopPropagation();
+          e.dataTransfer.dropEffect = 'move';
+          if (card.dataset.iid !== _bklDragIid) card.classList.add('bkl-item-drag-over');
+        });
+        card.addEventListener('dragleave', () => card.classList.remove('bkl-item-drag-over'));
+        card.addEventListener('drop', e => {
+          e.preventDefault(); e.stopPropagation();
+          card.classList.remove('bkl-item-drag-over');
+          const targetIid = card.dataset.iid;
+          if (!_bklDragIid || _bklDragIid === targetIid) return;
+          const widget = w(); if (!widget) return;
+          const items = widget.config.items || [];
+          const srcIdx = items.findIndex(i => i.id === _bklDragIid);
+          const tgtIdx = items.findIndex(i => i.id === targetIid);
+          if (srcIdx < 0 || tgtIdx < 0) return;
+          const [moved] = items.splice(srcIdx, 1);
+          items.splice(tgtIdx, 0, moved);
+          save(); renderWidgets();
+        });
+      });
     }
     // Quick note: autosave
     if (el.dataset.type === 'quick-note') {
@@ -8966,11 +9008,12 @@ function renderBookmarksListWidget(w) {
 
   const cards = items.length
     ? items.map(item => editing
-        ? `<div class="ai-lp-card bkl-lp-card bkl-edit-mode-card" title="${esc(item.name)}">
+        ? `<div class="ai-lp-card bkl-lp-card bkl-edit-mode-card" data-iid="${esc(item.id)}" draggable="true" title="${esc(item.name)}">
             ${bklFaviconImg(item.url, 22, 22)}
             <span class="ai-lp-name">${esc(item.name)}</span>
             <button class="bkl-edit" data-iid="${esc(item.id)}" title="Edit" aria-label="Edit bookmark"><i class="fa-solid fa-pen" aria-hidden="true"></i></button>
             <button class="bkl-del" data-iid="${esc(item.id)}" title="Remove" aria-label="Remove bookmark"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
+            <span class="bkl-drag-handle" role="img" aria-label="Drag to reorder" title="Drag to reorder">⠿</span>
            </div>`
         : `<a href="${esc(item.url)}" target="_blank" rel="noopener noreferrer" class="ai-lp-card" title="${esc(item.name)}">
             ${bklFaviconImg(item.url, 22, 22)}
