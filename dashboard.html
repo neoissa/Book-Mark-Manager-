@@ -2240,6 +2240,28 @@
     .tdp-editor-modal.open { display:flex; }
     .tdp-editor-box { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:24px; width:min(680px,96vw); max-height:90vh; display:flex; flex-direction:column; gap:14px; overflow-y:auto; }
 
+    /* ===== CUSTOM TABS ===== */
+    .ct-subnav { display:flex; align-items:center; gap:4px; padding:8px 14px; background:var(--surface-1); border-bottom:1px solid var(--border); flex-shrink:0; flex-wrap:wrap; overflow-x:auto; }
+    .ct-nav-btn { padding:5px 12px; border:none; background:transparent; color:var(--text-2); border-radius:7px; font-size:12.5px; font-weight:600; cursor:pointer; transition:all 0.15s; font-family:inherit; white-space:nowrap; }
+    .ct-nav-btn:hover { background:var(--surface-2); color:var(--text); }
+    .ct-nav-btn.active { background:var(--accent); color:#fff; }
+    .ct-nav-btn.ct-add-subtab-btn { color:var(--accent); border:1px dashed var(--accent); background:transparent; }
+    .ct-nav-btn.ct-add-subtab-btn:hover { background:var(--accent-dim); }
+    .ct-subnav-tools { margin-left:auto; display:flex; gap:6px; align-items:center; }
+    .ct-section { display:none; flex-direction:column; flex:1; overflow:hidden; }
+    .ct-section.active { display:flex; }
+    .ct-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:10px; padding:12px 14px; overflow-y:auto; flex:1; }
+    .ct-link-card, .ct-note-card { background:var(--surface-1); border:1px solid var(--border); border-radius:10px; padding:10px 12px; display:flex; flex-direction:column; gap:4px; transition:border-color 0.15s; }
+    .ct-link-card:hover, .ct-note-card:hover { border-color:var(--accent); }
+    .ct-note-card { cursor:pointer; }
+    .ct-card-title { font-size:13px; font-weight:700; color:var(--text); }
+    .ct-card-url { font-size:11.5px; color:var(--text-3); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .ct-card-cat { display:inline-block; font-size:10.5px; background:var(--surface-2); color:var(--text-2); border-radius:4px; padding:1px 6px; margin-top:2px; }
+    .ct-card-note { font-size:11.5px; color:var(--text-2); line-height:1.5; margin-top:3px; }
+    .ct-editor-modal { display:none; position:fixed; inset:0; z-index:1100; background:rgba(0,0,0,0.6); backdrop-filter:blur(4px); align-items:center; justify-content:center; }
+    .ct-editor-modal.open { display:flex; }
+    .ct-editor-box { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:24px; width:min(680px,96vw); max-height:90vh; display:flex; flex-direction:column; gap:14px; overflow-y:auto; }
+
     /* ===== MODAL ===== */
     .overlay {
       position: fixed; inset: 0; background: rgba(0,0,0,0.55);
@@ -4096,6 +4118,11 @@
         </div>
       </div>
 
+      <!-- CUSTOM TAB PANEL (shared, re-rendered per custom tab) -->
+      <div id="panel-customtab" class="panel hidden" style="display:flex;flex-direction:column;height:100%;overflow:hidden;">
+        <!-- populated by renderCustomTab() -->
+      </div>
+
       <!-- SETTINGS PANEL -->
       <div id="panel-settings" class="panel hidden" style="display:flex;flex-direction:column;">
         <div class="toolbar">
@@ -4112,6 +4139,66 @@
 </div><!-- /app -->
 
 <!-- ===== MODALS ===== -->
+
+<!-- Create / Edit Custom Tab modal -->
+<div class="overlay hidden" id="ct-tab-modal">
+  <div class="modal" style="max-width:400px;">
+    <div class="modal-title">
+      <span id="ct-tab-modal-title">✨ Create Custom Tab</span>
+      <button class="btn-icon modal-close" id="ct-tab-modal-close"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="fgrp">
+      <label class="flbl">Tab Name *</label>
+      <input class="fin" id="ct-tab-name" type="text" placeholder="e.g. Research, Projects…" maxlength="40">
+    </div>
+    <div class="fgrp">
+      <label class="flbl">Icon (emoji)</label>
+      <input class="fin" id="ct-tab-icon" type="text" placeholder="📁" maxlength="4" style="max-width:80px;">
+    </div>
+    <div class="fgrp">
+      <label class="flbl">Color</label>
+      <input class="fin" id="ct-tab-color" type="color" value="#3b82f6" style="max-width:80px;padding:4px;">
+    </div>
+    <div class="modal-footer">
+      <button class="btn" id="ct-tab-modal-cancel">Cancel</button>
+      <button class="btn btn-primary" id="ct-tab-modal-save">Create Tab</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add / Edit Sub-tab modal -->
+<div class="overlay hidden" id="ct-subtab-modal">
+  <div class="modal" style="max-width:360px;">
+    <div class="modal-title">
+      <span id="ct-subtab-modal-title">＋ Add Sub-tab</span>
+      <button class="btn-icon modal-close" id="ct-subtab-modal-close"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="fgrp">
+      <label class="flbl">Sub-tab Name *</label>
+      <input class="fin" id="ct-subtab-name" type="text" placeholder="e.g. Notes, Links, Ideas…" maxlength="40">
+    </div>
+    <div class="modal-footer">
+      <button class="btn" id="ct-subtab-modal-cancel">Cancel</button>
+      <button class="btn btn-primary" id="ct-subtab-modal-save">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Custom tab note editor modal -->
+<div class="ct-editor-modal" id="ct-editor-modal" role="dialog" aria-modal="true">
+  <div class="ct-editor-box">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+      <span id="ct-editor-modal-title" style="font-size:15px;font-weight:700;color:var(--text);">Note</span>
+      <button class="btn" id="ct-editor-close-btn" style="font-size:12px;">✕ Close</button>
+    </div>
+    <input class="fin" id="ct-editor-item-title" type="text" placeholder="Title" style="width:100%;font-size:14px;font-weight:600;">
+    <textarea class="fin" id="ct-editor-content" placeholder="Write your notes here…" style="width:100%;min-height:240px;resize:vertical;font-size:13px;line-height:1.6;"></textarea>
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button class="btn" id="ct-editor-delete-btn" style="font-size:12px;color:var(--danger);">🗑 Delete</button>
+      <button class="btn btn-primary" id="ct-editor-save-btn" style="font-size:12px;">💾 Save</button>
+    </div>
+  </div>
+</div>
 
 <!-- Bookmark modal -->
 <div class="overlay hidden" id="bm-modal">
@@ -4893,6 +4980,7 @@ const S = {
   socialmedia: LS.get('mh_socialmedia', []), // Social Media Learning: { id, title, url, type, platform, status, notes, addedAt }
   scouting:   LS.get('mh_scouting', { notes:[], badges:{}, videos:[], pages:[], links:[], resources:[], todos:[] }), // Scouting: sub-sections for notes/badges/videos/pages/links/resources/todos
   printing3d: LS.get('mh_printing3d', { links:[], videos:[], notes:[], prints:[] }), // 3D Printing: links/videos/notes/prints
+  customTabs: LS.get('mh_customtabs', []),  // User-created custom tabs: [{ id, name, icon, color, subtabs:[{ id, name, links:[], notes:[] }] }]
   settings:   LS.get('mh_settings', {
     theme: 'dark', layout: 'list',
     userName: 'User',
@@ -4942,6 +5030,29 @@ const NAV_TABS = {
 };
 const DEFAULT_TAB_ORDER = Object.keys(NAV_TABS);
 
+// Sync user-created custom tabs into NAV_TABS so renderNav can include them
+function syncCustomTabsToNavTabs() {
+  // Remove stale custom tab entries
+  Object.keys(NAV_TABS).forEach(k => { if (k.startsWith('ct_')) delete NAV_TABS[k]; });
+  (S.customTabs || []).forEach(ct => {
+    NAV_TABS[ct.id] = {
+      label: ct.name || 'Custom',
+      badge: 'ctbadge-' + ct.id,
+      color: ct.color || '#3b82f6',
+      icon: `<span style="font-size:15px;line-height:1;">${esc(ct.icon || '📁')}</span>`,
+      _custom: true
+    };
+    // Ensure the tab appears in tabOrder
+    if (!S.settings.tabOrder) S.settings.tabOrder = DEFAULT_TAB_ORDER.slice();
+    if (!S.settings.tabOrder.includes(ct.id)) {
+      // Insert before 'settings'
+      const settingsIdx = S.settings.tabOrder.indexOf('settings');
+      if (settingsIdx >= 0) S.settings.tabOrder.splice(settingsIdx, 0, ct.id);
+      else S.settings.tabOrder.push(ct.id);
+    }
+  });
+}
+
 function setPromptFilter(filter) {
   switchTab('prompts');
   setTimeout(() => {
@@ -4954,6 +5065,8 @@ function setPromptFilter(filter) {
 function renderNav() {
   const container = document.getElementById('nav-tabs-list');
   if (!container) return;
+  // Sync user-created custom tabs into NAV_TABS before rendering
+  syncCustomTabsToNavTabs();
   // Ensure tabOrder has all tabs (add any new ones not yet in saved order)
   let order = S.settings.tabOrder || DEFAULT_TAB_ORDER;
   DEFAULT_TAB_ORDER.forEach(t => { if (!order.includes(t)) order.push(t); });
@@ -4978,6 +5091,13 @@ function renderNav() {
       </div>` : ''}
     </div>`;
   }).join('');
+
+  // Add "New Custom Tab" button at the bottom of the nav
+  container.insertAdjacentHTML('beforeend', `
+    <div class="nav-item" id="ct-new-tab-btn" title="Create a new custom tab" style="color:var(--accent);opacity:0.85;border:1px dashed var(--accent);margin-top:4px;">
+      <span style="font-size:14px;">＋</span> New Tab
+    </div>`);
+  document.getElementById('ct-new-tab-btn')?.addEventListener('click', () => openCreateTabModal());
 
   // Re-attach click handlers
   container.querySelectorAll('[data-tab]').forEach(el =>
@@ -5057,6 +5177,11 @@ function updateNavBadges() {
   const tdp = S.printing3d || {};
   const tdpTotal = ((tdp.links||[]).length + (tdp.videos||[]).length + (tdp.notes||[]).length + (tdp.prints||[]).length);
   setBadge('printing3d-badge', tdpTotal || '');
+  // Custom tabs: badge = total links + notes across all sub-tabs
+  (S.customTabs || []).forEach(ct => {
+    const total = (ct.subtabs || []).reduce((acc, st) => acc + (st.links||[]).length + (st.notes||[]).length, 0);
+    setBadge('ctbadge-' + ct.id, total || '');
+  });
 }
 
 function moveTab(tabId, dir) {
@@ -5398,6 +5523,7 @@ function save() {
   LS.set('mh_socialmedia', S.socialmedia);
   LS.set('mh_scouting',    S.scouting);
   LS.set('mh_printing3d',  S.printing3d);
+  LS.set('mh_customtabs',  S.customTabs);
   // Keep legacy keys in sync for cloud-compat with older versions
   LS.set('mh_apps',     S.apps);
   LS.set('mh_weather',  S.weather);
@@ -5527,10 +5653,14 @@ tickClock(); setInterval(tickClock, 1000);
 // ─── TAB SWITCHING ────────────────────────────────────────────────────────────
 function switchTab(tab) {
   S.settings.tab = tab; save();
+  const isCustom = tab.startsWith('ct_');
   ['home','bookmarks','workbookmarks','notes','tasks','apps','widgets','prompts','videos','latmiyat','media','learning','shopping','games','chess','noor','whiteboard','books','socialmedia','scouting','shiacalendar','printing3d','settings'].forEach(t => {
     const p = document.getElementById(`panel-${t}`);
     if (p) p.classList.toggle('hidden', t!==tab);
   });
+  // Show/hide the shared custom tab panel
+  const ctPanel = document.getElementById('panel-customtab');
+  if (ctPanel) ctPanel.classList.toggle('hidden', !isCustom);
   document.querySelectorAll('[data-tab]').forEach(el => el.classList.toggle('active', el.dataset.tab===tab));
   renderNav();
   document.getElementById('cat-section').style.display = (tab==='bookmarks' || tab==='workbookmarks') ? '' : 'none';
@@ -5560,6 +5690,7 @@ function switchTab(tab) {
   if (tab==='printing3d')     renderPrinting3D();
   if (tab==='shiacalendar')   {} // iframe-based, no render needed
   if (tab==='settings')       renderSettings();
+  if (isCustom)               renderCustomTab(tab);
 }
 // Note: data-tab click handlers are now attached inside renderNav()
 
@@ -14983,7 +15114,7 @@ async function pollCloud() {
 setInterval(pollCloud, 10000); // poll every 10 seconds
 
 function buildPayload() {
-  return { version:'2.3', syncedAt:new Date().toISOString(), bookmarks:S.bookmarks, workbookmarks:S.workbookmarks, notes:S.notes, tasks:S.tasks, apps:S.apps, weather:S.weather, widgets:S.widgets, prompts:S.prompts, videos:S.videos, latmiyat:S.latmiyat, media:S.media, learning:S.learning, shopping:S.shopping, games:S.games, chess:S.chess, books:S.books, socialmedia:S.socialmedia, scouting:S.scouting, printing3d:S.printing3d, settings:S.settings };
+  return { version:'2.3', syncedAt:new Date().toISOString(), bookmarks:S.bookmarks, workbookmarks:S.workbookmarks, notes:S.notes, tasks:S.tasks, apps:S.apps, weather:S.weather, widgets:S.widgets, prompts:S.prompts, videos:S.videos, latmiyat:S.latmiyat, media:S.media, learning:S.learning, shopping:S.shopping, games:S.games, chess:S.chess, books:S.books, socialmedia:S.socialmedia, scouting:S.scouting, printing3d:S.printing3d, customTabs:S.customTabs, settings:S.settings };
 }
 
 function applyPayload(data) {
@@ -15029,6 +15160,7 @@ function applyPayload(data) {
     if(data.socialmedia) S.socialmedia = mergeArr(data.socialmedia, S.socialmedia);
     if(data.scouting)    S.scouting    = data.scouting;
     if(data.printing3d)  S.printing3d  = data.printing3d;
+    if(data.customTabs)  S.customTabs  = mergeArr(data.customTabs, S.customTabs);
     if (data.settings && typeof data.settings === 'object' && !Array.isArray(data.settings)) {
       S.settings = mergeSettings(S.settings, data.settings);
     }
@@ -15567,12 +15699,24 @@ function renderSearchResults(q) {
   );
   addResults('scouting', '🔎', 'scouting', scoutMatches,
     x => ({ title: x.title||x.url, sub: x.url||'', badge: x.category||'' }), 5);
+  // Custom tabs: search links and notes across all custom tabs
+  (S.customTabs || []).forEach(ct => {
+    const ctLinks = (ct.subtabs || []).flatMap(st => (st.links||[]).map(l => ({...l, _tabId: ct.id})));
+    const ctNotes = (ct.subtabs || []).flatMap(st => (st.notes||[]).map(n => ({...n, _tabId: ct.id})));
+    const matchLinks = ctLinks.filter(l => (l.title||'').toLowerCase().includes(query) || (l.url||'').toLowerCase().includes(query) || (l.notes||'').toLowerCase().includes(query));
+    const matchNotes = ctNotes.filter(n => (n.title||'').toLowerCase().includes(query) || (n.content||'').toLowerCase().includes(query));
+    if (matchLinks.length) addResults('ctlink_'+ct.id, ct.icon||'📁', ct.id, matchLinks, l => ({ title: l.title||l.url, sub: l.url||'', badge: ct.name }), 5);
+    if (matchNotes.length) addResults('ctnote_'+ct.id, ct.icon||'📁', ct.id, matchNotes, n => ({ title: n.title||'Untitled', sub: (n.content||'').slice(0,60), badge: ct.name }), 5);
+  });
 
   if (!results.length) { el.innerHTML = `<div class="search-empty">No results found for "<strong>${esc(q)}</strong>".</div>`; return; }
   const grouped = {};
   results.forEach(r => { if (!grouped[r.type]) grouped[r.type] = []; grouped[r.type].push(r); });
+  // Build typeLabels including custom tabs
   const typeLabels = { bookmark:'Bookmarks', workbookmark:'Work Bookmarks', task:'Tasks', note:'Notes', prompt:'AI Prompts', video:'Videos', book:'Books', shopping:'Shopping', learning:'Learning', scouting:'Scouting' };
+  (S.customTabs || []).forEach(ct => { typeLabels['ctlink_'+ct.id] = ct.name+' Links'; typeLabels['ctnote_'+ct.id] = ct.name+' Notes'; });
   const urlTypes = new Set(['bookmark','workbookmark','book','shopping','learning','scouting']);
+  (S.customTabs || []).forEach(ct => urlTypes.add('ctlink_'+ct.id));
   const totalAll = Object.values(totals).reduce((a,b) => a+b, 0);
   el.innerHTML = `<div style="padding:6px 16px 4px;font-size:11px;color:var(--text-3);">${totalAll} result${totalAll!==1?'s':''} found across all sections</div>` +
     Object.entries(grouped).map(([type, items]) => {
@@ -16103,6 +16247,29 @@ function renderSettings() {
           ${renderTabToggles()}
         </div>
       </div>
+
+      <!-- Custom Tabs Management -->
+      <div style="background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:20px;">
+        <h3 style="margin:0 0 8px 0;font-size:18px;color:var(--text-1);display:flex;align-items:center;gap:8px;">
+          ✨ Custom Tabs
+        </h3>
+        <p style="margin:0 0 16px 0;font-size:13px;color:var(--text-3);">Create your own tabs with sub-tabs, links, and notes.</p>
+        <button class="btn btn-primary" id="settings-create-ct-btn" style="margin-bottom:14px;font-size:13px;">＋ Create New Tab</button>
+        <div id="settings-ct-list" style="display:flex;flex-direction:column;gap:8px;">
+          ${(S.customTabs||[]).length === 0
+            ? `<p style="font-size:13px;color:var(--text-3);margin:0;">No custom tabs yet.</p>`
+            : (S.customTabs||[]).map(ct => `
+              <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;">
+                <span style="font-size:20px;">${esc(ct.icon||'📁')}</span>
+                <span style="flex:1;font-size:13px;font-weight:600;color:var(--text-1);">${esc(ct.name)}</span>
+                <span style="font-size:11px;color:var(--text-3);">${(ct.subtabs||[]).length} sub-tab${(ct.subtabs||[]).length!==1?'s':''}</span>
+                <button class="btn" onclick="switchTab('${ct.id}')" style="font-size:11px;padding:4px 10px;">Open →</button>
+                <button class="btn settings-ct-rename" data-ct="${ct.id}" style="font-size:11px;padding:4px 10px;">✏️ Rename</button>
+                <button class="btn settings-ct-delete" data-ct="${ct.id}" style="font-size:11px;padding:4px 10px;color:var(--danger);">🗑 Delete</button>
+              </div>`).join('')
+          }
+        </div>
+      </div>
       
       <!-- Data & Backup -->
       <div style="background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:20px;">
@@ -16240,7 +16407,7 @@ function renderTabToggles() {
   const homeCards = S.settings.homeCards || [];
   const visibleTabs = S.settings.tabOrder || DEFAULT_TAB_ORDER;
   
-  return Object.keys(NAV_TABS).filter(tab => tab !== 'home').map(tabId => {
+  return Object.keys(NAV_TABS).filter(tab => tab !== 'home' && !tab.startsWith('ct_')).map(tabId => {
     const tab = NAV_TABS[tabId];
     const isVisible = visibleTabs.includes(tabId);
     return `
@@ -16357,6 +16524,27 @@ function attachSettingsListeners() {
     };
   });
   
+  // Custom tabs: create button in settings
+  document.getElementById('settings-create-ct-btn')?.addEventListener('click', () => openCreateTabModal());
+
+  // Custom tabs: rename/delete buttons in settings
+  document.querySelectorAll('.settings-ct-rename').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const ctId = btn.dataset.ct;
+      openRenameTabModal(ctId);
+    });
+  });
+  document.querySelectorAll('.settings-ct-delete').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const ctId = btn.dataset.ct;
+      const ct = (S.customTabs||[]).find(t => t.id === ctId);
+      if (!ct) return;
+      const total = (ct.subtabs||[]).reduce((a,st) => a+(st.links||[]).length+(st.notes||[]).length, 0);
+      const msg = `Permanently delete tab "${ct.name}"?` + (total > 0 ? `\nThis will also delete all ${total} item${total!==1?'s':''} inside it.` : '') + '\n\nThis cannot be undone.';
+      if (confirm(msg)) deleteCustomTab(ctId);
+    });
+  });
+
   // Export backup
   document.getElementById('settings-export-btn').onclick = exportBackup;
   
@@ -16599,6 +16787,7 @@ function initMobileNav() {
 
 function init() {
   chessEnsure();
+  syncCustomTabsToNavTabs(); // Register any saved custom tabs before rendering nav
   renderNav();
   renderSidebar();
   renderBookmarks();
@@ -17129,6 +17318,482 @@ function tdpDeletePrint(id) {
     tdpResetPrintEditor();
   });
 })();
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// CUSTOM TABS MODULE
+// ═══════════════════════════════════════════════════════════════════════════════
+(function customTabsModule() {
+
+  // ── State helpers ────────────────────────────────────────────────────────────
+  let _ctCurrentTabId = null; // currently rendered custom tab
+  let _ctCurrentStId  = null; // currently active sub-tab id
+  let _ctSearch       = '';   // current search query
+  let _ctEditorNoteId = null; // note being edited in modal
+  let _ctEditingTabId = null; // tab id in create/rename modal (null = create)
+  let _ctEditingStId  = null; // sub-tab id in subtab modal (null = add)
+
+  function ctEnsure() {
+    if (!Array.isArray(S.customTabs)) S.customTabs = [];
+  }
+
+  function getCustomTab(id) {
+    ctEnsure();
+    return S.customTabs.find(t => t.id === id) || null;
+  }
+
+  // ── Create / Delete / Rename tabs ────────────────────────────────────────────
+  window.openCreateTabModal = function(editId) {
+    _ctEditingTabId = editId || null;
+    const ct = editId ? getCustomTab(editId) : null;
+    document.getElementById('ct-tab-modal-title').textContent = ct ? '✏️ Rename Tab' : '✨ Create Custom Tab';
+    document.getElementById('ct-tab-modal-save').textContent = ct ? 'Save' : 'Create Tab';
+    document.getElementById('ct-tab-name').value  = ct ? ct.name  : '';
+    document.getElementById('ct-tab-icon').value  = ct ? (ct.icon||'📁') : '📁';
+    document.getElementById('ct-tab-color').value = ct ? (ct.color||'#3b82f6') : '#3b82f6';
+    document.getElementById('ct-tab-modal').classList.remove('hidden');
+    document.getElementById('ct-tab-name').focus();
+  };
+
+  window.openRenameTabModal = function(ctId) {
+    openCreateTabModal(ctId);
+  };
+
+  function closeCreateTabModal() {
+    document.getElementById('ct-tab-modal').classList.add('hidden');
+    _ctEditingTabId = null;
+  }
+
+  document.getElementById('ct-tab-modal-close')?.addEventListener('click', closeCreateTabModal);
+  document.getElementById('ct-tab-modal-cancel')?.addEventListener('click', closeCreateTabModal);
+  document.getElementById('ct-tab-modal')?.addEventListener('click', e => { if (e.target === e.currentTarget) closeCreateTabModal(); });
+
+  document.getElementById('ct-tab-modal-save')?.addEventListener('click', () => {
+    const name  = document.getElementById('ct-tab-name').value.trim();
+    const icon  = document.getElementById('ct-tab-icon').value.trim() || '📁';
+    const color = document.getElementById('ct-tab-color').value || '#3b82f6';
+    if (!name) { toast('Tab name is required.', 'err'); return; }
+    ctEnsure();
+    if (_ctEditingTabId) {
+      // Rename
+      const ct = getCustomTab(_ctEditingTabId);
+      if (ct) { ct.name = name; ct.icon = icon; ct.color = color; }
+      save(); syncCustomTabsToNavTabs(); renderNav();
+      if (S.settings.tab === _ctEditingTabId) renderCustomTab(_ctEditingTabId);
+      if (S.settings.tab === 'settings') renderSettings();
+      toast('Tab updated ✓', 'ok');
+    } else {
+      // Create
+      const newId = 'ct_' + uid().replace(/-/g,'').slice(0,12);
+      const newCt = { id: newId, name, icon, color, subtabs: [] };
+      S.customTabs.push(newCt);
+      save(); syncCustomTabsToNavTabs(); renderNav();
+      toast('Tab created! ✓', 'ok');
+      switchTab(newId);
+    }
+    closeCreateTabModal();
+  });
+
+  window.deleteCustomTab = function(ctId) {
+    ctEnsure();
+    S.customTabs = S.customTabs.filter(t => t.id !== ctId);
+    // Remove from tabOrder
+    if (S.settings.tabOrder) S.settings.tabOrder = S.settings.tabOrder.filter(t => t !== ctId);
+    // If currently on this tab, go home
+    if (S.settings.tab === ctId) { S.settings.tab = 'home'; save(); switchTab('home'); }
+    else { save(); }
+    syncCustomTabsToNavTabs();
+    renderNav();
+    if (S.settings.tab === 'settings') renderSettings();
+    toast('Tab deleted.', 'ok');
+  };
+
+  // ── Sub-tab management ───────────────────────────────────────────────────────
+  function openSubtabModal(ctId, stId) {
+    _ctEditingStId = stId || null;
+    const ct = getCustomTab(ctId);
+    const st = stId && ct ? (ct.subtabs||[]).find(s => s.id === stId) : null;
+    document.getElementById('ct-subtab-modal-title').textContent = st ? '✏️ Rename Sub-tab' : '＋ Add Sub-tab';
+    document.getElementById('ct-subtab-modal-save').textContent  = st ? 'Save' : 'Add';
+    document.getElementById('ct-subtab-name').value = st ? st.name : '';
+    document.getElementById('ct-subtab-modal').classList.remove('hidden');
+    document.getElementById('ct-subtab-name').focus();
+    // Store current ctId for save handler
+    document.getElementById('ct-subtab-modal-save').dataset.ct = ctId;
+  }
+
+  function closeSubtabModal() {
+    document.getElementById('ct-subtab-modal').classList.add('hidden');
+    _ctEditingStId = null;
+  }
+
+  document.getElementById('ct-subtab-modal-close')?.addEventListener('click', closeSubtabModal);
+  document.getElementById('ct-subtab-modal-cancel')?.addEventListener('click', closeSubtabModal);
+  document.getElementById('ct-subtab-modal')?.addEventListener('click', e => { if (e.target === e.currentTarget) closeSubtabModal(); });
+
+  document.getElementById('ct-subtab-modal-save')?.addEventListener('click', () => {
+    const name = document.getElementById('ct-subtab-name').value.trim();
+    if (!name) { toast('Sub-tab name is required.', 'err'); return; }
+    const ctId = document.getElementById('ct-subtab-modal-save').dataset.ct;
+    const ct = getCustomTab(ctId);
+    if (!ct) return;
+    if (_ctEditingStId) {
+      const st = (ct.subtabs||[]).find(s => s.id === _ctEditingStId);
+      if (st) st.name = name;
+    } else {
+      const stId = 'st_' + uid().replace(/-/g,'').slice(0,12);
+      if (!ct.subtabs) ct.subtabs = [];
+      ct.subtabs.push({ id: stId, name, links: [], notes: [] });
+      _ctCurrentStId = stId;
+    }
+    save(); closeSubtabModal(); renderCustomTab(ctId);
+    toast(_ctEditingStId ? 'Sub-tab renamed ✓' : 'Sub-tab added ✓', 'ok');
+  });
+
+  // ── Main render function ─────────────────────────────────────────────────────
+  window.renderCustomTab = function(tabId) {
+    const panel = document.getElementById('panel-customtab');
+    if (!panel) return;
+    _ctCurrentTabId = tabId;
+    ctEnsure();
+    const ct = getCustomTab(tabId);
+    if (!ct) {
+      panel.innerHTML = `<div class="empty" style="padding:40px;"><p>Tab not found.</p></div>`;
+      return;
+    }
+
+    // Determine active sub-tab
+    if (!_ctCurrentStId || !ct.subtabs.find(s => s.id === _ctCurrentStId)) {
+      _ctCurrentStId = ct.subtabs.length ? ct.subtabs[0].id : null;
+    }
+    const activeSt = _ctCurrentStId ? ct.subtabs.find(s => s.id === _ctCurrentStId) : null;
+
+    panel.innerHTML = `
+      <!-- Sub-nav -->
+      <div class="ct-subnav">
+        ${ct.subtabs.map(st => `
+          <button class="ct-nav-btn ${st.id === _ctCurrentStId ? 'active' : ''}"
+                  data-ct="${esc(ct.id)}" data-st="${esc(st.id)}">${esc(st.name)}</button>
+        `).join('')}
+        <button class="ct-nav-btn ct-add-subtab-btn" data-ct-add-subtab="${esc(ct.id)}" title="Add sub-tab">＋ Sub-tab</button>
+        <div class="ct-subnav-tools">
+          ${activeSt ? `<button class="btn" data-ct-rename-st="${esc(activeSt.id)}" data-ct="${esc(ct.id)}" title="Rename sub-tab" style="font-size:11px;padding:4px 8px;">✏️</button>
+          <button class="btn" data-ct-delete-st="${esc(activeSt.id)}" data-ct="${esc(ct.id)}" title="Delete sub-tab" style="font-size:11px;padding:4px 8px;color:var(--danger);">🗑</button>` : ''}
+          <button class="btn" data-ct-settings="${esc(ct.id)}" title="Tab settings" style="font-size:11px;padding:4px 8px;">⚙ Tab</button>
+          <button class="btn" data-ct-delete="${esc(ct.id)}" title="Delete this tab" style="font-size:11px;padding:4px 8px;color:var(--danger);">🗑 Delete Tab</button>
+        </div>
+      </div>
+
+      <!-- Content -->
+      ${activeSt ? renderCtSubtabContent(ct, activeSt) : `
+        <div class="empty" style="padding:40px;text-align:center;">
+          <p style="font-size:15px;">This tab has no sub-tabs yet.</p>
+          <button class="btn btn-primary" data-ct-add-subtab="${esc(ct.id)}" style="margin-top:12px;">＋ Add Your First Sub-tab</button>
+        </div>`}
+    `;
+
+    // Wire up sub-nav buttons
+    panel.querySelectorAll('.ct-nav-btn[data-st]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        _ctCurrentStId = btn.dataset.st;
+        _ctSearch = '';
+        renderCustomTab(tabId);
+      });
+    });
+
+    // Add sub-tab
+    panel.querySelectorAll('[data-ct-add-subtab]').forEach(btn => {
+      btn.addEventListener('click', () => openSubtabModal(tabId));
+    });
+
+    // Rename sub-tab
+    panel.querySelectorAll('[data-ct-rename-st]').forEach(btn => {
+      btn.addEventListener('click', () => openSubtabModal(btn.dataset.ct, btn.getAttribute('data-ct-rename-st')));
+    });
+
+    // Delete sub-tab
+    panel.querySelectorAll('[data-ct-delete-st]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const stId = btn.getAttribute('data-ct-delete-st');
+        const ct2 = getCustomTab(tabId);
+        if (!ct2) return;
+        const st2 = ct2.subtabs.find(s => s.id === stId);
+        if (!st2) return;
+        const total = (st2.links||[]).length + (st2.notes||[]).length;
+        const msg = `Delete sub-tab "${st2.name}"?` + (total > 0 ? `\nThis will delete ${total} item${total!==1?'s':''} inside.` : '') + '\nThis cannot be undone.';
+        if (confirm(msg)) {
+          ct2.subtabs = ct2.subtabs.filter(s => s.id !== stId);
+          if (_ctCurrentStId === stId) _ctCurrentStId = ct2.subtabs[0]?.id || null;
+          save(); renderCustomTab(tabId); updateNavBadges();
+        }
+      });
+    });
+
+    // Tab settings (rename/edit)
+    panel.querySelectorAll('[data-ct-settings]').forEach(btn => {
+      btn.addEventListener('click', () => openRenameTabModal(btn.dataset.ctSettings || btn.getAttribute('data-ct-settings')));
+    });
+
+    // Delete tab
+    panel.querySelectorAll('[data-ct-delete]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const ct2 = getCustomTab(tabId);
+        if (!ct2) return;
+        const total = (ct2.subtabs||[]).reduce((a,st) => a+(st.links||[]).length+(st.notes||[]).length, 0);
+        const msg = `Permanently delete tab "${ct2.name}"?` + (total > 0 ? `\nThis will also delete all ${total} item${total!==1?'s':''} inside it.` : '') + '\n\nThis cannot be undone.';
+        if (confirm(msg)) deleteCustomTab(tabId);
+      });
+    });
+
+    // Search input
+    const searchEl = panel.querySelector('.ct-search');
+    if (searchEl) {
+      searchEl.value = _ctSearch;
+      searchEl.addEventListener('input', e => { _ctSearch = e.target.value; renderCtItems(ct, activeSt); });
+    }
+
+    // Wiring for add link / add note forms
+    wireCtForms(ct, activeSt);
+  };
+
+  // ── Render sub-tab content area ──────────────────────────────────────────────
+  function renderCtSubtabContent(ct, st) {
+    return `
+      <!-- Toolbar -->
+      <div class="toolbar" style="flex-shrink:0;flex-wrap:wrap;gap:8px;border-top:none;">
+        <span class="toolbar-title">${esc(ct.icon||'📁')} ${esc(ct.name)} — ${esc(st.name)}</span>
+        <span class="toolbar-count" id="ct-item-count">0 items</span>
+        <div class="spacer"></div>
+        <input class="fin ct-search" type="search" placeholder="Search ${esc(st.name)}…" style="max-width:200px;padding:5px 10px;font-size:12.5px;" autocomplete="off">
+        <button class="btn btn-primary" id="ct-add-link-btn" data-ct="${esc(ct.id)}" data-st="${esc(st.id)}">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+          Add Link
+        </button>
+        <button class="btn btn-primary" id="ct-add-note-btn" data-ct="${esc(ct.id)}" data-st="${esc(st.id)}" style="background:var(--accent-2,#7c5cfc);">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+          Add Note
+        </button>
+      </div>
+      <!-- Add link form -->
+      <div id="ct-add-link-form" class="hidden" style="padding:0 14px 12px;flex-shrink:0;">
+        <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;">
+          <div style="flex:3;min-width:220px;"><label class="flbl">URL *</label><input class="fin" id="ct-link-url" type="url" placeholder="https://…" style="width:100%;"></div>
+          <div style="flex:2;min-width:180px;"><label class="flbl">Title</label><input class="fin" id="ct-link-title" type="text" placeholder="Auto or enter title" style="width:100%;"></div>
+          <div style="flex:1;min-width:120px;"><label class="flbl">Category</label><input class="fin" id="ct-link-cat" type="text" placeholder="Optional" style="width:100%;"></div>
+          <div style="flex:2;min-width:140px;"><label class="flbl">Notes</label><input class="fin" id="ct-link-notes" type="text" placeholder="Optional" style="width:100%;"></div>
+          <div style="display:flex;gap:6px;flex-shrink:0;align-self:flex-end;">
+            <button class="btn btn-primary" id="ct-link-save-btn" style="font-size:12px;">Save</button>
+            <button class="btn" id="ct-link-cancel-btn" style="font-size:12px;">Cancel</button>
+          </div>
+        </div>
+      </div>
+      <!-- Items grid -->
+      <div class="ct-grid" id="ct-items-grid"></div>
+    `;
+  }
+
+  // ── Render items (links + notes) in active sub-tab ───────────────────────────
+  function renderCtItems(ct, st) {
+    const grid = document.getElementById('ct-items-grid');
+    if (!grid || !st) return;
+    const q = (_ctSearch||'').toLowerCase().trim();
+    const links = (st.links||[]).filter(l => !q ||
+      (l.title||'').toLowerCase().includes(q) ||
+      (l.url||'').toLowerCase().includes(q) ||
+      (l.notes||'').toLowerCase().includes(q) ||
+      (l.category||'').toLowerCase().includes(q));
+    const notes = (st.notes||[]).filter(n => !q ||
+      (n.title||'').toLowerCase().includes(q) ||
+      (n.content||'').toLowerCase().includes(q));
+    const totalEl = document.getElementById('ct-item-count');
+    const total = (st.links||[]).length + (st.notes||[]).length;
+    if (totalEl) totalEl.textContent = total + ' item' + (total!==1?'s':'');
+
+    const linkCards = links.map(l => `
+      <div class="ct-link-card">
+        <div class="ct-card-title">🔗 ${esc(l.title)||'Untitled'}</div>
+        <div class="ct-card-url">${esc(l.url)}</div>
+        ${l.category ? `<div><span class="ct-card-cat">${esc(l.category)}</span></div>` : ''}
+        ${l.notes ? `<div class="ct-card-note">${linkifyText(l.notes)}</div>` : ''}
+        <div style="display:flex;gap:6px;margin-top:6px;">
+          <a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" class="btn" style="font-size:11px;padding:3px 8px;">↗ Open</a>
+          <button class="btn" style="font-size:11px;padding:3px 8px;" data-ct-edit-link="${esc(l.id)}" data-ct="${esc(ct.id)}" data-st="${esc(st.id)}">✏️</button>
+          <button class="btn" style="font-size:11px;padding:3px 8px;color:var(--danger);" data-ct-del-link="${esc(l.id)}" data-ct="${esc(ct.id)}" data-st="${esc(st.id)}">🗑</button>
+        </div>
+      </div>`).join('');
+
+    const noteCards = notes.map(n => `
+      <div class="ct-note-card" data-ct-open-note="${esc(n.id)}" data-ct="${esc(ct.id)}" data-st="${esc(st.id)}">
+        <div class="ct-card-title">📋 ${esc(n.title)||'Untitled Note'}</div>
+        <div class="ct-card-note">${esc((n.content||'').slice(0,120))}${(n.content||'').length>120?'…':''}</div>
+        <div style="font-size:10.5px;color:var(--text-3);margin-top:4px;">${n.addedAt ? new Date(n.addedAt).toLocaleDateString() : ''}</div>
+      </div>`).join('');
+
+    const empty = !links.length && !notes.length
+      ? `<div class="empty" style="grid-column:1/-1;"><p>No items yet. Use <strong>Add Link</strong> or <strong>Add Note</strong> to get started.</p></div>`
+      : '';
+    grid.innerHTML = linkCards + noteCards + empty;
+
+    // Wire item events
+    grid.querySelectorAll('[data-ct-del-link]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const linkId = btn.getAttribute('data-ct-del-link');
+        const ct2 = getCustomTab(btn.dataset.ct);
+        if (!ct2) return;
+        const st2 = ct2.subtabs.find(s => s.id === btn.dataset.st);
+        if (!st2) return;
+        st2.links = st2.links.filter(l => l.id !== linkId);
+        save(); renderCtItems(ct2, st2); updateNavBadges();
+      });
+    });
+
+    grid.querySelectorAll('[data-ct-edit-link]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const linkId = btn.getAttribute('data-ct-edit-link');
+        const ct2 = getCustomTab(btn.dataset.ct);
+        if (!ct2) return;
+        const st2 = ct2.subtabs.find(s => s.id === btn.dataset.st);
+        if (!st2) return;
+        const lnk = (st2.links||[]).find(l => l.id === linkId);
+        if (!lnk) return;
+        const form = document.getElementById('ct-add-link-form');
+        if (form) { form.classList.remove('hidden'); form.dataset.editId = linkId; }
+        document.getElementById('ct-link-url').value = lnk.url||'';
+        document.getElementById('ct-link-title').value = lnk.title||'';
+        document.getElementById('ct-link-cat').value = lnk.category||'';
+        document.getElementById('ct-link-notes').value = lnk.notes||'';
+        const saveBtn = document.getElementById('ct-link-save-btn');
+        if (saveBtn) saveBtn.textContent = 'Update';
+      });
+    });
+
+    grid.querySelectorAll('[data-ct-open-note]').forEach(card => {
+      card.addEventListener('click', () => {
+        const noteId = card.getAttribute('data-ct-open-note');
+        openCtNoteEditor(card.dataset.ct, card.dataset.st, noteId);
+      });
+    });
+  }
+
+  // ── Wire Add Link / Add Note form events ─────────────────────────────────────
+  function wireCtForms(ct, st) {
+    if (!st) return;
+    const panel = document.getElementById('panel-customtab');
+    if (!panel) return;
+
+    // Render items initially
+    renderCtItems(ct, st);
+
+    // Add Link button
+    panel.querySelector('#ct-add-link-btn')?.addEventListener('click', () => {
+      const form = document.getElementById('ct-add-link-form');
+      if (form) { form.classList.toggle('hidden'); delete form.dataset.editId; }
+      document.getElementById('ct-link-save-btn').textContent = 'Save';
+      ['ct-link-url','ct-link-title','ct-link-cat','ct-link-notes'].forEach(id => {
+        const el = document.getElementById(id); if (el) el.value = '';
+      });
+    });
+
+    // Cancel link form
+    document.getElementById('ct-link-cancel-btn')?.addEventListener('click', () => {
+      document.getElementById('ct-add-link-form')?.classList.add('hidden');
+      document.getElementById('ct-link-save-btn').textContent = 'Save';
+      delete document.getElementById('ct-add-link-form')?.dataset.editId;
+    });
+
+    // Save link
+    document.getElementById('ct-link-save-btn')?.addEventListener('click', () => {
+      const form = document.getElementById('ct-add-link-form');
+      const url   = (document.getElementById('ct-link-url')?.value||'').trim();
+      const title = (document.getElementById('ct-link-title')?.value||'').trim() || (url ? domain(url) : '');
+      const cat   = (document.getElementById('ct-link-cat')?.value||'').trim();
+      const notes = (document.getElementById('ct-link-notes')?.value||'').trim();
+      if (!url) { toast('URL is required.', 'err'); return; }
+      if (!/^https?:\/\//i.test(url)) { toast('URL must start with http:// or https://', 'err'); return; }
+      const ct2 = getCustomTab(ct.id);
+      if (!ct2) return;
+      const st2 = ct2.subtabs.find(s => s.id === st.id);
+      if (!st2) return;
+      const editId = form?.dataset.editId;
+      if (editId) {
+        const lnk = (st2.links||[]).find(l => l.id === editId);
+        if (lnk) { lnk.title = title; lnk.url = url; lnk.category = cat; lnk.notes = notes; lnk.updatedAt = Date.now(); }
+      } else {
+        if (!st2.links) st2.links = [];
+        st2.links.unshift({ id: uid(), title, url, category: cat, notes, addedAt: Date.now() });
+      }
+      save(); renderCtItems(ct2, st2); updateNavBadges();
+      form?.classList.add('hidden');
+      document.getElementById('ct-link-save-btn').textContent = 'Save';
+      if (form) delete form.dataset.editId;
+      ['ct-link-url','ct-link-title','ct-link-cat','ct-link-notes'].forEach(id => {
+        const el = document.getElementById(id); if (el) el.value = '';
+      });
+    });
+
+    // Add Note button
+    panel.querySelector('#ct-add-note-btn')?.addEventListener('click', () => {
+      openCtNoteEditor(ct.id, st.id, null);
+    });
+  }
+
+  // ── Note editor modal ────────────────────────────────────────────────────────
+  function openCtNoteEditor(ctId, stId, noteId) {
+    _ctEditorNoteId = noteId || null;
+    const ct2 = getCustomTab(ctId);
+    const st2 = ct2 && ct2.subtabs.find(s => s.id === stId);
+    const note = noteId && st2 ? (st2.notes||[]).find(n => n.id === noteId) : null;
+    document.getElementById('ct-editor-modal-title').textContent = note ? 'Edit Note' : 'New Note';
+    document.getElementById('ct-editor-item-title').value = note ? note.title : '';
+    document.getElementById('ct-editor-content').value = note ? (note.content||'') : '';
+    const modal = document.getElementById('ct-editor-modal');
+    if (modal) { modal.dataset.ctId = ctId; modal.dataset.stId = stId; modal.classList.add('open'); }
+  }
+
+  function closeCtNoteEditor() {
+    document.getElementById('ct-editor-modal')?.classList.remove('open');
+    _ctEditorNoteId = null;
+  }
+
+  document.getElementById('ct-editor-close-btn')?.addEventListener('click', closeCtNoteEditor);
+  document.getElementById('ct-editor-modal')?.addEventListener('click', e => { if (e.target === e.currentTarget) closeCtNoteEditor(); });
+
+  document.getElementById('ct-editor-save-btn')?.addEventListener('click', () => {
+    const modal = document.getElementById('ct-editor-modal');
+    const ctId = modal?.dataset.ctId;
+    const stId = modal?.dataset.stId;
+    const title = (document.getElementById('ct-editor-item-title')?.value||'').trim();
+    const content = document.getElementById('ct-editor-content')?.value||'';
+    if (!title && !content) { closeCtNoteEditor(); return; }
+    const ct2 = getCustomTab(ctId);
+    if (!ct2) return;
+    const st2 = ct2.subtabs.find(s => s.id === stId);
+    if (!st2) return;
+    if (_ctEditorNoteId) {
+      const note = (st2.notes||[]).find(n => n.id === _ctEditorNoteId);
+      if (note) { note.title = title; note.content = content; note.updatedAt = Date.now(); }
+    } else {
+      if (!st2.notes) st2.notes = [];
+      st2.notes.unshift({ id: uid(), title, content, addedAt: Date.now(), updatedAt: Date.now() });
+    }
+    save(); closeCtNoteEditor(); renderCtItems(ct2, st2); updateNavBadges();
+    toast('Note saved ✓', 'ok');
+  });
+
+  document.getElementById('ct-editor-delete-btn')?.addEventListener('click', () => {
+    if (!_ctEditorNoteId) { closeCtNoteEditor(); return; }
+    const modal = document.getElementById('ct-editor-modal');
+    const ctId = modal?.dataset.ctId;
+    const stId = modal?.dataset.stId;
+    const ct2 = getCustomTab(ctId);
+    if (!ct2) return;
+    const st2 = ct2.subtabs.find(s => s.id === stId);
+    if (!st2) return;
+    st2.notes = (st2.notes||[]).filter(n => n.id !== _ctEditorNoteId);
+    save(); closeCtNoteEditor(); renderCtItems(ct2, st2); updateNavBadges();
+    toast('Note deleted.', 'ok');
+  });
+
+})(); // end customTabsModule
 
 init();
 // After init, try geolocation auto-detect (async, non-blocking)
