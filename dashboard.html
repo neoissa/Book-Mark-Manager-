@@ -213,6 +213,25 @@
       --shadow: 0 4px 24px rgba(0,0,0,0.1);
     }
 
+    /* MATERIAL DARK THEME */
+    :root[data-theme="material-dark"] {
+      --bg: #111014;
+      --surface: #1c1b1f;
+      --surface-2: #2b2930;
+      --surface-3: #36343b;
+      --border: #49454f;
+      --accent: #d0bcff;
+      --accent-light: #e8def8;
+      --accent-dim: rgba(208,188,255,0.14);
+      --text: #e6e1e5;
+      --text-2: #cac4d0;
+      --text-3: #938f99;
+      --danger: #f2b8b5;
+      --success: #a8d5a2;
+      --warning: #f2cda0;
+      --shadow: 0 4px 24px rgba(0,0,0,0.5);
+    }
+
     /* AURORA THEME */
     :root[data-theme="aurora"] {
       --bg: #060b1a;
@@ -306,6 +325,75 @@
       --success: #22c55e;
       --warning: #f59e0b;
       --shadow: 0 4px 24px rgba(239,74,10,0.2);
+    }
+
+    /* ===== THEME-AWARE ICON ENHANCEMENTS ===== */
+    /* Neon: electric green glow on icons */
+    :root[data-theme="neon"] .tab-icon {
+      filter: drop-shadow(0 0 4px #39ff14) saturate(1.6);
+    }
+    :root[data-theme="neon"] .nav-item.active .tab-icon {
+      filter: drop-shadow(0 0 7px #39ff14) drop-shadow(0 0 14px #39ff14) saturate(2);
+    }
+    :root[data-theme="neon"] .btn-icon svg,
+    :root[data-theme="neon"] .header .btn svg,
+    :root[data-theme="neon"] .logo svg {
+      filter: drop-shadow(0 0 3px currentColor);
+    }
+    /* Cyberpunk: cyan glow */
+    :root[data-theme="cyberpunk"] .tab-icon {
+      filter: drop-shadow(0 0 4px #00f0ff) saturate(1.4);
+    }
+    :root[data-theme="cyberpunk"] .nav-item.active .tab-icon {
+      filter: drop-shadow(0 0 8px #00f0ff) drop-shadow(0 0 16px #00f0ff80) saturate(1.8);
+    }
+    :root[data-theme="cyberpunk"] .btn-icon svg,
+    :root[data-theme="cyberpunk"] .header .btn svg {
+      filter: drop-shadow(0 0 3px #00f0ff80);
+    }
+    /* Aurora: teal shimmer glow */
+    :root[data-theme="aurora"] .tab-icon {
+      filter: drop-shadow(0 0 3px #22d3ee80) saturate(1.3);
+    }
+    :root[data-theme="aurora"] .nav-item.active .tab-icon {
+      filter: drop-shadow(0 0 6px #22d3ee) drop-shadow(0 0 12px #22d3ee60) saturate(1.6);
+    }
+    /* Volcano: red-orange ember glow */
+    :root[data-theme="volcano"] .tab-icon {
+      filter: drop-shadow(0 0 3px #ef4a0a80) saturate(1.3);
+    }
+    :root[data-theme="volcano"] .nav-item.active .tab-icon {
+      filter: drop-shadow(0 0 6px #ef4a0a) drop-shadow(0 0 12px #ef4a0a80) saturate(1.6);
+    }
+    /* Rose: pink glow */
+    :root[data-theme="rose"] .nav-item.active .tab-icon {
+      filter: drop-shadow(0 0 5px #ec489980) saturate(1.5);
+    }
+    /* Dracula: purple glow */
+    :root[data-theme="dracula"] .nav-item.active .tab-icon {
+      filter: drop-shadow(0 0 5px #bd93f980) saturate(1.4);
+    }
+    /* Colorful: saturate pop */
+    :root[data-theme="colorful"] .tab-icon {
+      filter: saturate(1.4) brightness(1.1);
+    }
+    :root[data-theme="colorful"] .nav-item.active .tab-icon {
+      filter: drop-shadow(0 0 5px #f472b680) saturate(1.8) brightness(1.2);
+    }
+    /* Light themes: slight desaturation so icons don't over-pop */
+    :root[data-theme="light"] .tab-icon,
+    :root[data-theme="material"] .tab-icon,
+    :root[data-theme="candy"] .tab-icon {
+      filter: saturate(0.85) brightness(0.88);
+    }
+    :root[data-theme="light"] .nav-item.active .tab-icon,
+    :root[data-theme="material"] .nav-item.active .tab-icon,
+    :root[data-theme="candy"] .nav-item.active .tab-icon {
+      filter: saturate(1) brightness(0.82);
+    }
+    /* Material Dark: subtle lavender glow on active */
+    :root[data-theme="material-dark"] .nav-item.active .tab-icon {
+      filter: drop-shadow(0 0 4px #d0bcff60) saturate(1.1);
     }
 
     /* ===== RESET ===== */
@@ -5395,6 +5483,7 @@ function applyTheme(t) {
     dracula: '<path d="M12 2a10 10 0 0 0-7.07 17.07l2.54-2.54a7 7 0 0 1 0-9.9L12 2zM12 2a10 10 0 0 1 7.07 17.07l-2.54-2.54a7 7 0 0 0 0-9.9L12 2z"/><circle cx="9" cy="10" r="1.5"/><circle cx="15" cy="10" r="1.5"/>',
     colorful: '<circle cx="12" cy="12" r="4" fill="none"/><path d="M12 2a10 10 0 1 0 0 20A10 10 0 0 0 12 2z"/><path d="M8 12a4 4 0 0 1 4-4M12 8a4 4 0 0 1 4 4M12 16a4 4 0 0 1-4-4"/>',
     material: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+    'material-dark': '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><circle cx="17.5" cy="17.5" r="3.5"/>',
     aurora: '<path d="M2 10c2-3 4-2 6 1s4 4 6 1 4-4 6-1M2 15c2-3 4-2 6 1s4 4 6 1 4-4 6-1"/><circle cx="5" cy="5" r="1"/><circle cx="12" cy="3" r="1"/><circle cx="19" cy="5" r="1"/>',
     candy: '<circle cx="12" cy="8" r="5"/><path d="M12 13v9M9 22h6"/>',
     neon: '<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M3.22 5.22l2.83 2.83M17.95 16.95l2.83 2.83M2 12h4M18 12h4M3.22 18.78l2.83-2.83M17.95 7.05l2.83-2.83"/>',
@@ -5405,7 +5494,7 @@ function applyTheme(t) {
   save();
 }
 
-const themeOrder = ['dark', 'light', 'blue', 'green', 'rose', 'cyberpunk', 'sunset', 'nord', 'dracula', 'colorful', 'material', 'aurora', 'candy', 'neon', 'ocean', 'volcano'];
+const themeOrder = ['dark', 'light', 'blue', 'green', 'rose', 'cyberpunk', 'sunset', 'nord', 'dracula', 'colorful', 'material', 'material-dark', 'aurora', 'candy', 'neon', 'ocean', 'volcano'];
 document.getElementById('theme-btn').onclick = () => {
   const currentIndex = themeOrder.indexOf(S.settings.theme);
   const nextIndex = (currentIndex + 1) % themeOrder.length;
@@ -15762,6 +15851,9 @@ function renderSettings() {
             </button>
             <button class="theme-select-btn ${currentTheme==='material'?'active':''}" data-theme="material" style="padding:12px;border:2px solid ${currentTheme==='material'?'var(--accent)':'var(--border)'};border-radius:10px;background:var(--surface-2);cursor:pointer;transition:all 0.2s;font-size:13px;font-weight:600;color:var(--text-1);">
               🎨 Material
+            </button>
+            <button class="theme-select-btn ${currentTheme==='material-dark'?'active':''}" data-theme="material-dark" style="padding:12px;border:2px solid ${currentTheme==='material-dark'?'var(--accent)':'var(--border)'};border-radius:10px;background:var(--surface-2);cursor:pointer;transition:all 0.2s;font-size:13px;font-weight:600;color:var(--text-1);">
+              🖤 Material Dark
             </button>
             <button class="theme-select-btn ${currentTheme==='aurora'?'active':''}" data-theme="aurora" style="padding:12px;border:2px solid ${currentTheme==='aurora'?'var(--accent)':'var(--border)'};border-radius:10px;background:var(--surface-2);cursor:pointer;transition:all 0.2s;font-size:13px;font-weight:600;color:var(--text-1);">
               🌌 Aurora
