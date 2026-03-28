@@ -213,6 +213,101 @@
       --shadow: 0 4px 24px rgba(0,0,0,0.1);
     }
 
+    /* AURORA THEME */
+    :root[data-theme="aurora"] {
+      --bg: #060b1a;
+      --surface: #0b1328;
+      --surface-2: #0f1a38;
+      --surface-3: #142244;
+      --border: #1e3464;
+      --accent: #22d3ee;
+      --accent-light: #67e8f9;
+      --accent-dim: rgba(34,211,238,0.12);
+      --text: #ecfeff;
+      --text-2: #a5f3fc;
+      --text-3: #5bbdcc;
+      --danger: #f87171;
+      --success: #4ade80;
+      --warning: #fbbf24;
+      --shadow: 0 4px 24px rgba(34,211,238,0.15);
+    }
+
+    /* CANDY THEME */
+    :root[data-theme="candy"] {
+      --bg: #fdf2f8;
+      --surface: #ffffff;
+      --surface-2: #fce7f3;
+      --surface-3: #fbcfe8;
+      --border: #f9a8d4;
+      --accent: #db2777;
+      --accent-light: #ec4899;
+      --accent-dim: rgba(219,39,119,0.1);
+      --text: #500724;
+      --text-2: #9d174d;
+      --text-3: #be185d;
+      --danger: #dc2626;
+      --success: #059669;
+      --warning: #d97706;
+      --shadow: 0 4px 24px rgba(219,39,119,0.12);
+    }
+
+    /* NEON THEME */
+    :root[data-theme="neon"] {
+      --bg: #000000;
+      --surface: #050505;
+      --surface-2: #0a0a0a;
+      --surface-3: #101010;
+      --border: #0d2d0d;
+      --accent: #39ff14;
+      --accent-light: #57ff3d;
+      --accent-dim: rgba(57,255,20,0.1);
+      --text: #f0fff0;
+      --text-2: #86efac;
+      --text-3: #4ade80;
+      --danger: #ff073a;
+      --success: #39ff14;
+      --warning: #ffff00;
+      --shadow: 0 4px 24px rgba(57,255,20,0.18);
+    }
+
+    /* OCEAN THEME */
+    :root[data-theme="ocean"] {
+      --bg: #020e18;
+      --surface: #031828;
+      --surface-2: #04233a;
+      --surface-3: #062d4a;
+      --border: #0e4c72;
+      --accent: #0ea5e9;
+      --accent-light: #38bdf8;
+      --accent-dim: rgba(14,165,233,0.12);
+      --text: #f0f9ff;
+      --text-2: #7dd3fc;
+      --text-3: #38bdf8;
+      --danger: #f87171;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --shadow: 0 4px 24px rgba(14,165,233,0.18);
+    }
+
+    /* VOLCANO THEME */
+    :root[data-theme="volcano"] {
+      --bg: #0d0604;
+      --surface: #1a0b06;
+      --surface-2: #261108;
+      --surface-3: #32180b;
+      --border: #5c2510;
+      --accent: #ef4a0a;
+      --accent-light: #ff6b35;
+      --accent-dim: rgba(239,74,10,0.12);
+      --text: #fff8f0;
+      --text-2: #fed7aa;
+      --text-3: #d4825a;
+      --danger: #dc2626;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --shadow: 0 4px 24px rgba(239,74,10,0.2);
+    }
+
     /* ===== RESET ===== */
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
     a { color: var(--accent); }
@@ -5299,13 +5394,18 @@ function applyTheme(t) {
     nord: '<path d="M12 2l3 7h7l-5.5 4.5 2 7L12 16l-6.5 4.5 2-7L2 9h7z"/>',
     dracula: '<path d="M12 2a10 10 0 0 0-7.07 17.07l2.54-2.54a7 7 0 0 1 0-9.9L12 2zM12 2a10 10 0 0 1 7.07 17.07l-2.54-2.54a7 7 0 0 0 0-9.9L12 2z"/><circle cx="9" cy="10" r="1.5"/><circle cx="15" cy="10" r="1.5"/>',
     colorful: '<circle cx="12" cy="12" r="4" fill="none"/><path d="M12 2a10 10 0 1 0 0 20A10 10 0 0 0 12 2z"/><path d="M8 12a4 4 0 0 1 4-4M12 8a4 4 0 0 1 4 4M12 16a4 4 0 0 1-4-4"/>',
-    material: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'
+    material: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+    aurora: '<path d="M2 10c2-3 4-2 6 1s4 4 6 1 4-4 6-1M2 15c2-3 4-2 6 1s4 4 6 1 4-4 6-1"/><circle cx="5" cy="5" r="1"/><circle cx="12" cy="3" r="1"/><circle cx="19" cy="5" r="1"/>',
+    candy: '<circle cx="12" cy="8" r="5"/><path d="M12 13v9M9 22h6"/>',
+    neon: '<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M3.22 5.22l2.83 2.83M17.95 16.95l2.83 2.83M2 12h4M18 12h4M3.22 18.78l2.83-2.83M17.95 7.05l2.83-2.83"/>',
+    ocean: '<path d="M2 11c1.5-2.5 3-3.5 5-3.5s3.5 1.5 5 1.5 3.5-1.5 5-3.5M2 16c1.5-2.5 3-3.5 5-3.5s3.5 1.5 5 1.5 3.5-1.5 5-3.5M12 20v-4"/>',
+    volcano: '<path d="M12 2l8 16H4L12 2z"/><path d="M10 6l-1 4M12 5v4M14 6l1 4"/>'
   };
   ic.innerHTML = themeIcons[t] || themeIcons['dark'];
   save();
 }
 
-const themeOrder = ['dark', 'light', 'blue', 'green', 'rose', 'cyberpunk', 'sunset', 'nord', 'dracula', 'colorful', 'material'];
+const themeOrder = ['dark', 'light', 'blue', 'green', 'rose', 'cyberpunk', 'sunset', 'nord', 'dracula', 'colorful', 'material', 'aurora', 'candy', 'neon', 'ocean', 'volcano'];
 document.getElementById('theme-btn').onclick = () => {
   const currentIndex = themeOrder.indexOf(S.settings.theme);
   const nextIndex = (currentIndex + 1) % themeOrder.length;
@@ -15662,6 +15762,21 @@ function renderSettings() {
             </button>
             <button class="theme-select-btn ${currentTheme==='material'?'active':''}" data-theme="material" style="padding:12px;border:2px solid ${currentTheme==='material'?'var(--accent)':'var(--border)'};border-radius:10px;background:var(--surface-2);cursor:pointer;transition:all 0.2s;font-size:13px;font-weight:600;color:var(--text-1);">
               🎨 Material
+            </button>
+            <button class="theme-select-btn ${currentTheme==='aurora'?'active':''}" data-theme="aurora" style="padding:12px;border:2px solid ${currentTheme==='aurora'?'var(--accent)':'var(--border)'};border-radius:10px;background:var(--surface-2);cursor:pointer;transition:all 0.2s;font-size:13px;font-weight:600;color:var(--text-1);">
+              🌌 Aurora
+            </button>
+            <button class="theme-select-btn ${currentTheme==='candy'?'active':''}" data-theme="candy" style="padding:12px;border:2px solid ${currentTheme==='candy'?'var(--accent)':'var(--border)'};border-radius:10px;background:var(--surface-2);cursor:pointer;transition:all 0.2s;font-size:13px;font-weight:600;color:var(--text-1);">
+              🍭 Candy
+            </button>
+            <button class="theme-select-btn ${currentTheme==='neon'?'active':''}" data-theme="neon" style="padding:12px;border:2px solid ${currentTheme==='neon'?'var(--accent)':'var(--border)'};border-radius:10px;background:var(--surface-2);cursor:pointer;transition:all 0.2s;font-size:13px;font-weight:600;color:var(--text-1);">
+              💚 Neon
+            </button>
+            <button class="theme-select-btn ${currentTheme==='ocean'?'active':''}" data-theme="ocean" style="padding:12px;border:2px solid ${currentTheme==='ocean'?'var(--accent)':'var(--border)'};border-radius:10px;background:var(--surface-2);cursor:pointer;transition:all 0.2s;font-size:13px;font-weight:600;color:var(--text-1);">
+              🌊 Ocean
+            </button>
+            <button class="theme-select-btn ${currentTheme==='volcano'?'active':''}" data-theme="volcano" style="padding:12px;border:2px solid ${currentTheme==='volcano'?'var(--accent)':'var(--border)'};border-radius:10px;background:var(--surface-2);cursor:pointer;transition:all 0.2s;font-size:13px;font-weight:600;color:var(--text-1);">
+              🌋 Volcano
             </button>
           </div>
         </div>
