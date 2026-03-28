@@ -2248,6 +2248,12 @@
     .ct-nav-btn.ct-add-subtab-btn { color:var(--accent); border:1px dashed var(--accent); background:transparent; }
     .ct-nav-btn.ct-add-subtab-btn:hover { background:var(--accent-dim); }
     .ct-subnav-tools { margin-left:auto; display:flex; gap:6px; align-items:center; }
+    .ct-subtype-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(80px,1fr)); gap:6px; margin-top:4px; }
+    .ct-subtype-btn { display:flex; flex-direction:column; align-items:center; gap:3px; padding:8px 4px; border:2px solid var(--border); border-radius:8px; background:var(--surface); cursor:pointer; font-size:11px; color:var(--text-2); transition:all 0.15s; font-family:inherit; }
+    .ct-subtype-btn:hover { border-color:var(--accent); color:var(--text); background:var(--surface-1); }
+    .ct-subtype-btn.active { border-color:var(--accent); background:var(--accent-dim,rgba(99,102,241,0.12)); color:var(--text); font-weight:600; }
+    .ct-subtype-icon { font-size:18px; line-height:1; }
+    .ct-nav-btn-icon { font-size:13px; margin-right:2px; }
     .ct-section { display:none; flex-direction:column; flex:1; overflow:hidden; }
     .ct-section.active { display:flex; }
     .ct-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:10px; padding:12px 14px; overflow-y:auto; flex:1; }
@@ -4168,10 +4174,18 @@
 
 <!-- Add / Edit Sub-tab modal -->
 <div class="overlay hidden" id="ct-subtab-modal">
-  <div class="modal" style="max-width:360px;">
+  <div class="modal" style="max-width:440px;">
     <div class="modal-title">
       <span id="ct-subtab-modal-title">＋ Add Sub-tab</span>
       <button class="btn-icon modal-close" id="ct-subtab-modal-close"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="fgrp">
+      <label class="flbl">Type</label>
+      <div class="ct-subtype-grid" id="ct-subtab-type-grid"></div>
+    </div>
+    <div class="fgrp" id="ct-subtab-icon-fgrp">
+      <label class="flbl">Icon (emoji)</label>
+      <input class="fin" id="ct-subtab-icon" type="text" placeholder="📁" maxlength="10" style="max-width:80px;">
     </div>
     <div class="fgrp">
       <label class="flbl">Sub-tab Name *</label>
@@ -17332,6 +17346,18 @@ function tdpDeletePrint(id) {
   let _ctEditingTabId = null; // tab id in create/rename modal (null = create)
   let _ctEditingStId  = null; // sub-tab id in subtab modal (null = add)
 
+  const CT_SUBTAB_TYPES = [
+    { type: 'links',     icon: '🔗', label: 'Links' },
+    { type: 'notes',     icon: '📝', label: 'Notes' },
+    { type: 'ideas',     icon: '💡', label: 'Ideas' },
+    { type: 'scratches', icon: '✏️', label: 'Scratches' },
+    { type: 'resources', icon: '📚', label: 'Resources' },
+    { type: 'tasks',     icon: '✅', label: 'Tasks' },
+    { type: 'bookmarks', icon: '🔖', label: 'Bookmarks' },
+    { type: 'goals',     icon: '🎯', label: 'Goals' },
+    { type: 'custom',    icon: '📁', label: 'Custom' },
+  ];
+
   function ctEnsure() {
     if (!Array.isArray(S.customTabs)) S.customTabs = [];
   }
@@ -17412,9 +17438,48 @@ function tdpDeletePrint(id) {
     _ctEditingStId = stId || null;
     const ct = getCustomTab(ctId);
     const st = stId && ct ? (ct.subtabs||[]).find(s => s.id === stId) : null;
-    document.getElementById('ct-subtab-modal-title').textContent = st ? '✏️ Rename Sub-tab' : '＋ Add Sub-tab';
+    document.getElementById('ct-subtab-modal-title').textContent = st ? '✏️ Edit Sub-tab' : '＋ Add Sub-tab';
     document.getElementById('ct-subtab-modal-save').textContent  = st ? 'Save' : 'Add';
     document.getElementById('ct-subtab-name').value = st ? st.name : '';
+
+    // Determine active type and icon
+    let activeType = st ? (st.type || 'custom') : 'links';
+    const activeIcon = st ? (st.icon || CT_SUBTAB_TYPES.find(t => t.type === activeType)?.icon || '📁') : '';
+
+    // Render type picker
+    const typeGrid = document.getElementById('ct-subtab-type-grid');
+    if (typeGrid) {
+      typeGrid.innerHTML = CT_SUBTAB_TYPES.map(t => `
+        <button class="ct-subtype-btn${t.type === activeType ? ' active' : ''}" data-subtype="${t.type}" data-icon="${t.icon}" title="${t.label}">
+          <span class="ct-subtype-icon">${t.icon}</span>
+          <span>${t.label}</span>
+        </button>
+      `).join('');
+      typeGrid.querySelectorAll('.ct-subtype-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          typeGrid.querySelectorAll('.ct-subtype-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          const isCustom = btn.dataset.subtype === 'custom';
+          const iconFgrp = document.getElementById('ct-subtab-icon-fgrp');
+          if (iconFgrp) iconFgrp.style.display = isCustom ? '' : 'none';
+          if (!isCustom) {
+            document.getElementById('ct-subtab-icon').value = btn.dataset.icon;
+          }
+          // Auto-fill name if empty and type selected
+          const nameInput = document.getElementById('ct-subtab-name');
+          if (nameInput && !nameInput.value.trim()) {
+            nameInput.value = btn.dataset.subtype !== 'custom' ? CT_SUBTAB_TYPES.find(t => t.type === btn.dataset.subtype)?.label || '' : '';
+          }
+        });
+      });
+    }
+
+    // Set icon field and visibility
+    const iconFgrp = document.getElementById('ct-subtab-icon-fgrp');
+    const isCustom = activeType === 'custom';
+    if (iconFgrp) iconFgrp.style.display = isCustom ? '' : 'none';
+    document.getElementById('ct-subtab-icon').value = isCustom ? (activeIcon || '📁') : (activeIcon || CT_SUBTAB_TYPES.find(t => t.type === activeType)?.icon || '📁');
+
     document.getElementById('ct-subtab-modal').classList.remove('hidden');
     document.getElementById('ct-subtab-name').focus();
     // Store current ctId for save handler
@@ -17436,17 +17501,28 @@ function tdpDeletePrint(id) {
     const ctId = document.getElementById('ct-subtab-modal-save').dataset.ct;
     const ct = getCustomTab(ctId);
     if (!ct) return;
+
+    // Resolve type and icon from the picker
+    const activeBtn = document.querySelector('#ct-subtab-type-grid .ct-subtype-btn.active');
+    const selectedType = activeBtn ? activeBtn.dataset.subtype : 'custom';
+    let selectedIcon;
+    if (selectedType === 'custom') {
+      selectedIcon = (document.getElementById('ct-subtab-icon').value.trim() || '📁');
+    } else {
+      selectedIcon = CT_SUBTAB_TYPES.find(t => t.type === selectedType)?.icon || '📁';
+    }
+
     if (_ctEditingStId) {
       const st = (ct.subtabs||[]).find(s => s.id === _ctEditingStId);
-      if (st) st.name = name;
+      if (st) { st.name = name; st.type = selectedType; st.icon = selectedIcon; }
     } else {
       const stId = 'st_' + uid().replace(/-/g,'').slice(0,12);
       if (!ct.subtabs) ct.subtabs = [];
-      ct.subtabs.push({ id: stId, name, links: [], notes: [] });
+      ct.subtabs.push({ id: stId, name, type: selectedType, icon: selectedIcon, links: [], notes: [] });
       _ctCurrentStId = stId;
     }
     save(); closeSubtabModal(); renderCustomTab(ctId);
-    toast(_ctEditingStId ? 'Sub-tab renamed ✓' : 'Sub-tab added ✓', 'ok');
+    toast(_ctEditingStId ? 'Sub-tab updated ✓' : 'Sub-tab added ✓', 'ok');
   });
 
   // ── Main render function ─────────────────────────────────────────────────────
@@ -17472,7 +17548,7 @@ function tdpDeletePrint(id) {
       <div class="ct-subnav">
         ${ct.subtabs.map(st => `
           <button class="ct-nav-btn ${st.id === _ctCurrentStId ? 'active' : ''}"
-                  data-ct="${esc(ct.id)}" data-st="${esc(st.id)}">${esc(st.name)}</button>
+                  data-ct="${esc(ct.id)}" data-st="${esc(st.id)}">${st.icon ? `<span class="ct-nav-btn-icon">${esc(st.icon)}</span>` : ''}${esc(st.name)}</button>
         `).join('')}
         <button class="ct-nav-btn ct-add-subtab-btn" data-ct-add-subtab="${esc(ct.id)}" title="Add sub-tab">＋ Sub-tab</button>
         <div class="ct-subnav-tools">
@@ -17560,7 +17636,7 @@ function tdpDeletePrint(id) {
     return `
       <!-- Toolbar -->
       <div class="toolbar" style="flex-shrink:0;flex-wrap:wrap;gap:8px;border-top:none;">
-        <span class="toolbar-title">${esc(ct.icon||'📁')} ${esc(ct.name)} — ${esc(st.name)}</span>
+        <span class="toolbar-title">${esc(ct.icon||'📁')} ${esc(ct.name)} — ${st.icon ? esc(st.icon)+' ' : ''}${esc(st.name)}</span>
         <span class="toolbar-count" id="ct-item-count">0 items</span>
         <div class="spacer"></div>
         <input class="fin ct-search" type="search" placeholder="Search ${esc(st.name)}…" style="max-width:200px;padding:5px 10px;font-size:12.5px;" autocomplete="off">
