@@ -871,9 +871,9 @@
     .h-quran-ref { font-size: 10.5px; color: var(--accent-light); font-weight: 700; margin-top: 4px; }
 
     /* ===== GLOBAL SEARCH ===== */
-    .search-group { padding: 4px 16px 2px; font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-3); margin-top: 6px; }
-    .search-item { display: flex; align-items: center; gap: 10px; padding: 8px 16px; cursor: pointer; transition: background 0.1s; }
-    .search-item:hover, .search-item.selected { background: var(--surface-2); }
+    .search-group { display: flex; align-items: center; padding: 4px 16px 2px; font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-3); margin-top: 6px; }
+    .search-item { display: flex; align-items: center; gap: 10px; padding: 8px 16px; cursor: pointer; transition: background 0.1s; outline: none; }
+    .search-item:hover, .search-item.selected, .search-item:focus { background: var(--surface-2); }
     .search-item-icon { font-size: 14px; flex-shrink: 0; width: 20px; text-align: center; }
     .search-item-text { flex: 1; overflow: hidden; }
     .search-item-title { font-size: 13px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -2649,7 +2649,7 @@
       <svg class="search-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
       </svg>
-      <input class="search-input" id="search-input" type="text" placeholder="Search bookmarks… (Ctrl+K)" autocomplete="off">
+      <input class="search-input" id="search-input" type="text" placeholder="Search everything… (Ctrl+K)" autocomplete="off" readonly>
     </div>
 
     <div class="header-right">
@@ -6911,18 +6911,10 @@ document.getElementById('bm-sort-dir-btn')?.addEventListener('click', () => {
   renderBookmarks();
 });
 
-// Search (header — kept for global search compatibility; Ctrl+K focuses in-panel search)
-let srchT;
-document.getElementById('search-input').addEventListener('input', e => {
-  clearTimeout(srchT); srchT = setTimeout(()=>{
-    if(S.settings.tab==='bookmarks') {
-      const inner = document.getElementById('bm-inner-search');
-      if (inner) { inner.value = e.target.value; }
-      renderBookmarks();
-    }
-  }, 180);
-});
-document.addEventListener('keydown', e => { if((e.ctrlKey||e.metaKey)&&e.key==='k'){ e.preventDefault(); document.getElementById('bm-inner-search')?.focus() || document.getElementById('search-input').focus(); } });
+// Search (header — kept for global search compatibility; Ctrl+K opens the global search modal)
+document.getElementById('search-input').addEventListener('click', () => openSearch());
+document.getElementById('search-input').addEventListener('keydown', e => { if (e.key !== 'Tab' && e.key !== 'Escape') { e.preventDefault(); openSearch(); } });
+
 
 // ─── BOOKMARK MODAL ───────────────────────────────────────────────────────────
 function switchBMModalTab(tab) {
@@ -7290,7 +7282,7 @@ function toggleBookmarkSelection(id, event) {
 }
 
 function selectAllBookmarks() {
-  const bms = filteredBMs(document.getElementById('search-input').value);
+  const bms = filteredBMs(document.getElementById('bm-inner-search')?.value || '');
   selectedBookmarks.clear();
   bms.forEach(b => selectedBookmarks.add(b.id));
   updateBatchToolbar();
@@ -15486,12 +15478,12 @@ document.getElementById('import-chrome-btn')?.addEventListener('click', () => {
 });
 
 // ─── GLOBAL SEARCH ────────────────────────────────────────────────────────────
-function openSearch() {
+function openSearch(q) {
   document.getElementById('search-modal').classList.remove('hidden');
   const inp = document.getElementById('search-input-modal');
-  inp.value = '';
+  inp.value = (q !== undefined && q !== null) ? q : '';
   inp.focus();
-  renderSearchResults('');
+  renderSearchResults(inp.value);
 }
 function closeSearch() {
   document.getElementById('search-modal').classList.add('hidden');
@@ -15506,51 +15498,97 @@ function renderSearchResults(q) {
   const el = document.getElementById('search-results');
   if (!el) return;
   const query = q.toLowerCase().trim();
-  if (!query) { el.innerHTML = '<div class="search-empty">Start typing to search bookmarks, notes, tasks, prompts and videos…</div>'; return; }
+  if (!query) { el.innerHTML = '<div class="search-empty">Start typing to search across bookmarks, notes, tasks, prompts, videos, books, shopping and learning…</div>'; return; }
   const results = [];
+  const totals = {};
+  function addResults(type, icon, tab, matches, mapper, limit) {
+    totals[type] = matches.length;
+    matches.slice(0, limit).forEach(item => results.push(Object.assign({ type, icon, tab }, mapper(item))));
+  }
   // Bookmarks (personal)
-  (S.bookmarks||[]).filter(b =>
-    (b.name||'').toLowerCase().includes(query) ||
-    (b.url||'').toLowerCase().includes(query) ||
-    (b.description||'').toLowerCase().includes(query) ||
-    (b.category||'').toLowerCase().includes(query) ||
-    (b.tags||[]).some(t => t.toLowerCase().includes(query))
-  ).slice(0,6).forEach(b => results.push({ type:'bookmark', icon:'🔖', title:b.name||b.url, sub:b.url, badge:b.category||'', tab:'bookmarks' }));
+  addResults('bookmark', '🔖', 'bookmarks',
+    (S.bookmarks||[]).filter(b =>
+      (b.name||'').toLowerCase().includes(query) ||
+      (b.url||'').toLowerCase().includes(query) ||
+      (b.description||'').toLowerCase().includes(query) ||
+      (b.category||'').toLowerCase().includes(query) ||
+      (b.tags||[]).some(t => t.toLowerCase().includes(query))
+    ), b => ({ title: b.name||b.url, sub: b.url||'', badge: b.category||'' }), 6);
   // Work Bookmarks
-  (S.workbookmarks||[]).filter(b =>
-    (b.name||'').toLowerCase().includes(query) ||
-    (b.url||'').toLowerCase().includes(query) ||
-    (b.description||'').toLowerCase().includes(query) ||
-    (b.category||'').toLowerCase().includes(query)
-  ).slice(0,6).forEach(b => results.push({ type:'workbookmark', icon:'💼', title:b.name||b.url, sub:b.url, badge:b.category||'', tab:'workbookmarks' }));
+  addResults('workbookmark', '💼', 'workbookmarks',
+    (S.workbookmarks||[]).filter(b =>
+      (b.name||'').toLowerCase().includes(query) ||
+      (b.url||'').toLowerCase().includes(query) ||
+      (b.description||'').toLowerCase().includes(query) ||
+      (b.category||'').toLowerCase().includes(query)
+    ), b => ({ title: b.name||b.url, sub: b.url||'', badge: b.category||'' }), 6);
   // Tasks
-  (S.tasks||[]).filter(t => (t.text||'').toLowerCase().includes(query))
-    .slice(0,5).forEach(t => results.push({ type:'task', icon:'✅', title:t.text, sub: t.status==='done'?'Done':'Pending', badge:'', tab:'tasks' }));
+  addResults('task', '✅', 'tasks',
+    (S.tasks||[]).filter(t => (t.text||'').toLowerCase().includes(query)),
+    t => ({ title: t.text, sub: t.status==='done'?'Done':'Pending', badge: '' }), 5);
   // Notes
-  Object.entries(S.notes||{}).filter(([d,n]) => d.includes(query) || (n.text||'').toLowerCase().includes(query))
-    .slice(0,4).forEach(([d,n]) => results.push({ type:'note', icon:'📝', title:d, sub:(n.text||'').slice(0,60), badge:'', tab:'notes' }));
+  addResults('note', '📝', 'notes',
+    Object.entries(S.notes||{}).filter(([d,n]) => d.includes(query) || (n.text||'').toLowerCase().includes(query)),
+    ([d,n]) => ({ title: d, sub: (n.text||'').slice(0,60), badge: '' }), 4);
   // Prompts
-  (S.prompts||[]).filter(p => (p.title||'').toLowerCase().includes(query) || (p.prompt||'').toLowerCase().includes(query))
-    .slice(0,5).forEach(p => results.push({ type:'prompt', icon:'💬', title:p.title, sub:p.platform||'', badge:'', tab:'prompts' }));
+  addResults('prompt', '💬', 'prompts',
+    (S.prompts||[]).filter(p => (p.title||'').toLowerCase().includes(query) || (p.prompt||'').toLowerCase().includes(query)),
+    p => ({ title: p.title, sub: p.platform||'', badge: '' }), 5);
   // Videos
-  (S.videos||[]).filter(v => (v.title||'').toLowerCase().includes(query))
-    .slice(0,5).forEach(v => results.push({ type:'video', icon:'▶️', title:v.title, sub:v.status||'unwatched', badge:'', tab:'videos' }));
-  if (!results.length) { el.innerHTML = '<div class="search-empty">No results found.</div>'; return; }
+  addResults('video', '▶️', 'videos',
+    (S.videos||[]).filter(v => (v.title||'').toLowerCase().includes(query)),
+    v => ({ title: v.title, sub: v.status||'unwatched', badge: '' }), 5);
+  // Books
+  addResults('book', '📚', 'books',
+    (S.books||[]).filter(b =>
+      (b.title||'').toLowerCase().includes(query) ||
+      (b.url||'').toLowerCase().includes(query)
+    ), b => ({ title: b.title||b.url, sub: b.url||'', badge: b.status||'' }), 5);
+  // Shopping
+  addResults('shopping', '🛒', 'shopping',
+    (S.shopping||[]).filter(s =>
+      (s.name||'').toLowerCase().includes(query) ||
+      (s.url||'').toLowerCase().includes(query) ||
+      (s.category||'').toLowerCase().includes(query)
+    ), s => ({ title: s.name||s.url, sub: s.url||'', badge: s.category||'' }), 5);
+  // Learning
+  addResults('learning', '🎓', 'learning',
+    (S.learning||[]).filter(l =>
+      (l.title||'').toLowerCase().includes(query) ||
+      (l.url||'').toLowerCase().includes(query) ||
+      (l.category||'').toLowerCase().includes(query) ||
+      (l.notes||'').toLowerCase().includes(query)
+    ), l => ({ title: l.title||l.url, sub: l.url||'', badge: l.status||'' }), 5);
+  // Scouting links & resources
+  const scoutMatches = [...(S.scouting?.links||[]), ...(S.scouting?.resources||[])].filter(x =>
+    (x.title||'').toLowerCase().includes(query) ||
+    (x.url||'').toLowerCase().includes(query) ||
+    (x.notes||'').toLowerCase().includes(query)
+  );
+  addResults('scouting', '🔎', 'scouting', scoutMatches,
+    x => ({ title: x.title||x.url, sub: x.url||'', badge: x.category||'' }), 5);
+
+  if (!results.length) { el.innerHTML = `<div class="search-empty">No results found for "<strong>${esc(q)}</strong>".</div>`; return; }
   const grouped = {};
   results.forEach(r => { if (!grouped[r.type]) grouped[r.type] = []; grouped[r.type].push(r); });
-  const typeLabels = { bookmark:'Bookmarks', workbookmark:'Work Bookmarks', task:'Tasks', note:'Notes', prompt:'AI Prompts', video:'Videos' };
-  el.innerHTML = Object.entries(grouped).map(([type, items]) => `
-    <div class="search-group">${typeLabels[type]} <span style="font-weight:400;opacity:0.6;">(${items.length})</span></div>
-    ${items.map((r,i) => `<div class="search-item" data-tab="${r.tab}" data-idx="${i}" data-type="${r.type}" data-url="${r.type==='bookmark'||r.type==='workbookmark' ? esc(r.sub) : ''}">
-      <span class="search-item-icon">${r.icon}</span>
-      <div class="search-item-text">
-        <div class="search-item-title">${hlSearch(r.title, query)}</div>
-        ${r.sub ? `<div class="search-item-sub">${hlSearch(r.sub, query)}</div>` : ''}
-      </div>
-      ${r.badge ? `<span class="search-item-badge">${esc(r.badge)}</span>` : ''}
-      ${(r.type==='bookmark'||r.type==='workbookmark') ? `<button class="act-btn" title="Copy URL" onclick="event.stopPropagation();copySearchUrl('${esc(r.sub)}')" style="flex-shrink:0;opacity:0.7;"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button>` : ''}
-    </div>`).join('')}
-  `).join('');
+  const typeLabels = { bookmark:'Bookmarks', workbookmark:'Work Bookmarks', task:'Tasks', note:'Notes', prompt:'AI Prompts', video:'Videos', book:'Books', shopping:'Shopping', learning:'Learning', scouting:'Scouting' };
+  const urlTypes = new Set(['bookmark','workbookmark','book','shopping','learning','scouting']);
+  const totalAll = Object.values(totals).reduce((a,b) => a+b, 0);
+  el.innerHTML = `<div style="padding:6px 16px 4px;font-size:11px;color:var(--text-3);">${totalAll} result${totalAll!==1?'s':''} found across all sections</div>` +
+    Object.entries(grouped).map(([type, items]) => {
+      const total = totals[type] || items.length;
+      const showMore = total > items.length;
+      return `<div class="search-group"><span>${typeLabels[type]}</span><span style="font-weight:400;opacity:0.6;margin-left:4px;">(${total})</span>${showMore ? `<button class="act-btn search-view-all" data-tab="${items[0].tab}" style="margin-left:auto;font-size:11px;color:var(--accent);background:none;border:none;cursor:pointer;padding:0 4px;">View all ${total} →</button>` : ''}</div>
+      ${items.map((r,i) => `<div class="search-item" data-tab="${r.tab}" data-idx="${i}" data-type="${r.type}" data-url="${urlTypes.has(r.type) ? esc(r.sub||'') : ''}" tabindex="-1">
+        <span class="search-item-icon">${r.icon}</span>
+        <div class="search-item-text">
+          <div class="search-item-title">${hlSearch(r.title, query)}</div>
+          ${r.sub ? `<div class="search-item-sub">${hlSearch(r.sub, query)}</div>` : ''}
+        </div>
+        ${r.badge ? `<span class="search-item-badge">${esc(r.badge)}</span>` : ''}
+        ${(urlTypes.has(r.type) && r.sub) ? `<button class="act-btn" title="Copy URL" onclick="event.stopPropagation();copySearchUrl('${esc(r.sub)}')" style="flex-shrink:0;opacity:0.7;"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button>` : ''}
+      </div>`).join('')}`;
+    }).join('');
   el.querySelectorAll('.search-item').forEach(item => {
     item.addEventListener('click', e => {
       if (e.target.closest('.act-btn')) return;
@@ -15559,11 +15597,26 @@ function renderSearchResults(q) {
       else { switchTab(item.dataset.tab); closeSearch(); }
     });
   });
+  el.querySelectorAll('.search-view-all').forEach(btn => {
+    btn.addEventListener('click', () => { switchTab(btn.dataset.tab); closeSearch(); });
+  });
 }
 function copySearchUrl(url) {
   navigator.clipboard?.writeText(url).then(() => toast('URL copied!', 'ok')).catch(() => toast('Copy failed', 'err'));
 }
 document.getElementById('search-input-modal')?.addEventListener('input', e => renderSearchResults(e.target.value));
+document.getElementById('search-input-modal')?.addEventListener('keydown', e => {
+  const items = Array.from(document.querySelectorAll('#search-results .search-item'));
+  if (!items.length) return;
+  if (e.key === 'ArrowDown') { e.preventDefault(); items[0].focus(); }
+});
+document.getElementById('search-results')?.addEventListener('keydown', e => {
+  const items = Array.from(document.querySelectorAll('#search-results .search-item'));
+  const idx = items.indexOf(document.activeElement);
+  if (e.key === 'ArrowDown') { e.preventDefault(); const next = items[idx + 1]; if (next) next.focus(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); if (idx <= 0) document.getElementById('search-input-modal')?.focus(); else items[idx - 1].focus(); }
+  else if (e.key === 'Enter') { e.preventDefault(); document.activeElement?.click(); }
+});
 document.getElementById('search-modal')?.addEventListener('click', e => { if (e.target === e.currentTarget) closeSearch(); });
 document.getElementById('global-search-btn')?.addEventListener('click', openSearch);
 document.getElementById('shortcuts-btn')?.addEventListener('click', () => document.getElementById('shortcuts-modal').classList.remove('hidden'));
