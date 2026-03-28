@@ -2254,6 +2254,10 @@
     .ct-subtype-btn.active { border-color:var(--accent); background:var(--accent-dim,rgba(99,102,241,0.12)); color:var(--text); font-weight:600; }
     .ct-subtype-icon { font-size:18px; line-height:1; }
     .ct-nav-btn-icon { font-size:13px; margin-right:2px; }
+    .ct-st-btn-wrap { position:relative; display:inline-flex; align-items:center; }
+    .ct-st-edit-btn { position:absolute; top:-5px; right:-5px; width:17px; height:17px; font-size:9px; padding:0; border:1px solid var(--border); border-radius:50%; background:var(--surface-2); color:var(--text-2); cursor:pointer; display:none; align-items:center; justify-content:center; line-height:1; z-index:1; transition:background 0.15s,color 0.15s; }
+    .ct-st-btn-wrap:hover .ct-st-edit-btn, .ct-st-btn-wrap:focus-within .ct-st-edit-btn { display:flex; }
+    .ct-st-edit-btn:hover { background:var(--accent); color:#fff; border-color:var(--accent); }
     .ct-section { display:none; flex-direction:column; flex:1; overflow:hidden; }
     .ct-section.active { display:flex; }
     .ct-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:10px; padding:12px 14px; overflow-y:auto; flex:1; }
@@ -17459,12 +17463,8 @@ function tdpDeletePrint(id) {
         btn.addEventListener('click', () => {
           typeGrid.querySelectorAll('.ct-subtype-btn').forEach(b => b.classList.remove('active'));
           btn.classList.add('active');
-          const isCustom = btn.dataset.subtype === 'custom';
-          const iconFgrp = document.getElementById('ct-subtab-icon-fgrp');
-          if (iconFgrp) iconFgrp.style.display = isCustom ? '' : 'none';
-          if (!isCustom) {
-            document.getElementById('ct-subtab-icon').value = btn.dataset.icon;
-          }
+          // Icon field is always visible; pre-fill with the type's default icon
+          document.getElementById('ct-subtab-icon').value = btn.dataset.icon || '📁';
           // Auto-fill name if empty and type selected
           const nameInput = document.getElementById('ct-subtab-name');
           if (nameInput && !nameInput.value.trim()) {
@@ -17474,11 +17474,10 @@ function tdpDeletePrint(id) {
       });
     }
 
-    // Set icon field and visibility
+    // Set icon field — always visible so any sub-tab type's icon can be customised
     const iconFgrp = document.getElementById('ct-subtab-icon-fgrp');
-    const isCustom = activeType === 'custom';
-    if (iconFgrp) iconFgrp.style.display = isCustom ? '' : 'none';
-    document.getElementById('ct-subtab-icon').value = isCustom ? (activeIcon || '📁') : (activeIcon || CT_SUBTAB_TYPES.find(t => t.type === activeType)?.icon || '📁');
+    if (iconFgrp) iconFgrp.style.display = '';
+    document.getElementById('ct-subtab-icon').value = activeIcon || CT_SUBTAB_TYPES.find(t => t.type === activeType)?.icon || '📁';
 
     document.getElementById('ct-subtab-modal').classList.remove('hidden');
     document.getElementById('ct-subtab-name').focus();
@@ -17502,15 +17501,10 @@ function tdpDeletePrint(id) {
     const ct = getCustomTab(ctId);
     if (!ct) return;
 
-    // Resolve type and icon from the picker
+    // Resolve type and icon from the picker — icon always comes from the input field
     const activeBtn = document.querySelector('#ct-subtab-type-grid .ct-subtype-btn.active');
     const selectedType = activeBtn ? activeBtn.dataset.subtype : 'custom';
-    let selectedIcon;
-    if (selectedType === 'custom') {
-      selectedIcon = (document.getElementById('ct-subtab-icon').value.trim() || '📁');
-    } else {
-      selectedIcon = CT_SUBTAB_TYPES.find(t => t.type === selectedType)?.icon || '📁';
-    }
+    const selectedIcon = document.getElementById('ct-subtab-icon').value.trim() || CT_SUBTAB_TYPES.find(t => t.type === selectedType)?.icon || '📁';
 
     if (_ctEditingStId) {
       const st = (ct.subtabs||[]).find(s => s.id === _ctEditingStId);
@@ -17547,14 +17541,16 @@ function tdpDeletePrint(id) {
       <!-- Sub-nav -->
       <div class="ct-subnav">
         ${ct.subtabs.map(st => `
-          <button class="ct-nav-btn ${st.id === _ctCurrentStId ? 'active' : ''}"
-                  data-ct="${esc(ct.id)}" data-st="${esc(st.id)}">${st.icon ? `<span class="ct-nav-btn-icon">${esc(st.icon)}</span>` : ''}${esc(st.name)}</button>
+          <span class="ct-st-btn-wrap">
+            <button class="ct-nav-btn ${st.id === _ctCurrentStId ? 'active' : ''}"
+                    data-ct="${esc(ct.id)}" data-st="${esc(st.id)}">${st.icon ? `<span class="ct-nav-btn-icon">${esc(st.icon)}</span>` : ''}${esc(st.name)}</button>
+            <button class="ct-st-edit-btn" data-ct-rename-st="${esc(st.id)}" data-ct="${esc(ct.id)}" title="Edit sub-tab" aria-label="Edit sub-tab ${esc(st.name)}">✏</button>
+          </span>
         `).join('')}
         <button class="ct-nav-btn ct-add-subtab-btn" data-ct-add-subtab="${esc(ct.id)}" title="Add sub-tab">＋ Sub-tab</button>
         <div class="ct-subnav-tools">
-          ${activeSt ? `<button class="btn" data-ct-rename-st="${esc(activeSt.id)}" data-ct="${esc(ct.id)}" title="Rename sub-tab" style="font-size:11px;padding:4px 8px;">✏️</button>
-          <button class="btn" data-ct-delete-st="${esc(activeSt.id)}" data-ct="${esc(ct.id)}" title="Delete sub-tab" style="font-size:11px;padding:4px 8px;color:var(--danger);">🗑</button>` : ''}
-          <button class="btn" data-ct-settings="${esc(ct.id)}" title="Tab settings" style="font-size:11px;padding:4px 8px;">⚙ Tab</button>
+          ${activeSt ? `<button class="btn" data-ct-delete-st="${esc(activeSt.id)}" data-ct="${esc(ct.id)}" title="Delete sub-tab" style="font-size:11px;padding:4px 8px;color:var(--danger);">🗑</button>` : ''}
+          <button class="btn" data-ct-settings="${esc(ct.id)}" title="Edit tab name, icon and color" style="font-size:11px;padding:4px 8px;">✏️ Edit Tab</button>
           <button class="btn" data-ct-delete="${esc(ct.id)}" title="Delete this tab" style="font-size:11px;padding:4px 8px;color:var(--danger);">🗑 Delete Tab</button>
         </div>
       </div>
