@@ -2649,7 +2649,7 @@
       <svg class="search-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
       </svg>
-      <input class="search-input" id="search-input" type="text" placeholder="Search everything… (Ctrl+K)" autocomplete="off" readonly>
+      <input class="search-input" id="search-input" type="text" placeholder="Search everything… (Ctrl+K)" autocomplete="off" readonly role="button" aria-label="Open global search (Ctrl+K)" aria-haspopup="dialog">
     </div>
 
     <div class="header-right">
@@ -6913,7 +6913,7 @@ document.getElementById('bm-sort-dir-btn')?.addEventListener('click', () => {
 
 // Search (header — kept for global search compatibility; Ctrl+K opens the global search modal)
 document.getElementById('search-input').addEventListener('click', () => openSearch());
-document.getElementById('search-input').addEventListener('keydown', e => { if (e.key !== 'Tab' && e.key !== 'Escape') { e.preventDefault(); openSearch(); } });
+document.getElementById('search-input').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ' || (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey)) { e.preventDefault(); openSearch(); } });
 
 
 // ─── BOOKMARK MODAL ───────────────────────────────────────────────────────────
@@ -15614,7 +15614,7 @@ document.getElementById('search-results')?.addEventListener('keydown', e => {
   const items = Array.from(document.querySelectorAll('#search-results .search-item'));
   const idx = items.indexOf(document.activeElement);
   if (e.key === 'ArrowDown') { e.preventDefault(); const next = items[idx + 1]; if (next) next.focus(); }
-  else if (e.key === 'ArrowUp') { e.preventDefault(); if (idx <= 0) document.getElementById('search-input-modal')?.focus(); else items[idx - 1].focus(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); if (idx > 0) items[idx - 1].focus(); else document.getElementById('search-input-modal')?.focus(); }
   else if (e.key === 'Enter') { e.preventDefault(); document.activeElement?.click(); }
 });
 document.getElementById('search-modal')?.addEventListener('click', e => { if (e.target === e.currentTarget) closeSearch(); });
