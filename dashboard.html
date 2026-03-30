@@ -545,6 +545,7 @@
       background: var(--surface); border-right: 1px solid var(--border);
       overflow-y: auto; padding: 10px 0; display: flex; flex-direction: column;
       box-shadow: 2px 0 12px rgba(0,0,0,0.08);
+      -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
     }
     .sidebar::-webkit-scrollbar { width: 3px; }
     .sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
@@ -606,7 +607,7 @@
 
     /* ===== MAIN CONTENT ===== */
     .main { display: flex; flex-direction: column; overflow: hidden; height: 100%; }
-    .panel { flex: 1; overflow-y: auto; padding: 18px 20px; min-height: 0; }
+    .panel { flex: 1; overflow-y: auto; padding: 18px 20px; min-height: 0; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
     .panel::-webkit-scrollbar { width: 5px; }
     .panel::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
     /* Apps panel: no outer padding, no outer scroll — grid handles its own scroll */
@@ -2566,6 +2567,7 @@
       background: var(--surface); border-right: 1px solid var(--border);
       z-index: 201; transform: translateX(-100%); transition: transform 0.28s cubic-bezier(0.4,0,0.2,1);
       overflow-y: auto; display: flex; flex-direction: column; box-shadow: 4px 0 24px rgba(0,0,0,0.3);
+      -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
     }
     .mobile-drawer.open { transform: translateX(0); }
     .mobile-drawer::-webkit-scrollbar { width: 3px; }
@@ -2614,7 +2616,7 @@
 
     /* Add padding to main content on mobile so bottom nav doesn't cover content */
     @media (max-width: 720px) {
-      body { overflow: hidden; }
+      body { overflow: hidden; overscroll-behavior: none; }
       .mobile-menu-btn { display: inline-flex; }
       .mobile-bottom-nav { display: flex; }
 
@@ -2649,12 +2651,23 @@
       /* Bookmarks grid: 2 cols on mobile */
       .bm-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; padding: 10px 10px; }
 
-      /* Modals fit the screen */
-      .modal { width: 96%; max-width: none; margin: 8px; padding: 16px; }
+      /* Modals fit the screen and scroll when keyboard is open */
+      .modal { width: 96%; max-width: none; margin: 8px; padding: 16px; max-height: 85vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+
+      /* Prevent iOS auto-zoom on input focus (requires font-size >= 16px) */
+      .fin, .fin.fin-title, .search-input, .task-edit-input, .wth-in, .field-input,
+      input[type="text"], input[type="url"], input[type="email"], input[type="search"],
+      input[type="password"], input[type="number"], textarea, select { font-size: 16px !important; }
+
+      /* Toast: float above bottom nav */
+      .toasts { bottom: calc(60px + env(safe-area-inset-bottom) + 10px); right: 10px; }
 
       /* Make buttons bigger touch targets */
-      .btn { min-height: 42px; }
-      .act-btn { width: 34px; height: 34px; }
+      .btn { min-height: 44px; }
+      .act-btn { min-width: 44px; min-height: 44px; }
+
+      /* Larger touch target for bottom nav items */
+      .mob-nav-item { min-height: 44px; }
     }
 
     @media (max-width: 400px) {
