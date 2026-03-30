@@ -4677,10 +4677,10 @@
 
 <!-- Bookmark Item Edit Modal -->
 <div class="overlay hidden" id="bkl-edit-modal">
-  <div class="modal" style="max-width:380px;">
+  <div class="modal" style="max-width:400px;">
     <div class="modal-title">
       <span style="font-size:16px;line-height:1;margin-right:4px;">✏️</span>
-      <span>Edit Bookmark</span>
+      <span id="bkl-edit-modal-title">Edit Bookmark</span>
       <button class="btn-icon modal-close" id="bkl-edit-close"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
     </div>
     <div style="margin-top:8px;display:flex;flex-direction:column;gap:8px;">
@@ -4693,6 +4693,13 @@
       </label>
       <label style="font-size:12px;color:var(--text-2);">URL
         <input class="fin" id="bkl-edit-url" placeholder="https://…" style="display:block;margin-top:3px;width:100%;box-sizing:border-box;">
+      </label>
+      <label style="font-size:12px;color:var(--text-2);">Custom Icon <span style="font-size:10px;opacity:0.6;">(optional — paste image URL to override auto icon)</span>
+        <div style="display:flex;gap:6px;margin-top:3px;align-items:center;">
+          <img id="bkl-edit-icon-prev" src="" alt="" width="20" height="20" style="border-radius:4px;flex-shrink:0;display:none;">
+          <input class="fin" id="bkl-edit-icon" placeholder="https://… icon image URL" style="flex:1;box-sizing:border-box;">
+          <button class="btn" id="bkl-edit-icon-clear" title="Clear custom icon" style="font-size:11px;padding:4px 8px;flex-shrink:0;">✕ Clear</button>
+        </div>
       </label>
     </div>
     <div class="modal-footer">
@@ -8930,19 +8937,7 @@ function renderWidgets() {
           e.stopPropagation();
           const idx = parseInt(btn.dataset.idx);
           const widget = w(); if (!widget || Number.isNaN(idx)) return;
-          const link = (widget.config.links || [])[idx];
-          if (!link) return;
-          const nextName = prompt('Edit AI bookmark name:', link.name || '');
-          if (nextName === null) return;
-          const nextUrl = prompt('Edit AI bookmark URL (http:// or https://):', link.url || '');
-          if (nextUrl === null) return;
-          const cleanUrl = nextUrl.trim();
-          if (!cleanUrl) { toast('URL is required.', 'err'); return; }
-          if (!cleanUrl.match(/^https?:\/\//i)) { toast('URL must start with http:// or https://', 'err'); return; }
-          link.name = nextName.trim() || domain(cleanUrl);
-          link.url = cleanUrl;
-          save(); renderWidgets();
-          toast('AI bookmark updated!', 'ok');
+          openAiLpEditModal(widget.id, idx);
         });
       });
       const addName = el.querySelector('.ai-lp-add-name');
@@ -9397,13 +9392,13 @@ function renderAILaunchpadWidget(w) {
 
   const cards = links.map((a, i) => editing
     ? `<div class="ai-lp-card ai-lp-edit-card" data-idx="${i}" title="${esc(a.name)}">
-        <img src="${favicon(a.url)}" width="22" height="22" onerror="this.src='';this.style.display='none'">
+        ${bklFaviconImg(a.url, 22, 22, a.customIcon)}
         <span class="ai-lp-name">${esc(a.name)}</span>
         <button class="ai-lp-edit bkl-edit" data-idx="${i}" title="Edit" aria-label="Edit link"><i class="fa-solid fa-pen" aria-hidden="true"></i></button>
         <button class="ai-lp-remove" data-idx="${i}" title="Remove" aria-label="Remove link"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
        </div>`
-    : `<a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer" class="ai-lp-card" title="${esc(a.name)}">
-        <img src="${favicon(a.url)}" width="22" height="22" onerror="this.src='';this.style.display='none'">
+    : `<a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer" class="ai-lp-card" title="${esc(a.name)}\n${esc(a.url)}">
+        ${bklFaviconImg(a.url, 22, 22, a.customIcon)}
         <span class="ai-lp-name">${esc(a.name)}</span>
        </a>`
   ).join('');
@@ -9449,22 +9444,33 @@ function renderAILaunchpadWidget(w) {
 }
 
 // ─── BOOKMARKS LIST WIDGET (Launchpad-style icon grid) ─────────────────────────
-function bklFaviconImg(url, w, h) {
+function bklFaviconImg(url, w, h, customIconUrl) {
+  if (customIconUrl) {
+    return `<img src="${esc(customIconUrl)}" width="${w}" height="${h}"
+                 onerror="this.onerror=null;this.style.display='none'"
+                 style="border-radius:6px;flex-shrink:0;">`;
+  }
   try {
     const host = new URL(url).hostname;
-    const primary = `https://www.google.com/s2/favicons?domain_url=${encodeURIComponent(url)}&sz=32`;
+    const primary = `https://www.google.com/s2/favicons?domain_url=${encodeURIComponent(url)}&sz=64`;
     const fallback = `https://icons.duckduckgo.com/ip3/${host}.ico`;
     return `<img src="${primary}" width="${w}" height="${h}"
                  onerror="this.onerror=null;this.src='${fallback}';this.addEventListener('error',function(){this.src='';this.style.display='none'},{once:true})"
                  style="border-radius:6px;flex-shrink:0;">`;
   } catch { return ''; }
 }
-/** Set favicon src on an <img> element with Google→DuckDuckGo→hide fallback chain. */
-function applyBklFavicon(imgEl, url) {
+/** Set favicon src on an <img> element with custom icon or Google→DuckDuckGo→hide fallback chain. */
+function applyBklFavicon(imgEl, url, customIconUrl) {
   if (!imgEl) return;
+  if (customIconUrl) {
+    imgEl.src = customIconUrl;
+    imgEl.onerror = function() { this.style.display = 'none'; };
+    imgEl.style.display = '';
+    return;
+  }
   try {
     const host = new URL(url).hostname;
-    imgEl.src = `https://www.google.com/s2/favicons?domain_url=${encodeURIComponent(url)}&sz=32`;
+    imgEl.src = `https://www.google.com/s2/favicons?domain_url=${encodeURIComponent(url)}&sz=64`;
     imgEl.onerror = function() {
       this.src = `https://icons.duckduckgo.com/ip3/${host}.ico`;
       this.onerror = function() { this.style.display = 'none'; };
@@ -9482,14 +9488,14 @@ function renderBookmarksListWidget(w) {
   const cards = items.length
     ? items.map(item => editing
         ? `<div class="ai-lp-card bkl-lp-card bkl-edit-mode-card" data-iid="${esc(item.id)}" draggable="true" title="${esc(item.name)}">
-            ${bklFaviconImg(item.url, 22, 22)}
+            ${bklFaviconImg(item.url, 22, 22, item.customIcon)}
             <span class="ai-lp-name">${esc(item.name)}</span>
             <button class="bkl-edit" data-iid="${esc(item.id)}" title="Edit" aria-label="Edit bookmark"><i class="fa-solid fa-pen" aria-hidden="true"></i></button>
             <button class="bkl-del" data-iid="${esc(item.id)}" title="Remove" aria-label="Remove bookmark"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
             <span class="bkl-drag-handle" role="img" aria-label="Drag to reorder" title="Drag to reorder">⠿</span>
            </div>`
-        : `<a href="${esc(item.url)}" target="_blank" rel="noopener noreferrer" class="ai-lp-card" title="${esc(item.name)}">
-            ${bklFaviconImg(item.url, 22, 22)}
+        : `<a href="${esc(item.url)}" target="_blank" rel="noopener noreferrer" class="ai-lp-card" title="${esc(item.name)}\n${esc(item.url)}">
+            ${bklFaviconImg(item.url, 22, 22, item.customIcon)}
             <span class="ai-lp-name">${esc(item.name)}</span>
            </a>`
       ).join('')
@@ -11266,21 +11272,56 @@ function closeWidgetConfigModal() {
 }
 
 // ─── BOOKMARK ITEM EDIT MODAL ──────────────────────────────────────────────────
-let _bklEditWidgetId = null, _bklEditItemId = null;
+// _bklEditAiIdx: when non-null we are editing an AI-Launchpad link by index
+let _bklEditWidgetId = null, _bklEditItemId = null, _bklEditAiIdx = null;
+
+function _bklModalSetIcon(iconUrl, autoUrl) {
+  const iconIn = document.getElementById('bkl-edit-icon');
+  const iconPrev = document.getElementById('bkl-edit-icon-prev');
+  if (iconIn) iconIn.value = iconUrl || '';
+  if (iconPrev) {
+    if (iconUrl) {
+      iconPrev.src = iconUrl;
+      iconPrev.style.display = '';
+      iconPrev.onerror = () => { iconPrev.style.display = 'none'; };
+    } else {
+      iconPrev.style.display = 'none';
+      iconPrev.src = '';
+    }
+  }
+  // Auto-fav preview: use custom if set, else auto-detect from URL
+  const favEl = document.getElementById('bkl-edit-fav');
+  if (favEl) applyBklFavicon(favEl, autoUrl, iconUrl || undefined);
+}
+
 function openBklEditModal(widgetId, itemId) {
   const widget = S.widgets.find(x => x.id === widgetId); if (!widget) return;
   const item = (widget.config.items || []).find(i => i.id === itemId); if (!item) return;
-  _bklEditWidgetId = widgetId; _bklEditItemId = itemId;
+  _bklEditWidgetId = widgetId; _bklEditItemId = itemId; _bklEditAiIdx = null;
+  document.getElementById('bkl-edit-modal-title').textContent = 'Edit Bookmark';
   document.getElementById('bkl-edit-name').value = item.name || '';
   document.getElementById('bkl-edit-url').value  = item.url  || '';
-  // Show favicon preview for existing URL
-  if (item.url) applyBklFavicon(document.getElementById('bkl-edit-fav'), item.url);
+  _bklModalSetIcon(item.customIcon || '', item.url || '');
   document.getElementById('bkl-edit-modal').classList.remove('hidden');
   setTimeout(() => document.getElementById('bkl-edit-name').focus(), 60);
 }
+
+function openAiLpEditModal(widgetId, idx) {
+  const widget = S.widgets.find(x => x.id === widgetId); if (!widget) return;
+  const link = (widget.config.links || [])[idx];
+  if (!link) return;
+  _bklEditWidgetId = widgetId; _bklEditItemId = null; _bklEditAiIdx = idx;
+  document.getElementById('bkl-edit-modal-title').textContent = 'Edit AI Link';
+  document.getElementById('bkl-edit-name').value = link.name || '';
+  document.getElementById('bkl-edit-url').value  = link.url  || '';
+  _bklModalSetIcon(link.customIcon || '', link.url || '');
+  document.getElementById('bkl-edit-modal').classList.remove('hidden');
+  setTimeout(() => document.getElementById('bkl-edit-name').focus(), 60);
+}
+
 function closeBklEditModal() {
   document.getElementById('bkl-edit-modal').classList.add('hidden');
-  _bklEditWidgetId = null; _bklEditItemId = null;
+  _bklEditWidgetId = null; _bklEditItemId = null; _bklEditAiIdx = null;
 }
 document.getElementById('bkl-edit-close').addEventListener('click', closeBklEditModal);
 document.getElementById('bkl-edit-cancel').addEventListener('click', closeBklEditModal);
@@ -11301,7 +11342,8 @@ document.getElementById('bkl-edit-detect').addEventListener('click', async () =>
     }
   } catch { toast('Detection failed.', 'err'); }
   btn.disabled = false; btn.textContent = '🔍 Detect';
-  applyBklFavicon(document.getElementById('bkl-edit-fav'), url);
+  const customIcon = document.getElementById('bkl-edit-icon')?.value.trim() || '';
+  applyBklFavicon(document.getElementById('bkl-edit-fav'), url, customIcon || undefined);
 });
 // Update favicon preview when URL changes in edit modal
 document.getElementById('bkl-edit-url').addEventListener('input', () => {
@@ -11309,19 +11351,60 @@ document.getElementById('bkl-edit-url').addEventListener('input', () => {
   const favEl = document.getElementById('bkl-edit-fav');
   if (!favEl) return;
   if (!url.match(/^https?:\/\//i)) { favEl.style.display = 'none'; return; }
-  applyBklFavicon(favEl, url);
+  const customIcon = document.getElementById('bkl-edit-icon')?.value.trim() || '';
+  applyBklFavicon(favEl, url, customIcon || undefined);
+});
+// Custom icon field: preview when changed
+document.getElementById('bkl-edit-icon').addEventListener('input', () => {
+  const iconUrl = document.getElementById('bkl-edit-icon').value.trim();
+  const url     = document.getElementById('bkl-edit-url').value.trim();
+  const iconPrev = document.getElementById('bkl-edit-icon-prev');
+  const favEl    = document.getElementById('bkl-edit-fav');
+  if (iconUrl) {
+    if (iconPrev) {
+      iconPrev.src = iconUrl;
+      iconPrev.style.display = '';
+      iconPrev.onerror = () => { iconPrev.style.display = 'none'; };
+    }
+    if (favEl) applyBklFavicon(favEl, url, iconUrl);
+  } else {
+    if (iconPrev) { iconPrev.src = ''; iconPrev.style.display = 'none'; }
+    if (favEl && url.match(/^https?:\/\//i)) applyBklFavicon(favEl, url);
+  }
+});
+// Clear custom icon button
+document.getElementById('bkl-edit-icon-clear').addEventListener('click', () => {
+  document.getElementById('bkl-edit-icon').value = '';
+  const iconPrev = document.getElementById('bkl-edit-icon-prev');
+  if (iconPrev) { iconPrev.src = ''; iconPrev.style.display = 'none'; }
+  const url = document.getElementById('bkl-edit-url').value.trim();
+  const favEl = document.getElementById('bkl-edit-fav');
+  if (favEl && url.match(/^https?:\/\//i)) applyBklFavicon(favEl, url);
 });
 document.getElementById('bkl-edit-save').addEventListener('click', () => {
-  const name = document.getElementById('bkl-edit-name').value.trim();
-  const url  = document.getElementById('bkl-edit-url').value.trim();
+  const name      = document.getElementById('bkl-edit-name').value.trim();
+  const url       = document.getElementById('bkl-edit-url').value.trim();
+  const customIcon= document.getElementById('bkl-edit-icon')?.value.trim() || '';
   if (!url) { toast('URL is required.', 'err'); return; }
   if (!url.match(/^https?:\/\//i)) { toast('URL must start with http:// or https://', 'err'); return; }
   const widget = S.widgets.find(x => x.id === _bklEditWidgetId); if (!widget) return;
-  const item = (widget.config.items || []).find(i => i.id === _bklEditItemId); if (!item) return;
-  item.name = name || domain(url);
-  item.url  = url;
-  save(); renderWidgets();
-  toast('Bookmark updated!', 'ok');
+  if (_bklEditAiIdx !== null) {
+    // AI Launchpad link
+    const link = (widget.config.links || [])[_bklEditAiIdx]; if (!link) return;
+    link.name = name || domain(url);
+    link.url  = url;
+    if (customIcon) link.customIcon = customIcon; else delete link.customIcon;
+    save(); renderWidgets();
+    toast('AI link updated!', 'ok');
+  } else {
+    // Bookmarks-list item
+    const item = (widget.config.items || []).find(i => i.id === _bklEditItemId); if (!item) return;
+    item.name = name || domain(url);
+    item.url  = url;
+    if (customIcon) item.customIcon = customIcon; else delete item.customIcon;
+    save(); renderWidgets();
+    toast('Bookmark updated!', 'ok');
+  }
   closeBklEditModal();
 });
 
