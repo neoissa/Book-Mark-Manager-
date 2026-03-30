@@ -9452,7 +9452,7 @@ function renderAILaunchpadWidget(w) {
 function bklFaviconImg(url, w, h) {
   try {
     const host = new URL(url).hostname;
-    const primary = `https://www.google.com/s2/favicons?domain=${host}&sz=32`;
+    const primary = `https://www.google.com/s2/favicons?domain_url=${encodeURIComponent(url)}&sz=32`;
     const fallback = `https://icons.duckduckgo.com/ip3/${host}.ico`;
     return `<img src="${primary}" width="${w}" height="${h}"
                  onerror="this.onerror=null;this.src='${fallback}';this.addEventListener('error',function(){this.src='';this.style.display='none'},{once:true})"
@@ -9464,7 +9464,7 @@ function applyBklFavicon(imgEl, url) {
   if (!imgEl) return;
   try {
     const host = new URL(url).hostname;
-    imgEl.src = `https://www.google.com/s2/favicons?domain=${host}&sz=32`;
+    imgEl.src = `https://www.google.com/s2/favicons?domain_url=${encodeURIComponent(url)}&sz=32`;
     imgEl.onerror = function() {
       this.src = `https://icons.duckduckgo.com/ip3/${host}.ico`;
       this.onerror = function() { this.style.display = 'none'; };
