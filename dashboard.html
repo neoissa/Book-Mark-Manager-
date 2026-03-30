@@ -2266,6 +2266,29 @@
     .tdp-editor-modal.open { display:flex; }
     .tdp-editor-box { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:24px; width:min(680px,96vw); max-height:90vh; display:flex; flex-direction:column; gap:14px; overflow-y:auto; }
 
+    /* ===== KICKOFF POLL TAB ===== */
+    .kickoff-day-row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:4px; }
+    .kickoff-day-btn { padding:8px 14px; border:2px solid var(--border); border-radius:24px; background:var(--surface); color:var(--text-2); font-size:13px; font-weight:700; cursor:pointer; transition:all 0.15s; font-family:inherit; text-transform:uppercase; letter-spacing:0.4px; }
+    .kickoff-day-btn:hover { border-color:var(--accent); color:var(--text); }
+    .kickoff-day-btn.active { background:var(--accent); border-color:var(--accent); color:#fff; }
+    .kickoff-stepper { display:flex; align-items:center; gap:6px; }
+    .kickoff-stepper-btn { width:48px; height:48px; font-size:26px; font-weight:700; border:2px solid var(--border); background:var(--surface-2); color:var(--text); cursor:pointer; border-radius:12px; display:flex; align-items:center; justify-content:center; transition:all 0.15s; font-family:inherit; line-height:1; touch-action:manipulation; user-select:none; }
+    .kickoff-stepper-btn:hover { background:var(--accent); border-color:var(--accent); color:#fff; }
+    .kickoff-stepper-btn:active { transform:scale(0.93); }
+    .kickoff-stepper-val { min-width:58px; text-align:center; font-size:28px; font-weight:800; color:var(--accent); }
+    .kickoff-form-card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:18px; display:flex; flex-direction:column; gap:14px; }
+    .kickoff-form-row { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+    .kickoff-form-label { font-size:13px; font-weight:700; color:var(--text); }
+    .kickoff-sessions-list { flex:1; overflow-y:auto; padding:0 14px 14px; display:flex; flex-direction:column; gap:10px; }
+    .kickoff-session-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:16px; display:flex; flex-direction:column; gap:8px; transition:border-color 0.15s; }
+    .kickoff-session-card:hover { border-color:var(--accent); }
+    .kickoff-session-day { display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; background:var(--accent); color:#fff; border-radius:20px; padding:3px 10px; }
+    .kickoff-session-desc { font-size:14px; font-weight:600; color:var(--text); }
+    .kickoff-session-players { font-size:24px; font-weight:800; color:var(--accent); }
+    .kickoff-session-notes { font-size:12.5px; color:var(--text-2); white-space:pre-wrap; }
+    .kickoff-session-meta { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+    .kickoff-players-row { display:flex; align-items:center; gap:8px; }
+
     /* ===== CUSTOM TABS ===== */
     .ct-subnav { display:flex; align-items:center; gap:4px; padding:8px 14px; background:var(--surface-1); border-bottom:1px solid var(--border); flex-shrink:0; flex-wrap:wrap; overflow-x:auto; }
     .ct-nav-btn { padding:5px 12px; border:none; background:transparent; color:var(--text-2); border-radius:7px; font-size:12.5px; font-weight:600; cursor:pointer; transition:all 0.15s; font-family:inherit; white-space:nowrap; }
@@ -4189,6 +4212,64 @@
         </div>
       </div>
 
+      <!-- KICKOFF POLL PANEL -->
+      <div id="panel-kickoff" class="panel hidden" style="display:flex;flex-direction:column;height:100%;overflow:hidden;">
+        <div class="toolbar" style="flex-shrink:0;">
+          <span class="toolbar-title">⚽ Kickoff Poll</span>
+          <span class="toolbar-count" id="kickoff-count">0 polls</span>
+          <div class="spacer"></div>
+          <button class="btn btn-primary" id="kickoff-new-btn" style="font-size:12px;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+            New Poll
+          </button>
+        </div>
+        <!-- Create / edit form (hidden by default) -->
+        <div id="kickoff-form-wrap" class="hidden" style="padding:0 14px 12px;flex-shrink:0;">
+          <div class="kickoff-form-card">
+            <!-- Day picker -->
+            <div>
+              <div class="kickoff-form-label" style="margin-bottom:8px;">Day of Week</div>
+              <div class="kickoff-day-row" id="kickoff-day-row">
+                <button class="kickoff-day-btn" data-day="Monday">Mon</button>
+                <button class="kickoff-day-btn" data-day="Tuesday">Tue</button>
+                <button class="kickoff-day-btn" data-day="Wednesday">Wed</button>
+                <button class="kickoff-day-btn" data-day="Thursday">Thu</button>
+                <button class="kickoff-day-btn" data-day="Friday">Fri</button>
+                <button class="kickoff-day-btn" data-day="Saturday">Sat</button>
+                <button class="kickoff-day-btn" data-day="Sunday">Sun</button>
+              </div>
+            </div>
+            <!-- Description -->
+            <div>
+              <label class="kickoff-form-label" style="display:block;margin-bottom:6px;" for="kickoff-desc-in">Session Description</label>
+              <input class="fin" id="kickoff-desc-in" type="text" placeholder="e.g. Thursday, April 9 – 9PM Football" autocomplete="off" style="width:100%;font-size:13px;padding:8px 12px;">
+            </div>
+            <!-- Total players stepper (mobile-friendly +/− buttons instead of spinners) -->
+            <div>
+              <div class="kickoff-form-row">
+                <span class="kickoff-form-label">Total Players (Inc. Goalies):</span>
+                <div class="kickoff-stepper">
+                  <button class="kickoff-stepper-btn" id="kickoff-dec-btn" aria-label="Decrease player count" type="button">−</button>
+                  <span class="kickoff-stepper-val" id="kickoff-player-count" aria-live="polite" aria-label="Player count">20</span>
+                  <button class="kickoff-stepper-btn" id="kickoff-inc-btn" aria-label="Increase player count" type="button">+</button>
+                </div>
+              </div>
+            </div>
+            <!-- Notes -->
+            <div>
+              <label class="kickoff-form-label" style="display:block;margin-bottom:6px;" for="kickoff-notes-in">Notes (optional)</label>
+              <textarea class="fin" id="kickoff-notes-in" placeholder="Any extra details…" style="width:100%;min-height:60px;resize:vertical;font-size:13px;padding:8px 12px;"></textarea>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-primary" id="kickoff-save-btn" style="font-size:12px;">Save Poll</button>
+              <button class="btn" id="kickoff-cancel-btn" style="font-size:12px;">Cancel</button>
+            </div>
+          </div>
+        </div>
+        <!-- Polls list -->
+        <div class="kickoff-sessions-list" id="kickoff-sessions-list"></div>
+      </div>
+
       <!-- SHIA CALENDAR PANEL -->
       <div id="panel-shiacalendar" class="panel hidden" style="display:flex;flex-direction:column;height:100%;">
         <div class="toolbar" style="flex-shrink:0;flex-wrap:wrap;gap:8px;">
@@ -5085,6 +5166,7 @@ const S = {
   socialmedia: LS.get('mh_socialmedia', []), // Social Media Learning: { id, title, url, type, platform, status, notes, addedAt }
   scouting:   LS.get('mh_scouting', { notes:[], badges:{}, videos:[], pages:[], links:[], resources:[], todos:[] }), // Scouting: sub-sections for notes/badges/videos/pages/links/resources/todos
   printing3d: LS.get('mh_printing3d', { links:[], videos:[], notes:[], prints:[] }), // 3D Printing: links/videos/notes/prints
+  kickoff:    LS.get('mh_kickoff',    { sessions: [] }),  // Kickoff Poll: football session scheduler
   customTabs: LS.get('mh_customtabs', []),  // User-created custom tabs: [{ id, name, icon, color, subtabs:[{ id, name, links:[], notes:[] }] }]
   settings:   LS.get('mh_settings', {
     theme: 'dark', layout: 'list',
@@ -5094,7 +5176,7 @@ const S = {
     homeCards: ['today-tasks','prayer-mini','weather-mini','quran-mini','ramadan','focus-timer','tasks','habits','videos','countdown','prompts','recent-bm','recent-work-bm','recent-used-bm','recent-notes','media-player','today-events','stats','pinned'],
     pinnedLinks: [],
     tabReorder: false,
-    tabOrder: ['home','bookmarks','workbookmarks','notes','tasks','apps','widgets','prompts','videos','latmiyat','media','learning','shopping','games','chess','noor','whiteboard','books','socialmedia','scouting','shiacalendar','printing3d','settings'],
+    tabOrder: ['home','bookmarks','workbookmarks','notes','tasks','apps','widgets','prompts','videos','latmiyat','media','learning','shopping','games','chess','noor','whiteboard','books','socialmedia','scouting','shiacalendar','printing3d','kickoff','settings'],
     ramadanSettings: {
       startDate: '2026-02-28',
       days: 30,
@@ -5131,6 +5213,7 @@ const NAV_TABS = {
   shiacalendar:{ label: 'Shia Calendar', badge: null,                  color: '#7e22ce', icon: '<i class="fa-solid fa-moon tab-icon" aria-hidden="true"></i>' },
   scouting:   { label: 'Scouting',       badge: 'scouting-badge',      color: '#16a34a', icon: '<i class="fa-solid fa-campground tab-icon" aria-hidden="true"></i>' },
   printing3d: { label: '3D Printing',    badge: 'printing3d-badge',    color: '#f97316', icon: '<i class="fa-solid fa-print tab-icon" aria-hidden="true"></i>' },
+  kickoff:    { label: 'Kickoff',        badge: 'kickoff-badge',        color: '#22c55e', icon: '<i class="fa-solid fa-futbol tab-icon" aria-hidden="true"></i>' },
   settings:   { label: 'Settings',       badge: null,                  color: '#64748b', icon: '<i class="fa-solid fa-gear tab-icon" aria-hidden="true"></i>' },
 };
 const DEFAULT_TAB_ORDER = Object.keys(NAV_TABS);
@@ -5282,6 +5365,7 @@ function updateNavBadges() {
   const tdp = S.printing3d || {};
   const tdpTotal = ((tdp.links||[]).length + (tdp.videos||[]).length + (tdp.notes||[]).length + (tdp.prints||[]).length);
   setBadge('printing3d-badge', tdpTotal || '');
+  setBadge('kickoff-badge',    (S.kickoff?.sessions||[]).length || '');
   // Custom tabs: badge = total links + notes across all sub-tabs
   (S.customTabs || []).forEach(ct => {
     const total = (ct.subtabs || []).reduce((acc, st) => acc + (st.links||[]).length + (st.notes||[]).length, 0);
@@ -5628,6 +5712,7 @@ function save() {
   LS.set('mh_socialmedia', S.socialmedia);
   LS.set('mh_scouting',    S.scouting);
   LS.set('mh_printing3d',  S.printing3d);
+  LS.set('mh_kickoff',     S.kickoff);
   LS.set('mh_customtabs',  S.customTabs);
   // Keep legacy keys in sync for cloud-compat with older versions
   LS.set('mh_apps',     S.apps);
@@ -5793,6 +5878,7 @@ function switchTab(tab) {
   if (tab==='socialmedia')    renderSocialMedia();
   if (tab==='scouting')       renderScouting();
   if (tab==='printing3d')     renderPrinting3D();
+  if (tab==='kickoff')        renderKickoff();
   if (tab==='shiacalendar')   {} // iframe-based, no render needed
   if (tab==='settings')       renderSettings();
   if (isCustom)               renderCustomTab(tab);
@@ -15174,6 +15260,99 @@ document.getElementById('games-import-file')?.addEventListener('change', (e) => 
   importTabData(e, 'games', (items) => { S.games = S.games.concat(items); save(); renderGames(); });
 });
 
+// ─── KICKOFF POLL ──────────────────────────────────────────────────────────────
+let _kickoffPlayerCount = 20; // stepper state
+
+function renderKickoff() {
+  const list = document.getElementById('kickoff-sessions-list');
+  const countEl = document.getElementById('kickoff-count');
+  if (!list) return;
+  const sessions = (S.kickoff?.sessions || []).slice().reverse();
+  if (countEl) countEl.textContent = sessions.length + (sessions.length === 1 ? ' poll' : ' polls');
+  if (!sessions.length) {
+    list.innerHTML = `<div class="shop-empty">
+      <span style="font-size:48px;">⚽</span>
+      <div style="font-size:14px;font-weight:700;">No polls yet</div>
+      <div style="font-size:12.5px;">Tap "New Poll" to schedule a football session</div>
+    </div>`;
+    return;
+  }
+  list.innerHTML = sessions.map(s => `
+    <div class="kickoff-session-card" data-kid="${esc(s.id)}">
+      <div class="kickoff-session-meta">
+        <span class="kickoff-session-day">${esc(s.day)}</span>
+        <button class="btn kickoff-del-btn" data-kid="${esc(s.id)}" style="font-size:11px;padding:3px 10px;color:var(--danger);" title="Delete poll">✕ Remove</button>
+      </div>
+      ${s.description ? `<div class="kickoff-session-desc">🌍 ${esc(s.description)}</div>` : ''}
+      <div class="kickoff-players-row">
+        <span style="font-size:13px;font-weight:600;color:var(--text-2);">Total Players (Inc. Goalies):</span>
+        <span class="kickoff-session-players">${esc(String(s.totalPlayers))}</span>
+      </div>
+      ${s.notes ? `<div class="kickoff-session-notes">${esc(s.notes)}</div>` : ''}
+      <div style="font-size:11px;color:var(--text-3);">${new Date(s.createdAt).toLocaleDateString()}</div>
+    </div>`).join('');
+  list.querySelectorAll('.kickoff-del-btn').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      S.kickoff.sessions = (S.kickoff.sessions || []).filter(s => s.id !== btn.dataset.kid);
+      save(); renderKickoff();
+    });
+  });
+}
+
+// Kickoff stepper controls
+function _kickoffUpdateStepperDisplay() {
+  const el = document.getElementById('kickoff-player-count');
+  if (el) el.textContent = _kickoffPlayerCount;
+}
+
+document.getElementById('kickoff-dec-btn')?.addEventListener('click', () => {
+  if (_kickoffPlayerCount > 2) { _kickoffPlayerCount--; _kickoffUpdateStepperDisplay(); }
+});
+document.getElementById('kickoff-inc-btn')?.addEventListener('click', () => {
+  if (_kickoffPlayerCount < 100) { _kickoffPlayerCount++; _kickoffUpdateStepperDisplay(); }
+});
+
+// Day picker
+let _kickoffSelectedDay = '';
+document.getElementById('kickoff-day-row')?.querySelectorAll('.kickoff-day-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    _kickoffSelectedDay = btn.dataset.day;
+    document.getElementById('kickoff-day-row')?.querySelectorAll('.kickoff-day-btn').forEach(b => b.classList.toggle('active', b === btn));
+  });
+});
+
+document.getElementById('kickoff-new-btn')?.addEventListener('click', () => {
+  _kickoffPlayerCount = 20;
+  _kickoffSelectedDay = '';
+  _kickoffUpdateStepperDisplay();
+  document.getElementById('kickoff-desc-in').value = '';
+  document.getElementById('kickoff-notes-in').value = '';
+  document.getElementById('kickoff-day-row')?.querySelectorAll('.kickoff-day-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('kickoff-form-wrap').classList.remove('hidden');
+  document.getElementById('kickoff-desc-in').focus();
+});
+document.getElementById('kickoff-cancel-btn')?.addEventListener('click', () => {
+  document.getElementById('kickoff-form-wrap').classList.add('hidden');
+});
+document.getElementById('kickoff-save-btn')?.addEventListener('click', () => {
+  const desc = document.getElementById('kickoff-desc-in')?.value.trim() || '';
+  const notes = document.getElementById('kickoff-notes-in')?.value.trim() || '';
+  if (!_kickoffSelectedDay) { toast('Please select a day of the week.', 'err'); return; }
+  if (!S.kickoff) S.kickoff = { sessions: [] };
+  S.kickoff.sessions.push({
+    id: uid(),
+    day: _kickoffSelectedDay,
+    description: desc,
+    totalPlayers: _kickoffPlayerCount,
+    notes,
+    createdAt: Date.now()
+  });
+  save(); renderKickoff();
+  document.getElementById('kickoff-form-wrap').classList.add('hidden');
+  toast('Poll saved!', 'ok');
+});
+
 // ─── AI PROMPTS ───────────────────────────────────────────────────────────────
 const PLATFORM_META = {
   claude:      { label: 'Claude',      cls: 'plat-claude'     },
@@ -15559,7 +15738,7 @@ async function pollCloud() {
 setInterval(pollCloud, 10000); // poll every 10 seconds
 
 function buildPayload() {
-  return { version:'2.3', syncedAt:new Date().toISOString(), bookmarks:S.bookmarks, workbookmarks:S.workbookmarks, notes:S.notes, tasks:S.tasks, apps:S.apps, weather:S.weather, widgets:S.widgets, prompts:S.prompts, videos:S.videos, latmiyat:S.latmiyat, media:S.media, learning:S.learning, shopping:S.shopping, games:S.games, chess:S.chess, books:S.books, socialmedia:S.socialmedia, scouting:S.scouting, printing3d:S.printing3d, customTabs:S.customTabs, settings:S.settings };
+  return { version:'2.3', syncedAt:new Date().toISOString(), bookmarks:S.bookmarks, workbookmarks:S.workbookmarks, notes:S.notes, tasks:S.tasks, apps:S.apps, weather:S.weather, widgets:S.widgets, prompts:S.prompts, videos:S.videos, latmiyat:S.latmiyat, media:S.media, learning:S.learning, shopping:S.shopping, games:S.games, chess:S.chess, books:S.books, socialmedia:S.socialmedia, scouting:S.scouting, printing3d:S.printing3d, kickoff:S.kickoff, customTabs:S.customTabs, settings:S.settings };
 }
 
 function applyPayload(data) {
@@ -15605,6 +15784,7 @@ function applyPayload(data) {
     if(data.socialmedia) S.socialmedia = mergeArr(data.socialmedia, S.socialmedia);
     if(data.scouting)    S.scouting    = data.scouting;
     if(data.printing3d)  S.printing3d  = data.printing3d;
+    if(data.kickoff && isPlainObject(data.kickoff)) S.kickoff = data.kickoff;
     if(data.customTabs)  S.customTabs  = mergeArr(data.customTabs, S.customTabs);
     if (data.settings && typeof data.settings === 'object' && !Array.isArray(data.settings)) {
       S.settings = mergeSettings(S.settings, data.settings);
