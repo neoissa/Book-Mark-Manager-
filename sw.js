@@ -33,7 +33,10 @@ self.addEventListener('fetch', (event) => {
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, respClone));
           return response;
         })
-        .catch(() => event.request.mode === 'navigate' ? caches.match('./dashboard.html') : Promise.reject(new Error(`Network request failed for ${event.request.method} ${event.request.url}`)));
+        .catch(() => {
+          if (event.request.mode === 'navigate') return caches.match('./dashboard.html');
+          return Promise.reject(new Error(`Network request failed for ${event.request.method} ${event.request.url}`));
+        });
     })
   );
 });
