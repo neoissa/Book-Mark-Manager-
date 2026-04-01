@@ -28,12 +28,12 @@ self.addEventListener('fetch', (event) => {
       if (cached) return cached;
       return fetch(event.request)
         .then((response) => {
-          if (!response || response.status !== 200 || response.type === 'opaque') return response;
+          if (!response || !response.ok) return response;
           const respClone = response.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, respClone));
           return response;
         })
-        .catch(() => caches.match('./dashboard.html'));
+        .catch(() => event.request.mode === 'navigate' ? caches.match('./dashboard.html') : Promise.reject(new Error(`Network request failed for ${event.request.method} ${event.request.url}`)));
     })
   );
 });
