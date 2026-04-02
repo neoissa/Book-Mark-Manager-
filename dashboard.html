@@ -3006,7 +3006,7 @@
               <div class="save-dot ok" id="save-dot">✓ Saved</div>
               <div class="notes-hdr-btns">
                 <button class="notes-hdr-btn" id="notes-copy-btn" title="Copy note to clipboard">📋 Copy</button>
-                <button class="notes-hdr-btn" id="notes-preview-btn" title="Toggle Markdown preview">👁 Preview</button>
+                <button class="notes-hdr-btn" id="notes-preview-btn" title="Toggle Markdown preview">✏️ Edit</button>
               </div>
             </div>
             <div class="notes-md-toolbar">
@@ -8180,7 +8180,7 @@ document.querySelectorAll('#bm-modal-tabs .bm-modal-tab').forEach(btn => {
 // ─── NOTES ────────────────────────────────────────────────────────────────────
 let noteTimer;
 let noteFontSize = parseFloat(localStorage.getItem('mh_note_font') || '13.5');
-let notesPreviewing = false;
+let notesPreviewing = true;
 let notesSearchQ = '';
 
 function updateNoteWordCount() {
@@ -8292,7 +8292,18 @@ function loadNote() {
   document.getElementById('save-dot').textContent='✓ Saved'; document.getElementById('save-dot').className='save-dot ok';
   updateNoteWordCount();
   applyNoteFontSize();
-  if (notesPreviewing) renderNotePreview();
+  const pane = document.getElementById('notes-preview-pane');
+  const btn = document.getElementById('notes-preview-btn');
+  if (notesPreviewing) {
+    ta.classList.add('hidden-ta');
+    if (pane) pane.classList.add('active');
+    if (btn) btn.textContent = '✏️ Edit';
+    renderNotePreview();
+  } else {
+    ta.classList.remove('hidden-ta');
+    if (pane) pane.classList.remove('active');
+    if (btn) btn.textContent = '👁 Preview';
+  }
 }
 function renderNotePreview() {
   const ta = document.getElementById('notes-ta');
