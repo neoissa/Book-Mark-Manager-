@@ -2148,10 +2148,15 @@
     .scout-notes-grid[data-size="xs"]      { grid-template-columns:1fr; gap:5px; }
     .scout-notes-grid[data-size="compact"] { grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:8px; }
     .scout-notes-grid[data-size="large"]   { grid-template-columns:repeat(auto-fill,minmax(360px,1fr)); gap:14px; }
-    .scout-note-card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:14px; display:flex; flex-direction:column; gap:6px; cursor:pointer; transition:all 0.15s; }
-    .scout-note-card:hover { border-color:var(--accent); box-shadow:0 4px 16px rgba(0,0,0,0.18); }
-    .scout-note-title { font-size:13px; font-weight:700; color:var(--text); }
-    .scout-note-preview { font-size:11.5px; color:var(--text-3); white-space:pre-wrap; max-height:60px; overflow:hidden; }
+    .scout-notes-cats { display:flex; flex-wrap:wrap; gap:6px; padding:0 14px 10px; flex-shrink:0; }
+    .scout-note-card { background:var(--surface); border:1px solid var(--border); border-left:4px solid var(--border); border-radius:10px; padding:12px 14px 10px; display:flex; flex-direction:column; gap:6px; cursor:pointer; transition:all 0.18s; }
+    .scout-note-card:hover { box-shadow:0 4px 18px rgba(0,0,0,0.18); transform:translateY(-2px); }
+    .scout-note-header { display:flex; align-items:center; gap:7px; }
+    .scout-note-icon { font-size:16px; line-height:1; flex-shrink:0; }
+    .scout-note-title { font-size:13px; font-weight:700; color:var(--text); flex:1; }
+    .scout-note-preview { font-size:11.5px; color:var(--text-3); white-space:pre-wrap; max-height:56px; overflow:hidden; line-height:1.5; }
+    .scout-note-footer { display:flex; align-items:center; justify-content:space-between; gap:6px; margin-top:2px; }
+    .scout-note-cat-badge { display:inline-flex; align-items:center; gap:3px; border-radius:5px; padding:2px 7px; font-size:10px; font-weight:700; }
     .scout-note-date { font-size:10.5px; color:var(--text-3); }
     /* Pages (internal wiki pages) */
     .scout-pages-list { display:flex; flex-direction:column; gap:8px; overflow-y:auto; padding:0 14px 14px; }
@@ -3900,6 +3905,7 @@
               Add Note
             </button>
           </div>
+          <div class="scout-notes-cats" id="scout-notes-cats"></div>
           <div class="scout-notes-grid" id="scout-notes-grid"></div>
         </div>
 
@@ -4055,6 +4061,9 @@
             <button class="btn" id="scout-editor-close-btn" style="font-size:12px;">✕ Close</button>
           </div>
           <input class="fin" id="scout-editor-item-title" type="text" placeholder="Title" style="width:100%;font-size:14px;font-weight:600;">
+          <div id="scout-editor-cat-row" style="display:none;">
+            <select class="fin" id="scout-editor-note-category" style="width:100%;font-size:13px;"></select>
+          </div>
           <textarea class="fin" id="scout-editor-content" placeholder="Write your notes here…" style="width:100%;min-height:240px;resize:vertical;font-size:13px;line-height:1.6;"></textarea>
           <div style="display:flex;justify-content:flex-end;gap:8px;">
             <button class="btn" id="scout-editor-delete-btn" style="font-size:12px;color:var(--danger);">🗑 Delete</button>
@@ -13884,6 +13893,7 @@ let _scoutTab = 'badges';
 let _scoutBadgeFilter = 'all';
 let _scoutBadgeSearch = '';
 let _scoutNotesSearch = '';
+let _scoutNotesCatFilter = 'all';
 let _scoutVideosSearch = '';
 let _scoutLinksSearch = '';
 let _scoutResFilter = 'all';
@@ -13891,6 +13901,16 @@ let _scoutResSearch = '';
 let _scoutTodoFilter = 'all';
 let _scoutTodosSearch = '';
 let _scoutLinkEditId = null;
+
+const NOTE_CATEGORIES = [
+  { id: 'general',   label: 'General',   icon: '📝', color: '#64748b', bg: 'rgba(100,116,139,0.12)' },
+  { id: 'idea',      label: 'Idea',      icon: '💡', color: '#f59e0b', bg: 'rgba(245,158,11,0.12)'  },
+  { id: 'important', label: 'Important', icon: '🔥', color: '#ef4444', bg: 'rgba(239,68,68,0.12)'   },
+  { id: 'reference', label: 'Reference', icon: '📚', color: '#3b82f6', bg: 'rgba(59,130,246,0.12)'  },
+  { id: 'meeting',   label: 'Meeting',   icon: '🤝', color: '#8b5cf6', bg: 'rgba(139,92,246,0.12)'  },
+  { id: 'goal',      label: 'Goal',      icon: '🎯', color: '#10b981', bg: 'rgba(16,185,129,0.12)'  },
+  { id: 'personal',  label: 'Personal',  icon: '🌟', color: '#f43f5e', bg: 'rgba(244,63,94,0.12)'   },
+];
 
 // Active editor state
 let _scoutEditorType = null; // 'note' | 'page'
@@ -14072,17 +14092,41 @@ function renderScoutNotes() {
   const grid = document.getElementById('scout-notes-grid');
   if (!grid) return;
   const q = _scoutNotesSearch.toLowerCase();
-  const list = (S.scouting.notes || []).filter(n =>
-    !q || n.title.toLowerCase().includes(q) || (n.content||'').toLowerCase().includes(q)
-  );
+  const all = S.scouting.notes || [];
+  const list = all.filter(n => {
+    if (_scoutNotesCatFilter !== 'all' && (n.category || 'general') !== _scoutNotesCatFilter) return false;
+    return !q || n.title.toLowerCase().includes(q) || (n.content||'').toLowerCase().includes(q);
+  });
   const countEl = document.getElementById('scout-notes-count');
-  if (countEl) countEl.textContent = (S.scouting.notes||[]).length + ' notes';
-  grid.innerHTML = list.length ? list.map(n => `
-    <div class="scout-note-card" onclick="scoutOpenEditor('note','${esc(n.id)}')">
-      <div class="scout-note-title">${esc(n.title)||'Untitled'}</div>
-      <div class="scout-note-preview">${esc((n.content||'').slice(0,120))}${(n.content||'').length>120?'…':''}</div>
-      <div class="scout-note-date">${n.addedAt ? new Date(n.addedAt).toLocaleDateString() : ''}</div>
-    </div>`).join('') :
+  if (countEl) countEl.textContent = all.length + ' notes';
+
+  // Render category filter pills
+  const catsEl = document.getElementById('scout-notes-cats');
+  if (catsEl) {
+    const usedCats = new Set(all.map(n => n.category || 'general'));
+    const pillsHtml = `<button class="pill${_scoutNotesCatFilter==='all'?' active':''}" data-snf="all">🗂 All</button>` +
+      NOTE_CATEGORIES.filter(c => usedCats.has(c.id)).map(c =>
+        `<button class="pill${_scoutNotesCatFilter===c.id?' active':''}" data-snf="${c.id}">${c.icon} ${c.label}</button>`
+      ).join('');
+    catsEl.innerHTML = pillsHtml;
+  }
+
+  const NOTE_PREVIEW_MAX = 120;
+  grid.innerHTML = list.length ? list.map(n => {
+    const cat = NOTE_CATEGORIES.find(c => c.id === (n.category || NOTE_CATEGORIES[0].id)) || NOTE_CATEGORIES[0];
+    const preview = (n.content || '').slice(0, NOTE_PREVIEW_MAX);
+    return `<div class="scout-note-card" onclick="scoutOpenEditor('note','${esc(n.id)}')" style="border-left-color:${cat.color};">
+      <div class="scout-note-header">
+        <span class="scout-note-icon">${cat.icon}</span>
+        <span class="scout-note-title">${esc(n.title) || 'Untitled'}</span>
+      </div>
+      ${preview ? `<div class="scout-note-preview">${esc(preview)}${(n.content||'').length>NOTE_PREVIEW_MAX?'…':''}</div>` : ''}
+      <div class="scout-note-footer">
+        <span class="scout-note-cat-badge" style="background:${cat.bg};color:${cat.color};">${cat.label}</span>
+        <span class="scout-note-date">${n.addedAt ? new Date(n.addedAt).toLocaleDateString() : ''}</span>
+      </div>
+    </div>`;
+  }).join('') :
     `<div class="empty" style="grid-column:1/-1;"><p>📋 No notes yet. Click <strong>Add Note</strong> to get started.</p></div>`;
 }
 
@@ -14306,6 +14350,18 @@ function scoutOpenEditor(type, id) {
   document.getElementById('scout-editor-modal-title').textContent = item ? 'Edit ' + (type==='note'?'Note':'Page') : 'New ' + (type==='note'?'Note':'Page');
   document.getElementById('scout-editor-item-title').value = item ? item.title : '';
   document.getElementById('scout-editor-content').value = item ? (item.content||'') : '';
+  // Show/hide category row
+  const catRow = document.getElementById('scout-editor-cat-row');
+  const catSel = document.getElementById('scout-editor-note-category');
+  if (type === 'note') {
+    catRow.style.display = '';
+    catSel.innerHTML = NOTE_CATEGORIES.map(c =>
+      `<option value="${c.id}">${c.icon} ${c.label}</option>`
+    ).join('');
+    catSel.value = (item && item.category) ? item.category : 'general';
+  } else {
+    catRow.style.display = 'none';
+  }
   document.getElementById('scout-editor-modal').classList.add('open');
 }
 
@@ -14320,17 +14376,23 @@ function scoutSaveEditor() {
   const title = document.getElementById('scout-editor-item-title').value.trim();
   const content = document.getElementById('scout-editor-content').value;
   if (!title && !content) return;
-  const items = _scoutEditorType === 'note' ? S.scouting.notes : S.scouting.pages;
-  if (_scoutEditorId) {
-    const item = items.find(i => i.id === _scoutEditorId);
-    if (item) { item.title = title; item.content = content; item.updatedAt = Date.now(); }
+  const type = _scoutEditorType;  // capture before scoutCloseEditor() resets it to null
+  const editorId = _scoutEditorId;
+  const category = (type === 'note')
+    ? (document.getElementById('scout-editor-note-category').value || 'general')
+    : undefined;
+  const items = type === 'note' ? S.scouting.notes : S.scouting.pages;
+  if (editorId) {
+    const item = items.find(i => i.id === editorId);
+    if (item) { item.title = title; item.content = content; item.updatedAt = Date.now(); if (category !== undefined) item.category = category; }
   } else {
     const newItem = { id: uid(), title, content, addedAt: Date.now(), updatedAt: Date.now() };
+    if (category !== undefined) newItem.category = category;
     items.unshift(newItem);
   }
   save();
   scoutCloseEditor();
-  if (_scoutEditorType === 'note') renderScoutNotes();
+  if (type === 'note') renderScoutNotes();
   else renderScoutPages();
   updateNavBadges();
 }
@@ -14589,6 +14651,14 @@ function scoutOpenRankNotes(rankId) {
     _scoutBadgeFilter = pill.dataset.sbf;
     document.querySelectorAll('[data-sbf]').forEach(p => p.classList.toggle('active', p.dataset.sbf === _scoutBadgeFilter));
     renderScoutBadges();
+  });
+
+  // Note category filter pills
+  document.addEventListener('click', function(e) {
+    const pill = e.target.closest('[data-snf]');
+    if (!pill) return;
+    _scoutNotesCatFilter = pill.dataset.snf;
+    renderScoutNotes();
   });
 
   // Badge search
