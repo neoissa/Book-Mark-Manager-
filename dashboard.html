@@ -410,6 +410,43 @@
       overflow: hidden;
     }
 
+    /* ===== DESIGN TOKENS ===== */
+    /* These are computed from the active theme's colour variables,
+       so they automatically adapt whenever the user switches themes. */
+    :root {
+      /* Spacing scale (4 px base grid) */
+      --space-1: 4px;  --space-2: 8px;  --space-3: 12px;
+      --space-4: 16px; --space-5: 20px; --space-6: 24px;
+
+      /* Border-radius scale */
+      --radius-xs:   4px;
+      --radius-sm:   6px;
+      --radius-md:   8px;
+      --radius-lg:  12px;
+      --radius-xl:  16px;
+      --radius-2xl: 20px;
+      --radius-full: 9999px;
+
+      /* Transition presets */
+      --t-fast: 0.12s ease;
+      --t-base: 0.18s ease;
+      --t-slow: 0.28s ease;
+
+      /* Type scale */
+      --text-2xs: 9.5px; --text-xs: 11px;  --text-sm: 12px;
+      --text-base: 13px; --text-md: 14px;  --text-lg: 16px;
+      --text-xl: 20px;   --text-2xl: 24px; --text-3xl: 30px;
+
+      /* Semantic overlay tokens — auto-derived from the active theme's danger / warning / accent */
+      --danger-dim:     color-mix(in srgb, var(--danger)  13%, transparent);
+      --danger-border:  color-mix(in srgb, var(--danger)  38%, transparent);
+      --danger-dark:    color-mix(in srgb, var(--danger)  80%, black);
+      --warning-dim:    color-mix(in srgb, var(--warning) 18%, transparent);
+      --warning-border: color-mix(in srgb, var(--warning) 32%, transparent);
+      --accent-glow:    color-mix(in srgb, var(--accent)  20%, transparent);
+      --accent-border:  color-mix(in srgb, var(--accent)  30%, transparent);
+    }
+
     /* ===== APP SHELL ===== */
     .app { display: grid; grid-template-rows: 54px 1fr; height: 100vh; }
 
@@ -522,6 +559,7 @@
       box-shadow: 0 3px 10px rgba(0,0,0,0.15); transform: translateY(-1px);
     }
     .btn:active { transform: translateY(0); box-shadow: 0 1px 2px rgba(0,0,0,0.12); }
+    .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     .btn-primary {
       background: linear-gradient(135deg, var(--accent), var(--accent-light));
       color: #fff; border-color: var(--accent);
@@ -539,6 +577,7 @@
       display: inline-flex; align-items: center; justify-content: center;
     }
     .btn-icon:hover { background: var(--surface-2); color: var(--text); transform: scale(1.08); }
+    .btn-icon:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
     /* ===== LAYOUT ===== */
     .body-layout { display: grid; grid-template-columns: 224px 1fr; grid-template-rows: 1fr; overflow: hidden; height: calc(100vh - 54px); }
@@ -563,6 +602,7 @@
       transition: all 0.13s; white-space: nowrap; overflow: hidden; user-select: none;
     }
     .nav-item:hover { background: var(--surface-2); color: var(--text); }
+    .nav-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
     .nav-item.active { background: var(--accent-dim); color: var(--accent-light); font-weight: 700; box-shadow: inset 3px 0 0 var(--accent); }
     .nav-item .ic { width: 16px; height: 16px; flex-shrink: 0; }
     /* Colorful tab icons */
@@ -599,7 +639,7 @@
       border-radius: 4px; transition: all 0.12s; flex-shrink: 0;
     }
     .nav-item:hover .cat-del-btn { display: inline-flex; }
-    .cat-del-btn:hover { color: var(--danger); background: rgba(255,90,101,0.15); }
+    .cat-del-btn:hover { color: var(--danger); background: var(--danger-dim); }
     .nav-item .badge {
       margin-left: auto; font-size: 10.5px; background: var(--surface-2);
       color: var(--text-3); padding: 1px 6px; border-radius: 99px; flex-shrink: 0;
@@ -653,6 +693,7 @@
       border-color: var(--accent); transform: translateY(-3px);
       box-shadow: 0 8px 28px var(--accent-dim), 0 4px 12px rgba(0,0,0,0.1);
     }
+    .bm-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     .bm-card:hover .bm-actions { opacity: 1; }
     .bm-card-top { display: flex; align-items: flex-start; gap: 10px; }
     .bm-fav {
@@ -681,7 +722,8 @@
       align-items: center; justify-content: center; transition: all 0.12s; flex-shrink: 0;
     }
     .act-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .act-btn.del:hover { background: rgba(255,90,101,0.15); color: var(--danger); border-color: rgba(255,90,101,0.4); }
+    .act-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .act-btn.del:hover { background: var(--danger-dim); color: var(--danger); border-color: var(--danger-border); }
     /* List row */
     .bm-row {
       display: flex; align-items: center; gap: 12px; padding: 13px 16px; border-radius: 10px;
@@ -689,6 +731,7 @@
       transition: all 0.15s; position: relative;
     }
     .bm-row:hover { border-color: var(--accent); background: var(--surface-2); }
+    .bm-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-color: var(--accent); }
     .bm-row:hover .bm-row-acts { opacity: 1; }
     .bm-row img { width: 24px; height: 24px; border-radius: 4px; flex-shrink: 0; }
     .bm-row-name { font-size: 14px; font-weight: 500; color: var(--text); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -705,7 +748,7 @@
       background: linear-gradient(135deg, var(--accent) 0%, color-mix(in srgb, var(--accent) 60%, var(--surface-2)) 100%);
       border-radius: 18px; padding: 22px 24px; display: flex; align-items: center;
       justify-content: space-between; gap: 12px; flex-wrap: wrap;
-      box-shadow: 0 4px 24px rgba(99,102,241,0.18);
+      box-shadow: 0 4px 24px var(--accent-glow);
     }
     .home-hero-greeting { font-size: 24px; font-weight: 800; color: #fff; letter-spacing: -0.3px; }
     .home-hero-date { font-size: 13px; color: rgba(255,255,255,0.75); margin-top: 3px; }
@@ -718,10 +761,11 @@
       border-radius: 14px; padding: 11px 16px; transition: border-color 0.2s;
       box-shadow: 0 1px 4px rgba(0,0,0,0.05);
     }
-    .home-quick-add:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(99,102,241,0.1); }
+    .home-quick-add:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-dim); }
     .home-quick-in { flex: 1; background: none; border: none; color: var(--text); font-size: 13.5px; outline: none; font-family: inherit; }
     .home-quick-in::placeholder { color: var(--text-3); }
     .home-quick-type { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 99px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text-3); cursor: pointer; transition: all 0.12s; }
+    .home-quick-type:hover { background: var(--accent-dim); border-color: var(--accent); color: var(--accent-light); }
     .home-quick-type.active { background: var(--accent); color: #fff; border-color: var(--accent); }
 
     /* Bento grid — main layout */
@@ -765,6 +809,7 @@
       border-color: var(--hc-color, var(--accent)); transform: translateY(-2px);
       box-shadow: 0 8px 28px rgba(0,0,0,0.1), 0 0 0 1px var(--hc-color, var(--accent-dim));
     }
+    .h-card:focus-visible { outline: 2px solid var(--hc-color, var(--accent)); outline-offset: 2px; }
     .h-card-label { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: var(--hc-color, var(--text-3)); display: flex; align-items: center; gap: 5px; opacity: 0.85; }
     .h-card-main { font-size: 30px; font-weight: 900; color: var(--text); line-height: 1; letter-spacing: -1px; }
     .h-card-sub { font-size: 12px; color: var(--text-3); line-height: 1.4; }
@@ -860,7 +905,7 @@
     .home-focus-btns { display: flex; gap: 6px; }
     .home-focus-btn { flex: 1; padding: 8px 0; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text-2); font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.15s; }
     .home-focus-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .home-focus-btn.running { background: #ef4444; color: #fff; border-color: #ef4444; }
+    .home-focus-btn.running { background: var(--danger); color: #fff; border-color: var(--danger); }
 
     /* Quick task add inline */
     .h-task-add-row { display: flex; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
@@ -876,25 +921,26 @@
 
     /* ===== GLOBAL SEARCH ===== */
     .search-group { display: flex; align-items: center; padding: 4px 16px 2px; font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-3); margin-top: 6px; }
-    .search-item { display: flex; align-items: center; gap: 10px; padding: 8px 16px; cursor: pointer; transition: background 0.1s; outline: none; }
-    .search-item:hover, .search-item.selected, .search-item:focus { background: var(--surface-2); }
+    .search-item { display: flex; align-items: center; gap: 10px; padding: 8px 16px; cursor: pointer; transition: background var(--t-fast); outline: none; }
+    .search-item:hover, .search-item.selected { background: var(--accent-dim); }
+    .search-item:focus-visible { background: var(--accent-dim); outline: 2px solid var(--accent); outline-offset: -2px; }
     .search-item-icon { font-size: 14px; flex-shrink: 0; width: 20px; text-align: center; }
     .search-item-text { flex: 1; overflow: hidden; }
     .search-item-title { font-size: 13px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .search-item-sub { font-size: 11px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .search-empty { padding: 32px 16px; text-align: center; color: var(--text-3); font-size: 13px; }
-    .search-highlight { background: rgba(99,102,241,0.25); color: var(--accent); border-radius: 2px; padding: 0 1px; font-weight: 700; }
+    .search-highlight { background: var(--accent-dim); color: var(--accent); border-radius: 2px; padding: 0 1px; font-weight: 700; }
     .search-item-badge { font-size: 9px; font-weight: 800; padding: 1px 5px; border-radius: 99px; background: var(--surface-2); color: var(--text-3); margin-left: auto; flex-shrink: 0; }
-    .bm-dup-badge { position: absolute; top: 6px; left: 18px; font-size: 9px; font-weight: 800; background: rgba(245,158,11,0.2); color: #f59e0b; border: 1px solid rgba(245,158,11,0.3); border-radius: 99px; padding: 1px 6px; z-index: 1; pointer-events: none; }
+    .bm-dup-badge { position: absolute; top: 6px; left: 18px; font-size: 9px; font-weight: 800; background: var(--warning-dim); color: var(--warning); border: 1px solid var(--warning-border); border-radius: 99px; padding: 1px 6px; z-index: 1; pointer-events: none; }
     .work-batch-toolbar { background: var(--surface-2); border-bottom: 1px solid var(--border); padding: 8px 16px; display: flex; align-items: center; gap: 8px; }
 
     /* ===== RECURRING TASKS ===== */
-    .task-repeat-badge { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 10px; background: rgba(99,102,241,0.15); color: #818cf8; margin-left: 4px; }
+    .task-repeat-badge { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 10px; background: var(--accent-dim); color: var(--accent-light); margin-left: 4px; }
 
     /* ===== TAGS ===== */
-    .tag-chip { display: inline-flex; align-items: center; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px; background: rgba(99,102,241,0.15); color: #818cf8; margin-right: 3px; margin-bottom: 2px; cursor: pointer; }
-    .tag-chip:hover { background: rgba(99,102,241,0.25); }
-    .act-btn.del:hover { background: rgba(255,90,101,0.15); color: var(--danger); }
+    .tag-chip { display: inline-flex; align-items: center; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px; background: var(--accent-dim); color: var(--accent-light); margin-right: 3px; margin-bottom: 2px; cursor: pointer; }
+    .tag-chip:hover { background: var(--surface-3); }
+    .act-btn.del:hover { background: var(--danger-dim); color: var(--danger); }
 
     /* Bookmark row — list */
     .bm-row {
@@ -937,7 +983,7 @@
       background: none; border: none; color: var(--danger); cursor: pointer;
       font-size: 11px; padding: 2px 5px; border-radius: 4px; line-height: 1;
     }
-    .nd-del:hover { background: var(--danger-dim, rgba(239,68,68,0.15)); }
+    .nd-del:hover { background: var(--danger-dim); }
     .note-entry { position: relative; }
     .note-entry:hover .nd-del { display: block; }
     .notes-editor {
@@ -1030,7 +1076,7 @@
       transition: all 0.12s; flex-shrink: 0;
     }
     .pill-cat-btn:hover { background: var(--surface-2); }
-    .pill-cat-btn.del:hover { color: var(--danger); background: rgba(255,90,101,0.15); }
+    .pill-cat-btn.del:hover { color: var(--danger); background: var(--danger-dim); }
     .pill-cat-btn.ren:hover { color: var(--accent-light); background: var(--accent-dim); }
     .add-task-row { display: flex; gap: 6px; margin-bottom: 18px; }
     .task-in {
@@ -1069,10 +1115,10 @@
     .task-meta { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 2px; }
     .task-due {
       font-size: 10.5px; padding: 1px 6px; border-radius: 10px;
-      background: rgba(99,102,241,0.12); color: #818cf8;
+      background: var(--accent-dim); color: var(--accent-light);
     }
-    .task-due.overdue { background: rgba(239,68,68,0.12); color: var(--danger); font-weight: 600; }
-    .task-due.today-due { background: rgba(245,158,11,0.12); color: var(--warning); font-weight: 600; }
+    .task-due.overdue { background: var(--danger-dim); color: var(--danger); font-weight: 600; }
+    .task-due.today-due { background: var(--warning-dim); color: var(--warning); font-weight: 600; }
     .task-progress-wrap {
       margin-bottom: 14px; background: var(--surface); border: 1px solid var(--border);
       border-radius: 10px; padding: 10px 14px;
@@ -1181,7 +1227,7 @@
       display: flex; align-items: center; justify-content: center; transition: all 0.13s; flex-shrink: 0;
     }
     .prompt-act-btn:hover { border-color: var(--accent); color: var(--accent-light); }
-    .prompt-act-btn.del:hover { border-color: var(--danger); color: var(--danger); background: rgba(255,90,101,0.1); }
+    .prompt-act-btn.del:hover { border-color: var(--danger); color: var(--danger); background: var(--danger-dim); }
     /* Prompt modal textarea */
     .prompt-ta {
       width: 100%; box-sizing: border-box; min-height: 160px; resize: vertical;
@@ -1263,15 +1309,15 @@
     .widget-instance[data-type="clock"]          { border-left-color: #7c5cfc; --widget-glow: rgba(124,92,252,0.15); }
     .widget-instance[data-type="weather"]        { border-left-color: #3b82f6; --widget-glow: rgba(59,130,246,0.15); }
     .widget-instance[data-type="prayer-times"]   { border-left-color: #10b981; --widget-glow: rgba(16,185,129,0.15); }
-    .widget-instance[data-type="habit-tracker"]  { border-left-color: #f59e0b; --widget-glow: rgba(245,158,11,0.15); }
-    .widget-instance[data-type="countdown"]      { border-left-color: #ef4444; --widget-glow: rgba(239,68,68,0.15); }
+    .widget-instance[data-type="habit-tracker"]  { border-left-color: #f59e0b; --widget-glow: var(--warning-dim); }
+    .widget-instance[data-type="countdown"]      { border-left-color: #ef4444; --widget-glow: var(--danger-dim); }
     .widget-instance[data-type="quick-note"]     { border-left-color: #f97316; --widget-glow: rgba(249,115,22,0.15); }
     .widget-instance[data-type="quran-verse"]    { border-left-color: #10b981; --widget-glow: rgba(16,185,129,0.15); }
     .widget-instance[data-type="mini-calendar"]  { border-left-color: #8b5cf6; --widget-glow: rgba(139,92,246,0.15); }
-    .widget-instance[data-type="pomodoro"]       { border-left-color: #ef4444; --widget-glow: rgba(239,68,68,0.15); }
+    .widget-instance[data-type="pomodoro"]       { border-left-color: #ef4444; --widget-glow: var(--danger-dim); }
     .widget-instance[data-type="currency"]       { border-left-color: #22c55e; --widget-glow: rgba(34,197,94,0.15); }
     .widget-instance[data-type="ai-launchpad"]   { border-left-color: #6366f1; --widget-glow: rgba(99,102,241,0.18); }
-    .widget-instance[data-type="webapp"]         { border-left-color: #f59e0b; --widget-glow: rgba(245,158,11,0.15); background: linear-gradient(135deg, rgba(255,255,255,0.06) 0%, rgba(245,158,11,0.04) 100%); }
+    .widget-instance[data-type="webapp"]         { border-left-color: #f59e0b; --widget-glow: var(--warning-dim); background: linear-gradient(135deg, rgba(255,255,255,0.06) 0%, var(--warning-dim) 100%); }
     .widget-instance[data-type="quote-of-day"]   { border-left-color: #a855f7; --widget-glow: rgba(168,85,247,0.15); }
     .widget-instance[data-type="rss-feed"]       { border-left-color: #f97316; --widget-glow: rgba(249,115,22,0.15); }
     .widget-instance[data-type="bookmarks-list"] { border-left-color: #0ea5e9; --widget-glow: rgba(14,165,233,0.15); }
@@ -1315,7 +1361,7 @@
     .widget-sz-btn:disabled { opacity: 0.2; cursor: default; }
     .widget-sz-lbl { font-size: 9px; font-weight: 800; color: var(--accent-light); min-width: 18px; text-align: center; }
     .widget-del-btn { width: 22px; height: 22px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.05); color: var(--text-3); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
-    .widget-del-btn:hover { background: rgba(255,90,101,0.15); color: var(--danger); border-color: rgba(255,90,101,0.4); }
+    .widget-del-btn:hover { background: var(--danger-dim); color: var(--danger); border-color: var(--danger-border); }
     /* Widget body area — all non-header direct children fill the card */
     .widget-instance > *:not(.widget-header) {
       padding: 12px 14px 14px; flex: 1;
@@ -1344,7 +1390,7 @@
       padding: 14px 16px; display: flex; flex-direction: column; gap: 6px;
       box-shadow: 0 2px 10px rgba(0,0,0,0.07); transition: all 0.2s ease;
     }
-    .home-info-card:hover { border-color: var(--accent); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(99,102,241,0.12); }
+    .home-info-card:hover { border-color: var(--accent); transform: translateY(-1px); box-shadow: 0 6px 20px var(--accent-glow); }
     .home-info-card-title { font-size: 11px; font-weight: 700; color: var(--text-2); text-transform: uppercase; letter-spacing: 0.5px; display: flex; align-items: center; gap: 5px; }
     .home-info-card-main { font-size: 22px; font-weight: 800; color: var(--text); }
     .home-info-card-sub { font-size: 12px; color: var(--text-3); }
@@ -1401,7 +1447,7 @@
       border-color: var(--accent); 
       background: rgba(255,255,255,0.1); 
       transform: translateY(-4px) scale(1.05); 
-      box-shadow: 0 8px 20px rgba(99,102,241,0.2), 0 0 12px rgba(255,255,255,0.06); 
+      box-shadow: 0 8px 20px var(--accent-glow), 0 0 12px rgba(255,255,255,0.06); 
     }
     .ai-lp-card img { width: 24px; height: 24px; border-radius: 6px; flex-shrink: 0; }
     .ai-lp-name { font-size: 9.5px; font-weight: 700; color: var(--text-2); text-align: center; line-height: 1.1; padding: 0 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
@@ -1557,7 +1603,7 @@
     .pt-grid { display: flex; flex-direction: column; gap: 2px; }
     .pt-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 8px; border-radius: 6px; font-size: 12.5px; transition: background 0.12s; }
     .pt-row:hover { background: var(--surface-2); }
-    .pt-next { background: var(--accent-dim) !important; border: 1px solid rgba(99,102,241,0.3); }
+    .pt-next { background: var(--accent-dim) !important; border: 1px solid var(--accent-border); }
     .pt-next .pt-name, .pt-next .pt-time { color: var(--accent-light); }
     .pt-name { color: var(--text-2); display: flex; align-items: center; gap: 5px; }
     .pt-time { font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
@@ -1617,8 +1663,8 @@
     .calc-op { background: var(--bg); color: var(--accent); }
     .calc-eq { background: var(--accent); color: white; border-color: var(--accent); }
     .calc-eq:hover { background: var(--accent-light); }
-    .calc-clear { background: #ef4444; color: white; border-color: #ef4444; }
-    .calc-clear:hover { background: #dc2626; }
+    .calc-clear { background: var(--danger); color: white; border-color: var(--danger); }
+    .calc-clear:hover { background: var(--danger-dark); }
     .calc-del { background: var(--bg); }
 
     /* Unit Converter widget */
@@ -1678,22 +1724,22 @@
     }
     .app-card:hover {
       border-color: var(--accent); transform: translateY(-4px);
-      box-shadow: 0 8px 24px rgba(245,158,11,0.18), 0 0 0 3px rgba(245,158,11,0.10);
+      box-shadow: 0 8px 24px var(--warning-dim), 0 0 0 3px var(--warning-border);
     }
     .app-card-icon {
       width: 52px; height: 52px; border-radius: 14px;
       background: linear-gradient(135deg, #f59e0b 0%, #f97316 100%);
       display: flex; align-items: center; justify-content: center; overflow: hidden;
-      box-shadow: 0 2px 8px rgba(245,158,11,0.2); transition: all 0.25s ease;
-      border: 2px solid rgba(245,158,11,0.3);
+      box-shadow: 0 2px 8px var(--warning-dim); transition: all 0.25s ease;
+      border: 2px solid var(--warning-border);
     }
-    .app-card:hover .app-card-icon { transform: scale(1.08); box-shadow: 0 4px 14px rgba(245,158,11,0.35); }
+    .app-card:hover .app-card-icon { transform: scale(1.08); box-shadow: 0 4px 14px var(--warning-border); }
     .app-card-icon img { width: 30px; height: 30px; border-radius: 6px; }
     .app-card-name { font-size: 13px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
-    .app-card-domain { font-size: 10px; color: var(--accent-light); font-weight: 600; background: rgba(245,158,11,0.1); padding: 2px 8px; border-radius: 4px; }
+    .app-card-domain { font-size: 10px; color: var(--accent-light); font-weight: 600; background: var(--warning-dim); padding: 2px 8px; border-radius: 4px; }
     .app-card-del { position: absolute; top: 6px; right: 6px; width: 22px; height: 22px; border-radius: 6px; background: var(--surface-3); border: 1px solid var(--border); color: var(--text-3); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 10px; opacity: 0; transition: all 0.15s; }
     .app-card:hover .app-card-del { opacity: 0.7; }
-    .app-card-del:hover { opacity: 1 !important; background: rgba(255,90,101,0.15); color: var(--danger); border-color: rgba(255,90,101,0.4); }
+    .app-card-del:hover { opacity: 1 !important; background: var(--danger-dim); color: var(--danger); border-color: var(--danger-border); }
     .app-card-edit { position: absolute; top: 6px; left: 6px; width: 22px; height: 22px; border-radius: 6px; background: var(--surface-3); border: 1px solid var(--border); color: var(--text-3); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 10px; opacity: 0; transition: all 0.15s; }
     .app-card:hover .app-card-edit { opacity: 0.7; }
     .app-card-edit:hover { opacity: 1 !important; background: var(--accent-dim); color: var(--accent-light); border-color: var(--accent); }
@@ -1773,10 +1819,10 @@
     .yt-card-meta { font-size: 11px; color: var(--text-3); display: flex; justify-content: space-between; align-items: center; flex-wrap: nowrap; gap: 4px; }
     .yt-del-btn { background: none; border: none; cursor: pointer; color: var(--text-3); padding: 5px 7px; border-radius: 6px; opacity: 0.35; transition: opacity 0.15s, color 0.15s, background 0.15s; font-size: 13px; flex-shrink: 0; line-height: 1; }
     .yt-card:hover .yt-del-btn { opacity: 1; }
-    .yt-del-btn:hover { color: var(--danger); background: rgba(255,90,101,0.15); opacity: 1; }
+    .yt-del-btn:hover { color: var(--danger); background: var(--danger-dim); opacity: 1; }
     .yt-edit-btn { background: none; border: none; cursor: pointer; color: var(--text-3); padding: 5px 7px; border-radius: 6px; opacity: 0.35; transition: opacity 0.15s, color 0.15s, background 0.15s; font-size: 13px; flex-shrink: 0; line-height: 1; }
     .yt-card:hover .yt-edit-btn { opacity: 1; }
-    .yt-edit-btn:hover { color: var(--accent); background: rgba(99,102,241,0.15); opacity: 1; }
+    .yt-edit-btn:hover { color: var(--accent); background: var(--accent-dim); opacity: 1; }
     .yt-grid[data-size="xs"] .yt-del-btn,
     .yt-grid[data-size="xs"] .yt-edit-btn,
     .yt-grid[data-size="compact"] .yt-del-btn,
@@ -1909,7 +1955,7 @@
     .book-status.want    { background: rgba(234,179,8,0.15);  color: #ca8a04; }
     .book-status.done    { background: rgba(16,185,129,0.15); color: #10b981; }
     .book-del-btn { background: none; border: none; color: var(--text-3); cursor: pointer; font-size: 13px; padding: 2px 5px; border-radius: 4px; margin-left: auto; }
-    .book-del-btn:hover { color: var(--danger); background: rgba(239,68,68,0.1); }
+    .book-del-btn:hover { color: var(--danger); background: var(--danger-dim); }
     .book-empty { grid-column: 1/-1; text-align: center; padding: 60px 20px; color: var(--text-3); display: flex; flex-direction: column; align-items: center; gap: 10px; }
     .shop-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; cursor: pointer; transition: all 0.15s; position: relative; }
     .shop-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.2); }
@@ -1925,7 +1971,7 @@
     .shop-status.skip   { background: rgba(107,114,128,0.15); color: #9ca3af; }
     .shop-del-btn { background: none; border: none; cursor: pointer; color: var(--text-3); padding: 5px 7px; border-radius: 6px; opacity: 0.35; transition: opacity .15s, color .15s, background .15s; font-size: 13px; margin-left: auto; flex-shrink: 0; line-height: 1; }
     .shop-card:hover .shop-del-btn { opacity: 1; }
-    .shop-del-btn:hover { color: var(--danger); background: rgba(255,90,101,0.15); opacity: 1; }
+    .shop-del-btn:hover { color: var(--danger); background: var(--danger-dim); opacity: 1; }
     .shop-grid[data-size="xs"] .shop-del-btn,
     .shop-grid[data-size="compact"] .shop-del-btn { opacity: 1; font-size: 12px; padding: 4px 6px; }
     .shop-grid[data-size="xs"] .shop-card-meta { flex-wrap: nowrap; gap: 3px; flex-shrink: 0; }
@@ -1998,10 +2044,10 @@
     .learn-progress-fill { height: 100%; background: var(--accent); border-radius: 3px; transition: width .3s; }
     .learn-del-btn { background: none; border: none; cursor: pointer; color: var(--text-3); padding: 5px 7px; border-radius: 6px; opacity: 0.35; transition: opacity .15s, color .15s, background .15s; font-size: 13px; margin-left: auto; flex-shrink: 0; line-height: 1; }
     .learn-card:hover .learn-del-btn { opacity: 1; }
-    .learn-del-btn:hover { color: var(--danger); background: rgba(255,90,101,0.15); opacity: 1; }
+    .learn-del-btn:hover { color: var(--danger); background: var(--danger-dim); opacity: 1; }
     .learn-edit-btn { background: none; border: none; cursor: pointer; color: var(--text-3); padding: 5px 7px; border-radius: 6px; opacity: 0.35; transition: opacity .15s, color .15s, background .15s; font-size: 13px; flex-shrink: 0; line-height: 1; }
     .learn-card:hover .learn-edit-btn { opacity: 1; }
-    .learn-edit-btn:hover { color: var(--accent); background: rgba(99,102,241,0.15); opacity: 1; }
+    .learn-edit-btn:hover { color: var(--accent); background: var(--accent-dim); opacity: 1; }
     .media-card:hover .learn-del-btn,
     .media-card:hover .learn-edit-btn { opacity: 1; }
     .media-grid[data-size="xs"] .learn-del-btn,
@@ -2059,10 +2105,10 @@
     .sm-progress-fill { height: 100%; background: var(--accent); border-radius: 3px; transition: width .3s; }
     .sm-del-btn { background: none; border: none; cursor: pointer; color: var(--text-3); padding: 5px 7px; border-radius: 6px; opacity: 0.35; transition: opacity .15s, color .15s, background .15s; font-size: 13px; margin-left: auto; flex-shrink: 0; line-height: 1; }
     .sm-card:hover .sm-del-btn { opacity: 1; }
-    .sm-del-btn:hover { color: var(--danger); background: rgba(255,90,101,0.15); opacity: 1; }
+    .sm-del-btn:hover { color: var(--danger); background: var(--danger-dim); opacity: 1; }
     .sm-edit-btn { background: none; border: none; cursor: pointer; color: var(--text-3); padding: 5px 7px; border-radius: 6px; opacity: 0.35; transition: opacity .15s, color .15s, background .15s; font-size: 13px; flex-shrink: 0; line-height: 1; }
     .sm-card:hover .sm-edit-btn { opacity: 1; }
-    .sm-edit-btn:hover { color: var(--accent); background: rgba(99,102,241,0.15); opacity: 1; }
+    .sm-edit-btn:hover { color: var(--accent); background: var(--accent-dim); opacity: 1; }
     .sm-grid[data-size="xs"] .sm-del-btn,
     .sm-grid[data-size="xs"] .sm-edit-btn,
     .sm-grid[data-size="compact"] .sm-del-btn,
@@ -2204,7 +2250,7 @@
     .scout-res-cat { display:inline-block; border-radius:4px; padding:1px 7px; font-size:10.5px; font-weight:700; }
     .scout-res-cat-activities { background:rgba(59,130,246,0.15); color:#3b82f6; }
     .scout-res-cat-camping    { background:rgba(22,163,74,0.15); color:#16a34a; }
-    .scout-res-cat-gear       { background:rgba(245,158,11,0.15); color:#d97706; }
+    .scout-res-cat-gear       { background:var(--warning-dim); color:#d97706; }
     .scout-res-cat-other      { background:var(--surface-2); color:var(--text-3); }
     /* Todos */
     .scout-todos-list { display:flex; flex-direction:column; gap:6px; overflow-y:auto; padding:0 14px 14px; }
@@ -2308,7 +2354,7 @@
     .ct-subtype-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(80px,1fr)); gap:6px; margin-top:4px; }
     .ct-subtype-btn { display:flex; flex-direction:column; align-items:center; gap:3px; padding:8px 4px; border:2px solid var(--border); border-radius:8px; background:var(--surface); cursor:pointer; font-size:11px; color:var(--text-2); transition:all 0.15s; font-family:inherit; }
     .ct-subtype-btn:hover { border-color:var(--accent); color:var(--text); background:var(--surface-1); }
-    .ct-subtype-btn.active { border-color:var(--accent); background:var(--accent-dim,rgba(99,102,241,0.12)); color:var(--text); font-weight:600; }
+    .ct-subtype-btn.active { border-color:var(--accent); background:var(--accent-dim); color:var(--text); font-weight:600; }
     .ct-subtype-icon { font-size:18px; line-height:1; }
     .ct-nav-btn-icon { font-size:13px; margin-right:2px; }
     .ct-st-btn-wrap { position:relative; display:inline-flex; align-items:center; }
@@ -2618,7 +2664,7 @@
       display: flex; align-items: center; justify-content: center; font-size: 16px;
       transition: all 0.15s;
     }
-    .mobile-drawer-close:hover { color: var(--danger); border-color: var(--danger); background: rgba(255,90,101,0.1); }
+    .mobile-drawer-close:hover { color: var(--danger); border-color: var(--danger); background: var(--danger-dim); }
     .mobile-drawer-body { flex: 1; padding: 8px 0; overflow-y: auto; }
     /* Reuse .nav-item styles for drawer nav items — they already look correct */
 
@@ -2874,31 +2920,31 @@
           <span class="toolbar-count" id="bm-panel-count">0 items</span>
           <div class="spacer"></div>
           <button class="btn" id="tag-manager-btn" title="Manage Tags" style="font-size:12px;padding:4px 10px;">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
             Tags
           </button>
           <button class="btn" id="find-dup-bm-btn" title="Find Duplicate Bookmarks" style="font-size:12px;padding:4px 10px;">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/><path d="M8 11h6M11 8v6"/></svg>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/><path d="M8 11h6M11 8v6"/></svg>
             Duplicates
           </button>
           <button class="btn" id="analytics-btn" title="View Analytics" style="font-size:12px;padding:4px 10px;">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
             Stats
           </button>
           <button class="btn" id="batch-mode-btn" title="Batch Operations" style="font-size:12px;padding:4px 10px;">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11H3v9h6v-9zM18 3h-6v18h6V3z"/></svg>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11H3v9h6v-9zM18 3h-6v18h6V3z"/></svg>
             Batch
           </button>
           <button class="btn" id="export-bookmarks-btn" title="Export Bookmarks" style="font-size:12px;padding:4px 10px;">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
             Export
           </button>
           <button class="btn" id="import-bookmarks-btn" title="Import Bookmarks" style="font-size:12px;padding:4px 10px;">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
             Import
           </button>
-          <button class="btn" id="clear-personal-bm-btn" title="Clear All Personal Bookmarks" style="font-size:12px;padding:4px 10px;color:#ef4444;">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+          <button class="btn" id="clear-personal-bm-btn" title="Clear All Personal Bookmarks" style="font-size:12px;padding:4px 10px;color:var(--danger);">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
             Clear All
           </button>
           <input type="file" id="bm-import-file" accept=".json" style="display:none;">
@@ -2948,23 +2994,23 @@
           <span class="toolbar-count" id="work-bm-panel-count">0 bookmarks</span>
           <div class="spacer"></div>
           <button class="btn" id="find-dup-work-btn" title="Find Duplicate Work Bookmarks" style="font-size:12px;padding:4px 10px;">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/><path d="M8 11h6M11 8v6"/></svg>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/><path d="M8 11h6M11 8v6"/></svg>
             Duplicates
           </button>
           <button class="btn" id="work-batch-mode-btn" title="Batch Operations" style="font-size:12px;padding:4px 10px;">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11H3v9h6v-9zM18 3h-6v18h6V3z"/></svg>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11H3v9h6v-9zM18 3h-6v18h6V3z"/></svg>
             Batch
           </button>
           <button class="btn btn-primary" id="add-work-bm-btn" title="Add Work Bookmark" style="font-size:12px;padding:4px 10px;">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
             Add
           </button>
-          <button class="btn" id="clear-work-bm-btn" title="Clear All Work Bookmarks" style="font-size:12px;padding:4px 10px;color:#ef4444;">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+          <button class="btn" id="clear-work-bm-btn" title="Clear All Work Bookmarks" style="font-size:12px;padding:4px 10px;color:var(--danger);">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
             Clear All
           </button>
           <button class="btn" id="work-export-btn" title="Export Work Bookmarks" style="font-size:12px;padding:4px 10px;">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
             Export
           </button>
           <div class="layout-toggle">
@@ -3181,11 +3227,11 @@
             </div>
             <div class="app-viewer-actions">
               <a id="app-viewer-ext" href="#" target="_blank" class="btn" style="font-size:12px;text-decoration:none;">
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
                 Open in tab
               </a>
               <button class="btn" id="app-viewer-reload" style="font-size:12px;">
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
                 Reload
               </button>
             </div>
@@ -3213,11 +3259,11 @@
             <span class="toolbar-title">Widgets</span>
             <div class="spacer"></div>
             <button class="btn" id="widgets-export-btn" title="Export Widgets" aria-label="Export Widgets" style="font-size:12px;padding:4px 10px;">
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
               Export
             </button>
             <button class="btn" id="widgets-import-btn" title="Import Widgets" aria-label="Import Widgets" style="font-size:12px;padding:4px 10px;">
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
               Import
             </button>
             <input type="file" id="widgets-import-file" accept=".json" style="display:none;">
@@ -3295,7 +3341,7 @@
             <span class="yt-player-title" id="yt-player-title"></span>
             <button class="btn btn-primary" id="yt-mark-watched" style="font-size:12px;margin-left:auto;">✅ Mark Watched</button>
             <a class="btn" id="yt-open-tab" href="#" target="_blank" rel="noopener noreferrer" style="font-size:12px;text-decoration:none;">
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
               Open in YouTube
             </a>
           </div>
@@ -3369,7 +3415,7 @@
             </button>
             <span class="yt-player-title" id="lat-player-title"></span>
             <a class="btn" id="lat-open-tab" href="#" target="_blank" rel="noopener noreferrer" style="font-size:12px;text-decoration:none;margin-left:auto;">
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
               Open in YouTube
             </a>
           </div>
@@ -3679,7 +3725,7 @@
           <span class="toolbar-title">📿 Noor V2</span>
           <div class="spacer"></div>
           <a class="btn" href="https://noor-transliterate.vercel.app/" target="_blank" rel="noopener noreferrer" style="font-size:12px;text-decoration:none;">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
             Open in New Tab
           </a>
         </div>
@@ -4275,11 +4321,11 @@
           <span class="toolbar-title">🌙 Shia Calendar</span>
           <div class="spacer"></div>
           <a class="btn" href="https://hussainiat.com/calendar/calendar.asp" target="_blank" rel="noopener noreferrer" style="font-size:12px;text-decoration:none;">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
             Hussainiat
           </a>
           <a class="btn" href="https://www.duas.org/Calendar.html" target="_blank" rel="noopener noreferrer" style="font-size:12px;text-decoration:none;">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
             Duas.org
           </a>
         </div>
@@ -6927,7 +6973,7 @@ function renderBookmarks(q='') {
         <div class="bm-row-name">${esc(b.name||b.url)}</div>
         <div class="bm-row-domain">${esc(domain(b.url))}</div>
         <div class="bm-row-cat">${esc(b.category||'Uncategorized')}</div>
-        ${dupUrls.has(b.url.replace(/\/$/,'').toLowerCase()) ? `<span style="font-size:9px;font-weight:800;background:rgba(245,158,11,0.2);color:#f59e0b;border:1px solid rgba(245,158,11,0.3);border-radius:99px;padding:1px 6px;flex-shrink:0;">⚠️ Dup</span>` : ''}
+        ${dupUrls.has(b.url.replace(/\/$/,'').toLowerCase()) ? `<span style="font-size:9px;font-weight:800;background:var(--warning-dim);color:#f59e0b;border:1px solid var(--warning-border);border-radius:99px;padding:1px 6px;flex-shrink:0;">⚠️ Dup</span>` : ''}
         <div class="bm-row-acts">
           <button class="act-btn copy-bm-url" data-url="${esc(b.url)}" title="Copy URL"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button>
           <button class="act-btn edit-bm" data-id="${b.id}" title="Edit"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
@@ -7500,8 +7546,8 @@ function openDupModal(sourceKey, label) {
   } else {
     body.innerHTML = `<div style="padding:8px 16px 4px;font-size:12px;color:var(--text-2);">Found <b>${groups.length}</b> URL${groups.length!==1?'s':''} with duplicates (${groups.reduce((s,g)=>s+g.length,0)} total bookmarks).</div>` +
       groups.map(group => `
-        <div style="margin:8px 16px;border:1px solid rgba(245,158,11,0.3);border-radius:10px;overflow:hidden;">
-          <div style="background:rgba(245,158,11,0.1);padding:6px 12px;font-size:11px;font-weight:700;color:#f59e0b;display:flex;align-items:center;gap:6px;">
+        <div style="margin:8px 16px;border:1px solid var(--warning-border);border-radius:10px;overflow:hidden;">
+          <div style="background:var(--warning-dim);padding:6px 12px;font-size:11px;font-weight:700;color:#f59e0b;display:flex;align-items:center;gap:6px;">
             ⚠️ ${esc(group[0].url)} <span style="margin-left:auto;opacity:0.7;">${group.length} duplicates</span>
           </div>
           ${group.map(b => `<div style="display:flex;align-items:center;gap:10px;padding:7px 12px;border-top:1px solid var(--border);">
@@ -8691,7 +8737,7 @@ function renderTasks() {
           ${t.tag ? `<span class="task-repeat-badge" style="background:rgba(16,185,129,0.12);color:#34d399;">🏷 ${esc(t.tag)}</span>` : ''}
         </div>
       </div>
-      <button class="act-btn tedit" data-id="${t.id}" title="Edit task" style="color:var(--text-3);"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+      <button class="act-btn tedit" data-id="${t.id}" title="Edit task" style="color:var(--text-3);"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
       <button class="act-btn del tdel del-task" data-id="${t.id}" title="Delete"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
     </div>`;
   };
@@ -8799,8 +8845,8 @@ document.getElementById('tasks-import-file')?.addEventListener('change', (e) => 
 });
 
 // ─── WIDGET SYSTEM ────────────────────────────────────────────────────────────
-const XSVG = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>`;
-const RESVG = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>`;
+const XSVG = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>`;
+const RESVG = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>`;
 
 function widgetControls(w) {
   const sizeLabels = ['','S','M','L','XL'];
@@ -8836,7 +8882,7 @@ function renderClockWidget(w) {
   const tz    = w.config.timezone || '';
   return `<div class="widget-instance" data-size="${w.size}" data-rows="${w.rows||1}" data-id="${w.id}" data-type="clock">
     <div class="widget-header">
-      <span class="widget-title"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> ${esc(label)}</span>
+      <span class="widget-title"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> ${esc(label)}</span>
       <div style="display:flex;align-items:center;gap:3px;">
         <button class="widget-gear-btn clock-cfg-btn" title="Set timezone / label" aria-label="Set timezone / label"><i class="fa-solid fa-gear" aria-hidden="true"></i></button>
         ${widgetControls(w)}
@@ -8862,7 +8908,7 @@ function renderWeatherWidget(w) {
   }
   return `<div class="widget-instance" data-size="${w.size}" data-rows="${w.rows||1}" data-id="${w.id}" data-type="weather">
     <div class="widget-header">
-      <span class="widget-title"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg> Weather</span>
+      <span class="widget-title"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg> Weather</span>
       <div style="display:flex;align-items:center;gap:3px;">
         <button class="widget-gear-btn wth-refresh-btn" title="Refresh">${RESVG}</button>
         ${widgetControls(w)}
@@ -13907,8 +13953,8 @@ let _scoutLinkEditId = null;
 
 const NOTE_CATEGORIES = [
   { id: 'general',   label: 'General',   icon: '📝', color: '#64748b', bg: 'rgba(100,116,139,0.12)' },
-  { id: 'idea',      label: 'Idea',      icon: '💡', color: '#f59e0b', bg: 'rgba(245,158,11,0.12)'  },
-  { id: 'important', label: 'Important', icon: '🔥', color: '#ef4444', bg: 'rgba(239,68,68,0.12)'   },
+  { id: 'idea',      label: 'Idea',      icon: '💡', color: '#f59e0b', bg: 'var(--warning-dim)'  },
+  { id: 'important', label: 'Important', icon: '🔥', color: '#ef4444', bg: 'var(--danger-dim)'   },
   { id: 'reference', label: 'Reference', icon: '📚', color: '#3b82f6', bg: 'rgba(59,130,246,0.12)'  },
   { id: 'meeting',   label: 'Meeting',   icon: '🤝', color: '#8b5cf6', bg: 'rgba(139,92,246,0.12)'  },
   { id: 'goal',      label: 'Goal',      icon: '🎯', color: '#10b981', bg: 'rgba(16,185,129,0.12)'  },
@@ -16112,7 +16158,7 @@ function renderCloudPanel() {
   if(location.protocol === 'file:') {
     const folder = location.pathname.replace(/\/[^/]+$/, '').replace(/^\//, '').replace(/\//g, '\\');
     el.innerHTML = `
-      <div style="background:rgba(255,90,101,0.1);border:1px solid var(--danger);border-radius:9px;padding:14px;font-size:12.5px;color:var(--text-2);line-height:1.8;">
+      <div style="background:var(--danger-dim);border:1px solid var(--danger);border-radius:9px;padding:14px;font-size:12.5px;color:var(--text-2);line-height:1.8;">
         <strong style="color:var(--danger);">⚠ One small step needed for cloud sync</strong><br>
         Browsers block API calls when a file is opened directly. You need to serve it from a local server — takes 10 seconds:<br><br>
         <strong style="color:var(--text);">1. Open Command Prompt in your dashboard folder</strong><br>
@@ -16133,7 +16179,7 @@ function renderCloudPanel() {
           <span style="font-size:13px;font-weight:700;color:var(--text);">Connected — GitHub Gist</span>
         </div>
         <div style="display:flex;align-items:center;gap:6px;background:rgba(62,207,142,0.1);border:1px solid rgba(62,207,142,0.3);border-radius:7px;padding:6px 9px;margin-bottom:8px;">
-          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
           <span style="font-size:11.5px;color:var(--success);font-weight:600;">Auto-sync ON — saves 8s after any change</span>
         </div>
         <div style="font-size:11px;color:var(--text-3);margin-bottom:2px;">
