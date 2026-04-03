@@ -5765,6 +5765,7 @@ function linkifyText(s) {
 }
 function favicon(url) { try { return `https://www.google.com/s2/favicons?domain=${new URL(url).hostname}&sz=32`; } catch { return ''; } }
 function domain(url) { try { return new URL(url).hostname.replace(/^www\./,''); } catch { return url; } }
+function safeOpen(url) { try { const u = new URL(url); if (u.protocol === 'https:' || u.protocol === 'http:') window.open(url, '_blank', 'noopener,noreferrer'); } catch {} }
 function fmtDate(d) {
   const t = today(), y = new Date(Date.now()-864e5).toISOString().split('T')[0];
   if (d===t) return 'Today'; if (d===y) return 'Yesterday';
@@ -14225,7 +14226,7 @@ function renderScoutLinks() {
     return '🔗';
   };
   grid.innerHTML = list.length ? list.map(l => `
-    <div class="scout-link-card" onclick="window.open('${esc(l.url)}','_blank')" style="cursor:pointer;">
+    <div class="scout-link-card" onclick="safeOpen('${esc(l.url)}')" style="cursor:pointer;">
       <div class="scout-link-title-row"><span class="scout-link-icon">${pickLinkIcon(l)}</span><div class="scout-link-title">${esc(l.title)||'Untitled'}</div></div>
       <a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" class="scout-link-url" onclick="event.stopPropagation()">${esc(l.url)}</a>
       ${l.category ? `<div><span class="scout-link-cat">${esc(l.category)}</span></div>` : ''}
@@ -14286,7 +14287,7 @@ function renderScoutResources() {
   if (countEl) countEl.textContent = (S.scouting.resources||[]).length + ' resources';
   const catEmoji = { activities:'🎯', camping:'⛺', gear:'🎒', other:'🔖' };
   grid.innerHTML = list.length ? list.map(r => `
-    <div class="scout-res-card" onclick="window.open('${esc(r.url)}','_blank')" style="cursor:pointer;">
+    <div class="scout-res-card" onclick="safeOpen('${esc(r.url)}')" style="cursor:pointer;">
       <div class="scout-res-title">${esc(r.title)||'Untitled'}</div>
       <a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer" class="scout-link-url" onclick="event.stopPropagation()">${esc(r.url)}</a>
       <div><span class="scout-res-cat scout-res-cat-${esc(r.category||'other')}">${catEmoji[r.category]||'🔖'} ${esc(r.category||'other')}</span></div>
@@ -18486,7 +18487,7 @@ function tdpDeletePrint(id) {
     // Wire item events
     grid.querySelectorAll('[data-ct-open-url]').forEach(card => {
       card.addEventListener('click', () => {
-        window.open(card.getAttribute('data-ct-open-url'), '_blank');
+        safeOpen(card.getAttribute('data-ct-open-url'));
       });
     });
 
