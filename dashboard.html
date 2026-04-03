@@ -989,6 +989,27 @@
     }
     .notes-preview-pane.active { display: block; }
     .notes-ta.hidden-ta { display: none; }
+    /* multi-note sidebar */
+    .note-date-group { margin-bottom: 2px; }
+    .note-date-hdr { display: flex; align-items: center; gap: 4px; padding: 4px 6px; }
+    .note-date-hdr .nd-main { flex: 1; font-size: 12.5px; font-weight: 600; color: var(--text-2); }
+    .note-date-hdr .nd-sub { font-size: 10.5px; color: var(--text-3); }
+    .nd-count { font-size: 10px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 1px 5px; color: var(--text-3); flex-shrink: 0; }
+    .nd-add-btn { background: none; border: 1px solid var(--border); border-radius: 5px; color: var(--text-3); cursor: pointer; font-size: 13px; padding: 0 6px; line-height: 1.6; transition: all 0.13s; flex-shrink: 0; }
+    .nd-add-btn:hover { background: var(--accent-dim); color: var(--accent-light); border-color: var(--accent); }
+    .note-item { display: flex; align-items: center; gap: 6px; padding: 5px 8px 5px 18px; border-radius: 7px; cursor: pointer; border: 1px solid transparent; transition: all 0.13s; font-size: 12px; color: var(--text-2); position: relative; }
+    .note-item:hover { background: var(--surface); border-color: var(--border); }
+    .note-item.active { background: var(--accent-dim); border-color: var(--accent); color: var(--accent-light); }
+    .note-item-title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .note-type-badge { font-size: 12px; flex-shrink: 0; }
+    .note-item .nd-del { display: none; position: absolute; right: 4px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--danger); cursor: pointer; font-size: 10px; padding: 2px 4px; border-radius: 4px; line-height: 1; }
+    .note-item:hover .nd-del { display: block; }
+    /* meta row: title + type */
+    .notes-meta-row { display: flex; align-items: center; gap: 8px; padding: 7px 14px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+    .notes-title-input { flex: 1; background: transparent; border: none; border-bottom: 1px solid var(--border); padding: 2px 4px; color: var(--text); font-size: 13px; font-family: inherit; outline: none; transition: border-color 0.2s; min-width: 0; }
+    .notes-title-input:focus { border-bottom-color: var(--accent); }
+    .notes-title-input::placeholder { color: var(--text-3); }
+    .notes-type-select { background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; color: var(--text); font-size: 12px; padding: 3px 6px; font-family: inherit; cursor: pointer; outline: none; flex-shrink: 0; }
 
     /* ===== TASKS ===== */
     .tasks-top { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
@@ -3008,6 +3029,17 @@
                 <button class="notes-hdr-btn" id="notes-copy-btn" title="Copy note to clipboard">📋 Copy</button>
                 <button class="notes-hdr-btn" id="notes-preview-btn" title="Toggle Markdown preview">✏️ Edit</button>
               </div>
+            </div>
+            <div class="notes-meta-row">
+              <input type="text" id="note-title-input" class="notes-title-input" placeholder="Note title (optional)" autocomplete="off">
+              <select id="note-type-select" class="notes-type-select" title="Note type">
+                <option value="general">📋 General</option>
+                <option value="work">💼 Work</option>
+                <option value="personal">🏠 Personal</option>
+                <option value="meeting">🤝 Meeting</option>
+                <option value="idea">💡 Idea</option>
+                <option value="todo">✅ Todo</option>
+              </select>
             </div>
             <div class="notes-md-toolbar">
               <button class="notes-md-btn" data-md="bold" title="Bold">𝐁</button>
@@ -5297,7 +5329,7 @@ function updateNavBadges() {
   }
   setBadge('bm-total',       S.bookmarks.length || '');
   setBadge('work-bm-total',  S.workbookmarks.length || '');
-  setBadge('notes-badge',    Object.keys(S.notes||{}).length || '');
+  setBadge('notes-badge',    Object.values(S.notes||{}).reduce((a,v)=>a+(Array.isArray(v)?v.length:(v?1:0)),0) || '');
   setBadge('tasks-badge',    (S.tasks||[]).filter(t => !t.done).length || '');
   setBadge('apps-badge',     (S.widgets||[]).filter(w => w.type === 'webapp').length || '');
   setBadge('widgets-badge',  (S.widgets||[]).filter(w => w.type !== 'webapp').length || '');
@@ -5980,7 +6012,7 @@ function renderHome() {
   const recentBM      = [...(S.bookmarks||[])].sort((a,b) => b.createdAt - a.createdAt).slice(0,8);
   const recentWorkBM  = [...(S.workbookmarks||[])].sort((a,b) => b.createdAt - a.createdAt).slice(0,8);
   const recentUsedBM  = [...(S.bookmarks||[])].filter(b => b.lastUsedAt).sort((a,b) => b.lastUsedAt - a.lastUsedAt).slice(0,8);
-  const recentNotes   = Object.entries(S.notes||{}).sort((a,b) => b[0].localeCompare(a[0])).slice(0,5);
+  const recentNotes   = Object.entries(S.notes||{}).sort((a,b) => b[0].localeCompare(a[0])).flatMap(([d, arr]) => (Array.isArray(arr) ? arr : typeof arr==='string' && arr ? [{id:'',title:'',type:'general',content:arr,createdAt:0}] : []).map(n => [d, n])).slice(0, 5);
   const todayTasks    = (S.tasks||[]).filter(t => t.status !== 'done').slice(0, 7);
 
   // ── TODAY'S CALENDAR EVENTS DATA ──────────────────────────────────────────
@@ -6174,7 +6206,7 @@ function renderHome() {
       <div class="home-stat-chip" onclick="switchTab('tasks')">✅ <span class="home-stat-chip-num">${pendingTasks.length}</span> Tasks</div>
       <div class="home-stat-chip" onclick="switchTab('videos')">▶️ <span class="home-stat-chip-num">${unwatchedVids}</span> Videos</div>
       <div class="home-stat-chip">🔥 <span class="home-stat-chip-num">${doneHabits}/${totalHabits}</span> Habits</div>
-      <div class="home-stat-chip" onclick="switchTab('notes')">📝 <span class="home-stat-chip-num">${Object.keys(S.notes||{}).length}</span> Notes</div>
+      <div class="home-stat-chip" onclick="switchTab('notes')">📝 <span class="home-stat-chip-num">${Object.values(S.notes||{}).reduce((a,v)=>a+(Array.isArray(v)?v.length:(v?1:0)),0)}</span> Notes</div>
       <div class="home-stat-chip" onclick="switchTab('learning')">📚 <span class="home-stat-chip-num">${(S.learning||[]).filter(r=>r.status==='in-progress').length}</span> Learning</div>
       <div class="home-stat-chip" onclick="switchTab('shopping')">🛍 <span class="home-stat-chip-num">${(S.shopping||[]).filter(s=>s.status==='want').length}</span> Shopping</div>
       <div class="home-stat-chip" onclick="switchTab('latmiyat')">🎵 <span class="home-stat-chip-num">${(S.latmiyat||[]).length}</span> Latmiyat</div>
@@ -6378,9 +6410,9 @@ function renderHome() {
         <div class="h-card-body" style="gap:0;">
           ${recentNotes.length ? recentNotes.map(([d,n])=>`
             <div class="home-list-item">
-              <span style="font-size:13px;flex-shrink:0;">📅</span>
-              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;">${d}</span>
-              <span style="font-size:11px;color:var(--text-3);white-space:nowrap;flex-shrink:0;">${esc((n.text||'').slice(0,22))}</span>
+              <span style="font-size:13px;flex-shrink:0;">${NOTE_TYPES[n.type]||'📋'}</span>
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;">${esc(n.title||d)}</span>
+              <span style="font-size:11px;color:var(--text-3);white-space:nowrap;flex-shrink:0;">${esc((n.content||'').slice(0,22))}</span>
             </div>`).join('')
           : `<div style="font-size:12px;color:var(--text-3);padding:4px;">No notes yet</div>`}
         </div>
@@ -7749,7 +7781,7 @@ function renderAnalytics() {
   const completedTasks = (S.tasks || []).filter(t => t.status === 'done').length;
   const totalVideos = (S.videos || []).length;
   const totalPrompts = (S.prompts || []).length;
-  const totalNotes = Object.keys(S.notes || {}).length;
+  const totalNotes = Object.values(S.notes || {}).reduce((acc, arr) => acc + (Array.isArray(arr) ? arr.length : (typeof arr === 'string' && arr ? 1 : 0)), 0);
   
   container.innerHTML = `
     <div class="analytics-grid">
@@ -8180,8 +8212,43 @@ document.querySelectorAll('#bm-modal-tabs .bm-modal-tab').forEach(btn => {
 // ─── NOTES ────────────────────────────────────────────────────────────────────
 let noteTimer;
 let noteFontSize = parseFloat(localStorage.getItem('mh_note_font') || '13.5');
-let notesPreviewing = true;
+let notesPreviewing = false;
 let notesSearchQ = '';
+let currentNoteId = null;
+
+const NOTE_TYPES = { general:'📋', work:'💼', personal:'🏠', meeting:'🤝', idea:'💡', todo:'✅' };
+
+// Migrate old string-keyed notes to new array format
+function migrateNotes() {
+  let changed = false;
+  Object.keys(S.notes).forEach(date => {
+    const val = S.notes[date];
+    if (typeof val === 'string') {
+      S.notes[date] = [{ id: uid(), title: '', type: 'general', content: val, createdAt: new Date(date).getTime() || Date.now() }];
+      changed = true;
+    } else if (!Array.isArray(val)) {
+      S.notes[date] = [];
+      changed = true;
+    }
+  });
+  if (changed) save();
+}
+
+function getNoteArr(date) {
+  const val = S.notes[date];
+  return Array.isArray(val) ? val : [];
+}
+
+function createNote(date, type) {
+  const note = { id: uid(), title: '', type: type || 'general', content: '', createdAt: Date.now() };
+  if (!Array.isArray(S.notes[date])) S.notes[date] = [];
+  S.notes[date].unshift(note);
+  return note;
+}
+
+function countAllNotes() {
+  return Object.values(S.notes || {}).reduce((acc, arr) => acc + (Array.isArray(arr) ? arr.length : (typeof arr === 'string' && arr ? 1 : 0)), 0);
+}
 
 function updateNoteWordCount() {
   const ta = document.getElementById('notes-ta');
@@ -8244,54 +8311,116 @@ function simpleMarkdown(md) {
 }
 
 function renderNotes() {
-  const allDates = [...new Set([today(),...Object.keys(S.notes)])].sort().reverse();
+  const allDates = [...new Set([today(), ...Object.keys(S.notes)])].sort().reverse();
   const q = notesSearchQ.trim().toLowerCase();
-  const dates = q
-    ? allDates.filter(d => d.includes(q) || (S.notes[d]||'').toLowerCase().includes(q))
-    : allDates;
-  const cur = S.settings.noteDate||today();
+
+  const filteredDates = q ? allDates.filter(d => {
+    if (d.includes(q)) return true;
+    const arr = getNoteArr(d);
+    return arr.some(n => (n.title||'').toLowerCase().includes(q) || (n.content||'').toLowerCase().includes(q) || (n.type||'').toLowerCase().includes(q));
+  }) : allDates;
+
+  const cur = S.settings.noteDate || today();
+  const totalNoteCount = allDates.reduce((acc, d) => acc + getNoteArr(d).length, 0);
+  const filteredNoteCount = filteredDates.reduce((acc, d) => {
+    if (!q) return acc + getNoteArr(d).length;
+    return acc + getNoteArr(d).filter(n => (n.title||'').toLowerCase().includes(q) || (n.content||'').toLowerCase().includes(q) || (n.type||'').toLowerCase().includes(q)).length;
+  }, 0);
 
   const badge = document.getElementById('notes-count-badge');
-  if (badge) badge.textContent = q ? `${dates.length} of ${allDates.length} notes` : `${allDates.length} note${allDates.length!==1?'s':''}`;
+  if (badge) badge.textContent = q ? `${filteredNoteCount} of ${totalNoteCount} note${totalNoteCount!==1?'s':''}` : `${totalNoteCount} note${totalNoteCount!==1?'s':''}`;
 
-  document.getElementById('notes-date-list').innerHTML = dates.map(d=>{
-    const content = S.notes[d] || '';
-    const preview = content.replace(/[#*`\-~]/g,'').replace(/\s+/g,' ').trim().slice(0, 55) + (content.length > 55 ? '…' : '');
-    return `
-    <div class="note-entry ${d===cur?'active':''}" data-date="${d}">
-      <div class="nd-main">${fmtDate(d)}</div>
-      <div class="nd-sub">${d}</div>
-      ${preview ? `<div class="nd-preview">${esc(preview)}</div>` : ''}
-      <button class="nd-del" data-date="${d}" title="Delete note">✕</button>
+  document.getElementById('notes-date-list').innerHTML = filteredDates.map(d => {
+    const arr = getNoteArr(d);
+    const noteItems = arr.map(n => {
+      const isActive = d === cur && n.id === currentNoteId;
+      const typeEmoji = NOTE_TYPES[n.type] || '📋';
+      const displayTitle = n.title || (n.content||'').replace(/[#*`\-~]/g,'').replace(/\s+/g,' ').trim().slice(0,38) || 'Untitled';
+      return `<div class="note-item ${isActive?'active':''}" data-date="${esc(d)}" data-id="${esc(n.id)}">
+        <span class="note-type-badge">${typeEmoji}</span>
+        <span class="note-item-title">${esc(displayTitle)}</span>
+        <button class="nd-del" data-date="${esc(d)}" data-id="${esc(n.id)}" title="Delete note">✕</button>
+      </div>`;
+    }).join('');
+
+    return `<div class="note-date-group">
+      <div class="note-date-hdr">
+        <div class="nd-main">${fmtDate(d)}</div>
+        <span class="nd-sub">${d}</span>
+        <span class="nd-count">${arr.length}</span>
+        <button class="nd-add-btn" data-date="${esc(d)}" title="Add note for ${d}">+</button>
+      </div>
+      ${noteItems}
     </div>`;
   }).join('');
 
-  document.querySelectorAll('#notes-date-list [data-date]').forEach(el => el.addEventListener('click', e => {
+  document.querySelectorAll('#notes-date-list .note-item').forEach(el => el.addEventListener('click', e => {
     if (e.target.closest('.nd-del')) return;
-    S.settings.noteDate=el.dataset.date; save(); loadNote(); renderNotes();
+    S.settings.noteDate = el.dataset.date;
+    currentNoteId = el.dataset.id;
+    save(); loadNote(); renderNotes();
   }));
+
   document.querySelectorAll('#notes-date-list .nd-del').forEach(btn => btn.addEventListener('click', e => {
     e.stopPropagation();
     const date = btn.dataset.date;
-    if (!confirm(`Delete note for ${fmtDate(date)}?`)) return;
-    delete S.notes[date];
-    if (S.settings.noteDate === date) {
+    const id = btn.dataset.id;
+    const arr = getNoteArr(date);
+    const note = arr.find(n => n.id === id);
+    if (!confirm(`Delete "${note ? (note.title||'this note') : 'this note'}"?`)) return;
+    S.notes[date] = arr.filter(n => n.id !== id);
+    if (!S.notes[date].length) delete S.notes[date];
+    if (S.settings.noteDate === date && currentNoteId === id) {
       const remaining = Object.keys(S.notes).sort().reverse();
-      S.settings.noteDate = remaining.length ? remaining[0] : today();
+      if (remaining.length) {
+        S.settings.noteDate = remaining[0];
+        currentNoteId = (getNoteArr(remaining[0])[0] || {}).id || null;
+      } else {
+        S.settings.noteDate = today();
+        currentNoteId = null;
+      }
     }
     save(); renderNotes(); loadNote();
     toast('Note deleted.', 'inf');
   }));
+
+  document.querySelectorAll('#notes-date-list .nd-add-btn').forEach(btn => btn.addEventListener('click', e => {
+    e.stopPropagation();
+    const date = btn.dataset.date;
+    const newNote = createNote(date, 'general');
+    S.settings.noteDate = date;
+    currentNoteId = newNote.id;
+    save(); renderNotes(); loadNote();
+    setTimeout(() => { const ti = document.getElementById('note-title-input'); if (ti) ti.focus(); }, 50);
+  }));
+
   loadNote();
 }
+
 function loadNote() {
-  const d = S.settings.noteDate||today();
+  const d = S.settings.noteDate || today();
+  const arr = getNoteArr(d);
+
+  if (!arr.find(n => n.id === currentNoteId)) {
+    currentNoteId = arr.length ? arr[0].id : null;
+  }
+
+  const note = arr.find(n => n.id === currentNoteId);
   const ta = document.getElementById('notes-ta');
-  ta.value = S.notes[d]||'';
-  document.getElementById('note-title').textContent = fmtDate(d)+' — Notes';
-  document.getElementById('save-dot').textContent='✓ Saved'; document.getElementById('save-dot').className='save-dot ok';
+  const titleInput = document.getElementById('note-title-input');
+  const typeSelect = document.getElementById('note-type-select');
+
+  ta.value = note ? (note.content || '') : '';
+  if (titleInput) titleInput.value = note ? (note.title || '') : '';
+  if (typeSelect) typeSelect.value = note ? (note.type || 'general') : 'general';
+
+  const hdrTitle = note && note.title ? note.title : fmtDate(d) + ' — Notes';
+  document.getElementById('note-title').textContent = hdrTitle;
+  document.getElementById('save-dot').textContent = '✓ Saved';
+  document.getElementById('save-dot').className = 'save-dot ok';
   updateNoteWordCount();
   applyNoteFontSize();
+
   const pane = document.getElementById('notes-preview-pane');
   const btn = document.getElementById('notes-preview-btn');
   if (notesPreviewing) {
@@ -8305,24 +8434,74 @@ function loadNote() {
     if (btn) btn.textContent = '👁 Preview';
   }
 }
+
 function renderNotePreview() {
   const ta = document.getElementById('notes-ta');
   const pane = document.getElementById('notes-preview-pane');
   if (pane) pane.innerHTML = simpleMarkdown(ta.value);
 }
-document.getElementById('notes-ta').addEventListener('input', e=>{
-  const d=S.settings.noteDate||today(); S.notes[d]=e.target.value;
-  document.getElementById('save-dot').textContent='Saving…'; document.getElementById('save-dot').className='save-dot';
+
+// Note content input
+document.getElementById('notes-ta').addEventListener('input', e => {
+  const d = S.settings.noteDate || today();
+  const arr = getNoteArr(d);
+  let note = arr.find(n => n.id === currentNoteId);
+  if (!note) {
+    note = createNote(d, 'general');
+    currentNoteId = note.id;
+  }
+  note.content = e.target.value;
+  document.getElementById('save-dot').textContent = 'Saving…';
+  document.getElementById('save-dot').className = 'save-dot';
   updateNoteWordCount();
   if (notesPreviewing) renderNotePreview();
-  clearTimeout(noteTimer); noteTimer=setTimeout(()=>{ save(); document.getElementById('save-dot').textContent='✓ Saved'; document.getElementById('save-dot').className='save-dot ok'; renderNotes(); },700);
+  clearTimeout(noteTimer);
+  noteTimer = setTimeout(() => { save(); document.getElementById('save-dot').textContent = '✓ Saved'; document.getElementById('save-dot').className = 'save-dot ok'; renderNotes(); }, 700);
 });
-document.getElementById('new-note-btn').onclick=()=>{ S.settings.noteDate=today(); save(); renderNotes(); };
+
+// Note title input
+document.getElementById('note-title-input')?.addEventListener('input', e => {
+  const d = S.settings.noteDate || today();
+  const arr = getNoteArr(d);
+  const note = arr.find(n => n.id === currentNoteId);
+  if (note) {
+    note.title = e.target.value;
+    document.getElementById('note-title').textContent = note.title || fmtDate(d) + ' — Notes';
+    document.getElementById('save-dot').textContent = 'Saving…';
+    document.getElementById('save-dot').className = 'save-dot';
+    clearTimeout(noteTimer);
+    noteTimer = setTimeout(() => { save(); document.getElementById('save-dot').textContent = '✓ Saved'; document.getElementById('save-dot').className = 'save-dot ok'; renderNotes(); }, 700);
+  }
+});
+
+// Note type selector
+document.getElementById('note-type-select')?.addEventListener('change', e => {
+  const d = S.settings.noteDate || today();
+  const arr = getNoteArr(d);
+  const note = arr.find(n => n.id === currentNoteId);
+  if (note) { note.type = e.target.value; save(); renderNotes(); }
+});
+
+// New note button → add note for today
+document.getElementById('new-note-btn').onclick = () => {
+  const newNote = createNote(today(), 'general');
+  S.settings.noteDate = today();
+  currentNoteId = newNote.id;
+  save(); renderNotes();
+  setTimeout(() => { const ti = document.getElementById('note-title-input'); if (ti) ti.focus(); }, 50);
+};
+
 document.getElementById('notes-export-btn')?.addEventListener('click', () => {
   exportTabJSON('notes', S.notes);
 });
 document.getElementById('notes-export-csv-btn')?.addEventListener('click', () => {
-  exportTabCSV('notes', S.notes, []);
+  const flat = {};
+  Object.entries(S.notes).forEach(([d, arr]) => {
+    (Array.isArray(arr) ? arr : []).forEach(n => {
+      flat[`${d}_${n.id}`] = `[${n.type||'general'}] ${n.title ? n.title+': ' : ''}${n.content||''}`;
+    });
+  });
+  exportTabCSV('notes', flat, []);
 });
 document.getElementById('notes-import-btn')?.addEventListener('click', () => {
   document.getElementById('notes-import-file').click();
@@ -8343,10 +8522,11 @@ document.getElementById('notes-import-file')?.addEventListener('change', (e) => 
         data = parsed.notes || parsed;
         if (typeof data !== 'object' || Array.isArray(data)) throw new Error('Invalid notes format');
       }
-      if (!confirm(`Import ${Object.keys(data).length} notes? This will merge with your existing notes.`)) { e.target.value=''; return; }
+      if (!confirm(`Import notes? This will merge with your existing notes.`)) { e.target.value = ''; return; }
       Object.assign(S.notes, data);
+      migrateNotes();
       save(); renderNotes();
-      toast(`Imported ${Object.keys(data).length} notes!`, 'ok');
+      toast(`Notes imported!`, 'ok');
     } catch(err) {
       toast('Import error: ' + err.message, 'err');
     }
@@ -15635,7 +15815,7 @@ function applyPayload(data) {
   if(data.version==='2.3'||data.version==='2.2'||data.version==='2.1'||data.version==='2.0') {
     if(data.bookmarks) S.bookmarks = mergeArr(data.bookmarks, S.bookmarks);
     if(Object.prototype.hasOwnProperty.call(data, 'workbookmarks')) S.workbookmarks = mergeArr(data.workbookmarks, S.workbookmarks);
-    if(data.notes)     S.notes     = data.notes;
+    if(data.notes)     { S.notes = data.notes; migrateNotes(); }
     if(data.tasks)     S.tasks     = mergeArr(data.tasks,     S.tasks);
     if(data.apps)      S.apps      = data.apps;
     if(Object.prototype.hasOwnProperty.call(data, 'weather') && isPlainObject(data.weather)) S.weather = data.weather;
@@ -15997,10 +16177,10 @@ document.getElementById('st-import').onclick = () => {
 
 function openSync() {
   const pending=S.tasks.filter(t=>!t.done).length;
-  const noteN=Object.keys(S.notes).length;
+  const noteN = Object.values(S.notes).reduce((acc, arr) => acc + (Array.isArray(arr) ? arr.length : (typeof arr === 'string' && arr ? 1 : 0)), 0);
   document.getElementById('sync-stats').innerHTML=`
     <div class="stat-box"><div class="stat-num">${S.bookmarks.length}</div><div class="stat-lbl">Bookmarks</div></div>
-    <div class="stat-box"><div class="stat-num">${noteN}</div><div class="stat-lbl">Note days</div></div>
+    <div class="stat-box"><div class="stat-num">${noteN}</div><div class="stat-lbl">Notes</div></div>
     <div class="stat-box"><div class="stat-num">${pending}</div><div class="stat-lbl">Pending tasks</div></div>
     <div class="stat-box"><div class="stat-num">${(S.videos||[]).length}</div><div class="stat-lbl">Videos</div></div>
     <div class="stat-box"><div class="stat-num">${(S.learning||[]).length}</div><div class="stat-lbl">Learning</div></div>
@@ -16153,8 +16333,11 @@ function renderSearchResults(q) {
     t => ({ title: t.text, sub: t.status==='done'?'Done':'Pending', badge: '' }), 5);
   // Notes
   addResults('note', '📝', 'notes',
-    Object.entries(S.notes||{}).filter(([d,n]) => d.includes(query) || (n.text||'').toLowerCase().includes(query)),
-    ([d,n]) => ({ title: d, sub: (n.text||'').slice(0,60), badge: '' }), 4);
+    Object.entries(S.notes||{}).flatMap(([d, arr]) => {
+      const notes = Array.isArray(arr) ? arr : (typeof arr==='string' && arr ? [{id:'',title:'',type:'general',content:arr}] : []);
+      return notes.filter(n => d.includes(query) || (n.title||'').toLowerCase().includes(query) || (n.content||'').toLowerCase().includes(query)).map(n => [d, n]);
+    }),
+    ([d,n]) => ({ title: n.title || d, sub: (n.content||'').slice(0,60), badge: '' }), 4);
   // Prompts
   addResults('prompt', '💬', 'prompts',
     (S.prompts||[]).filter(p => (p.title||'').toLowerCase().includes(query) || (p.prompt||'').toLowerCase().includes(query)),
@@ -16803,7 +16986,7 @@ function renderSettings() {
           
           <div style="padding:12px;background:var(--surface-2);border-radius:8px;">
             <div style="font-size:11px;color:var(--text-3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">Notes</div>
-            <div style="font-size:20px;font-weight:700;color:var(--text-1);">${Object.keys(S.notes || {}).length}</div>
+            <div style="font-size:20px;font-weight:700;color:var(--text-1);">${Object.values(S.notes || {}).reduce((a,v)=>a+(Array.isArray(v)?v.length:(v?1:0)),0)}</div>
           </div>
           
           <div style="padding:12px;background:var(--surface-2);border-radius:8px;">
@@ -17280,6 +17463,7 @@ function initMobileNav() {
 
 function init() {
   chessEnsure();
+  migrateNotes(); // Upgrade old string-keyed notes to multi-note array format
   syncCustomTabsToNavTabs(); // Register any saved custom tabs before rendering nav
   renderNav();
   renderSidebar();
