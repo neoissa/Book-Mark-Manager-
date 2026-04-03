@@ -2189,7 +2189,8 @@
     .scout-link-title { font-size:13px; font-weight:700; color:var(--text); }
     .scout-link-title-row { display:flex; align-items:center; gap:6px; }
     .scout-link-icon { font-size:14px; line-height:1; flex-shrink:0; }
-    .scout-link-url { font-size:11px; color:var(--accent); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .scout-link-url { font-size:11px; color:var(--accent); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-decoration:none; display:block; }
+    .scout-link-url:hover { text-decoration:underline; }
     .scout-link-note { font-size:11px; color:var(--text-3); }
     .scout-link-cat { display:inline-block; background:var(--surface-2); border-radius:4px; padding:1px 7px; font-size:10.5px; color:var(--text-3); }
     /* Resources */
@@ -2325,7 +2326,8 @@
     .ct-link-card:hover, .ct-note-card:hover { border-color:var(--accent); }
     .ct-note-card { cursor:pointer; }
     .ct-card-title { font-size:13px; font-weight:700; color:var(--text); }
-    .ct-card-url { font-size:11.5px; color:var(--text-3); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .ct-card-url { font-size:11.5px; color:var(--text-3); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-decoration:none; display:block; }
+    .ct-card-url:hover { color:var(--accent); text-decoration:underline; }
     .ct-card-cat { display:inline-block; font-size:10.5px; background:var(--surface-2); color:var(--text-2); border-radius:4px; padding:1px 6px; margin-top:2px; }
     .ct-card-note { font-size:11.5px; color:var(--text-2); line-height:1.5; margin-top:3px; }
     .ct-editor-modal { display:none; position:fixed; inset:0; z-index:1100; background:rgba(0,0,0,0.6); backdrop-filter:blur(4px); align-items:center; justify-content:center; }
@@ -5763,6 +5765,7 @@ function linkifyText(s) {
 }
 function favicon(url) { try { return `https://www.google.com/s2/favicons?domain=${new URL(url).hostname}&sz=32`; } catch { return ''; } }
 function domain(url) { try { return new URL(url).hostname.replace(/^www\./,''); } catch { return url; } }
+function safeOpen(url) { try { const u = new URL(url); if (u.protocol === 'https:' || u.protocol === 'http:') window.open(url, '_blank', 'noopener,noreferrer'); } catch {} }
 function fmtDate(d) {
   const t = today(), y = new Date(Date.now()-864e5).toISOString().split('T')[0];
   if (d===t) return 'Today'; if (d===y) return 'Yesterday';
@@ -14223,15 +14226,15 @@ function renderScoutLinks() {
     return '🔗';
   };
   grid.innerHTML = list.length ? list.map(l => `
-    <div class="scout-link-card">
+    <div class="scout-link-card" onclick="safeOpen('${esc(l.url)}')" style="cursor:pointer;">
       <div class="scout-link-title-row"><span class="scout-link-icon">${pickLinkIcon(l)}</span><div class="scout-link-title">${esc(l.title)||'Untitled'}</div></div>
-      <div class="scout-link-url">${esc(l.url)}</div>
+      <a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" class="scout-link-url" onclick="event.stopPropagation()">${esc(l.url)}</a>
       ${l.category ? `<div><span class="scout-link-cat">${esc(l.category)}</span></div>` : ''}
       ${l.notes ? `<div class="scout-link-note">${linkifyText(l.notes)}</div>` : ''}
       <div style="display:flex;gap:6px;margin-top:4px;">
-        <a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" class="btn" style="font-size:11px;padding:3px 8px;">↗ View</a>
-        <button class="btn" style="font-size:11px;padding:3px 8px;" onclick="scoutEditLink('${esc(l.id)}')">✏️ Edit</button>
-        <button class="btn" style="font-size:11px;padding:3px 8px;color:var(--danger);" onclick="scoutDeleteLink('${esc(l.id)}')">🗑</button>
+        <a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" class="btn" style="font-size:11px;padding:3px 8px;" onclick="event.stopPropagation()">↗ View</a>
+        <button class="btn" style="font-size:11px;padding:3px 8px;" onclick="event.stopPropagation();scoutEditLink('${esc(l.id)}')">✏️ Edit</button>
+        <button class="btn" style="font-size:11px;padding:3px 8px;color:var(--danger);" onclick="event.stopPropagation();scoutDeleteLink('${esc(l.id)}')">🗑</button>
       </div>
     </div>`).join('') :
     `<div class="empty" style="grid-column:1/-1;"><p>🔗 No merit badge links yet. Click <strong>Add Link</strong> to get started.</p></div>`;
@@ -14284,9 +14287,9 @@ function renderScoutResources() {
   if (countEl) countEl.textContent = (S.scouting.resources||[]).length + ' resources';
   const catEmoji = { activities:'🎯', camping:'⛺', gear:'🎒', other:'🔖' };
   grid.innerHTML = list.length ? list.map(r => `
-    <div class="scout-res-card" onclick="window.open('${esc(r.url)}','_blank')">
+    <div class="scout-res-card" onclick="safeOpen('${esc(r.url)}')" style="cursor:pointer;">
       <div class="scout-res-title">${esc(r.title)||'Untitled'}</div>
-      <div class="scout-link-url">${esc(r.url)}</div>
+      <a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer" class="scout-link-url" onclick="event.stopPropagation()">${esc(r.url)}</a>
       <div><span class="scout-res-cat scout-res-cat-${esc(r.category||'other')}">${catEmoji[r.category]||'🔖'} ${esc(r.category||'other')}</span></div>
       ${r.notes ? `<div class="scout-link-note">${linkifyText(r.notes)}</div>` : ''}
       <div style="display:flex;gap:6px;margin-top:4px;">
@@ -18457,12 +18460,12 @@ function tdpDeletePrint(id) {
     if (totalEl) totalEl.textContent = total + ' item' + (total!==1?'s':'');
 
     const linkCards = links.map(l => `
-      <div class="ct-link-card">
+      <div class="ct-link-card" data-ct-open-url="${esc(l.url)}" style="cursor:pointer;">
         <div class="ct-card-title">🔗 ${esc(l.title)||'Untitled'}</div>
-        <div class="ct-card-url">${esc(l.url)}</div>
+        <a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" class="ct-card-url" onclick="event.stopPropagation()">${esc(l.url)}</a>
         ${l.category ? `<div><span class="ct-card-cat">${esc(l.category)}</span></div>` : ''}
         ${l.notes ? `<div class="ct-card-note">${linkifyText(l.notes)}</div>` : ''}
-        <div style="display:flex;gap:6px;margin-top:6px;">
+        <div style="display:flex;gap:6px;margin-top:6px;" onclick="event.stopPropagation()">
           <a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" class="btn" style="font-size:11px;padding:3px 8px;">↗ Open</a>
           <button class="btn" style="font-size:11px;padding:3px 8px;" data-ct-edit-link="${esc(l.id)}" data-ct="${esc(ct.id)}" data-st="${esc(st.id)}">✏️</button>
           <button class="btn" style="font-size:11px;padding:3px 8px;color:var(--danger);" data-ct-del-link="${esc(l.id)}" data-ct="${esc(ct.id)}" data-st="${esc(st.id)}">🗑</button>
@@ -18482,6 +18485,12 @@ function tdpDeletePrint(id) {
     grid.innerHTML = linkCards + noteCards + empty;
 
     // Wire item events
+    grid.querySelectorAll('[data-ct-open-url]').forEach(card => {
+      card.addEventListener('click', () => {
+        safeOpen(card.getAttribute('data-ct-open-url'));
+      });
+    });
+
     grid.querySelectorAll('[data-ct-del-link]').forEach(btn => {
       btn.addEventListener('click', () => {
         const linkId = btn.getAttribute('data-ct-del-link');
