@@ -440,6 +440,7 @@
       /* Semantic overlay tokens — auto-derived from the active theme's danger / warning / accent */
       --danger-dim:     color-mix(in srgb, var(--danger)  13%, transparent);
       --danger-border:  color-mix(in srgb, var(--danger)  38%, transparent);
+      --danger-dark:    color-mix(in srgb, var(--danger)  80%, black);
       --warning-dim:    color-mix(in srgb, var(--warning) 18%, transparent);
       --warning-border: color-mix(in srgb, var(--warning) 32%, transparent);
       --accent-glow:    color-mix(in srgb, var(--accent)  20%, transparent);
@@ -982,7 +983,7 @@
       background: none; border: none; color: var(--danger); cursor: pointer;
       font-size: 11px; padding: 2px 5px; border-radius: 4px; line-height: 1;
     }
-    .nd-del:hover { background: var(--danger-dim, var(--danger-dim)); }
+    .nd-del:hover { background: var(--danger-dim); }
     .note-entry { position: relative; }
     .note-entry:hover .nd-del { display: block; }
     .notes-editor {
@@ -1663,7 +1664,7 @@
     .calc-eq { background: var(--accent); color: white; border-color: var(--accent); }
     .calc-eq:hover { background: var(--accent-light); }
     .calc-clear { background: var(--danger); color: white; border-color: var(--danger); }
-    .calc-clear:hover { background: color-mix(in srgb, var(--danger) 80%, black); }
+    .calc-clear:hover { background: var(--danger-dark); }
     .calc-del { background: var(--bg); }
 
     /* Unit Converter widget */
