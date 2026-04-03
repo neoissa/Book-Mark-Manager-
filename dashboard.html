@@ -14111,15 +14111,16 @@ function renderScoutNotes() {
     catsEl.innerHTML = pillsHtml;
   }
 
+  const NOTE_PREVIEW_MAX = 120;
   grid.innerHTML = list.length ? list.map(n => {
-    const cat = NOTE_CATEGORIES.find(c => c.id === (n.category || 'general')) || NOTE_CATEGORIES[0];
-    const preview = (n.content || '').slice(0, 120);
+    const cat = NOTE_CATEGORIES.find(c => c.id === (n.category || NOTE_CATEGORIES[0].id)) || NOTE_CATEGORIES[0];
+    const preview = (n.content || '').slice(0, NOTE_PREVIEW_MAX);
     return `<div class="scout-note-card" onclick="scoutOpenEditor('note','${esc(n.id)}')" style="border-left-color:${cat.color};">
       <div class="scout-note-header">
         <span class="scout-note-icon">${cat.icon}</span>
         <span class="scout-note-title">${esc(n.title) || 'Untitled'}</span>
       </div>
-      ${preview ? `<div class="scout-note-preview">${esc(preview)}${(n.content||'').length>120?'…':''}</div>` : ''}
+      ${preview ? `<div class="scout-note-preview">${esc(preview)}${(n.content||'').length>NOTE_PREVIEW_MAX?'…':''}</div>` : ''}
       <div class="scout-note-footer">
         <span class="scout-note-cat-badge" style="background:${cat.bg};color:${cat.color};">${cat.label}</span>
         <span class="scout-note-date">${n.addedAt ? new Date(n.addedAt).toLocaleDateString() : ''}</span>
@@ -14375,7 +14376,7 @@ function scoutSaveEditor() {
   const title = document.getElementById('scout-editor-item-title').value.trim();
   const content = document.getElementById('scout-editor-content').value;
   if (!title && !content) return;
-  const type = _scoutEditorType;  // capture before close resets it
+  const type = _scoutEditorType;  // capture before scoutCloseEditor() resets it to null
   const editorId = _scoutEditorId;
   const category = (type === 'note')
     ? (document.getElementById('scout-editor-note-category').value || 'general')
