@@ -11817,7 +11817,7 @@ function parseYouTubeId(url) {
 function ytThumb(videoId) { return `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`; }
 function ytEmbed(videoId)  { return `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0&enablejsapi=1`; }
 function ytUrl(videoId)    { return `https://www.youtube.com/watch?v=${videoId}`; }
-function ytPlayMode()      { return S?.settings?.ytPlayMode === 'tab' ? 'tab' : 'inline'; }
+function ytPlayMode()      { return (S && S.settings && S.settings.ytPlayMode === 'tab') ? 'tab' : 'inline'; }
 function updateYTPlayModeButtons() {
   const label = ytPlayMode() === 'tab' ? 'Play Mode: New Tab' : 'Play Mode: Inline';
   const vBtn = document.getElementById('yt-playmode-btn');
@@ -11826,6 +11826,7 @@ function updateYTPlayModeButtons() {
   if (lBtn) lBtn.textContent = label;
 }
 function toggleYTPlayMode() {
+  if (!S.settings || typeof S.settings !== 'object') S.settings = {};
   S.settings.ytPlayMode = ytPlayMode() === 'tab' ? 'inline' : 'tab';
   updateYTPlayModeButtons();
   save();
@@ -11834,7 +11835,7 @@ function toggleYTPlayMode() {
 function openIframeFullscreen(iframeId) {
   const el = document.getElementById(iframeId);
   if (!el) return;
-  const fn = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+  const fn = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen;
   if (!fn) { toast('Fullscreen is not supported in this browser.', 'err'); return; }
   Promise.resolve(fn.call(el)).catch(() => toast('Fullscreen was blocked by the browser.', 'err'));
 }
