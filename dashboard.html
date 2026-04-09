@@ -3340,6 +3340,10 @@
             </button>
             <span class="yt-player-title" id="yt-player-title"></span>
             <button class="btn btn-primary" id="yt-mark-watched" style="font-size:12px;margin-left:auto;">✅ Mark Watched</button>
+            <button class="btn" id="yt-fullscreen-btn" style="font-size:12px;">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+              Fullscreen
+            </button>
             <a class="btn" id="yt-open-tab" href="#" target="_blank" rel="noopener noreferrer" style="font-size:12px;text-decoration:none;">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
               Open in YouTube
@@ -3357,6 +3361,9 @@
             <button class="pill" data-yt-filter="unwatched">🔴 Unwatched</button>
             <button class="pill" data-yt-filter="in-progress">🟡 In Progress</button>
             <button class="pill" data-yt-filter="watched">🟢 Watched</button>
+            <button class="btn" id="yt-playmode-btn" style="font-size:12px;" title="Toggle video play mode">
+              Play Mode: Inline
+            </button>
             <input class="fin" id="videos-search" type="text" placeholder="Search videos…" autocomplete="off" style="max-width:160px;padding:5px 10px;font-size:12.5px;">
             <div class="layout-toggle" title="Card size">
               <button class="layout-btn" id="yt-size-xs" title="List (smallest)">
@@ -3414,7 +3421,11 @@
               All Latmiyat
             </button>
             <span class="yt-player-title" id="lat-player-title"></span>
-            <a class="btn" id="lat-open-tab" href="#" target="_blank" rel="noopener noreferrer" style="font-size:12px;text-decoration:none;margin-left:auto;">
+            <button class="btn" id="lat-fullscreen-btn" style="font-size:12px;margin-left:auto;">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+              Fullscreen
+            </button>
+            <a class="btn" id="lat-open-tab" href="#" target="_blank" rel="noopener noreferrer" style="font-size:12px;text-decoration:none;">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
               Open in YouTube
             </a>
@@ -3427,6 +3438,9 @@
             <span class="toolbar-title">🎵 Latmiyat</span>
             <span class="toolbar-count" id="latmiyat-count">0 items</span>
             <div class="spacer"></div>
+            <button class="btn" id="lat-playmode-btn" style="font-size:12px;" title="Toggle video play mode">
+              Play Mode: Inline
+            </button>
             <input class="fin" id="latmiyat-search" type="text" placeholder="Search…" autocomplete="off" style="max-width:160px;padding:5px 10px;font-size:12.5px;">
             <div class="layout-toggle" title="Card size">
               <button class="layout-btn" id="lat-size-xs" title="List (smallest)">
@@ -11803,6 +11817,27 @@ function parseYouTubeId(url) {
 function ytThumb(videoId) { return `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`; }
 function ytEmbed(videoId)  { return `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0&enablejsapi=1`; }
 function ytUrl(videoId)    { return `https://www.youtube.com/watch?v=${videoId}`; }
+function ytPlayMode()      { return S?.settings?.ytPlayMode === 'tab' ? 'tab' : 'inline'; }
+function updateYTPlayModeButtons() {
+  const label = ytPlayMode() === 'tab' ? 'Play Mode: New Tab' : 'Play Mode: Inline';
+  const vBtn = document.getElementById('yt-playmode-btn');
+  const lBtn = document.getElementById('lat-playmode-btn');
+  if (vBtn) vBtn.textContent = label;
+  if (lBtn) lBtn.textContent = label;
+}
+function toggleYTPlayMode() {
+  S.settings.ytPlayMode = ytPlayMode() === 'tab' ? 'inline' : 'tab';
+  updateYTPlayModeButtons();
+  save();
+  toast(ytPlayMode() === 'tab' ? 'Videos will open in a separate tab.' : 'Videos will play inline.', 'inf');
+}
+function openIframeFullscreen(iframeId) {
+  const el = document.getElementById(iframeId);
+  if (!el) return;
+  const fn = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+  if (!fn) { toast('Fullscreen is not supported in this browser.', 'err'); return; }
+  Promise.resolve(fn.call(el)).catch(() => toast('Fullscreen was blocked by the browser.', 'err'));
+}
 
 let _ytSearch = '';
 let _ytStatusFilter = 'all';
@@ -11907,6 +11942,8 @@ function renderVideos() {
     if (!video) return;
     card.addEventListener('click', e => {
       if (e.target.closest('.yt-del-btn') || e.target.closest('.yt-status-badge') || e.target.closest('.yt-edit-btn')) return;
+      if (video.type && video.type !== 'video') { window.open(video.url, '_blank', 'noopener,noreferrer'); return; }
+      if (ytPlayMode() === 'tab') { window.open(ytUrl(video.videoId), '_blank', 'noopener,noreferrer'); return; }
       openYTPlayer(video);
     });
     card.querySelector('.yt-del-btn')?.addEventListener('click', e => {
@@ -11966,6 +12003,8 @@ function closeYTPlayer() {
   _mhMedia.unregister();
 }
 document.getElementById('yt-back-btn').addEventListener('click', closeYTPlayer);
+document.getElementById('yt-fullscreen-btn')?.addEventListener('click', () => openIframeFullscreen('yt-iframe'));
+document.getElementById('yt-playmode-btn')?.addEventListener('click', toggleYTPlayMode);
 
 // Add video form
 document.getElementById('add-video-btn').addEventListener('click', () => {
@@ -12131,7 +12170,8 @@ function renderLatmiyat() {
     if (!item) return;
     card.addEventListener('click', e => {
       if (e.target.closest('.yt-del-btn') || e.target.closest('.yt-edit-btn')) return;
-      if (item.type && item.type !== 'video') { window.open(item.url, '_blank'); return; }
+      if (item.type && item.type !== 'video') { window.open(item.url, '_blank', 'noopener,noreferrer'); return; }
+      if (ytPlayMode() === 'tab') { window.open(ytUrl(item.videoId), '_blank', 'noopener,noreferrer'); return; }
       openLatPlayer(item);
     });
     card.querySelector('.yt-del-btn')?.addEventListener('click', e => {
@@ -12169,6 +12209,8 @@ function closeLatPlayer() {
   _mhMedia.unregister();
 }
 document.getElementById('lat-back-btn')?.addEventListener('click', closeLatPlayer);
+document.getElementById('lat-fullscreen-btn')?.addEventListener('click', () => openIframeFullscreen('lat-iframe'));
+document.getElementById('lat-playmode-btn')?.addEventListener('click', toggleYTPlayMode);
 document.getElementById('add-latmiyat-btn')?.addEventListener('click', () => {
   document.getElementById('lat-add-form').classList.remove('hidden');
   document.getElementById('lat-url-in').focus();
@@ -12254,6 +12296,8 @@ document.getElementById('latmiyat-import-btn')?.addEventListener('click', () => 
 document.getElementById('latmiyat-import-file')?.addEventListener('change', (e) => {
   importTabData(e, 'latmiyat', (items) => { S.latmiyat = S.latmiyat.concat(items); save(); renderLatmiyat(); });
 });
+
+updateYTPlayModeButtons();
 
 // ─── VIDEO / LATMIYAT EDIT MODAL ─────────────────────────────────────────────
 let _ytEditId = null, _ytEditTab = null;
