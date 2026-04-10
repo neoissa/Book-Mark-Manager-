@@ -6988,6 +6988,55 @@ function initHomeMediaPlayer() {
   window._homeMediaPlayerObs.observe(document.body, { childList: true, subtree: true });
 }
 
+// ─── HEADER BAR MEDIA PLAYER ──────────────────────────────────────────────────
+// Wires the top-bar hdr-mc-* elements to _mhMedia so the header always reflects
+// the currently playing track from any tab (Videos, Latmiyat, home card, etc.).
+function initHeaderMediaPlayer() {
+  if (window._hdrMediaPlayerUnsub) { window._hdrMediaPlayerUnsub(); window._hdrMediaPlayerUnsub = null; }
+
+  const bar      = document.getElementById('hdr-media-player');
+  if (!bar) return;
+
+  const artEl    = document.getElementById('hdr-mc-art');
+  const titleEl  = document.getElementById('hdr-mc-title');
+  const artistEl = document.getElementById('hdr-mc-artist');
+  const stateEl  = document.getElementById('hdr-mc-state');
+  const playBtn  = document.getElementById('hdr-mc-play');
+  const prevBtn  = document.getElementById('hdr-mc-prev');
+  const nextBtn  = document.getElementById('hdr-mc-next');
+  const stopBtn  = document.getElementById('hdr-mc-stop');
+  if (!playBtn || !prevBtn || !nextBtn || !stopBtn) return;
+
+  function applyState(st) {
+    if (st.sourceType === 'none') {
+      titleEl.textContent  = 'Nothing playing';
+      artistEl.textContent = '–';
+      artEl.innerHTML      = '🎵';
+      stateEl.textContent  = '';
+      playBtn.classList.remove('active');
+      bar.style.opacity    = '0.55';
+      return;
+    }
+    bar.style.opacity    = '1';
+    titleEl.textContent  = st.title  || 'Now Playing';
+    artistEl.textContent = st.artist || '–';
+    artEl.innerHTML      = st.artUrl
+      ? `<img src="${esc(st.artUrl)}" alt="${esc(st.title || 'Album art')}" style="width:100%;height:100%;object-fit:cover;border-radius:4px;">`
+      : '🎵';
+    const ps = st.playbackState;
+    stateEl.textContent  = ps === 'playing' ? '▶ PLAYING' : ps === 'paused' ? '⏸ PAUSED' : '';
+    playBtn.classList.toggle('active', ps === 'playing');
+  }
+
+  window._hdrMediaPlayerUnsub = _mhMedia.subscribe(applyState);
+  applyState(_mhMedia.getState());
+
+  playBtn.addEventListener('click', () => _mhMedia.togglePlay());
+  prevBtn.addEventListener('click', () => _mhMedia.seekBack(10));
+  nextBtn.addEventListener('click', () => _mhMedia.seekForward(10));
+  stopBtn.addEventListener('click', () => _mhMedia.stop());
+}
+
 
 function renderBookmarks(q='') {
   if (!q) q = document.getElementById('bm-inner-search')?.value || '';
@@ -17721,6 +17770,7 @@ function init() {
   renderTasks();
   switchTab(S.settings.tab||'bookmarks');
   initMobileNav();
+  initHeaderMediaPlayer();
 
   // Show Force Sync button in header immediately if cloud is already configured
   if(CLOUD.isConfigured()) {
