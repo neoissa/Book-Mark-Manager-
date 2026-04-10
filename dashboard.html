@@ -6523,6 +6523,32 @@ function renderHome() {
         </div>
       </div>` : ''}
 
+      ${show('media-player') ? `
+      <div class="h-card hb-3" id="home-mc-card" ${cardAttrs('media-player', '--hc-color:#7c3aed;')}>
+        <div class="h-card-label">🎵 Media Player</div>
+        <div class="mc-wrap" style="padding:6px 0 0;">
+          <div class="mc-now-playing" id="home-mc-np">
+            <div class="mc-art" id="home-mc-art">🎵</div>
+            <div class="mc-info">
+              <div class="mc-title" id="home-mc-title">Nothing playing</div>
+              <div class="mc-artist" id="home-mc-artist">–</div>
+              <div class="mc-state" id="home-mc-state"></div>
+            </div>
+          </div>
+          <div class="mc-controls">
+            <button class="mc-btn" id="home-mc-prev" title="Rewind 10s" aria-label="Rewind 10 seconds">⏮</button>
+            <button class="mc-btn" id="home-mc-play" title="Play / Pause" aria-label="Play or pause">⏯</button>
+            <button class="mc-btn" id="home-mc-next" title="Forward 10s" aria-label="Forward 10 seconds">⏭</button>
+            <button class="mc-btn" id="home-mc-stop" title="Stop" aria-label="Stop">⏹</button>
+          </div>
+          <div class="mc-url-row">
+            <input class="mc-url-input" id="home-mc-url" type="url" placeholder="Paste audio / stream URL and press Load…">
+            <button class="mc-url-btn" id="home-mc-load">▶ Load</button>
+          </div>
+          <audio id="home-mc-audio" style="display:none;"></audio>
+        </div>
+      </div>` : ''}
+
     </div><!-- /.home-bento -->
 
   </div>`;
@@ -6819,22 +6845,32 @@ function bindHomeEvents() {
 
 
 function initHomeMediaPlayer() {
-  if (window._homeMediaPlayerInited) return;
-  const audio    = document.getElementById('hdr-mc-audio');
-  const titleEl  = document.getElementById('hdr-mc-title');
-  const artistEl = document.getElementById('hdr-mc-artist');
-  const stateEl  = document.getElementById('hdr-mc-state');
-  const artEl    = document.getElementById('hdr-mc-art');
-  const playBtn  = document.getElementById('hdr-mc-play');
-  const prevBtn  = document.getElementById('hdr-mc-prev');
-  const nextBtn  = document.getElementById('hdr-mc-next');
-  const stopBtn  = document.getElementById('hdr-mc-stop');
-  if (!audio) return;
-  window._homeMediaPlayerInited = true;
+  // Tear down any previous instance so re-renders start clean
+  if (window._homeMediaPlayerUnsub) { window._homeMediaPlayerUnsub(); window._homeMediaPlayerUnsub = null; }
+  if (window._homeMediaPlayerObs)   { window._homeMediaPlayerObs.disconnect(); window._homeMediaPlayerObs = null; }
+
+  const card    = document.getElementById('home-mc-card');
+  if (!card) return; // card not enabled on home page
+
+  const audio    = card.querySelector('#home-mc-audio');
+  const titleEl  = card.querySelector('#home-mc-title');
+  const artistEl = card.querySelector('#home-mc-artist');
+  const stateEl  = card.querySelector('#home-mc-state');
+  const artEl    = card.querySelector('#home-mc-art');
+  const playBtn  = card.querySelector('#home-mc-play');
+  const prevBtn  = card.querySelector('#home-mc-prev');
+  const nextBtn  = card.querySelector('#home-mc-next');
+  const stopBtn  = card.querySelector('#home-mc-stop');
+  const urlIn    = card.querySelector('#home-mc-url');
+  const loadBtn  = card.querySelector('#home-mc-load');
+  if (!audio || !playBtn) return;
+
+  function hostname(url) { try { return new URL(url).hostname; } catch(e) { return '–'; } }
 
   // ── Render state snapshot into the card UI ──────────────────────────────────
   function applyState(st) {
-    if (st.sourceType === 'none' && !(audio.src && audio.src !== window.location.href)) {
+    const hasAudio = audio.src && audio.src !== window.location.href;
+    if (st.sourceType === 'none' && !hasAudio) {
       titleEl.textContent  = 'Nothing playing';
       artistEl.textContent = '–';
       artEl.innerHTML      = '🎵';
@@ -6842,64 +6878,114 @@ function initHomeMediaPlayer() {
       playBtn.classList.remove('active');
       return;
     }
-    titleEl.textContent  = st.title  || 'Now Playing';
-    artistEl.textContent = st.artist || '–';
+    titleEl.textContent  = st.title  || (hasAudio ? 'Audio Stream' : 'Now Playing');
+    artistEl.textContent = st.artist || (hasAudio ? hostname(audio.src) : '–');
     artEl.innerHTML      = st.artUrl ? `<img src="${esc(st.artUrl)}" alt="${esc(st.title || 'Album art')}">` : '🎵';
-    const ps = st.playbackState;
+    const ps = hasAudio ? (audio.paused ? 'paused' : 'playing') : st.playbackState;
     stateEl.textContent  = ps === 'playing' ? '▶ PLAYING' : ps === 'paused' ? '⏸ PAUSED' : '';
     playBtn.classList.toggle('active', ps === 'playing');
   }
 
   // ── Subscribe to global state changes ───────────────────────────────────────
-  const unsub = _mhMedia.subscribe(applyState);
+  window._homeMediaPlayerUnsub = _mhMedia.subscribe(applyState);
   applyState(_mhMedia.getState());
 
-  // ── Keep audio element state in sync with global store ──────────────────────
-  audio.addEventListener('play',  () => {
-    _mhMedia.setPlaybackState('playing');
+  // ── Keep audio element state in sync ────────────────────────────────────────
+  audio.addEventListener('play', () => {
+    _mhMedia.registerAudio(audio, {
+      title:  titleEl.textContent !== 'Nothing playing' ? titleEl.textContent : 'Audio Stream',
+      artist: artistEl.textContent !== '–' ? artistEl.textContent : hostname(audio.src),
+      artUrl: '',
+    });
     applyState(_mhMedia.getState());
   });
   audio.addEventListener('pause', () => {
-    const st = _mhMedia.getState();
-    if (st.sourceType === 'audio') { _mhMedia.setPlaybackState('paused'); applyState(_mhMedia.getState()); }
+    _mhMedia.setPlaybackState('paused');
+    applyState(_mhMedia.getState());
   });
   audio.addEventListener('ended', () => {
-    if (audio.src && audio.src !== window.location.href) {
-      titleEl.textContent  = 'Nothing playing';
-      artistEl.textContent = '–';
-      stateEl.textContent  = '';
-      artEl.innerHTML      = '🎵';
-      playBtn.classList.remove('active');
-    }
+    _mhMedia.unregister();
+    titleEl.textContent  = 'Nothing playing';
+    artistEl.textContent = '–';
+    stateEl.textContent  = '';
+    artEl.innerHTML      = '🎵';
+    playBtn.classList.remove('active');
   });
 
   // ── Restore persisted audio URL ──────────────────────────────────────────────
   const savedUrl = S.settings._homeMediaPlayer?.url || '';
   if (savedUrl) {
     audio.src = savedUrl;
-    _mhMedia.registerAudio(audio, {
-      title:  'Audio Stream',
-      artist: (() => { try { return new URL(savedUrl).hostname; } catch(e) { return ''; } })(),
-      artUrl: '',
-    });
+    if (urlIn) urlIn.value = savedUrl;
+    titleEl.textContent  = 'Audio Stream';
+    artistEl.textContent = hostname(savedUrl);
+    stateEl.textContent  = '⏸ PAUSED';
+    artEl.innerHTML      = '🎵';
   }
 
-  // ── Playback controls → dispatch through global state manager ───────────────
-  playBtn.addEventListener('click', () => { _mhMedia.togglePlay(); });
+  // ── URL load button ─────────────────────────────────────────────────────────
+  function loadUrl() {
+    const url = urlIn ? urlIn.value.trim() : '';
+    if (!url) return;
+    audio.src = url;
+    audio.play().catch(() => {});
+    if (!S.settings._homeMediaPlayer) S.settings._homeMediaPlayer = {};
+    S.settings._homeMediaPlayer.url = url;
+    save();
+  }
+  loadBtn?.addEventListener('click', loadUrl);
+  urlIn?.addEventListener('keydown', e => { if (e.key === 'Enter') loadUrl(); });
+
+  // ── Playback controls ────────────────────────────────────────────────────────
+  playBtn.addEventListener('click', () => {
+    if (audio.src && audio.src !== window.location.href) {
+      if (audio.paused) audio.play().catch(() => {});
+      else audio.pause();
+    } else {
+      _mhMedia.togglePlay();
+    }
+  });
 
   stopBtn.addEventListener('click', () => {
-    _mhMedia.stop();
+    audio.pause();
+    audio.src = '';
+    if (urlIn) urlIn.value = '';
+    _mhMedia.unregister();
     if (!S.settings._homeMediaPlayer) S.settings._homeMediaPlayer = {};
     S.settings._homeMediaPlayer.url = '';
     save();
+    titleEl.textContent  = 'Nothing playing';
+    artistEl.textContent = '–';
+    stateEl.textContent  = '';
+    artEl.innerHTML      = '🎵';
+    playBtn.classList.remove('active');
   });
 
-  prevBtn.addEventListener('click', () => { _mhMedia.seekBack(10); });
-  nextBtn.addEventListener('click', () => { _mhMedia.seekForward(10); });
+  prevBtn.addEventListener('click', () => {
+    if (audio.src && audio.src !== window.location.href) {
+      audio.currentTime = Math.max(0, audio.currentTime - 10);
+    } else {
+      _mhMedia.seekBack(10);
+    }
+  });
+
+  nextBtn.addEventListener('click', () => {
+    if (audio.src && audio.src !== window.location.href) {
+      if (isFinite(audio.duration)) audio.currentTime = Math.min(audio.duration, audio.currentTime + 10);
+    } else {
+      _mhMedia.seekForward(10);
+    }
+  });
 
   // ── Unsubscribe when card is removed from DOM ────────────────────────────────
-  const mcObs = new MutationObserver(() => { if (!document.contains(audio)) { unsub(); mcObs.disconnect(); } });
-  mcObs.observe(document.body, { childList: true, subtree: true });
+  window._homeMediaPlayerObs = new MutationObserver(() => {
+    if (!document.contains(card)) {
+      if (window._homeMediaPlayerUnsub) { window._homeMediaPlayerUnsub(); window._homeMediaPlayerUnsub = null; }
+      window._homeMediaPlayerObs.disconnect();
+      window._homeMediaPlayerObs = null;
+    }
+  });
+  window._homeMediaPlayerObs.observe(document.body, { childList: true, subtree: true });
 }
 
 
