@@ -2769,7 +2769,7 @@
 
       /* === YOUTUBE / VIDEO PLAYER === */
       /* Player control bar: scroll horizontally instead of wrapping vertically */
-      .yt-player-bar { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; gap: 6px; padding-bottom: 14px; }
+      .yt-player-bar { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; gap: 6px; padding-bottom: 10px; }
       .yt-player-bar::-webkit-scrollbar { height: 0; }
       /* Give player title a max-width so it doesn't push buttons off-screen */
       .yt-player-title { max-width: 140px; flex-shrink: 1; }
@@ -2783,7 +2783,7 @@
       #panel-learning, #panel-noor, #panel-whiteboard, #panel-shiacalendar { overflow: hidden; }
 
       /* === SUBNAVS === */
-      /* Scouting, TDP, and Custom-Tab subnavs: scroll horizontally on mobile */
+      /* Scouting, TDP, and Custom-Tab subnavs: scroll horizontally (same pattern as toolbar) */
       .scouting-subnav, .tdp-subnav, .ct-subnav {
         flex-wrap: nowrap !important; overflow-x: auto; -webkit-overflow-scrolling: touch;
       }
