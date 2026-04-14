@@ -2711,8 +2711,8 @@
       }
       .search-wrap { max-width: none; }
 
-      /* Toolbar: allow horizontal scrolling on small screens */
-      .toolbar { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; }
+      /* Toolbar: allow horizontal scrolling on small screens — !important overrides inline flex-wrap:wrap */
+      .toolbar { flex-wrap: nowrap !important; overflow-x: auto; padding-bottom: 6px; -webkit-overflow-scrolling: touch; }
       .toolbar::-webkit-scrollbar { height: 0; }
 
       /* Panels — reduce outer padding */
@@ -2766,6 +2766,39 @@
 
       /* Larger touch target for bottom nav items */
       .mob-nav-item { min-height: 44px; }
+
+      /* === YOUTUBE / VIDEO PLAYER === */
+      /* Player control bar: scroll horizontally instead of wrapping vertically */
+      .yt-player-bar { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; gap: 6px; padding-bottom: 10px; }
+      .yt-player-bar::-webkit-scrollbar { height: 0; }
+      /* Give player title a max-width so it doesn't push buttons off-screen */
+      .yt-player-title { max-width: 140px; flex-shrink: 1; }
+      /* Ensure the iframe always shows even when the bar is tall */
+      .yt-iframe { min-height: 200px; }
+
+      /* Panels that manage their own internal scrolling must be overflow:hidden
+         so iOS Safari can correctly resolve height:100% on their flex children */
+      #panel-videos, #panel-latmiyat, #panel-media, #panel-shopping,
+      #panel-books, #panel-socialmedia, #panel-prompts,
+      #panel-learning, #panel-noor, #panel-whiteboard, #panel-shiacalendar { overflow: hidden; }
+
+      /* === SUBNAVS === */
+      /* Scouting, TDP, and Custom-Tab subnavs: scroll horizontally (same pattern as toolbar) */
+      .scouting-subnav, .tdp-subnav, .ct-subnav {
+        flex-wrap: nowrap !important; overflow-x: auto; -webkit-overflow-scrolling: touch;
+      }
+      .scouting-subnav::-webkit-scrollbar,
+      .tdp-subnav::-webkit-scrollbar,
+      .ct-subnav::-webkit-scrollbar { height: 0; }
+
+      /* === LINK / VIDEO GRIDS === */
+      /* Force single-column on phones for all section grids */
+      .scout-links-grid, .tdp-links-grid, .ct-grid { grid-template-columns: 1fr; }
+      .scout-video-grid, .tdp-video-grid { grid-template-columns: 1fr; }
+
+      /* === BOOKMARK CARD ACTIONS === */
+      /* Touch devices have no hover — keep action buttons always visible */
+      .bm-actions { opacity: 1; }
     }
 
     @media (max-width: 400px) {
@@ -2914,7 +2947,7 @@
       </div>
 
       <!-- BOOKMARKS PANEL -->
-      <div id="panel-bookmarks" class="panel" style="display:flex; flex-direction:column;">
+      <div id="panel-bookmarks" class="panel" style="display:flex; flex-direction:column; overflow:hidden;">
         <div class="toolbar">
           <span class="toolbar-title" id="bm-panel-title">All Bookmarks</span>
           <span class="toolbar-count" id="bm-panel-count">0 items</span>
@@ -2988,7 +3021,7 @@
       </div>
 
       <!-- WORK BOOKMARKS PANEL -->
-      <div id="panel-workbookmarks" class="panel hidden" style="display:flex; flex-direction:column;">
+      <div id="panel-workbookmarks" class="panel hidden" style="display:flex; flex-direction:column; overflow:hidden;">
         <div class="toolbar">
           <span class="toolbar-title" id="work-bm-panel-title">Work Bookmarks</span>
           <span class="toolbar-count" id="work-bm-panel-count">0 bookmarks</span>
@@ -3279,7 +3312,7 @@
       </div>
 
       <!-- AI PROMPTS PANEL -->
-      <div id="panel-prompts" class="panel hidden" style="display:flex;flex-direction:column;height:100%;">
+      <div id="panel-prompts" class="panel hidden" style="display:flex;flex-direction:column;height:100%;overflow:hidden;">
         <div class="toolbar" style="flex-shrink:0;flex-wrap:wrap;gap:8px;">
           <span class="toolbar-title">AI Prompts</span>
           <span class="toolbar-count" id="prompts-count">0 items</span>
@@ -3330,7 +3363,7 @@
       </div>
 
       <!-- VIDEOS PANEL -->
-      <div id="panel-videos" class="panel hidden" style="display:flex;flex-direction:column;height:100%;">
+      <div id="panel-videos" class="panel hidden" style="display:flex;flex-direction:column;height:100%;overflow:hidden;">
         <!-- Inline player (hidden until video selected) -->
         <div id="yt-player-wrap" class="hidden" style="display:flex;flex-direction:column;flex:1;min-height:0;">
           <div class="yt-player-bar">
@@ -3412,7 +3445,7 @@
       </div>
 
       <!-- LATMIYAT PANEL -->
-      <div id="panel-latmiyat" class="panel hidden" style="display:flex;flex-direction:column;height:100%;">
+      <div id="panel-latmiyat" class="panel hidden" style="display:flex;flex-direction:column;height:100%;overflow:hidden;">
         <!-- Inline player -->
         <div id="lat-player-wrap" class="hidden" style="display:flex;flex-direction:column;flex:1;min-height:0;">
           <div class="yt-player-bar">
@@ -3487,7 +3520,7 @@
       </div>
 
       <!-- LEARNING PANEL -->
-      <div id="panel-learning" class="panel hidden" style="display:flex;flex-direction:column;height:100%;">
+      <div id="panel-learning" class="panel hidden" style="display:flex;flex-direction:column;height:100%;overflow:hidden;">
         <div class="toolbar" style="flex-shrink:0;flex-wrap:wrap;gap:8px;">
           <span class="toolbar-title">📚 Learning & Training</span>
           <span class="toolbar-count" id="learning-count">0 items</span>
@@ -3525,7 +3558,7 @@
       </div>
 
       <!-- MEDIA PANEL -->
-      <div id="panel-media" class="panel hidden" style="display:flex;flex-direction:column;height:100%;">
+      <div id="panel-media" class="panel hidden" style="display:flex;flex-direction:column;height:100%;overflow:hidden;">
         <div class="toolbar" style="flex-shrink:0;flex-wrap:wrap;gap:8px;">
           <span class="toolbar-title">🎬 Media Watchlist</span>
           <span class="toolbar-count" id="media-count">0 items</span>
@@ -3566,7 +3599,7 @@
       </div>
 
       <!-- SHOPPING PANEL -->
-      <div id="panel-shopping" class="panel hidden" style="display:flex;flex-direction:column;height:100%;">
+      <div id="panel-shopping" class="panel hidden" style="display:flex;flex-direction:column;height:100%;overflow:hidden;">
         <div class="toolbar" style="flex-shrink:0;flex-wrap:wrap;gap:8px;">
           <span class="toolbar-title">🛍 Shopping List</span>
           <span class="toolbar-count" id="shopping-count">0 items</span>
@@ -3734,7 +3767,7 @@
       </div>
 
       <!-- NOOR V2 PANEL -->
-      <div id="panel-noor" class="panel hidden" style="display:flex;flex-direction:column;height:100%;">
+      <div id="panel-noor" class="panel hidden" style="display:flex;flex-direction:column;height:100%;overflow:hidden;">
         <div class="toolbar" style="flex-shrink:0;">
           <span class="toolbar-title">📿 Noor V2</span>
           <div class="spacer"></div>
@@ -3749,7 +3782,7 @@
       </div>
 
       <!-- BOOKS PANEL -->
-      <div id="panel-books" class="panel hidden" style="display:flex;flex-direction:column;height:100%;">
+      <div id="panel-books" class="panel hidden" style="display:flex;flex-direction:column;height:100%;overflow:hidden;">
         <div class="toolbar" style="flex-shrink:0;flex-wrap:wrap;gap:8px;">
           <span class="toolbar-title">📚 Books</span>
           <span class="toolbar-count" id="books-count">0 books</span>
@@ -3800,7 +3833,7 @@
       </div>
 
       <!-- SOCIAL MEDIA LEARNING PANEL -->
-      <div id="panel-socialmedia" class="panel hidden" style="display:flex;flex-direction:column;height:100%;">
+      <div id="panel-socialmedia" class="panel hidden" style="display:flex;flex-direction:column;height:100%;overflow:hidden;">
         <div class="toolbar" style="flex-shrink:0;flex-wrap:wrap;gap:8px;">
           <span class="toolbar-title">📲 Social Media Learning</span>
           <span class="toolbar-count" id="sm-count">0 items</span>
@@ -3870,7 +3903,7 @@
         </div>
         <div class="sm-grid" id="sm-grid"></div>
       </div>      <!-- WHITEBOARD PANEL -->
-      <div id="panel-whiteboard" class="panel hidden" style="display:flex;flex-direction:column;height:100%;">
+      <div id="panel-whiteboard" class="panel hidden" style="display:flex;flex-direction:column;height:100%;overflow:hidden;">
         <div class="toolbar" style="flex-shrink:0;flex-wrap:wrap;gap:8px;">
           <span class="toolbar-title">🎨 Whiteboard</span>
           <div class="spacer"></div>
@@ -4330,7 +4363,7 @@
       </div>
 
       <!-- SHIA CALENDAR PANEL -->
-      <div id="panel-shiacalendar" class="panel hidden" style="display:flex;flex-direction:column;height:100%;">
+      <div id="panel-shiacalendar" class="panel hidden" style="display:flex;flex-direction:column;height:100%;overflow:hidden;">
         <div class="toolbar" style="flex-shrink:0;flex-wrap:wrap;gap:8px;">
           <span class="toolbar-title">🌙 Shia Calendar</span>
           <div class="spacer"></div>
