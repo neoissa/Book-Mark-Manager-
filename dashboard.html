@@ -2406,6 +2406,7 @@
     .ct-note-preview {
       margin-top:6px; padding:8px 10px; border-radius:8px; background:var(--surface-2);
       border:1px dashed var(--border); color:var(--text-2); line-height:1.6; font-size:12px;
+      /* WebKit clamp is primary here; overflow hidden remains as graceful fallback. */
       display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden;
       white-space:pre-wrap;
     }
@@ -18431,7 +18432,7 @@ function tdpDeletePrint(id) {
     const picker = document.getElementById(pickerId);
     if (!input || !picker) {
       // Review follow-up: expose missing-element misconfiguration during development/debugging.
-      console.warn('[customTabs] icon picker target missing', { inputId, pickerId });
+      console.warn('[customTabs] Icon picker initialization failed: input or picker container not found in DOM.', { inputId, pickerId });
       return;
     }
     picker.innerHTML = CT_ICON_PRESETS.map(icon => `
@@ -18440,7 +18441,7 @@ function tdpDeletePrint(id) {
     picker.querySelectorAll('.ct-icon-pick-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         input.value = btn.dataset.icon || CT_DEFAULT_ICON;
-        // Keep all input-based sync handlers consistent when icon is picked by click.
+        // Trigger input handlers so icon-dependent UI (active states/derived values) stays synchronized.
         input.dispatchEvent(new Event('input', { bubbles: true }));
         picker.querySelectorAll('.ct-icon-pick-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
@@ -18617,13 +18618,28 @@ function tdpDeletePrint(id) {
 
     // Sub-tab enhancement/fix: cache edit state before close so post-save feedback is accurate.
     const isEditMode = !!_ctEditingStId;
-    if (_ctEditingStId) {
+    if (isEditMode) {
       const st = (ct.subtabs||[]).find(s => s.id === _ctEditingStId);
-      if (st) { st.name = name; st.type = selectedType; st.icon = selectedIcon; st.color = selectedColor; st.collapsed = isCollapsed; }
+      if (st) {
+        st.name = name;
+        st.type = selectedType;
+        st.icon = selectedIcon;
+        st.color = selectedColor;
+        st.collapsed = isCollapsed;
+      }
     } else {
       const stId = 'st_' + uid().replace(/-/g,'').slice(0,12);
       if (!ct.subtabs) ct.subtabs = [];
-      ct.subtabs.push({ id: stId, name, type: selectedType, icon: selectedIcon, color: selectedColor, collapsed: isCollapsed, links: [], notes: [] });
+      ct.subtabs.push({
+        id: stId,
+        name,
+        type: selectedType,
+        icon: selectedIcon,
+        color: selectedColor,
+        collapsed: isCollapsed,
+        links: [],
+        notes: []
+      });
       _ctCurrentStId = stId;
     }
     save(); closeSubtabModal(); renderCustomTab(ctId);
@@ -18855,8 +18871,9 @@ function tdpDeletePrint(id) {
   // ── Render items (links + notes) in active sub-tab ───────────────────────────
   function formatCtNoteDateLabel(note) {
     // Review follow-up: keep note date formatting readable and reusable.
-    if (note?.updatedAt) return `Updated ${new Date(note.updatedAt).toLocaleDateString()}`;
-    if (note?.addedAt) return `Created ${new Date(note.addedAt).toLocaleDateString()}`;
+    const dateOpts = { month: 'short', day: 'numeric', year: 'numeric' };
+    if (note?.updatedAt) return `Updated ${new Date(note.updatedAt).toLocaleDateString(undefined, dateOpts)}`;
+    if (note?.addedAt) return `Created ${new Date(note.addedAt).toLocaleDateString(undefined, dateOpts)}`;
     return '';
   }
 
