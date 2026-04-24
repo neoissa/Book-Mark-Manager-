@@ -2345,7 +2345,7 @@
 
     /* ===== CUSTOM TABS ===== */
     .ct-subnav { display:flex; align-items:center; gap:4px; padding:8px 14px; background:var(--surface-1); border-bottom:1px solid var(--border); flex-shrink:0; flex-wrap:wrap; overflow-x:auto; }
-    .ct-nav-btn { padding:5px 12px; border:none; background:transparent; color:var(--text-2); border-radius:7px; font-size:12.5px; font-weight:600; cursor:pointer; transition:all 0.15s; font-family:inherit; white-space:nowrap; }
+    .ct-nav-btn { padding:5px 12px; border:none; background:transparent; color:var(--text-2); border-radius:7px; font-size:12.5px; font-weight:600; cursor:pointer; transition:all 0.15s; font-family:inherit; white-space:nowrap; position:relative; }
     .ct-nav-btn:hover { background:var(--surface-2); color:var(--text); }
     .ct-nav-btn.active { background:var(--accent); color:#fff; }
     .ct-nav-btn.ct-add-subtab-btn { color:var(--accent); border:1px dashed var(--accent); background:transparent; }
@@ -2357,6 +2357,22 @@
     .ct-subtype-btn.active { border-color:var(--accent); background:var(--accent-dim); color:var(--text); font-weight:600; }
     .ct-subtype-icon { font-size:18px; line-height:1; }
     .ct-nav-btn-icon { font-size:13px; margin-right:2px; }
+    /* Custom-tab enhancement: tint each sub-tab button with its configured color. */
+    .ct-nav-btn[data-st-color]:not(.active) { border: 1px solid color-mix(in srgb, var(--st-color, var(--border)) 45%, transparent); }
+    .ct-nav-btn[data-st-color].active {
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--st-color, #fff) 55%, transparent), 0 0 0 2px color-mix(in srgb, var(--st-color, #fff) 28%, transparent);
+      background: color-mix(in srgb, var(--st-color, var(--accent)) 72%, black 28%);
+    }
+    /* Custom-tab enhancement: collapse toggle affordance for each sub-tab. */
+    .ct-st-collapse-btn {
+      position:absolute; top:-5px; left:-5px; width:17px; height:17px; font-size:9px; padding:0;
+      border:1px solid var(--border); border-radius:50%; background:var(--surface-2); color:var(--text-2);
+      cursor:pointer; display:none; align-items:center; justify-content:center; line-height:1; z-index:1;
+      transition:background 0.15s,color 0.15s,transform 0.15s;
+    }
+    .ct-st-btn-wrap:hover .ct-st-collapse-btn, .ct-st-btn-wrap:focus-within .ct-st-collapse-btn { display:flex; }
+    .ct-st-collapse-btn:hover { background:var(--accent); color:#fff; border-color:var(--accent); }
+    .ct-st-collapse-btn.collapsed { transform: rotate(-90deg); }
     .ct-st-btn-wrap { position:relative; display:inline-flex; align-items:center; }
     .ct-st-edit-btn { position:absolute; top:-5px; right:-5px; width:17px; height:17px; font-size:9px; padding:0; border:1px solid var(--border); border-radius:50%; background:var(--surface-2); color:var(--text-2); cursor:pointer; display:none; align-items:center; justify-content:center; line-height:1; z-index:1; transition:background 0.15s,color 0.15s; }
     .ct-st-btn-wrap:hover .ct-st-edit-btn, .ct-st-btn-wrap:focus-within .ct-st-edit-btn { display:flex; }
@@ -2376,9 +2392,38 @@
     .ct-card-url:hover { color:var(--accent); text-decoration:underline; }
     .ct-card-cat { display:inline-block; font-size:10.5px; background:var(--surface-2); color:var(--text-2); border-radius:4px; padding:1px 6px; margin-top:2px; }
     .ct-card-note { font-size:11.5px; color:var(--text-2); line-height:1.5; margin-top:3px; }
+    /* Notes visualization improvement: stronger hierarchy + readable note excerpt block. */
+    .ct-note-head { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; }
+    .ct-note-meta { display:flex; align-items:center; gap:6px; font-size:10.5px; color:var(--text-3); margin-top:2px; }
+    .ct-note-chip {
+      font-size:10px; font-weight:700; letter-spacing:0.02em; text-transform:uppercase;
+      color:var(--accent-light); background:var(--accent-dim); border:1px solid var(--accent-border);
+      border-radius:999px; padding:2px 7px; flex-shrink:0;
+    }
+    .ct-note-preview {
+      margin-top:6px; padding:8px 10px; border-radius:8px; background:var(--surface-2);
+      border:1px dashed var(--border); color:var(--text-2); line-height:1.6; font-size:12px;
+      display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden;
+      white-space:pre-wrap;
+    }
+    .ct-note-divider { height:1px; background:linear-gradient(90deg,var(--border),transparent); margin-top:7px; }
+    /* Custom-tab enhancement: icon picker button grid for tab/sub-tab icon selection. */
+    .ct-icon-picker-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(34px,1fr)); gap:6px; margin-top:8px; }
+    .ct-icon-pick-btn {
+      border:1px solid var(--border); background:var(--surface-2); border-radius:8px; cursor:pointer;
+      min-height:34px; font-size:16px; line-height:1; display:flex; align-items:center; justify-content:center;
+      transition:all 0.15s;
+    }
+    .ct-icon-pick-btn:hover { border-color:var(--accent); background:var(--accent-dim); }
+    .ct-icon-pick-btn.active { border-color:var(--accent); box-shadow:0 0 0 2px var(--accent-dim); }
     .ct-editor-modal { display:none; position:fixed; inset:0; z-index:1100; background:rgba(0,0,0,0.6); backdrop-filter:blur(4px); align-items:center; justify-content:center; }
     .ct-editor-modal.open { display:flex; }
     .ct-editor-box { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:24px; width:min(680px,96vw); max-height:90vh; display:flex; flex-direction:column; gap:14px; overflow-y:auto; }
+    /* Custom-tab enhancement: explicit collapsed-state placeholder for sub-tab content area. */
+    .ct-collapsed-placeholder {
+      margin:18px 14px 14px; border:1px dashed var(--border); border-radius:12px; background:var(--surface);
+      padding:16px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+    }
 
     /* ===== MODAL ===== */
     .overlay {
@@ -4416,7 +4461,9 @@
     </div>
     <div class="fgrp">
       <label class="flbl">Icon (emoji)</label>
-      <input class="fin" id="ct-tab-icon" type="text" placeholder="📁" maxlength="4" style="max-width:80px;">
+      <!-- Icon picker fix: allow longer emoji sequences and provide clickable icon presets. -->
+      <input class="fin" id="ct-tab-icon" type="text" placeholder="📁" maxlength="20" style="max-width:92px;">
+      <div class="ct-icon-picker-grid" id="ct-tab-icon-picker"></div>
     </div>
     <div class="fgrp">
       <label class="flbl">Color</label>
@@ -4442,7 +4489,21 @@
     </div>
     <div class="fgrp" id="ct-subtab-icon-fgrp">
       <label class="flbl">Icon (emoji)</label>
-      <input class="fin" id="ct-subtab-icon" type="text" placeholder="📁" maxlength="10" style="max-width:80px;">
+      <!-- Icon picker fix: give sub-tabs a clickable icon picker and keep manual input fallback. -->
+      <input class="fin" id="ct-subtab-icon" type="text" placeholder="📁" maxlength="20" style="max-width:92px;">
+      <div class="ct-icon-picker-grid" id="ct-subtab-icon-picker"></div>
+    </div>
+    <div class="fgrp">
+      <!-- Sub-tab enhancement: per-sub-tab color coding control. -->
+      <label class="flbl">Sub-tab Color</label>
+      <input class="fin" id="ct-subtab-color" type="color" value="#7c5cfc" style="max-width:92px;padding:4px;">
+    </div>
+    <div class="fgrp">
+      <!-- Sub-tab enhancement: optional collapsible behavior toggle. -->
+      <label class="flbl" style="display:flex;align-items:center;gap:8px;">
+        <input id="ct-subtab-collapsed" type="checkbox" style="accent-color:var(--accent);">
+        Start this sub-tab collapsed
+      </label>
     </div>
     <div class="fgrp">
       <label class="flbl">Sub-tab Name *</label>
@@ -18354,6 +18415,30 @@ function tdpDeletePrint(id) {
     { type: 'custom',    icon: '📁', label: 'Custom' },
   ];
 
+  // Icon picker fix: curated icon presets for reliable click-to-select behavior.
+  const CT_ICON_PRESETS = ['📁','🧠','📝','🔗','📚','💡','🎯','✅','🧩','🗂️','📌','🚀','⚙️','🎨','💼','⭐','🔥','💬','📎','🧪'];
+
+  // Icon picker fix: render a reusable picker grid and keep active state synced with text input.
+  function renderCtIconPicker(inputId, pickerId, activeIcon) {
+    const input = document.getElementById(inputId);
+    const picker = document.getElementById(pickerId);
+    if (!input || !picker) return;
+    picker.innerHTML = CT_ICON_PRESETS.map(icon => `
+      <button type="button" class="ct-icon-pick-btn${icon === activeIcon ? ' active' : ''}" data-icon="${esc(icon)}" aria-label="Pick icon ${esc(icon)}">${esc(icon)}</button>
+    `).join('');
+    picker.querySelectorAll('.ct-icon-pick-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        input.value = btn.dataset.icon || '📁';
+        picker.querySelectorAll('.ct-icon-pick-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      });
+    });
+    input.oninput = () => {
+      const current = input.value.trim();
+      picker.querySelectorAll('.ct-icon-pick-btn').forEach(b => b.classList.toggle('active', (b.dataset.icon || '') === current));
+    };
+  }
+
   function ctEnsure() {
     if (!Array.isArray(S.customTabs)) S.customTabs = [];
   }
@@ -18372,6 +18457,8 @@ function tdpDeletePrint(id) {
     document.getElementById('ct-tab-name').value  = ct ? ct.name  : '';
     document.getElementById('ct-tab-icon').value  = ct ? (ct.icon||'📁') : '📁';
     document.getElementById('ct-tab-color').value = ct ? (ct.color||'#3b82f6') : '#3b82f6';
+    // Icon picker fix: initialize picker with the tab's current icon.
+    renderCtIconPicker('ct-tab-icon', 'ct-tab-icon-picker', document.getElementById('ct-tab-icon').value.trim() || '📁');
     document.getElementById('ct-tab-modal').classList.remove('hidden');
     document.getElementById('ct-tab-name').focus();
   };
@@ -18391,6 +18478,7 @@ function tdpDeletePrint(id) {
 
   document.getElementById('ct-tab-modal-save')?.addEventListener('click', () => {
     const name  = document.getElementById('ct-tab-name').value.trim();
+    // Icon picker fix: always save the selected icon value from the input/picker pair.
     const icon  = document.getElementById('ct-tab-icon').value.trim() || '📁';
     const color = document.getElementById('ct-tab-color').value || '#3b82f6';
     if (!name) { toast('Tab name is required.', 'err'); return; }
@@ -18457,6 +18545,8 @@ function tdpDeletePrint(id) {
           btn.classList.add('active');
           // Icon field is always visible; pre-fill with the type's default icon
           document.getElementById('ct-subtab-icon').value = btn.dataset.icon || '📁';
+          // Icon picker fix: keep icon-picker active selection aligned with type-driven default icon.
+          renderCtIconPicker('ct-subtab-icon', 'ct-subtab-icon-picker', document.getElementById('ct-subtab-icon').value.trim() || '📁');
           // Auto-fill name if empty and type selected
           const nameInput = document.getElementById('ct-subtab-name');
           if (nameInput && !nameInput.value.trim()) {
@@ -18470,6 +18560,11 @@ function tdpDeletePrint(id) {
     const iconFgrp = document.getElementById('ct-subtab-icon-fgrp');
     if (iconFgrp) iconFgrp.style.display = '';
     document.getElementById('ct-subtab-icon').value = activeIcon || CT_SUBTAB_TYPES.find(t => t.type === activeType)?.icon || '📁';
+    // Sub-tab enhancement: hydrate color + collapsed controls when editing.
+    document.getElementById('ct-subtab-color').value = (st && st.color) ? st.color : (ct?.color || '#7c5cfc');
+    document.getElementById('ct-subtab-collapsed').checked = !!(st && st.collapsed);
+    // Icon picker fix: initialize picker with active sub-tab icon.
+    renderCtIconPicker('ct-subtab-icon', 'ct-subtab-icon-picker', document.getElementById('ct-subtab-icon').value.trim() || '📁');
 
     document.getElementById('ct-subtab-modal').classList.remove('hidden');
     document.getElementById('ct-subtab-name').focus();
@@ -18497,18 +18592,23 @@ function tdpDeletePrint(id) {
     const activeBtn = document.querySelector('#ct-subtab-type-grid .ct-subtype-btn.active');
     const selectedType = activeBtn ? activeBtn.dataset.subtype : 'custom';
     const selectedIcon = document.getElementById('ct-subtab-icon').value.trim() || CT_SUBTAB_TYPES.find(t => t.type === selectedType)?.icon || '📁';
+    // Sub-tab enhancement: save sub-tab color and collapsed state customizations.
+    const selectedColor = document.getElementById('ct-subtab-color').value || (ct.color || '#7c5cfc');
+    const isCollapsed = !!document.getElementById('ct-subtab-collapsed').checked;
 
+    // Sub-tab enhancement/fix: cache edit state before close so post-save feedback is accurate.
+    const wasEditing = !!_ctEditingStId;
     if (_ctEditingStId) {
       const st = (ct.subtabs||[]).find(s => s.id === _ctEditingStId);
-      if (st) { st.name = name; st.type = selectedType; st.icon = selectedIcon; }
+      if (st) { st.name = name; st.type = selectedType; st.icon = selectedIcon; st.color = selectedColor; st.collapsed = isCollapsed; }
     } else {
       const stId = 'st_' + uid().replace(/-/g,'').slice(0,12);
       if (!ct.subtabs) ct.subtabs = [];
-      ct.subtabs.push({ id: stId, name, type: selectedType, icon: selectedIcon, links: [], notes: [] });
+      ct.subtabs.push({ id: stId, name, type: selectedType, icon: selectedIcon, color: selectedColor, collapsed: isCollapsed, links: [], notes: [] });
       _ctCurrentStId = stId;
     }
     save(); closeSubtabModal(); renderCustomTab(ctId);
-    toast(_ctEditingStId ? 'Sub-tab updated ✓' : 'Sub-tab added ✓', 'ok');
+    toast(wasEditing ? 'Sub-tab updated ✓' : 'Sub-tab added ✓', 'ok');
   });
 
   // ── Main render function ─────────────────────────────────────────────────────
@@ -18547,7 +18647,9 @@ function tdpDeletePrint(id) {
         ${ct.subtabs.map((st, stIdx) => `
           <span class="ct-st-btn-wrap" draggable="true" data-st-drag="${esc(st.id)}" data-ct-drag="${esc(ct.id)}">
             <button class="ct-nav-btn ${st.id === _ctCurrentStId ? 'active' : ''}"
-                    data-ct="${esc(ct.id)}" data-st="${esc(st.id)}">${st.icon ? `<span class="ct-nav-btn-icon">${esc(st.icon)}</span>` : ''}${esc(st.name)}</button>
+                    data-ct="${esc(ct.id)}" data-st="${esc(st.id)}" data-st-color="1" style="--st-color:${esc(st.color || ct.color || '#7c5cfc')};">${st.icon ? `<span class="ct-nav-btn-icon">${esc(st.icon)}</span>` : ''}${esc(st.name)}</button>
+            <!-- Sub-tab enhancement: per-sub-tab collapse toggle in sub-nav. -->
+            <button class="ct-st-collapse-btn ${st.collapsed ? 'collapsed' : ''}" data-ct-toggle-collapse="${esc(st.id)}" data-ct="${esc(ct.id)}" title="${st.collapsed ? 'Expand sub-tab' : 'Collapse sub-tab'}" aria-label="${st.collapsed ? 'Expand sub-tab' : 'Collapse sub-tab'}">⌄</button>
             <button class="ct-st-edit-btn" data-ct-rename-st="${esc(st.id)}" data-ct="${esc(ct.id)}" title="Edit sub-tab" aria-label="Edit sub-tab ${esc(st.name)}">✏</button>
           </span>
         `).join('')}
@@ -18584,6 +18686,20 @@ function tdpDeletePrint(id) {
     // Rename sub-tab
     panel.querySelectorAll('[data-ct-rename-st]').forEach(btn => {
       btn.addEventListener('click', () => openSubtabModal(btn.dataset.ct, btn.getAttribute('data-ct-rename-st')));
+    });
+
+    // Sub-tab enhancement: toggle collapsed/expanded state from the sub-nav affordance.
+    panel.querySelectorAll('[data-ct-toggle-collapse]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const stId = btn.getAttribute('data-ct-toggle-collapse');
+        const ct2 = getCustomTab(tabId);
+        const st2 = ct2 && (ct2.subtabs || []).find(s => s.id === stId);
+        if (!st2) return;
+        st2.collapsed = !st2.collapsed;
+        save();
+        renderCustomTab(tabId);
+      });
     });
 
     // Delete sub-tab
@@ -18668,6 +18784,21 @@ function tdpDeletePrint(id) {
 
   // ── Render sub-tab content area ──────────────────────────────────────────────
   function renderCtSubtabContent(ct, st) {
+    // Sub-tab enhancement: render explicit collapsed placeholder instead of full content.
+    if (st.collapsed) {
+      return `
+        <div class="ct-collapsed-placeholder">
+          <div style="display:flex;align-items:center;gap:8px;min-width:220px;">
+            <span style="font-size:18px;">${esc(st.icon || '📁')}</span>
+            <div>
+              <div style="font-size:13px;font-weight:700;color:var(--text);">${esc(st.name)} is collapsed</div>
+              <div style="font-size:11px;color:var(--text-3);">Expand it to view links and notes.</div>
+            </div>
+          </div>
+          <button class="btn btn-primary" data-ct-toggle-collapse="${esc(st.id)}" data-ct="${esc(ct.id)}">Expand</button>
+        </div>
+      `;
+    }
     return `
       <!-- Toolbar -->
       <div class="toolbar" style="flex-shrink:0;flex-wrap:wrap;gap:8px;border-top:none;">
@@ -18734,9 +18865,18 @@ function tdpDeletePrint(id) {
 
     const noteCards = notes.map(n => `
       <div class="ct-note-card" data-ct-open-note="${esc(n.id)}" data-ct="${esc(ct.id)}" data-st="${esc(st.id)}">
-        <div class="ct-card-title">📋 ${esc(n.title)||'Untitled Note'}</div>
-        <div class="ct-card-note">${esc((n.content||'').slice(0,120))}${(n.content||'').length>120?'…':''}</div>
-        <div style="font-size:10.5px;color:var(--text-3);margin-top:4px;">${n.addedAt ? new Date(n.addedAt).toLocaleDateString() : ''}</div>
+        <!-- Notes visualization improvement: clearer heading, metadata, divider, and excerpt block. -->
+        <div class="ct-note-head">
+          <div style="min-width:0;">
+            <div class="ct-card-title">📋 ${esc(n.title)||'Untitled Note'}</div>
+            <div class="ct-note-meta">
+              <span>${n.updatedAt ? `Updated ${new Date(n.updatedAt).toLocaleDateString()}` : (n.addedAt ? `Created ${new Date(n.addedAt).toLocaleDateString()}` : '')}</span>
+            </div>
+          </div>
+          <span class="ct-note-chip">Note</span>
+        </div>
+        <div class="ct-note-divider"></div>
+        <div class="ct-note-preview">${esc(n.content||'')}</div>
       </div>`).join('');
 
     const empty = !links.length && !notes.length
