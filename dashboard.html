@@ -4463,7 +4463,7 @@
       <input class="fin" id="ct-tab-name" type="text" placeholder="e.g. Research, Projects…" maxlength="40">
     </div>
     <div class="fgrp">
-      <label class="flbl">Icon (emoji)</label>
+      <label class="flbl" for="ct-tab-icon">Icon (emoji)</label>
       <!-- Icon picker fix: allow longer emoji sequences and provide clickable icon presets. -->
       <input class="fin" id="ct-tab-icon" type="text" placeholder="📁" maxlength="20" style="max-width:92px;">
       <div class="ct-icon-picker-grid" id="ct-tab-icon-picker"></div>
@@ -4491,14 +4491,14 @@
       <div class="ct-subtype-grid" id="ct-subtab-type-grid"></div>
     </div>
     <div class="fgrp" id="ct-subtab-icon-fgrp">
-      <label class="flbl">Icon (emoji)</label>
+      <label class="flbl" for="ct-subtab-icon">Icon (emoji)</label>
       <!-- Icon picker fix: give sub-tabs a clickable icon picker and keep manual input fallback. -->
       <input class="fin" id="ct-subtab-icon" type="text" placeholder="📁" maxlength="20" style="max-width:92px;">
       <div class="ct-icon-picker-grid" id="ct-subtab-icon-picker"></div>
     </div>
     <div class="fgrp">
       <!-- Sub-tab enhancement: per-sub-tab color coding control. -->
-      <label class="flbl">Sub-tab Color</label>
+      <label class="flbl" for="ct-subtab-color">Sub-tab Color</label>
       <input class="fin" id="ct-subtab-color" type="color" value="#7c5cfc" style="max-width:92px;padding:4px;">
     </div>
     <div class="fgrp">
@@ -18429,7 +18429,11 @@ function tdpDeletePrint(id) {
   function renderCtIconPicker(inputId, pickerId, activeIcon) {
     const input = document.getElementById(inputId);
     const picker = document.getElementById(pickerId);
-    if (!input || !picker) return;
+    if (!input || !picker) {
+      // Review follow-up: expose missing-element misconfiguration during development/debugging.
+      console.warn('[customTabs] icon picker target missing', { inputId, pickerId });
+      return;
+    }
     picker.innerHTML = CT_ICON_PRESETS.map(icon => `
       <button type="button" class="ct-icon-pick-btn${icon === activeIcon ? ' active' : ''}" data-icon="${esc(icon)}" aria-label="Pick icon ${esc(icon)}">${esc(icon)}</button>
     `).join('');
@@ -18849,6 +18853,13 @@ function tdpDeletePrint(id) {
   }
 
   // ── Render items (links + notes) in active sub-tab ───────────────────────────
+  function formatCtNoteDateLabel(note) {
+    // Review follow-up: keep note date formatting readable and reusable.
+    if (note?.updatedAt) return `Updated ${new Date(note.updatedAt).toLocaleDateString()}`;
+    if (note?.addedAt) return `Created ${new Date(note.addedAt).toLocaleDateString()}`;
+    return '';
+  }
+
   function renderCtItems(ct, st) {
     const grid = document.getElementById('ct-items-grid');
     if (!grid || !st) return;
@@ -18885,12 +18896,7 @@ function tdpDeletePrint(id) {
           <div style="min-width:0;">
             <div class="ct-card-title">📋 ${esc(n.title)||'Untitled Note'}</div>
             <div class="ct-note-meta">
-              <span>${(() => {
-                // Review follow-up: avoid nested ternary to keep date label logic readable.
-                if (n.updatedAt) return `Updated ${new Date(n.updatedAt).toLocaleDateString()}`;
-                if (n.addedAt) return `Created ${new Date(n.addedAt).toLocaleDateString()}`;
-                return '';
-              })()}</span>
+              <span>${formatCtNoteDateLabel(n)}</span>
             </div>
           </div>
           <span class="ct-note-chip">Note</span>
