@@ -18423,7 +18423,7 @@ function tdpDeletePrint(id) {
   const CT_ICON_INPUT_MAXLEN = 20;
 
   // Icon picker fix: curated icon presets for reliable click-to-select behavior.
-  const CT_ICON_PRESETS = [CT_DEFAULT_ICON,'🧠','📝','🔗','📚','💡','🎯','✅','🧩','🗂️','📌','🚀','⚙️','🎨','💼','⭐','🔥','💬','📎','🧪'];
+  const CT_ICON_PRESETS = [CT_DEFAULT_ICON, '🧠', '📝', '🔗', '📚', '💡', '🎯', '✅', '🧩', '🗂️', '📌', '🚀', '⚙️', '🎨', '💼', '⭐', '🔥', '💬', '📎', '🧪'];
 
   // Icon picker fix: render a reusable picker grid and keep active state synced with text input.
   function renderCtIconPicker(inputId, pickerId, activeIcon) {
@@ -18436,6 +18436,8 @@ function tdpDeletePrint(id) {
     picker.querySelectorAll('.ct-icon-pick-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         input.value = btn.dataset.icon || CT_DEFAULT_ICON;
+        // Keep all input-based sync handlers consistent when icon is picked by click.
+        input.dispatchEvent(new Event('input', { bubbles: true }));
         picker.querySelectorAll('.ct-icon-pick-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
       });
@@ -18553,9 +18555,11 @@ function tdpDeletePrint(id) {
           typeGrid.querySelectorAll('.ct-subtype-btn').forEach(b => b.classList.remove('active'));
           btn.classList.add('active');
           // Icon field is always visible; pre-fill with the type's default icon
-          document.getElementById('ct-subtab-icon').value = btn.dataset.icon || CT_DEFAULT_ICON;
+          const nextIcon = btn.dataset.icon || CT_DEFAULT_ICON;
+          const subtabIconInput = document.getElementById('ct-subtab-icon');
+          if (subtabIconInput) subtabIconInput.value = nextIcon;
           // Icon picker fix: keep icon-picker active selection aligned with type-driven default icon.
-          renderCtIconPicker('ct-subtab-icon', 'ct-subtab-icon-picker', document.getElementById('ct-subtab-icon').value.trim() || CT_DEFAULT_ICON);
+          renderCtIconPicker('ct-subtab-icon', 'ct-subtab-icon-picker', nextIcon);
           // Auto-fill name if empty and type selected
           const nameInput = document.getElementById('ct-subtab-name');
           if (nameInput && !nameInput.value.trim()) {
@@ -18881,7 +18885,12 @@ function tdpDeletePrint(id) {
           <div style="min-width:0;">
             <div class="ct-card-title">📋 ${esc(n.title)||'Untitled Note'}</div>
             <div class="ct-note-meta">
-              <span>${n.updatedAt ? `Updated ${new Date(n.updatedAt).toLocaleDateString()}` : (n.addedAt ? `Created ${new Date(n.addedAt).toLocaleDateString()}` : '')}</span>
+              <span>${(() => {
+                // Review follow-up: avoid nested ternary to keep date label logic readable.
+                if (n.updatedAt) return `Updated ${new Date(n.updatedAt).toLocaleDateString()}`;
+                if (n.addedAt) return `Created ${new Date(n.addedAt).toLocaleDateString()}`;
+                return '';
+              })()}</span>
             </div>
           </div>
           <span class="ct-note-chip">Note</span>
