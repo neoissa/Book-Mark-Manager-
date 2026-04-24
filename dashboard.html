@@ -2358,7 +2358,10 @@
     .ct-subtype-icon { font-size:18px; line-height:1; }
     .ct-nav-btn-icon { font-size:13px; margin-right:2px; }
     /* Custom-tab enhancement: tint each sub-tab button with its configured color. */
-    .ct-nav-btn[data-st-color]:not(.active) { border: 1px solid color-mix(in srgb, var(--st-color, var(--border)) 45%, transparent); }
+    .ct-nav-btn[data-st-color]:not(.active) {
+      border: 1px solid var(--border); /* Fallback for browsers without color-mix support. */
+      border: 1px solid color-mix(in srgb, var(--st-color, var(--border)) 45%, transparent);
+    }
     .ct-nav-btn[data-st-color].active {
       box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--st-color, #fff) 55%, transparent), 0 0 0 2px color-mix(in srgb, var(--st-color, #fff) 28%, transparent);
       background: color-mix(in srgb, var(--st-color, var(--accent)) 72%, black 28%);
@@ -18414,9 +18417,13 @@ function tdpDeletePrint(id) {
     { type: 'goals',     icon: '🎯', label: 'Goals' },
     { type: 'custom',    icon: '📁', label: 'Custom' },
   ];
+  // Review follow-up: centralize shared defaults used by custom tab/sub-tab UI.
+  const CT_DEFAULT_ICON = '📁';
+  const CT_DEFAULT_SUBTAB_COLOR = '#7c5cfc';
+  const CT_ICON_INPUT_MAXLEN = 20;
 
   // Icon picker fix: curated icon presets for reliable click-to-select behavior.
-  const CT_ICON_PRESETS = ['📁','🧠','📝','🔗','📚','💡','🎯','✅','🧩','🗂️','📌','🚀','⚙️','🎨','💼','⭐','🔥','💬','📎','🧪'];
+  const CT_ICON_PRESETS = [CT_DEFAULT_ICON,'🧠','📝','🔗','📚','💡','🎯','✅','🧩','🗂️','📌','🚀','⚙️','🎨','💼','⭐','🔥','💬','📎','🧪'];
 
   // Icon picker fix: render a reusable picker grid and keep active state synced with text input.
   function renderCtIconPicker(inputId, pickerId, activeIcon) {
@@ -18428,7 +18435,7 @@ function tdpDeletePrint(id) {
     `).join('');
     picker.querySelectorAll('.ct-icon-pick-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        input.value = btn.dataset.icon || '📁';
+        input.value = btn.dataset.icon || CT_DEFAULT_ICON;
         picker.querySelectorAll('.ct-icon-pick-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
       });
@@ -18455,10 +18462,12 @@ function tdpDeletePrint(id) {
     document.getElementById('ct-tab-modal-title').textContent = ct ? '✏️ Rename Tab' : '✨ Create Custom Tab';
     document.getElementById('ct-tab-modal-save').textContent = ct ? 'Save' : 'Create Tab';
     document.getElementById('ct-tab-name').value  = ct ? ct.name  : '';
-    document.getElementById('ct-tab-icon').value  = ct ? (ct.icon||'📁') : '📁';
+    document.getElementById('ct-tab-icon').value  = ct ? (ct.icon||CT_DEFAULT_ICON) : CT_DEFAULT_ICON;
+    // Review follow-up: keep icon input max length aligned with shared constant.
+    document.getElementById('ct-tab-icon').maxLength = CT_ICON_INPUT_MAXLEN;
     document.getElementById('ct-tab-color').value = ct ? (ct.color||'#3b82f6') : '#3b82f6';
     // Icon picker fix: initialize picker with the tab's current icon.
-    renderCtIconPicker('ct-tab-icon', 'ct-tab-icon-picker', document.getElementById('ct-tab-icon').value.trim() || '📁');
+    renderCtIconPicker('ct-tab-icon', 'ct-tab-icon-picker', document.getElementById('ct-tab-icon').value.trim() || CT_DEFAULT_ICON);
     document.getElementById('ct-tab-modal').classList.remove('hidden');
     document.getElementById('ct-tab-name').focus();
   };
@@ -18479,7 +18488,7 @@ function tdpDeletePrint(id) {
   document.getElementById('ct-tab-modal-save')?.addEventListener('click', () => {
     const name  = document.getElementById('ct-tab-name').value.trim();
     // Icon picker fix: always save the selected icon value from the input/picker pair.
-    const icon  = document.getElementById('ct-tab-icon').value.trim() || '📁';
+    const icon  = document.getElementById('ct-tab-icon').value.trim() || CT_DEFAULT_ICON;
     const color = document.getElementById('ct-tab-color').value || '#3b82f6';
     if (!name) { toast('Tab name is required.', 'err'); return; }
     ctEnsure();
@@ -18528,7 +18537,7 @@ function tdpDeletePrint(id) {
 
     // Determine active type and icon
     let activeType = st ? (st.type || 'custom') : 'links';
-    const activeIcon = st ? (st.icon || CT_SUBTAB_TYPES.find(t => t.type === activeType)?.icon || '📁') : '';
+    const activeIcon = st ? (st.icon || CT_SUBTAB_TYPES.find(t => t.type === activeType)?.icon || CT_DEFAULT_ICON) : '';
 
     // Render type picker
     const typeGrid = document.getElementById('ct-subtab-type-grid');
@@ -18544,9 +18553,9 @@ function tdpDeletePrint(id) {
           typeGrid.querySelectorAll('.ct-subtype-btn').forEach(b => b.classList.remove('active'));
           btn.classList.add('active');
           // Icon field is always visible; pre-fill with the type's default icon
-          document.getElementById('ct-subtab-icon').value = btn.dataset.icon || '📁';
+          document.getElementById('ct-subtab-icon').value = btn.dataset.icon || CT_DEFAULT_ICON;
           // Icon picker fix: keep icon-picker active selection aligned with type-driven default icon.
-          renderCtIconPicker('ct-subtab-icon', 'ct-subtab-icon-picker', document.getElementById('ct-subtab-icon').value.trim() || '📁');
+          renderCtIconPicker('ct-subtab-icon', 'ct-subtab-icon-picker', document.getElementById('ct-subtab-icon').value.trim() || CT_DEFAULT_ICON);
           // Auto-fill name if empty and type selected
           const nameInput = document.getElementById('ct-subtab-name');
           if (nameInput && !nameInput.value.trim()) {
@@ -18559,12 +18568,14 @@ function tdpDeletePrint(id) {
     // Set icon field — always visible so any sub-tab type's icon can be customised
     const iconFgrp = document.getElementById('ct-subtab-icon-fgrp');
     if (iconFgrp) iconFgrp.style.display = '';
-    document.getElementById('ct-subtab-icon').value = activeIcon || CT_SUBTAB_TYPES.find(t => t.type === activeType)?.icon || '📁';
+    document.getElementById('ct-subtab-icon').value = activeIcon || CT_SUBTAB_TYPES.find(t => t.type === activeType)?.icon || CT_DEFAULT_ICON;
+    // Review follow-up: keep icon input max length aligned with shared constant.
+    document.getElementById('ct-subtab-icon').maxLength = CT_ICON_INPUT_MAXLEN;
     // Sub-tab enhancement: hydrate color + collapsed controls when editing.
-    document.getElementById('ct-subtab-color').value = (st && st.color) ? st.color : (ct?.color || '#7c5cfc');
+    document.getElementById('ct-subtab-color').value = (st && st.color) ? st.color : (ct?.color || CT_DEFAULT_SUBTAB_COLOR);
     document.getElementById('ct-subtab-collapsed').checked = !!(st && st.collapsed);
     // Icon picker fix: initialize picker with active sub-tab icon.
-    renderCtIconPicker('ct-subtab-icon', 'ct-subtab-icon-picker', document.getElementById('ct-subtab-icon').value.trim() || '📁');
+    renderCtIconPicker('ct-subtab-icon', 'ct-subtab-icon-picker', document.getElementById('ct-subtab-icon').value.trim() || CT_DEFAULT_ICON);
 
     document.getElementById('ct-subtab-modal').classList.remove('hidden');
     document.getElementById('ct-subtab-name').focus();
@@ -18591,13 +18602,13 @@ function tdpDeletePrint(id) {
     // Resolve type and icon from the picker — icon always comes from the input field
     const activeBtn = document.querySelector('#ct-subtab-type-grid .ct-subtype-btn.active');
     const selectedType = activeBtn ? activeBtn.dataset.subtype : 'custom';
-    const selectedIcon = document.getElementById('ct-subtab-icon').value.trim() || CT_SUBTAB_TYPES.find(t => t.type === selectedType)?.icon || '📁';
+    const selectedIcon = document.getElementById('ct-subtab-icon').value.trim() || CT_SUBTAB_TYPES.find(t => t.type === selectedType)?.icon || CT_DEFAULT_ICON;
     // Sub-tab enhancement: save sub-tab color and collapsed state customizations.
-    const selectedColor = document.getElementById('ct-subtab-color').value || (ct.color || '#7c5cfc');
+    const selectedColor = document.getElementById('ct-subtab-color').value || (ct.color || CT_DEFAULT_SUBTAB_COLOR);
     const isCollapsed = !!document.getElementById('ct-subtab-collapsed').checked;
 
     // Sub-tab enhancement/fix: cache edit state before close so post-save feedback is accurate.
-    const wasEditing = !!_ctEditingStId;
+    const isEditMode = !!_ctEditingStId;
     if (_ctEditingStId) {
       const st = (ct.subtabs||[]).find(s => s.id === _ctEditingStId);
       if (st) { st.name = name; st.type = selectedType; st.icon = selectedIcon; st.color = selectedColor; st.collapsed = isCollapsed; }
@@ -18608,7 +18619,7 @@ function tdpDeletePrint(id) {
       _ctCurrentStId = stId;
     }
     save(); closeSubtabModal(); renderCustomTab(ctId);
-    toast(wasEditing ? 'Sub-tab updated ✓' : 'Sub-tab added ✓', 'ok');
+    toast(isEditMode ? 'Sub-tab updated ✓' : 'Sub-tab added ✓', 'ok');
   });
 
   // ── Main render function ─────────────────────────────────────────────────────
@@ -18647,7 +18658,7 @@ function tdpDeletePrint(id) {
         ${ct.subtabs.map((st, stIdx) => `
           <span class="ct-st-btn-wrap" draggable="true" data-st-drag="${esc(st.id)}" data-ct-drag="${esc(ct.id)}">
             <button class="ct-nav-btn ${st.id === _ctCurrentStId ? 'active' : ''}"
-                    data-ct="${esc(ct.id)}" data-st="${esc(st.id)}" data-st-color="1" style="--st-color:${esc(st.color || ct.color || '#7c5cfc')};">${st.icon ? `<span class="ct-nav-btn-icon">${esc(st.icon)}</span>` : ''}${esc(st.name)}</button>
+                    data-ct="${esc(ct.id)}" data-st="${esc(st.id)}" data-st-color="1" style="--st-color:${esc(st.color || ct.color || CT_DEFAULT_SUBTAB_COLOR)};">${st.icon ? `<span class="ct-nav-btn-icon">${esc(st.icon)}</span>` : ''}${esc(st.name)}</button>
             <!-- Sub-tab enhancement: per-sub-tab collapse toggle in sub-nav. -->
             <button class="ct-st-collapse-btn ${st.collapsed ? 'collapsed' : ''}" data-ct-toggle-collapse="${esc(st.id)}" data-ct="${esc(ct.id)}" title="${st.collapsed ? 'Expand sub-tab' : 'Collapse sub-tab'}" aria-label="${st.collapsed ? 'Expand sub-tab' : 'Collapse sub-tab'}">⌄</button>
             <button class="ct-st-edit-btn" data-ct-rename-st="${esc(st.id)}" data-ct="${esc(ct.id)}" title="Edit sub-tab" aria-label="Edit sub-tab ${esc(st.name)}">✏</button>
@@ -18789,7 +18800,7 @@ function tdpDeletePrint(id) {
       return `
         <div class="ct-collapsed-placeholder">
           <div style="display:flex;align-items:center;gap:8px;min-width:220px;">
-            <span style="font-size:18px;">${esc(st.icon || '📁')}</span>
+            <span style="font-size:18px;">${esc(st.icon || CT_DEFAULT_ICON)}</span>
             <div>
               <div style="font-size:13px;font-weight:700;color:var(--text);">${esc(st.name)} is collapsed</div>
               <div style="font-size:11px;color:var(--text-3);">Expand it to view links and notes.</div>
@@ -18802,7 +18813,7 @@ function tdpDeletePrint(id) {
     return `
       <!-- Toolbar -->
       <div class="toolbar" style="flex-shrink:0;flex-wrap:wrap;gap:8px;border-top:none;">
-        <span class="toolbar-title">${esc(ct.icon||'📁')} ${esc(ct.name)} — ${st.icon ? esc(st.icon)+' ' : ''}${esc(st.name)}</span>
+        <span class="toolbar-title">${esc(ct.icon||CT_DEFAULT_ICON)} ${esc(ct.name)} — ${st.icon ? esc(st.icon)+' ' : ''}${esc(st.name)}</span>
         <span class="toolbar-count" id="ct-item-count">0 items</span>
         <div class="spacer"></div>
         <input class="fin ct-search" type="search" placeholder="Search ${esc(st.name)}…" style="max-width:200px;padding:5px 10px;font-size:12.5px;" autocomplete="off">
