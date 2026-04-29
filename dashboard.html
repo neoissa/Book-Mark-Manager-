@@ -5764,7 +5764,9 @@ let _suppressAutoSync = false; // must be declared before any save() call below
     { name: 'Spelling Bee',      url: 'https://spelling-bee-app-sigma.vercel.app/' },
     { name: 'Magic Converter',   url: 'https://magic-converter-eta.vercel.app/' },
     { name: 'Noor Transliterate',url: 'https://noor-transliterate.vercel.app/' },
-    { name: 'Noor (GitHub)',     url: 'https://neoissa.github.io/noor-transliterate/' },
+    { name: 'Noor (GitHub)',         url: 'https://neoissa.github.io/noor-transliterate/' },
+    { name: 'Chess Annotation Trainer', url: 'https://chess-annotations-trainer.vercel.app/' },
+    { name: 'Charging Calculator',      url: 'https://gm-charging-calculator.vercel.app/' },
   ];
   const existingUrls = new Set(S.widgets.filter(w => w.type === 'webapp').map(w => w.config?.url));
   let added = false;
@@ -9232,6 +9234,13 @@ function renderApps() {
   // Bind events
   g.querySelectorAll('.app-card[data-app-id]').forEach(el => {
     const wid = el.dataset.appId;
+    // Click card → open app in embedded viewer
+    el.addEventListener('click', e => {
+      if (e.target.closest('.app-card-del') || e.target.closest('.app-card-edit')) return;
+      e.preventDefault();
+      const w = S.widgets.find(x => x.id === wid);
+      if (w) openAppViewer({ name: w.config.name, url: w.config.url });
+    });
     // Edit button → open webapp config modal
     el.querySelector('.app-card-edit')?.addEventListener('click', e => {
       e.preventDefault();
