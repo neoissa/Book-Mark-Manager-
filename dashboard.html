@@ -1721,6 +1721,7 @@
       padding: 18px 12px; text-align: center; cursor: pointer; transition: all 0.25s cubic-bezier(.4,0,.2,1);
       display: flex; flex-direction: column; align-items: center; gap: 10px;
       position: relative; overflow: hidden; min-height: 140px; justify-content: center;
+      text-decoration: none;
     }
     .app-card:hover {
       border-color: var(--accent); transform: translateY(-4px);
@@ -9213,7 +9214,7 @@ function renderApps() {
     </div>`;
   } else {
     html = apps.map(w => `
-      <div class="app-card" data-app-id="${esc(w.id)}">
+      <a class="app-card" data-app-id="${esc(w.id)}" href="${esc(w.config.url)}" target="_blank" rel="noopener noreferrer">
         <button class="app-card-edit" data-app-id="${esc(w.id)}" title="Edit" aria-label="Edit app"><i class="fa-solid fa-pen" aria-hidden="true"></i></button>
         <button class="app-card-del" data-app-id="${esc(w.id)}" title="Remove" aria-label="Remove app"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
         <div class="app-card-icon">
@@ -9221,7 +9222,7 @@ function renderApps() {
         </div>
         <div class="app-card-name" title="${esc(w.config.name)}">${esc(w.config.name)}</div>
         <div class="app-card-domain">${esc(domain(w.config.url))}</div>
-      </div>
+      </a>
     `).join('');
   }
   html += `<div class="add-app-card" id="add-app-card-inline">
@@ -9233,19 +9234,22 @@ function renderApps() {
   // Bind events
   g.querySelectorAll('.app-card[data-app-id]').forEach(el => {
     const wid = el.dataset.appId;
-    // Click card → open app URL
+    // Click card → open app in embedded viewer
     el.addEventListener('click', e => {
       if (e.target.closest('.app-card-del') || e.target.closest('.app-card-edit')) return;
+      e.preventDefault();
       const w = S.widgets.find(x => x.id === wid);
       if (w) openAppViewer({ name: w.config.name, url: w.config.url });
     });
     // Edit button → open webapp config modal
     el.querySelector('.app-card-edit')?.addEventListener('click', e => {
+      e.preventDefault();
       e.stopPropagation();
       openWidgetConfigModal('webapp', wid);
     });
     // Delete button
     el.querySelector('.app-card-del')?.addEventListener('click', e => {
+      e.preventDefault();
       e.stopPropagation();
       S.widgets = S.widgets.filter(x => x.id !== wid);
       save(); renderApps();
