@@ -3753,6 +3753,7 @@
           <button class="chess-nav-btn" data-chess-tab="famous-games">🏆 Famous Games</button>
           <button class="chess-nav-btn" data-chess-tab="openings">📚 Openings</button>
           <button class="chess-nav-btn" data-chess-tab="players">👑 Players</button>
+          <button class="chess-nav-btn" data-chess-tab="videos">🎬 Videos</button>
         </div>
 
         <div class="chess-section active" id="chess-section-saved">
@@ -3813,6 +3814,84 @@
             <span class="toolbar-count" id="chess-players-count">0 players</span>
           </div>
           <div class="chess-list" id="chess-players-list"></div>
+        </div>
+
+        <div class="chess-section" id="chess-section-videos">
+          <div id="chess-video-player-wrap" class="hidden" style="display:flex;flex-direction:column;flex:1;min-height:0;">
+            <div class="yt-player-bar">
+              <button class="btn yt-back-btn" id="chess-video-back-btn">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+                All Chess Videos
+              </button>
+              <span class="yt-player-title" id="chess-video-player-title"></span>
+              <button class="btn btn-primary" id="chess-video-mark-watched" style="font-size:12px;margin-left:auto;">✅ Mark Watched</button>
+              <button class="btn" id="chess-video-fullscreen-btn" style="font-size:12px;">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+                Fullscreen
+              </button>
+              <a class="btn" id="chess-video-open-tab" href="#" target="_blank" rel="noopener noreferrer" style="font-size:12px;text-decoration:none;">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                Open in YouTube
+              </a>
+            </div>
+            <iframe id="chess-video-iframe" class="yt-iframe" src="" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+          </div>
+          <div id="chess-video-library-wrap" style="display:flex;flex-direction:column;flex:1;min-height:0;">
+            <div class="toolbar" style="flex-shrink:0;flex-wrap:wrap;gap:8px;border-top:none;">
+              <span class="toolbar-title">🎬 Chess Videos</span>
+              <span class="toolbar-count" id="chess-videos-count">0 videos</span>
+              <div class="spacer"></div>
+              <button class="pill active" data-chess-video-filter="all">All</button>
+              <button class="pill" data-chess-video-filter="unwatched">🔴 Unwatched</button>
+              <button class="pill" data-chess-video-filter="in-progress">🟡 In Progress</button>
+              <button class="pill" data-chess-video-filter="watched">🟢 Watched</button>
+              <button class="btn" id="chess-video-playmode-btn" style="font-size:12px;" title="Toggle video play mode">
+                Play Mode: Inline
+              </button>
+              <input class="fin" id="chess-videos-search" type="text" placeholder="Search chess videos…" autocomplete="off" style="max-width:190px;padding:5px 10px;font-size:12.5px;">
+              <div class="layout-toggle" title="Card size">
+                <button class="layout-btn" id="chess-video-size-xs" title="List (smallest)">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+                </button>
+                <button class="layout-btn" id="chess-video-size-compact" title="Compact">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="5" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="3" y="12" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="5" rx="1"/></svg>
+                </button>
+                <button class="layout-btn active" id="chess-video-size-medium" title="Medium">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="13" width="8" height="7" rx="1"/><rect x="14" y="13" width="7" height="7" rx="1"/></svg>
+                </button>
+                <button class="layout-btn" id="chess-video-size-large" title="Large">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="8" rx="1"/><rect x="3" y="14" width="18" height="7" rx="1"/></svg>
+                </button>
+              </div>
+              <button class="btn btn-primary" id="add-chess-video-btn">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                Add Video
+              </button>
+              <button class="btn" id="chess-videos-export-btn" title="Export Chess Videos" style="font-size:12px;">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Export
+              </button>
+              <button class="btn" id="chess-videos-export-csv-btn" title="Export Chess Videos as CSV" style="font-size:12px;">📊 CSV</button>
+              <button class="btn" id="chess-videos-import-btn" title="Import Chess Videos" style="font-size:12px;">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                Import
+              </button>
+              <input type="file" id="chess-videos-import-file" accept=".json,.csv" style="display:none;">
+            </div>
+            <div id="chess-video-add-form" class="hidden" style="padding:0 0 12px 0;flex-shrink:0;">
+              <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;">
+                <div style="flex:1;min-width:220px;">
+                  <label class="flbl" style="font-size:11px;font-weight:600;color:var(--text-3);margin-bottom:4px;display:block;">YouTube URL(s) * <span style="font-weight:400;color:var(--text-3);">(one per line for multiple)</span></label>
+                  <textarea class="fin" id="chess-video-url-in" placeholder="https://youtube.com/watch?v=...&#10;https://youtu.be/...&#10;One URL per line for bulk add" style="width:100%;min-height:80px;resize:vertical;font-family:monospace;font-size:11px;"></textarea>
+                </div>
+                <div style="display:flex;gap:6px;flex-shrink:0;align-self:flex-end;">
+                  <button class="btn btn-primary" id="chess-video-save-btn" style="font-size:12px;">Save Video(s)</button>
+                  <button class="btn" id="chess-video-cancel-btn" style="font-size:12px;">Cancel</button>
+                </div>
+              </div>
+            </div>
+            <div class="yt-grid" id="chess-videos-grid"></div>
+          </div>
         </div>
       </div>
 
@@ -5511,7 +5590,7 @@ function updateNavBadges() {
   setBadge('shopping-badge', (S.shopping||[]).length || '');
   setBadge('games-badge',    (S.games||[]).length    || '');
   const ch = S.chess || {};
-  const chessTotal = ((ch.savedGames||[]).length + (ch.savedPositions||[]).length + (ch.famousGames||[]).length + (ch.openings||[]).length + (ch.players||[]).length);
+  const chessTotal = ((ch.savedGames||[]).length + (ch.savedPositions||[]).length + (ch.famousGames||[]).length + (ch.openings||[]).length + (ch.players||[]).length + (ch.videos||[]).length);
   setBadge('chess-badge',    chessTotal || '');
   setBadge('sm-badge',       (S.socialmedia||[]).length || '');
   setBadge('books-badge',    (S.books||[]).length || '');
@@ -12061,8 +12140,10 @@ function updateYTPlayModeButtons() {
   const label = ytPlayMode() === 'tab' ? 'Play Mode: New Tab' : 'Play Mode: Inline';
   const vBtn = document.getElementById('yt-playmode-btn');
   const lBtn = document.getElementById('lat-playmode-btn');
+  const cBtn = document.getElementById('chess-video-playmode-btn');
   if (vBtn) vBtn.textContent = label;
   if (lBtn) lBtn.textContent = label;
+  if (cBtn) cBtn.textContent = label;
 }
 function toggleYTPlayMode() {
   if (!S.settings || typeof S.settings !== 'object') S.settings = {};
@@ -12543,11 +12624,11 @@ updateYTPlayModeButtons();
 let _ytEditId = null, _ytEditTab = null;
 
 function openYTEditModal(id, tab) {
-  const arr = tab === 'videos' ? S.videos : S.latmiyat;
+  const arr = tab === 'videos' ? S.videos : tab === 'chess-videos' ? (S.chess?.videos || []) : S.latmiyat;
   const item = arr.find(v => v.id === id);
   if (!item) return;
   _ytEditId = id; _ytEditTab = tab;
-  document.getElementById('yt-edit-modal-heading').textContent = tab === 'videos' ? 'Edit Video' : 'Edit Latmiyat';
+  document.getElementById('yt-edit-modal-heading').textContent = tab === 'videos' ? 'Edit Video' : tab === 'chess-videos' ? 'Edit Chess Video' : 'Edit Latmiyat';
   document.getElementById('yt-edit-title').value = item.title || '';
   document.getElementById('yt-edit-url').value = item.url || '';
   document.getElementById('yt-edit-modal').classList.remove('hidden');
@@ -12667,7 +12748,7 @@ document.getElementById('yt-edit-save')?.addEventListener('click', () => {
   if (!title) { toast('Title is required.', 'err'); return; }
   if (!url)   { toast('URL is required.',   'err'); return; }
 
-  const arr  = _ytEditTab === 'videos' ? S.videos : S.latmiyat;
+  const arr  = _ytEditTab === 'videos' ? S.videos : _ytEditTab === 'chess-videos' ? (S.chess?.videos || []) : S.latmiyat;
   const item = arr.find(v => v.id === _ytEditId);
   if (!item) return;
 
@@ -12685,7 +12766,9 @@ document.getElementById('yt-edit-save')?.addEventListener('click', () => {
   }
 
   save();
-  if (_ytEditTab === 'videos') renderVideos(); else renderLatmiyat();
+  if (_ytEditTab === 'videos') renderVideos();
+  else if (_ytEditTab === 'chess-videos') renderChessVideos();
+  else renderLatmiyat();
   closeYTEditModal();
   toast('Updated!', 'ok');
 });
@@ -13718,6 +13801,8 @@ function buildChessFamousGames() {
 let _chessTab = 'saved';
 let _chessFamousSearch = '';
 let _chessDetailCurrent = null;
+let _chessVideosSearch = '';
+let _chessVideoStatusFilter = 'all';
 
 function chessEnsure() {
   if (!S.chess || typeof S.chess !== 'object') S.chess = {};
@@ -13726,6 +13811,7 @@ function chessEnsure() {
   if (!Array.isArray(S.chess.famousGames)) S.chess.famousGames = [];
   if (!Array.isArray(S.chess.openings)) S.chess.openings = [];
   if (!Array.isArray(S.chess.players)) S.chess.players = [];
+  if (!Array.isArray(S.chess.videos)) S.chess.videos = [];
   const needsCatalogRefresh = S.chess.catalogVersion !== CHESS_CATALOG_VERSION;
   if (!S.chess.famousGames.length || needsCatalogRefresh) S.chess.famousGames = buildChessFamousGames();
   if (!S.chess.openings.length || needsCatalogRefresh) S.chess.openings = CHESS_OPENINGS.map(o => ({ ...o }));
@@ -13744,10 +13830,12 @@ function renderChess() {
 
 function renderChessSection(section) {
   chessEnsure();
+  if (section !== 'videos') closeChessVideoPlayer();
   if (section === 'saved') renderChessSaved();
   if (section === 'famous-games') renderChessFamousGames();
   if (section === 'openings') renderChessOpenings();
   if (section === 'players') renderChessPlayers();
+  if (section === 'videos') renderChessVideos();
 }
 
 function renderChessSaved() {
@@ -13848,6 +13936,136 @@ function renderChessPlayers() {
       <button class="btn btn-primary" data-chess-detail-kind="player" data-chess-detail-id="${esc(p.id)}" style="font-size:11px;padding:4px 8px;">View</button>
     </div>
   </div>`).join('');
+}
+
+function renderChessVideos() {
+  chessEnsure();
+  const grid = document.getElementById('chess-videos-grid');
+  if (!grid) return;
+  const q = (_chessVideosSearch || '').toLowerCase();
+  const all = S.chess.videos || [];
+
+  all.forEach(v => { if (!v.status) v.status = 'unwatched'; });
+
+  const watched = all.filter(v => v.status === 'watched').length;
+  const inProgress = all.filter(v => v.status === 'in-progress').length;
+  const unwatched = all.filter(v => v.status === 'unwatched').length;
+
+  const count = document.getElementById('chess-videos-count');
+  if (count) count.textContent = `${all.length} video${all.length !== 1 ? 's' : ''} · 🟢 ${watched} · 🟡 ${inProgress} · 🔴 ${unwatched}`;
+
+  const list = all.filter(v => {
+    const title = (v.title || '').toLowerCase();
+    const channel = (v.channel || '').toLowerCase();
+    const matchQ = !q || title.includes(q) || channel.includes(q);
+    const matchS = _chessVideoStatusFilter === 'all' || v.status === _chessVideoStatusFilter;
+    return matchQ && matchS;
+  });
+
+  if (!list.length) {
+    grid.innerHTML = `<div class="yt-empty" style="grid-column:1/-1;">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46A2.78 2.78 0 0 0 1.46 6.42 29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58a2.78 2.78 0 0 0 1.95 1.96C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.96A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02"/></svg>
+      <div style="font-size:14px;font-weight:700;">${_chessVideoStatusFilter === 'all' ? 'No chess videos yet' : 'No ' + _chessVideoStatusFilter + ' chess videos'}</div>
+      <div style="font-size:12.5px;">${_chessVideoStatusFilter === 'all' ? 'Paste a YouTube URL to add one' : 'Try a different filter'}</div>
+    </div>`;
+    return;
+  }
+
+  const typeIcons = { channel: '📺', search: '🔍', playlist: '📋', link: '🔗' };
+  grid.innerHTML = list.map(v => {
+    const st = v.status || 'unwatched';
+    const vtype = v.type || 'video';
+    const isLink = vtype !== 'video';
+    const thumb = v.videoId ? ytThumb(v.videoId) : '';
+    const watchedOverlay = st === 'watched' ? `<div class="yt-watched-overlay">✅</div>` : '';
+    const addedDate = v.addedAt ? new Date(v.addedAt).toLocaleDateString('en-US',{month:'short',day:'numeric'}) : '';
+    return `<div class="yt-card${isLink?' yt-card-link':''}" data-chess-vid="${esc(v.id)}">
+      <div class="yt-thumb-wrap" style="${!thumb?'background:var(--surface-2);display:flex;align-items:center;justify-content:center;':''}">
+        ${thumb
+          ? `<img class="yt-thumb" src="${thumb}" alt="${esc(v.title)}" loading="lazy" onerror="this.src='';this.parentElement.style.background='var(--surface-2)'">`
+          : `<span style="font-size:32px;">${typeIcons[vtype]||'🔗'}</span>`}
+        ${!isLink ? `<div class="yt-play-overlay"><div class="yt-play-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><polygon points="5 3 19 12 5 21 5 3"/></svg></div></div>` : ''}
+        ${watchedOverlay}
+        ${isLink ? `<div class="yt-link-badge">${typeIcons[vtype]||'🔗'} ${vtype.toUpperCase()}</div>` : ''}
+      </div>
+      <div class="yt-card-body">
+        <div class="yt-card-title">${esc(v.title || 'Untitled')}</div>
+        ${v.channel ? `<div style="font-size:11px;color:var(--text-3);margin-bottom:3px;display:flex;align-items:center;gap:4px;"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46A2.78 2.78 0 0 0 1.46 6.42 29 29 0 0 0 1 12"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02"/></svg>${esc(v.channel)}</div>` : ''}
+        <div class="yt-card-meta" style="gap:4px;">
+          ${!isLink ? `<button class="yt-status-badge ${st}" data-chess-vid="${esc(v.id)}" title="Click to change status">${YT_STATUS[st].label}</button>` : `<a href="${esc(v.url)}" target="_blank" rel="noopener noreferrer" class="yt-status-badge link" style="text-decoration:none;cursor:pointer;">🔗 Open</a>`}
+          ${addedDate ? `<span style="font-size:10px;color:var(--text-3);margin-left:auto;">${addedDate}</span>` : ''}
+          <button class="yt-edit-btn" data-chess-vid="${esc(v.id)}" title="Edit" aria-label="Edit chess video"><i class="fa-solid fa-pen" aria-hidden="true"></i></button>
+          <button class="yt-del-btn" data-chess-vid="${esc(v.id)}" title="Remove" aria-label="Remove chess video"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  grid.querySelectorAll('.yt-card').forEach(card => {
+    const vid = card.dataset.chessVid;
+    const video = (S.chess.videos || []).find(v => v.id === vid);
+    if (!video) return;
+    card.addEventListener('click', e => {
+      if (e.target.closest('.yt-del-btn') || e.target.closest('.yt-status-badge') || e.target.closest('.yt-edit-btn')) return;
+      if (video.type && video.type !== 'video') { window.open(video.url, '_blank', 'noopener,noreferrer'); return; }
+      if (ytPlayMode() === 'tab') { window.open(ytUrl(video.videoId), '_blank', 'noopener,noreferrer'); return; }
+      openChessVideoPlayer(video);
+    });
+    card.querySelector('.yt-del-btn')?.addEventListener('click', e => {
+      e.stopPropagation();
+      S.chess.videos = (S.chess.videos || []).filter(v => v.id !== vid);
+      save(); renderChessVideos();
+    });
+    card.querySelector('.yt-edit-btn')?.addEventListener('click', e => {
+      e.stopPropagation();
+      openYTEditModal(vid, 'chess-videos');
+    });
+    card.querySelector('.yt-status-badge')?.addEventListener('click', e => {
+      e.stopPropagation();
+      const cur = video.status || 'unwatched';
+      video.status = YT_STATUS[cur].next;
+      save(); renderChessVideos();
+    });
+  });
+}
+
+function openChessVideoPlayer(video) {
+  if (!video.status || video.status === 'unwatched') {
+    video.status = 'in-progress';
+    save();
+  }
+  const library = document.getElementById('chess-video-library-wrap');
+  if (library) library.style.display = 'none';
+  const pw = document.getElementById('chess-video-player-wrap');
+  if (pw) { pw.classList.remove('hidden'); pw.style.display = 'flex'; }
+  document.getElementById('chess-video-player-title').textContent = video.title || '';
+  document.getElementById('chess-video-open-tab').href = video.videoId ? ytUrl(video.videoId) : (video.url || '#');
+  const markBtn = document.getElementById('chess-video-mark-watched');
+  if (markBtn) {
+    markBtn.textContent = video.status === 'watched' ? '🟢 Watched' : '✅ Mark Watched';
+    markBtn.onclick = () => {
+      video.status = video.status === 'watched' ? 'in-progress' : 'watched';
+      markBtn.textContent = video.status === 'watched' ? '🟢 Watched' : '✅ Mark Watched';
+      save();
+    };
+  }
+  const iframeEl = document.getElementById('chess-video-iframe');
+  if (iframeEl) iframeEl.src = video.videoId ? ytEmbed(video.videoId) : '';
+  _mhMedia.registerIframe(iframeEl, {
+    title:  video.title || '',
+    artist: video.channel || '',
+    artUrl: video.videoId ? ytThumb(video.videoId) : '',
+  });
+}
+
+function closeChessVideoPlayer() {
+  const iframeEl = document.getElementById('chess-video-iframe');
+  if (iframeEl) iframeEl.src = '';
+  const pw = document.getElementById('chess-video-player-wrap');
+  if (pw) { pw.classList.add('hidden'); pw.style.display = 'none'; }
+  const lw = document.getElementById('chess-video-library-wrap');
+  if (lw) { lw.style.display = 'flex'; lw.style.flexDirection = 'column'; }
+  _mhMedia.unregister();
 }
 
 function chessGetDetailRecord(kind, id) {
@@ -14965,6 +15183,114 @@ function scoutOpenRankNotes(rankId) {
   document.getElementById('chess-detail-open-pgn')?.addEventListener('click', () => chessOpenDetailTarget('pgn'));
   document.getElementById('chess-detail-open-fen')?.addEventListener('click', () => chessOpenDetailTarget('fen'));
   document.getElementById('chess-detail-load')?.addEventListener('click', chessLoadDetailToSaved);
+
+  document.getElementById('chess-video-back-btn')?.addEventListener('click', closeChessVideoPlayer);
+  document.getElementById('chess-video-fullscreen-btn')?.addEventListener('click', () => openIframeFullscreen('chess-video-iframe'));
+  document.getElementById('chess-video-playmode-btn')?.addEventListener('click', toggleYTPlayMode);
+
+  document.querySelectorAll('[data-chess-video-filter]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      _chessVideoStatusFilter = btn.dataset.chessVideoFilter || 'all';
+      document.querySelectorAll('[data-chess-video-filter]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderChessVideos();
+    });
+  });
+
+  document.getElementById('add-chess-video-btn')?.addEventListener('click', () => {
+    document.getElementById('chess-video-add-form')?.classList.remove('hidden');
+    document.getElementById('chess-video-url-in')?.focus();
+  });
+  document.getElementById('chess-video-cancel-btn')?.addEventListener('click', () => {
+    document.getElementById('chess-video-add-form')?.classList.add('hidden');
+    document.getElementById('chess-video-url-in').value = '';
+  });
+  document.getElementById('chess-video-save-btn')?.addEventListener('click', async () => {
+    chessEnsure();
+    const urlVal = document.getElementById('chess-video-url-in').value.trim();
+    if (!urlVal) { toast('Please enter URL(s).', 'err'); return; }
+
+    const urls = urlVal.split('\n').map(u => u.trim()).filter(Boolean);
+    const saveBtn = document.getElementById('chess-video-save-btn');
+    saveBtn.textContent = 'Processing…'; saveBtn.disabled = true;
+
+    let addedCount = 0;
+    let skippedCount = 0;
+    for (const url of urls) {
+      let type = 'video', videoId = null;
+      try {
+        const u = new URL(url);
+        if (u.pathname.startsWith('/channel/') || u.pathname.startsWith('/c/') || u.pathname.startsWith('/@')) type = 'channel';
+        else if (u.pathname === '/results' || u.searchParams.has('search_query')) type = 'search';
+        else if (u.searchParams.has('list') && !u.searchParams.has('v')) type = 'playlist';
+        else { videoId = parseYouTubeId(url); if (!videoId) type = 'link'; }
+      } catch { videoId = parseYouTubeId(url); }
+
+      if (type === 'video' && !videoId) { skippedCount++; continue; }
+      if (type === 'video' && (S.chess.videos || []).some(v => v.videoId === videoId)) { skippedCount++; continue; }
+
+      let title = '', channel = '';
+      const meta = await fetchYTMeta(url);
+      if (meta) { title = meta.title; channel = meta.channel; }
+      if (!title) title = type === 'channel' ? `Channel: ${url}` : type === 'search' ? `Search: ${url}` : `Chess Video (${videoId||'link'})`;
+      S.chess.videos.push({ id: uid(), title, url, videoId: videoId || null, type, channel, addedAt: Date.now(), status: type === 'video' ? 'unwatched' : 'link' });
+      addedCount++;
+    }
+
+    save();
+    renderChessVideos();
+    updateNavBadges();
+    toast(addedCount > 0 ? `Added ${addedCount} chess video${addedCount !== 1 ? 's' : ''}!${skippedCount > 0 ? ` (${skippedCount} skipped)` : ''}` : 'No videos added. Check URLs or duplicates.', addedCount > 0 ? 'ok' : 'inf');
+    document.getElementById('chess-video-url-in').value = '';
+    document.getElementById('chess-video-add-form')?.classList.add('hidden');
+    saveBtn.textContent = 'Save Video(s)'; saveBtn.disabled = false;
+  });
+  document.getElementById('chess-video-url-in')?.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && e.ctrlKey) document.getElementById('chess-video-save-btn')?.click();
+  });
+
+  document.getElementById('chess-videos-search')?.addEventListener('input', e => {
+    _chessVideosSearch = e.target.value || '';
+    renderChessVideos();
+  });
+  (function() {
+    function applyChessVideoSize(size) {
+      const grid = document.getElementById('chess-videos-grid');
+      if (grid) { if (size === 'medium') grid.removeAttribute('data-size'); else grid.dataset.size = size; }
+      ['xs','compact','medium','large'].forEach(s => {
+        const btn = document.getElementById('chess-video-size-' + s);
+        if (btn) btn.classList.toggle('active', s === size);
+      });
+      S.settings.chessVideoSize = size; save();
+    }
+    ['xs','compact','medium','large'].forEach(s => {
+      document.getElementById('chess-video-size-' + s)?.addEventListener('click', () => applyChessVideoSize(s));
+    });
+    const saved = S.settings.chessVideoSize || 'medium';
+    if (saved !== 'medium') applyChessVideoSize(saved);
+    else document.getElementById('chess-video-size-medium')?.classList.add('active');
+  })();
+
+  document.getElementById('chess-videos-export-btn')?.addEventListener('click', () => {
+    chessEnsure();
+    exportTabJSON('chess-videos', S.chess.videos || []);
+  });
+  document.getElementById('chess-videos-export-csv-btn')?.addEventListener('click', () => {
+    chessEnsure();
+    exportTabCSV('chess-videos', S.chess.videos || [], ['id','title','url','videoId','status','addedAt']);
+  });
+  document.getElementById('chess-videos-import-btn')?.addEventListener('click', () => {
+    document.getElementById('chess-videos-import-file')?.click();
+  });
+  document.getElementById('chess-videos-import-file')?.addEventListener('change', e => {
+    chessEnsure();
+    importTabData(e, 'chess-videos', (items) => {
+      S.chess.videos = (S.chess.videos || []).concat(items);
+      save();
+      renderChessVideos();
+      updateNavBadges();
+    });
+  });
 })();
 
 // ── Event wiring (runs once when DOM is ready) ────────────────────────────────
