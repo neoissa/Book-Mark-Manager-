@@ -779,6 +779,8 @@
     .hr-1 { grid-row: span 1; }
     .hr-2 { grid-row: span 2; }
     .hr-3 { grid-row: span 3; }
+    .hr-4 { grid-row: span 4; }
+    .hr-5 { grid-row: span 5; }
     @media (max-width: 1200px) {
       .hb-1 { grid-column: span 4; }
       .hb-2 { grid-column: span 6; }
@@ -1269,14 +1271,18 @@
     .widgets-grid::-webkit-scrollbar { width: 5px; }
     .widgets-grid::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
     /* Widget size — grid column spans. Row height is 200px base (grid-auto-rows).
-       data-rows controls grid-row span: 1 row = 200px, 2 rows = ~418px, 3 rows = ~636px. */
+       data-rows controls grid-row span: 1 row = 200px, 2 rows = ~418px, …5 rows = ~1090px. */
     .widget-instance[data-size="1"] { grid-column: span 1; }
     .widget-instance[data-size="2"] { grid-column: span 2; }
     .widget-instance[data-size="3"] { grid-column: span 3; }
     .widget-instance[data-size="4"] { grid-column: span 4; }
+    .widget-instance[data-size="5"] { grid-column: span 5; }
+    .widget-instance[data-size="6"] { grid-column: span 6; }
     .widget-instance[data-rows="1"]  { grid-row: span 1; }
     .widget-instance[data-rows="2"]  { grid-row: span 2; }
     .widget-instance[data-rows="3"]  { grid-row: span 3; }
+    .widget-instance[data-rows="4"]  { grid-row: span 4; }
+    .widget-instance[data-rows="5"]  { grid-row: span 5; }
     /* Widget card — Glassmorphic translucent card */
     .widget-instance {
       background: rgba(255,255,255,0.06);
@@ -1374,12 +1380,12 @@
     /* Webapp: center icon */
     .webapp-widget-body { align-items: center; justify-content: center; text-align: center; }
     /* Habit tracker — list fills body, add-row stays small */
-    .ht-list { flex: 1; overflow-y: auto; min-height: 0; max-height: 400px; }
+    .ht-list { flex: 1; overflow-y: auto; min-height: 0; }
     .ht-add-row { flex: 0 0 auto; display: flex; flex-direction: row; }
     /* Mini calendar — nav fixed, grid fills */
     .mcal-nav { flex: 0 0 auto; display: flex; }
     /* AI Launchpad — grid fills, add row fixed */
-    .ai-lp-grid { flex: 1; min-height: 0; overflow-y: auto; align-content: start; max-height: 400px; }
+    .ai-lp-grid { flex: 1; min-height: 0; overflow-y: auto; align-content: start; }
     .ai-lp-add-row { flex: 0 0 auto; display: flex; flex-direction: row; }
     /* Quick note textarea fills full card height */
     .qn-ta { display: block; flex: 1; resize: none; min-height: 100px !important; }
@@ -1433,7 +1439,6 @@
       gap: 5px;
       align-content: start;
       overflow-y: auto;
-      max-height: 400px;
     }
     .ai-lp-card {
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
@@ -1607,7 +1612,7 @@
     .pt-next .pt-name, .pt-next .pt-time { color: var(--accent-light); }
     .pt-name { color: var(--text-2); display: flex; align-items: center; gap: 5px; }
     .pt-time { font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
-    .bkl-list { display: flex; flex-direction: column; gap: 1px; margin-bottom: 8px; flex: 1; overflow-y: auto; min-height: 0; max-height: 400px; }
+    .bkl-list { display: flex; flex-direction: column; gap: 1px; margin-bottom: 8px; flex: 1; overflow-y: auto; min-height: 0; }
     .bkl-item { display: flex; align-items: center; gap: 7px; padding: 5px 6px; border-radius: 6px; transition: background 0.12s; }
     .bkl-item:hover { background: var(--surface-2); }
     .bkl-fav { width: 14px; height: 14px; flex-shrink: 0; border-radius: 3px; }
@@ -1692,7 +1697,7 @@
     .quran-ref { font-size: 11px; color: var(--accent-light); font-weight: 700; }
     /* RSS Feed widget */
     .rss-body { display: flex; flex-direction: column; }
-    .rss-list { display: flex; flex-direction: column; gap: 2px; flex: 1; overflow-y: auto; min-height: 0; max-height: 400px; }
+    .rss-list { display: flex; flex-direction: column; gap: 2px; flex: 1; overflow-y: auto; min-height: 0; }
     .rss-item { display: flex; gap: 8px; padding: 5px 4px; border-radius: 6px; cursor: pointer; transition: background 0.12s; text-decoration: none; align-items: flex-start; }
     .rss-item:hover { background: var(--surface-2); }
     .rss-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex-shrink: 0; margin-top: 5px; }
@@ -2771,7 +2776,7 @@
       /* Home bento full width */
       .home-bento { grid-template-columns: 1fr; grid-auto-rows: auto; }
       .hb-1,.hb-2,.hb-3,.hb-4,.hb-full { grid-column: 1/-1; grid-row: auto; }
-      .hr-1,.hr-2,.hr-3 { grid-row: auto; }
+      .hr-1,.hr-2,.hr-3,.hr-4,.hr-5 { grid-row: auto; }
       .home-hero { border-radius: 12px; padding: 16px; }
       .home-hero-greeting { font-size: 20px; }
 
@@ -6978,7 +6983,7 @@ function bindHomeEvents() {
           `<span class="h-card-sz-lbl" style="font-size:9px;opacity:.7;min-width:0;margin-right:2px;">H</span>` +
           `<button class="h-card-sz-btn h-card-row-dec" title="Shorter" aria-label="Make card shorter"${curRows <= 1 ? ' disabled' : ''}>▲</button>` +
           `<span class="h-card-sz-lbl">${curRows}r</span>` +
-          `<button class="h-card-sz-btn h-card-row-inc" title="Taller" aria-label="Make card taller"${curRows >= 3 ? ' disabled' : ''}>▼</button>` +
+          `<button class="h-card-sz-btn h-card-row-inc" title="Taller" aria-label="Make card taller"${curRows >= 5 ? ' disabled' : ''}>▼</button>` +
         `</div>` +
         `<button class="h-card-cfg-btn h-card-reset-btn" title="Reset to default size" aria-label="Reset card to default size">↺</button>`;
       card.appendChild(ctrl);
@@ -7006,7 +7011,7 @@ function bindHomeEvents() {
       ctrl.querySelector('.h-card-row-inc')?.addEventListener('click', e => {
         e.stopPropagation();
         const r = S.settings.homeCardRows || {};
-        r[id] = Math.min(3, (r[id] || 1) + 1);
+        r[id] = Math.min(5, (r[id] || 1) + 1);
         S.settings.homeCardRows = r; save(); renderHome();
       });
       // Reset
@@ -9178,13 +9183,13 @@ const XSVG = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke
 const RESVG = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>`;
 
 function widgetControls(w) {
-  const sizeLabels = ['','S','M','L','XL'];
+  const sizeLabels = ['','S','M','L','XL','2XL','3XL'];
   const label = sizeLabels[w.size] || w.size;
   const canShrink  = w.size > 1;
-  const canGrow    = w.size < 4;
+  const canGrow    = w.size < 6;
   const rows       = w.rows || 1;
   const canShorter = rows > 1;
-  const canTaller  = rows < 3;
+  const canTaller  = rows < 5;
   return `<div class="widget-controls">
     <div class="widget-resize-ctrl" title="Width (columns)">
       <button class="widget-sz-btn widget-sz-dec" title="Narrower" aria-label="Make widget narrower" ${canShrink ? '' : 'disabled'}>◀</button>
@@ -9454,7 +9459,7 @@ function renderWidgets() {
     el.querySelector('.widget-sz-inc')?.addEventListener('click', e => {
       e.stopPropagation();
       const widget = w(); if (!widget) return;
-      widget.size = Math.min(4, widget.size + 1);
+      widget.size = Math.min(6, widget.size + 1);
       save(); renderWidgets();
     });
     // Row-height buttons (▲ / ▼)
@@ -9467,7 +9472,7 @@ function renderWidgets() {
     el.querySelector('.widget-row-inc')?.addEventListener('click', e => {
       e.stopPropagation();
       const widget = w(); if (!widget) return;
-      widget.rows = Math.min(3, (widget.rows || 1) + 1);
+      widget.rows = Math.min(5, (widget.rows || 1) + 1);
       save(); renderWidgets();
     });
     // Clock: gear button → open config modal
