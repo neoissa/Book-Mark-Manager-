@@ -7266,7 +7266,7 @@ function renderBookmarks(q='') {
         const isNew = ageMs < 7 * 86400000;
         const isSelected = selectedBookmarks.has(b.id);
         const selectedClass = isSelected ? ' selected' : '';
-        return `<div class="bm-card${selectedClass}" data-id="${b.id}" data-bm-id="${b.id}" data-url="${esc(b.url)}" style="padding-left:17px;position:relative;">
+        return `<div class="bm-card${selectedClass}" data-id="${b.id}" data-bm-id="${b.id}" data-url="${esc(b.url)}" onclick="bmCardClick(this,event)" style="padding-left:17px;position:relative;">
           <div class="bm-checkbox${isSelected ? ' checked' : ''}" onclick="toggleBookmarkSelection('${b.id}', event)"></div>
           <div class="bm-cat-strip" style="background:${catColor};"></div>
           ${dupUrls.has(b.url.replace(/\/$/,'').toLowerCase()) ? `<span class="bm-dup-badge">⚠️ Duplicate</span>` : ''}
@@ -7303,7 +7303,7 @@ function renderBookmarks(q='') {
     c.innerHTML = bms.map(b=>{
       const isSelected = selectedBookmarks.has(b.id);
       const selectedClass = isSelected ? ' selected' : '';
-      return `<div class="bm-row${selectedClass}" data-id="${b.id}" data-bm-id="${b.id}" data-url="${esc(b.url)}" style="position:relative;">
+      return `<div class="bm-row${selectedClass}" data-id="${b.id}" data-bm-id="${b.id}" data-url="${esc(b.url)}" onclick="bmCardClick(this,event)" style="position:relative;">
         <div class="bm-checkbox${isSelected ? ' checked' : ''}" onclick="toggleBookmarkSelection('${b.id}', event)" style="position:relative;left:0;"></div>
         <img src="${favicon(b.url)}" loading="lazy" onerror="this.style.display='none'" alt="">
         <div class="bm-row-name">${esc(b.name||b.url)}</div>
@@ -7319,16 +7319,6 @@ function renderBookmarks(q='') {
     }).join('');
   }
 
-  c.querySelectorAll('[data-url]').forEach(el => {
-    el.addEventListener('click', e => {
-      if (batchMode && !e.target.closest('.act-btn') && !e.target.classList.contains('bm-checkbox')) {
-        toggleBookmarkSelection(el.dataset.id, e);
-      } else if (!batchMode && !e.target.closest('.act-btn') && !e.target.classList.contains('bm-checkbox')) {
-        trackBookmarkUsage(el.dataset.id);
-        window.open(el.dataset.url, '_blank');
-      }
-    });
-  });
   c.querySelectorAll('.copy-bm-url').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); navigator.clipboard?.writeText(btn.dataset.url).then(() => toast('URL copied!', 'ok')).catch(() => toast('Copy failed', 'err')); }));
   c.querySelectorAll('.edit-bm').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); openEditBM(btn.dataset.id); }));
   c.querySelectorAll('.del-bm').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); deleteBM(btn.dataset.id); }));
@@ -7713,6 +7703,15 @@ function trackBookmarkUsage(id, isWork=false) {
   const list = isWork ? S.workbookmarks : S.bookmarks;
   const bm = list.find(b => b.id === id);
   if (bm) { bm.lastUsedAt = Date.now(); save(); }
+}
+function bmCardClick(el, event) {
+  if (event.target.closest('.act-btn') || event.target.closest('.bm-checkbox')) return;
+  if (batchMode) {
+    toggleBookmarkSelection(el.dataset.id, event);
+  } else {
+    const url = el.dataset.url;
+    if (url) { trackBookmarkUsage(el.dataset.id); window.open(url, '_blank', 'noopener,noreferrer'); }
+  }
 }
 
 // ─── EXPORT BOOKMARKS ─────────────────────────────────────────────────────────
