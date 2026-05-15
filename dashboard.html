@@ -930,6 +930,8 @@
     .search-item-text { flex: 1; overflow: hidden; }
     .search-item-title { font-size: 13px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .search-item-sub { font-size: 11px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .search-item-sub-link { text-decoration: underline; text-underline-offset: 2px; }
+    .search-item-sub-link:hover { color: var(--accent); }
     .search-empty { padding: 32px 16px; text-align: center; color: var(--text-3); font-size: 13px; }
     .search-highlight { background: var(--accent-dim); color: var(--accent); border-radius: 2px; padding: 0 1px; font-weight: 700; }
     .search-item-badge { font-size: 9px; font-weight: 800; padding: 1px 5px; border-radius: 99px; background: var(--surface-2); color: var(--text-3); margin-left: auto; flex-shrink: 0; }
@@ -7264,11 +7266,12 @@ function renderBookmarks(q='') {
         const isNew = ageMs < 7 * 86400000;
         const isSelected = selectedBookmarks.has(b.id);
         const selectedClass = isSelected ? ' selected' : '';
-        return `<div class="bm-card${selectedClass}" data-id="${b.id}" data-bm-id="${b.id}" data-url="${esc(b.url)}" style="padding-left:17px;position:relative;">
+        return `<div class="bm-card${selectedClass}" data-id="${b.id}" data-bm-id="${b.id}" data-url="${esc(b.url)}" onclick="bmCardClick(this,event)" style="padding-left:17px;position:relative;">
           <div class="bm-checkbox${isSelected ? ' checked' : ''}" onclick="toggleBookmarkSelection('${b.id}', event)"></div>
           <div class="bm-cat-strip" style="background:${catColor};"></div>
           ${dupUrls.has(b.url.replace(/\/$/,'').toLowerCase()) ? `<span class="bm-dup-badge">⚠️ Duplicate</span>` : ''}
           <div class="bm-actions">
+            <a class="act-btn" href="${esc(b.url)}" target="_blank" rel="noopener noreferrer" title="Open in new tab" onclick="event.stopPropagation()" style="text-decoration:none;"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>
             <button class="act-btn copy-bm-url" data-url="${esc(b.url)}" title="Copy URL"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button>
             <button class="act-btn edit-bm" data-id="${b.id}" title="Edit"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
             <button class="act-btn del del-bm" data-id="${b.id}" title="Delete"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
@@ -7301,7 +7304,7 @@ function renderBookmarks(q='') {
     c.innerHTML = bms.map(b=>{
       const isSelected = selectedBookmarks.has(b.id);
       const selectedClass = isSelected ? ' selected' : '';
-      return `<div class="bm-row${selectedClass}" data-id="${b.id}" data-bm-id="${b.id}" data-url="${esc(b.url)}" style="position:relative;">
+      return `<div class="bm-row${selectedClass}" data-id="${b.id}" data-bm-id="${b.id}" data-url="${esc(b.url)}" onclick="bmCardClick(this,event)" style="position:relative;">
         <div class="bm-checkbox${isSelected ? ' checked' : ''}" onclick="toggleBookmarkSelection('${b.id}', event)" style="position:relative;left:0;"></div>
         <img src="${favicon(b.url)}" loading="lazy" onerror="this.style.display='none'" alt="">
         <div class="bm-row-name">${esc(b.name||b.url)}</div>
@@ -7309,6 +7312,7 @@ function renderBookmarks(q='') {
         <div class="bm-row-cat">${esc(b.category||'Uncategorized')}</div>
         ${dupUrls.has(b.url.replace(/\/$/,'').toLowerCase()) ? `<span style="font-size:9px;font-weight:800;background:var(--warning-dim);color:#f59e0b;border:1px solid var(--warning-border);border-radius:99px;padding:1px 6px;flex-shrink:0;">⚠️ Dup</span>` : ''}
         <div class="bm-row-acts">
+          <a class="act-btn" href="${esc(b.url)}" target="_blank" rel="noopener noreferrer" title="Open in new tab" onclick="event.stopPropagation()" style="text-decoration:none;"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>
           <button class="act-btn copy-bm-url" data-url="${esc(b.url)}" title="Copy URL"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button>
           <button class="act-btn edit-bm" data-id="${b.id}" title="Edit"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
           <button class="act-btn del del-bm" data-id="${b.id}" title="Delete"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
@@ -7317,16 +7321,6 @@ function renderBookmarks(q='') {
     }).join('');
   }
 
-  c.querySelectorAll('[data-url]').forEach(el => {
-    el.addEventListener('click', e => {
-      if (batchMode && !e.target.closest('.act-btn') && !e.target.classList.contains('bm-checkbox')) {
-        toggleBookmarkSelection(el.dataset.id, e);
-      } else if (!batchMode && !e.target.closest('.act-btn') && !e.target.classList.contains('bm-checkbox')) {
-        trackBookmarkUsage(el.dataset.id);
-        window.open(el.dataset.url, '_blank');
-      }
-    });
-  });
   c.querySelectorAll('.copy-bm-url').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); navigator.clipboard?.writeText(btn.dataset.url).then(() => toast('URL copied!', 'ok')).catch(() => toast('Copy failed', 'err')); }));
   c.querySelectorAll('.edit-bm').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); openEditBM(btn.dataset.id); }));
   c.querySelectorAll('.del-bm').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); deleteBM(btn.dataset.id); }));
@@ -7451,9 +7445,17 @@ function renderWorkBookmarks(q='') {
 
   c.querySelectorAll('.bm-card').forEach(card => {
     card.addEventListener('click', e => {
-      if (e.target.closest('.act-btn')) return;
+      if (e.target.closest('.act-btn') || e.target.closest('a.act-btn')) return;
       if (workBatchMode && !e.target.classList.contains('bm-checkbox')) { toggleWorkSelection(card.dataset.workBmId, e); }
-      else if (!workBatchMode) { trackBookmarkUsage(card.dataset.workBmId, true); window.open(card.dataset.url, '_blank'); }
+      else if (!workBatchMode) {
+        const url = card.dataset.url;
+        if (url) {
+          trackBookmarkUsage(card.dataset.workBmId, true);
+          const a = document.createElement('a');
+          a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        }
+      }
     });
   });
   c.querySelectorAll('.open-all-in-group').forEach(btn => btn.addEventListener('click', e => {
@@ -7476,6 +7478,7 @@ function renderWorkBMCard(b, isDuplicate) {
     ${isDuplicate ? `<span class="bm-dup-badge">⚠️ Duplicate</span>` : ''}
     <div class="bm-cat-strip" style="background:${catColor};"></div>
     <div class="bm-actions">
+      <a class="act-btn" href="${esc(b.url)}" target="_blank" rel="noopener noreferrer" title="Open in new tab" onclick="event.stopPropagation()" style="text-decoration:none;"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>
       <button class="act-btn copy-work-url" data-url="${esc(b.url)}" title="Copy URL"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button>
       <button class="act-btn edit-work-bm" data-id="${b.id}" title="Edit"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
       <button class="act-btn del del-work-bm" data-id="${b.id}" title="Delete"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
@@ -7711,6 +7714,20 @@ function trackBookmarkUsage(id, isWork=false) {
   const list = isWork ? S.workbookmarks : S.bookmarks;
   const bm = list.find(b => b.id === id);
   if (bm) { bm.lastUsedAt = Date.now(); save(); }
+}
+function bmCardClick(el, event) {
+  if (event.target.closest('.act-btn') || event.target.closest('.bm-checkbox') || event.target.closest('a.act-btn')) return;
+  if (batchMode) {
+    toggleBookmarkSelection(el.dataset.id, event);
+  } else {
+    const url = el.dataset.url;
+    if (url) {
+      trackBookmarkUsage(el.dataset.id);
+      const a = document.createElement('a');
+      a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    }
+  }
 }
 
 // ─── EXPORT BOOKMARKS ─────────────────────────────────────────────────────────
@@ -17052,7 +17069,7 @@ function renderSearchResults(q) {
       (b.description||'').toLowerCase().includes(query) ||
       (b.category||'').toLowerCase().includes(query) ||
       (b.tags||[]).some(t => t.toLowerCase().includes(query))
-    ), b => ({ title: b.name||b.url, sub: b.url||'', badge: b.category||'' }), 6);
+    ), b => ({ id: b.id, title: b.name||b.url, sub: b.url||'', badge: b.category||'' }), 6);
   // Work Bookmarks
   addResults('workbookmark', '💼', 'workbookmarks',
     (S.workbookmarks||[]).filter(b =>
@@ -17060,7 +17077,7 @@ function renderSearchResults(q) {
       (b.url||'').toLowerCase().includes(query) ||
       (b.description||'').toLowerCase().includes(query) ||
       (b.category||'').toLowerCase().includes(query)
-    ), b => ({ title: b.name||b.url, sub: b.url||'', badge: b.category||'' }), 6);
+    ), b => ({ id: b.id, title: b.name||b.url, sub: b.url||'', badge: b.category||'' }), 6);
   // Tasks
   addResults('task', '✅', 'tasks',
     (S.tasks||[]).filter(t => (t.text||'').toLowerCase().includes(query)),
@@ -17133,22 +17150,44 @@ function renderSearchResults(q) {
       const total = totals[type] || items.length;
       const showMore = total > items.length;
       return `<div class="search-group"><span>${typeLabels[type]}</span><span style="font-weight:400;opacity:0.6;margin-left:4px;">(${total})</span>${showMore ? `<button class="act-btn search-view-all" data-tab="${items[0].tab}" style="margin-left:auto;font-size:11px;color:var(--accent);background:none;border:none;cursor:pointer;padding:0 4px;">View all ${total} →</button>` : ''}</div>
-      ${items.map((r,i) => `<div class="search-item" data-tab="${r.tab}" data-idx="${i}" data-type="${r.type}" data-url="${urlTypes.has(r.type) ? esc(r.sub||'') : ''}" tabindex="-1">
-        <span class="search-item-icon">${r.icon}</span>
-        <div class="search-item-text">
-          <div class="search-item-title">${hlSearch(r.title, query)}</div>
-          ${r.sub ? `<div class="search-item-sub">${hlSearch(r.sub, query)}</div>` : ''}
-        </div>
-        ${r.badge ? `<span class="search-item-badge">${esc(r.badge)}</span>` : ''}
-        ${(urlTypes.has(r.type) && r.sub) ? `<button class="act-btn" title="Copy URL" onclick="event.stopPropagation();copySearchUrl('${esc(r.sub)}')" style="flex-shrink:0;opacity:0.7;"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button>` : ''}
-      </div>`).join('')}`;
+      ${items.map((r,i) => {
+        const isBookmarkResult = r.type === 'bookmark' || r.type === 'workbookmark';
+        const bmId = isBookmarkResult ? esc(r.id || '') : '';
+        const isWork = r.type === 'workbookmark' ? '1' : '0';
+        const hasUrl = urlTypes.has(r.type) && r.sub;
+        const subHtml = r.sub
+          ? (urlTypes.has(r.type)
+            ? `<a class="search-item-sub search-item-sub-link" href="${esc(r.sub)}" target="_blank" rel="noopener noreferrer">${hlSearch(r.sub, query)}</a>`
+            : `<div class="search-item-sub">${hlSearch(r.sub, query)}</div>`)
+          : '';
+        return `<div class="search-item" data-tab="${r.tab}" data-idx="${i}" data-type="${r.type}" data-url="${urlTypes.has(r.type) ? esc(r.sub||'') : ''}" data-bm-id="${bmId}" data-is-work="${isWork}" tabindex="-1">
+          <span class="search-item-icon">${r.icon}</span>
+          <div class="search-item-text">
+            <div class="search-item-title">${hlSearch(r.title, query)}</div>
+            ${subHtml}
+          </div>
+          ${r.badge ? `<span class="search-item-badge">${esc(r.badge)}</span>` : ''}
+          ${hasUrl ? `<button class="act-btn" title="Copy URL" onclick="event.stopPropagation();copySearchUrl('${esc(r.sub)}')" style="flex-shrink:0;opacity:0.7;"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button>` : ''}
+        </div>`;
+      }).join('')}`;
     }).join('');
   el.querySelectorAll('.search-item').forEach(item => {
     item.addEventListener('click', e => {
       if (e.target.closest('.act-btn')) return;
+      const bmId = item.dataset.bmId;
+      if (bmId) trackBookmarkUsage(bmId, item.dataset.isWork === '1');
       const url = item.dataset.url;
       if (url) { window.open(url, '_blank'); closeSearch(); }
       else { switchTab(item.dataset.tab); closeSearch(); }
+    });
+  });
+  el.querySelectorAll('.search-item-sub-link').forEach(link => {
+    link.addEventListener('click', e => {
+      e.stopPropagation();
+      const item = link.closest('.search-item');
+      const bmId = item?.dataset.bmId;
+      if (bmId) trackBookmarkUsage(bmId, item.dataset.isWork === '1');
+      closeSearch();
     });
   });
   el.querySelectorAll('.search-view-all').forEach(btn => {
