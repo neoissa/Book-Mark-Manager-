@@ -7445,7 +7445,7 @@ function renderWorkBookmarks(q='') {
 
   c.querySelectorAll('.bm-card').forEach(card => {
     card.addEventListener('click', e => {
-      if (e.target.closest('.act-btn') || e.target.closest('a')) return;
+      if (e.target.closest('.act-btn') || e.target.closest('a.act-btn')) return;
       if (workBatchMode && !e.target.classList.contains('bm-checkbox')) { toggleWorkSelection(card.dataset.workBmId, e); }
       else if (!workBatchMode) {
         const url = card.dataset.url;
@@ -7716,7 +7716,7 @@ function trackBookmarkUsage(id, isWork=false) {
   if (bm) { bm.lastUsedAt = Date.now(); save(); }
 }
 function bmCardClick(el, event) {
-  if (event.target.closest('.act-btn') || event.target.closest('.bm-checkbox') || event.target.closest('a')) return;
+  if (event.target.closest('.act-btn') || event.target.closest('.bm-checkbox') || event.target.closest('a.act-btn')) return;
   if (batchMode) {
     toggleBookmarkSelection(el.dataset.id, event);
   } else {
