@@ -17135,17 +17135,26 @@ function renderSearchResults(q) {
       const total = totals[type] || items.length;
       const showMore = total > items.length;
       return `<div class="search-group"><span>${typeLabels[type]}</span><span style="font-weight:400;opacity:0.6;margin-left:4px;">(${total})</span>${showMore ? `<button class="act-btn search-view-all" data-tab="${items[0].tab}" style="margin-left:auto;font-size:11px;color:var(--accent);background:none;border:none;cursor:pointer;padding:0 4px;">View all ${total} →</button>` : ''}</div>
-      ${items.map((r,i) => `<div class="search-item" data-tab="${r.tab}" data-idx="${i}" data-type="${r.type}" data-url="${urlTypes.has(r.type) ? esc(r.sub||'') : ''}" data-bm-id="${(r.type==='bookmark' || r.type==='workbookmark') ? esc(r.id||'') : ''}" data-is-work="${r.type==='workbookmark' ? '1' : '0'}" tabindex="-1">
-        <span class="search-item-icon">${r.icon}</span>
-        <div class="search-item-text">
-          <div class="search-item-title">${hlSearch(r.title, query)}</div>
-          ${r.sub ? (urlTypes.has(r.type)
-            ? `<a class="search-item-sub search-item-sub-link" href="${esc(r.sub)}" target="_blank" rel="noopener noreferrer" data-bm-id="${(r.type==='bookmark' || r.type==='workbookmark') ? esc(r.id||'') : ''}" data-is-work="${r.type==='workbookmark' ? '1' : '0'}">${hlSearch(r.sub, query)}</a>`
-            : `<div class="search-item-sub">${hlSearch(r.sub, query)}</div>`) : ''}
-        </div>
-        ${r.badge ? `<span class="search-item-badge">${esc(r.badge)}</span>` : ''}
-        ${(urlTypes.has(r.type) && r.sub) ? `<button class="act-btn" title="Copy URL" onclick="event.stopPropagation();copySearchUrl('${esc(r.sub)}')" style="flex-shrink:0;opacity:0.7;"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button>` : ''}
-      </div>`).join('')}`;
+      ${items.map((r,i) => {
+        const isBookmarkResult = r.type === 'bookmark' || r.type === 'workbookmark';
+        const bmId = isBookmarkResult ? esc(r.id || '') : '';
+        const isWork = r.type === 'workbookmark' ? '1' : '0';
+        const hasUrl = urlTypes.has(r.type) && r.sub;
+        const subHtml = r.sub
+          ? (urlTypes.has(r.type)
+            ? `<a class="search-item-sub search-item-sub-link" href="${esc(r.sub)}" target="_blank" rel="noopener noreferrer">${hlSearch(r.sub, query)}</a>`
+            : `<div class="search-item-sub">${hlSearch(r.sub, query)}</div>`)
+          : '';
+        return `<div class="search-item" data-tab="${r.tab}" data-idx="${i}" data-type="${r.type}" data-url="${urlTypes.has(r.type) ? esc(r.sub||'') : ''}" data-bm-id="${bmId}" data-is-work="${isWork}" tabindex="-1">
+          <span class="search-item-icon">${r.icon}</span>
+          <div class="search-item-text">
+            <div class="search-item-title">${hlSearch(r.title, query)}</div>
+            ${subHtml}
+          </div>
+          ${r.badge ? `<span class="search-item-badge">${esc(r.badge)}</span>` : ''}
+          ${hasUrl ? `<button class="act-btn" title="Copy URL" onclick="event.stopPropagation();copySearchUrl('${esc(r.sub)}')" style="flex-shrink:0;opacity:0.7;"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button>` : ''}
+        </div>`;
+      }).join('')}`;
     }).join('');
   el.querySelectorAll('.search-item').forEach(item => {
     item.addEventListener('click', e => {
@@ -17160,8 +17169,9 @@ function renderSearchResults(q) {
   el.querySelectorAll('.search-item-sub-link').forEach(link => {
     link.addEventListener('click', e => {
       e.stopPropagation();
-      const bmId = link.dataset.bmId;
-      if (bmId) trackBookmarkUsage(bmId, link.dataset.isWork === '1');
+      const item = link.closest('.search-item');
+      const bmId = item?.dataset.bmId;
+      if (bmId) trackBookmarkUsage(bmId, item.dataset.isWork === '1');
       closeSearch();
     });
   });
