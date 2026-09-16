@@ -6430,36 +6430,39 @@ async function checkBookmarkLinkHealth() {
   const btn = document.getElementById('bm-check-health-btn');
   if (btn) { btn.disabled = true; btn.textContent = 'Checking…'; }
   let ok = 0, fail = 0, unknown = 0;
-  for (const bm of list) {
-    let status = 'unknown';
-    let ctl, t;
-    try {
-      ctl = new AbortController();
-      t = setTimeout(() => ctl.abort(), 5000);
-      const corsRes = await fetch(bm.url, { method:'HEAD', mode:'cors', cache:'no-store', signal: ctl.signal });
-      status = corsRes.ok ? 'ok' : 'fail';
-    } catch {
+  try {
+    for (const bm of list) {
+      let status = 'unknown';
+      let ctl, t;
       try {
         ctl = new AbortController();
         t = setTimeout(() => ctl.abort(), 5000);
-        await fetch(bm.url, { method:'GET', mode:'no-cors', cache:'no-store', signal: ctl.signal });
-        status = 'unknown';
+        const corsRes = await fetch(bm.url, { method:'HEAD', mode:'cors', cache:'no-store', signal: ctl.signal });
+        status = corsRes.ok ? 'ok' : 'fail';
       } catch {
-        status = 'fail';
+        try {
+          ctl = new AbortController();
+          t = setTimeout(() => ctl.abort(), 5000);
+          await fetch(bm.url, { method:'GET', mode:'no-cors', cache:'no-store', signal: ctl.signal });
+          status = 'unknown';
+        } catch {
+          status = 'fail';
+        }
+      } finally {
+        if (t) clearTimeout(t);
       }
-    } finally {
-      if (t) clearTimeout(t);
+      if (status === 'ok') ok++;
+      else if (status === 'fail') fail++;
+      else unknown++;
+      bm.healthStatus = status;
+      bm.healthCheckedAt = Date.now();
     }
-    if (status === 'ok') ok++;
-    else if (status === 'fail') fail++;
-    else unknown++;
-    bm.healthStatus = status;
-    bm.healthCheckedAt = Date.now();
+    save();
+    renderBookmarks();
+    toast(`Health check done: ${ok} ok, ${fail} unreachable, ${unknown} unknown.`, fail ? 'inf' : 'ok');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'Check Links'; }
   }
-  save();
-  renderBookmarks();
-  if (btn) { btn.disabled = false; btn.textContent = 'Check Links'; }
-  toast(`Health check done: ${ok} ok, ${fail} unreachable, ${unknown} unknown.`, fail ? 'inf' : 'ok');
 }
 
 function renderBMCatPills() {
@@ -9547,6 +9550,8 @@ function addTask() {
   const tag=document.getElementById('task-tag-input')?.value.trim() || '';
   S.tasks.unshift({id:uid(),text:txt,priority:pri,status:'pending',done:false,repeat,due,tag,bucket:'active',createdAt:Date.now()});
   document.getElementById('task-input').value='';
+  if(document.getElementById('task-pri')) document.getElementById('task-pri').value='medium';
+  if(document.getElementById('task-repeat')) document.getElementById('task-repeat').value='none';
   if(document.getElementById('task-due')) document.getElementById('task-due').value='';
   if(document.getElementById('task-tag-input')) document.getElementById('task-tag-input').value='';
   save(); renderTasks(); toast('Task added!','ok');
@@ -9599,17 +9604,20 @@ document.getElementById('tasks-import-file')?.addEventListener('change', (e) => 
       if (!confirm(`Import ${data.length} tasks? This will merge with your existing tasks.`)) { e.target.value=''; return; }
       const existing = new Set(S.tasks.map(t=>t.id));
       data.forEach(t => {
-        if (existing.has(t.id)) return;
+        const taskId = t.id || uid();
+        if (existing.has(taskId)) return;
         const done = t.done === true || t.status === 'done';
         const bucket = t.bucket || (t.inbox === true || t.workflow === 'inbox' || t.list === 'inbox' ? 'inbox' : 'active');
         S.tasks.push({
           ...t,
+          id: taskId,
           done,
           status: done ? 'done' : 'pending',
           priority: t.priority || 'medium',
           repeat: t.repeat || 'none',
           bucket
         });
+        existing.add(taskId);
       });
       save(); renderTasks();
       toast(`Imported ${data.length} tasks!`, 'ok');
