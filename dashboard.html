@@ -6430,33 +6430,42 @@ async function checkBookmarkLinkHealth() {
   const btn = document.getElementById('bm-check-health-btn');
   if (btn) { btn.disabled = true; btn.textContent = 'Checking…'; }
   let ok = 0, fail = 0, unknown = 0;
-  try {
-    for (const bm of list) {
-      let status = 'unknown';
-      let ctl, t;
+  const classify = async (bm) => {
+    let status = 'unknown';
+    let ctl, t;
+    try {
+      ctl = new AbortController();
+      t = setTimeout(() => ctl.abort(), 5000);
+      const corsRes = await fetch(bm.url, { method:'HEAD', mode:'cors', cache:'no-store', signal: ctl.signal });
+      status = corsRes.ok ? 'ok' : 'fail';
+    } catch {
       try {
         ctl = new AbortController();
         t = setTimeout(() => ctl.abort(), 5000);
-        const corsRes = await fetch(bm.url, { method:'HEAD', mode:'cors', cache:'no-store', signal: ctl.signal });
-        status = corsRes.ok ? 'ok' : 'fail';
+        await fetch(bm.url, { method:'GET', mode:'no-cors', cache:'no-store', signal: ctl.signal });
+        status = 'unknown';
       } catch {
-        try {
-          ctl = new AbortController();
-          t = setTimeout(() => ctl.abort(), 5000);
-          await fetch(bm.url, { method:'GET', mode:'no-cors', cache:'no-store', signal: ctl.signal });
-          status = 'unknown';
-        } catch {
-          status = 'unknown';
-        }
-      } finally {
-        if (t) clearTimeout(t);
+        status = 'unknown';
       }
-      if (status === 'ok') ok++;
-      else if (status === 'fail') fail++;
-      else unknown++;
-      bm.healthStatus = status;
-      bm.healthCheckedAt = Date.now();
+    } finally {
+      if (t) clearTimeout(t);
     }
+    bm.healthStatus = status;
+    bm.healthCheckedAt = Date.now();
+    if (status === 'ok') ok++;
+    else if (status === 'fail') fail++;
+    else unknown++;
+  };
+  try {
+    const concurrency = 6;
+    let i = 0;
+    const workers = Array.from({ length: Math.min(concurrency, list.length) }, async () => {
+      while (i < list.length) {
+        const idx = i++;
+        await classify(list[idx]);
+      }
+    });
+    await Promise.all(workers);
     save();
     renderBookmarks();
     toast(`Health check done: ${ok} ok, ${fail} unreachable, ${unknown} unknown.`, fail ? 'inf' : 'ok');
@@ -7595,10 +7604,10 @@ function renderBookmarks(q='') {
       const selectedClass = isSelected ? ' selected' : '';
       const health = b.healthStatus || 'unknown';
       const healthPill = health === 'ok'
-        ? `<span style="font-size:10px;color:#34d399;" aria-label="Health verified ok">● Verified</span>`
+        ? `<span style="font-size:10px;color:#34d399;"><span aria-hidden="true">●</span> <span>Verified</span></span>`
         : health === 'fail'
-          ? `<span style="font-size:10px;color:#f87171;" aria-label="Health unreachable">● Unreachable</span>`
-          : `<span style="font-size:10px;color:var(--text-3);" aria-label="Health unknown">● Unknown</span>`;
+          ? `<span style="font-size:10px;color:#f87171;"><span aria-hidden="true">●</span> <span>Unreachable</span></span>`
+          : `<span style="font-size:10px;color:var(--text-3);"><span aria-hidden="true">●</span> <span>Unknown</span></span>`;
       return `<div class="bm-row${selectedClass}" data-id="${b.id}" data-bm-id="${b.id}" data-url="${esc(b.url)}" onclick="bmCardClick(this,event)" style="position:relative;">
         <div class="bm-checkbox${isSelected ? ' checked' : ''}" onclick="toggleBookmarkSelection('${b.id}', event)" style="position:relative;left:0;"></div>
         <img src="${favicon(b.url)}" loading="lazy" onerror="this.style.display='none'" alt="">
@@ -9603,13 +9612,14 @@ document.getElementById('tasks-import-file')?.addEventListener('change', (e) => 
       if (!Array.isArray(data)) throw new Error('Invalid tasks format');
       if (!confirm(`Import ${data.length} tasks? This will merge with your existing tasks.`)) { e.target.value=''; return; }
       const existing = new Set(S.tasks.map(t=>t.id));
+      const contentKey = t => [String(t.text||'').trim().toLowerCase(), String(t.due||''), String(t.tag||'').trim().toLowerCase(), String(t.bucket||''), String(t.priority||'medium')].join('|');
+      const existingContent = new Set(S.tasks.map(contentKey));
       let added = 0;
       data.forEach(t => {
         const taskId = t.id || uid();
-        if (existing.has(taskId)) return;
         const done = t.done === true || t.status === 'done';
         const bucket = t.bucket || (t.inbox === true || t.workflow === 'inbox' || t.list === 'inbox' ? 'inbox' : 'active');
-        S.tasks.push({
+        const normalized = {
           ...t,
           id: taskId,
           done,
@@ -9617,8 +9627,12 @@ document.getElementById('tasks-import-file')?.addEventListener('change', (e) => 
           priority: t.priority || 'medium',
           repeat: t.repeat || 'none',
           bucket
-        });
+        };
+        const key = contentKey(normalized);
+        if (existing.has(taskId) || existingContent.has(key)) return;
+        S.tasks.push(normalized);
         existing.add(taskId);
+        existingContent.add(key);
         added++;
       });
       save(); renderTasks();
