@@ -1,4 +1,4 @@
-const CACHE_NAME = 'myhub-static-v1';
+const CACHE_NAME = 'myhub-static-v2';
 const CORE_ASSETS = [
   './',
   './dashboard.html',
