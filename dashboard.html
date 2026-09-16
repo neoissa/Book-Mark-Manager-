@@ -6446,7 +6446,7 @@ async function checkBookmarkLinkHealth() {
           await fetch(bm.url, { method:'GET', mode:'no-cors', cache:'no-store', signal: ctl.signal });
           status = 'unknown';
         } catch {
-          status = 'fail';
+          status = 'unknown';
         }
       } finally {
         if (t) clearTimeout(t);
@@ -9435,7 +9435,7 @@ function renderTasks() {
   if (taskWorkflow === 'inbox') {
     filtered = filtered.filter(t => (t.bucket || '') === 'inbox' && !isTaskDone(t));
   } else if (taskWorkflow === 'today') {
-    filtered = filtered.filter(t => !isTaskDone(t) && !!t.due && t.due <= tNow);
+    filtered = filtered.filter(t => !isTaskDone(t) && !!t.due && t.due === tNow);
   } else if (taskWorkflow === 'week') {
     filtered = filtered.filter(t => !isTaskDone(t) && !!t.due && t.due >= tNow && t.due <= weekEnd);
   } else if (taskWorkflow === 'backlog') {
@@ -9603,6 +9603,7 @@ document.getElementById('tasks-import-file')?.addEventListener('change', (e) => 
       if (!Array.isArray(data)) throw new Error('Invalid tasks format');
       if (!confirm(`Import ${data.length} tasks? This will merge with your existing tasks.`)) { e.target.value=''; return; }
       const existing = new Set(S.tasks.map(t=>t.id));
+      let added = 0;
       data.forEach(t => {
         const taskId = t.id || uid();
         if (existing.has(taskId)) return;
@@ -9618,9 +9619,10 @@ document.getElementById('tasks-import-file')?.addEventListener('change', (e) => 
           bucket
         });
         existing.add(taskId);
+        added++;
       });
       save(); renderTasks();
-      toast(`Imported ${data.length} tasks!`, 'ok');
+      toast(`Imported ${added} task${added!==1?'s':''}.`, 'ok');
     } catch(err) {
       toast('Import error: ' + err.message, 'err');
     }
