@@ -3140,7 +3140,7 @@
           </select>
           <select id="bm-filter-health" class="fin fsel" style="font-size:12px;padding:5px 8px;width:auto;">
             <option value="all">Health: All</option>
-            <option value="ok">Health: Reachable</option>
+            <option value="ok">Health: Verified OK</option>
             <option value="fail">Health: Unreachable</option>
             <option value="unknown">Health: Unknown</option>
           </select>
@@ -6429,27 +6429,37 @@ async function checkBookmarkLinkHealth() {
   if (list.length > 60 && !confirm(`Check ${list.length} links? This may take a while.`)) return;
   const btn = document.getElementById('bm-check-health-btn');
   if (btn) { btn.disabled = true; btn.textContent = 'Checking…'; }
-  let ok = 0, fail = 0;
+  let ok = 0, fail = 0, unknown = 0;
   for (const bm of list) {
     let status = 'unknown';
+    let ctl, t;
     try {
-      const ctl = new AbortController();
-      const t = setTimeout(() => ctl.abort(), 5000);
-      await fetch(bm.url, { method:'GET', mode:'no-cors', cache:'no-store', signal: ctl.signal });
-      clearTimeout(t);
-      status = 'ok';
-      ok++;
+      ctl = new AbortController();
+      t = setTimeout(() => ctl.abort(), 5000);
+      const corsRes = await fetch(bm.url, { method:'HEAD', mode:'cors', cache:'no-store', signal: ctl.signal });
+      status = corsRes.ok ? 'ok' : 'fail';
     } catch {
-      status = 'fail';
-      fail++;
+      try {
+        ctl = new AbortController();
+        t = setTimeout(() => ctl.abort(), 5000);
+        await fetch(bm.url, { method:'GET', mode:'no-cors', cache:'no-store', signal: ctl.signal });
+        status = 'unknown';
+      } catch {
+        status = 'fail';
+      }
+    } finally {
+      if (t) clearTimeout(t);
     }
+    if (status === 'ok') ok++;
+    else if (status === 'fail') fail++;
+    else unknown++;
     bm.healthStatus = status;
     bm.healthCheckedAt = Date.now();
   }
   save();
   renderBookmarks();
   if (btn) { btn.disabled = false; btn.textContent = 'Check Links'; }
-  toast(`Health check done: ${ok} reachable, ${fail} unreachable.`, fail ? 'inf' : 'ok');
+  toast(`Health check done: ${ok} ok, ${fail} unreachable, ${unknown} unknown.`, fail ? 'inf' : 'ok');
 }
 
 function renderBMCatPills() {
@@ -7582,10 +7592,10 @@ function renderBookmarks(q='') {
       const selectedClass = isSelected ? ' selected' : '';
       const health = b.healthStatus || 'unknown';
       const healthPill = health === 'ok'
-        ? `<span style="font-size:10px;color:#34d399;">● ok</span>`
+        ? `<span style="font-size:10px;color:#34d399;" aria-label="Health verified ok">● Verified</span>`
         : health === 'fail'
-          ? `<span style="font-size:10px;color:#f87171;">● bad</span>`
-          : `<span style="font-size:10px;color:var(--text-3);">● ?</span>`;
+          ? `<span style="font-size:10px;color:#f87171;" aria-label="Health unreachable">● Unreachable</span>`
+          : `<span style="font-size:10px;color:var(--text-3);" aria-label="Health unknown">● Unknown</span>`;
       return `<div class="bm-row${selectedClass}" data-id="${b.id}" data-bm-id="${b.id}" data-url="${esc(b.url)}" onclick="bmCardClick(this,event)" style="position:relative;">
         <div class="bm-checkbox${isSelected ? ' checked' : ''}" onclick="toggleBookmarkSelection('${b.id}', event)" style="position:relative;left:0;"></div>
         <img src="${favicon(b.url)}" loading="lazy" onerror="this.style.display='none'" alt="">
@@ -9590,13 +9600,15 @@ document.getElementById('tasks-import-file')?.addEventListener('change', (e) => 
       const existing = new Set(S.tasks.map(t=>t.id));
       data.forEach(t => {
         if (existing.has(t.id)) return;
+        const done = t.done === true || t.status === 'done';
+        const bucket = t.bucket || (t.inbox === true || t.workflow === 'inbox' || t.list === 'inbox' ? 'inbox' : 'active');
         S.tasks.push({
           ...t,
-          done: t.done === true || t.status === 'done',
-          status: (t.done === true || t.status === 'done') ? 'done' : 'pending',
+          done,
+          status: done ? 'done' : 'pending',
           priority: t.priority || 'medium',
           repeat: t.repeat || 'none',
-          bucket: t.bucket || 'active'
+          bucket
         });
       });
       save(); renderTasks();
