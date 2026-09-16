@@ -3107,11 +3107,47 @@
           <button class="btn" id="exit-batch-btn" style="font-size:12px;">Exit Batch Mode</button>
         </div>
         <!-- In-panel search -->
-        <div style="padding:8px 16px 4px; border-bottom:1px solid var(--border);">
+        <div style="padding:8px 16px 6px; border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:6px;">
           <input class="fin" id="bm-inner-search" type="search" placeholder="Search bookmarks…" aria-label="Search bookmarks" style="width:100%;font-size:13px;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <select id="bm-saved-searches" class="fin fsel" style="font-size:12px;padding:5px 8px;min-width:200px;max-width:100%;">
+              <option value="">Saved searches…</option>
+            </select>
+            <button class="btn" id="bm-save-search-btn" style="font-size:12px;padding:4px 10px;">Save Current</button>
+            <button class="btn" id="bm-delete-search-btn" style="font-size:12px;padding:4px 10px;color:var(--danger);">Delete Saved</button>
+          </div>
         </div>
         <!-- Category filter pills (layer 1) -->
         <div class="work-cat-filter" id="bm-cat-pills"></div>
+        <!-- Smart collections -->
+        <div class="work-subcat-bar" id="bm-smart-bar" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <span style="font-size:11px;color:var(--text-3);">Smart:</span>
+          <button class="pill active" data-bmsmart="all">All</button>
+          <button class="pill" data-bmsmart="recent">Recent 7d</button>
+          <button class="pill" data-bmsmart="unused">Unused 30d</button>
+          <button class="pill" data-bmsmart="duplicates">Duplicates</button>
+          <button class="pill" data-bmsmart="reminders">Reminder Due</button>
+          <button class="btn" id="bm-check-health-btn" style="font-size:12px;padding:4px 10px;margin-left:auto;">Check Links</button>
+        </div>
+        <div class="work-subcat-bar" id="bm-adv-filter-bar" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <span style="font-size:11px;color:var(--text-3);">Filters:</span>
+          <input class="fin" id="bm-filter-tag" type="text" placeholder="Tag" style="font-size:12px;padding:5px 8px;max-width:140px;">
+          <select id="bm-filter-priority" class="fin fsel" style="font-size:12px;padding:5px 8px;width:auto;">
+            <option value="all">Priority: All</option>
+            <option value="high">Priority: High</option>
+            <option value="medium">Priority: Medium</option>
+            <option value="low">Priority: Low</option>
+          </select>
+          <select id="bm-filter-health" class="fin fsel" style="font-size:12px;padding:5px 8px;width:auto;">
+            <option value="all">Health: All</option>
+            <option value="ok">Health: Verified OK</option>
+            <option value="fail">Health: Unreachable</option>
+            <option value="unknown">Health: Unknown</option>
+          </select>
+          <label style="font-size:11px;color:var(--text-3);display:flex;align-items:center;gap:4px;">From <input class="fin" id="bm-filter-from" type="date" style="font-size:12px;padding:5px 8px;"></label>
+          <label style="font-size:11px;color:var(--text-3);display:flex;align-items:center;gap:4px;">To <input class="fin" id="bm-filter-to" type="date" style="font-size:12px;padding:5px 8px;"></label>
+          <button class="btn" id="bm-clear-filters-btn" style="font-size:12px;padding:4px 10px;">Clear</button>
+        </div>
         <!-- Sort bar (layer 2) -->
         <div class="work-subcat-bar" id="bm-sort-bar" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
           <span style="font-size:11px;color:var(--text-3);">Sort:</span>
@@ -3286,6 +3322,14 @@
           </button>
           <input type="file" id="tasks-import-file" accept=".json" style="display:none;">
         </div>
+        <div class="work-subcat-bar" id="task-workflow-bar" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <span style="font-size:11px;color:var(--text-3);">Workflow:</span>
+          <button class="pill active" data-twf="all">All</button>
+          <button class="pill" data-twf="inbox">Inbox</button>
+          <button class="pill" data-twf="today">Today</button>
+          <button class="pill" data-twf="week">This Week</button>
+          <button class="pill" data-twf="backlog">Backlog</button>
+        </div>
         <div id="task-progress-wrap" class="task-progress-wrap" style="display:none;">
           <div class="task-progress-stats" id="task-progress-stats"></div>
           <div class="task-progress-bar-outer"><div class="task-progress-bar-inner" id="task-progress-bar" style="width:0%"></div></div>
@@ -3311,6 +3355,10 @@
             <input type="date" id="task-due" class="task-due-in" title="Due date (optional)">
           </label>
           <input class="task-in" id="task-tag-input" type="text" placeholder="🏷 Tag (optional)" style="max-width:160px;font-size:12.5px;padding:6px 10px;">
+        </div>
+        <div class="add-task-row-2" style="margin-top:0;">
+          <input class="task-in" id="task-inbox-input" type="text" placeholder="📥 Quick capture to inbox…">
+          <button class="btn" id="task-inbox-add-btn" style="font-size:12px;">Add to Inbox</button>
         </div>
         <div id="tasks-container"></div>
       </div>
@@ -4697,6 +4745,24 @@
       <div class="fgrp">
         <label class="flbl">Tags</label>
         <input class="fin" id="bm-tags" type="text" placeholder="comma-separated: personal, ai, tool">
+      </div>
+      <div class="fgrp" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;">
+        <div>
+          <label class="flbl">Priority</label>
+          <select class="fin fsel" id="bm-priority">
+            <option value="medium" selected>🟡 Medium</option>
+            <option value="high">🔴 High</option>
+            <option value="low">🟢 Low</option>
+          </select>
+        </div>
+        <div>
+          <label class="flbl">Reading Time (min)</label>
+          <input class="fin" id="bm-reading-mins" type="number" min="0" max="10000" placeholder="Optional">
+        </div>
+      </div>
+      <div class="fgrp">
+        <label class="flbl">Reminder Date</label>
+        <input class="fin" id="bm-reminder-date" type="date">
       </div>
     </div>
     <!-- Work fields -->
@@ -6216,9 +6282,60 @@ function filteredBMs(q='') {
   let bms = S.bookmarks;
   const cat = S.settings.cat;
   if (cat!=='all') bms = bms.filter(b=>(b.category||'Uncategorized').trim()===cat);
+  const now = Date.now();
+  const duplicateUrlSet = (() => {
+    const counts = {};
+    (S.bookmarks||[]).forEach(b => {
+      const k = (b.url||'').replace(/\/$/,'').toLowerCase();
+      if (!k) return;
+      counts[k] = (counts[k] || 0) + 1;
+    });
+    return new Set(Object.keys(counts).filter(k => counts[k] > 1));
+  })();
+  if (bmSmartFilter === 'recent') {
+    bms = bms.filter(b => now - (b.createdAt||0) <= 7 * 86400000);
+  } else if (bmSmartFilter === 'unused') {
+    bms = bms.filter(b => now - (b.lastUsedAt || b.createdAt || 0) >= 30 * 86400000);
+  } else if (bmSmartFilter === 'duplicates') {
+    bms = bms.filter(b => duplicateUrlSet.has((b.url||'').replace(/\/$/,'').toLowerCase()));
+  } else if (bmSmartFilter === 'reminders') {
+    const t = today();
+    bms = bms.filter(b => (b.reminderDate||'') && b.reminderDate <= t);
+  }
+
+  if (bmTagFilter) {
+    const t = bmTagFilter.toLowerCase();
+    bms = bms.filter(b => (b.tags||[]).some(tag => String(tag).toLowerCase().includes(t)));
+  }
+  if (bmPriorityFilter !== 'all') {
+    bms = bms.filter(b => (b.priority || 'medium') === bmPriorityFilter);
+  }
+  if (bmHealthFilter !== 'all') {
+    bms = bms.filter(b => {
+      const st = b.healthStatus || 'unknown';
+      if (bmHealthFilter === 'unknown') return st === 'unknown';
+      return st === bmHealthFilter;
+    });
+  }
+  const createdKey = b => {
+    if (!b?.createdAt) return '';
+    if (typeof b.createdAt === 'number') return new Date(b.createdAt).toISOString().slice(0,10);
+    if (typeof b.createdAt === 'string' && /^\d{4}-\d{2}-\d{2}/.test(b.createdAt)) return b.createdAt.slice(0,10);
+    const d = new Date(b.createdAt);
+    return Number.isNaN(d.getTime()) ? '' : d.toISOString().slice(0,10);
+  };
+  if (bmDateFromFilter) bms = bms.filter(b => { const k = createdKey(b); return k && k >= bmDateFromFilter; });
+  if (bmDateToFilter) bms = bms.filter(b => { const k = createdKey(b); return k && k <= bmDateToFilter; });
+
   if (q) {
     const lq = q.toLowerCase();
-    bms = bms.filter(b=>(b.name||'').toLowerCase().includes(lq)||(b.url||'').toLowerCase().includes(lq)||(b.category||'').toLowerCase().includes(lq)||(b.description||'').toLowerCase().includes(lq));
+    bms = bms.filter(b =>
+      (b.name||'').toLowerCase().includes(lq) ||
+      (b.url||'').toLowerCase().includes(lq) ||
+      (b.category||'').toLowerCase().includes(lq) ||
+      (b.description||'').toLowerCase().includes(lq) ||
+      (b.tags||[]).some(t => String(t).toLowerCase().includes(lq))
+    );
   }
   // Apply multi-layer sort
   bms = [...bms].sort((a, b) => {
@@ -6234,6 +6351,127 @@ function filteredBMs(q='') {
     return 0;
   });
   return bms;
+}
+
+function getSavedBookmarkSearches() {
+  if (!Array.isArray(S.settings.savedSearches)) S.settings.savedSearches = [];
+  return S.settings.savedSearches;
+}
+
+function renderSavedBookmarkSearches() {
+  const sel = document.getElementById('bm-saved-searches');
+  if (!sel) return;
+  const list = getSavedBookmarkSearches();
+  sel.innerHTML = `<option value="">Saved searches…</option>` + list.map(s =>
+    `<option value="${esc(s.id)}">${esc(s.name)}</option>`
+  ).join('');
+}
+
+function applySavedBookmarkSearch(id) {
+  const item = getSavedBookmarkSearches().find(s => s.id === id);
+  if (!item) return;
+  document.getElementById('bm-inner-search').value = item.query || '';
+  bmSmartFilter = item.smart || 'all';
+  bmTagFilter = item.tag || '';
+  bmPriorityFilter = item.priority || 'all';
+  bmHealthFilter = item.health || 'all';
+  bmDateFromFilter = item.from || '';
+  bmDateToFilter = item.to || '';
+  const tagIn = document.getElementById('bm-filter-tag'); if (tagIn) tagIn.value = bmTagFilter;
+  const priIn = document.getElementById('bm-filter-priority'); if (priIn) priIn.value = bmPriorityFilter;
+  const healthIn = document.getElementById('bm-filter-health'); if (healthIn) healthIn.value = bmHealthFilter;
+  const fromIn = document.getElementById('bm-filter-from'); if (fromIn) fromIn.value = bmDateFromFilter;
+  const toIn = document.getElementById('bm-filter-to'); if (toIn) toIn.value = bmDateToFilter;
+  document.querySelectorAll('[data-bmsmart]').forEach(b => b.classList.toggle('active', b.dataset.bmsmart === bmSmartFilter));
+  renderBookmarks();
+}
+
+function saveCurrentBookmarkSearch() {
+  const query = (document.getElementById('bm-inner-search')?.value || '').trim();
+  const name = prompt('Saved search name:', query || 'My Search');
+  if (!name || !name.trim()) return;
+  const list = getSavedBookmarkSearches();
+  const payload = {
+    id: uid(),
+    name: name.trim(),
+    query,
+    smart: bmSmartFilter,
+    tag: bmTagFilter,
+    priority: bmPriorityFilter,
+    health: bmHealthFilter,
+    from: bmDateFromFilter,
+    to: bmDateToFilter
+  };
+  list.push(payload);
+  S.settings.savedSearches = list;
+  save();
+  renderSavedBookmarkSearches();
+  const sel = document.getElementById('bm-saved-searches');
+  if (sel) sel.value = payload.id;
+  toast('Saved search created.', 'ok');
+}
+
+function deleteSelectedBookmarkSearch() {
+  const sel = document.getElementById('bm-saved-searches');
+  const id = sel?.value || '';
+  if (!id) { toast('Select a saved search first.', 'inf'); return; }
+  const before = getSavedBookmarkSearches().length;
+  S.settings.savedSearches = getSavedBookmarkSearches().filter(s => s.id !== id);
+  if (S.settings.savedSearches.length === before) return;
+  save();
+  renderSavedBookmarkSearches();
+  toast('Saved search deleted.', 'ok');
+}
+
+async function checkBookmarkLinkHealth() {
+  const list = filteredBMs('');
+  if (!list.length) { toast('No bookmarks to check.', 'inf'); return; }
+  if (list.length > 60 && !confirm(`Check ${list.length} links? This may take a while.`)) return;
+  const btn = document.getElementById('bm-check-health-btn');
+  if (btn) { btn.disabled = true; btn.textContent = 'Checking…'; }
+  let ok = 0, fail = 0, unknown = 0;
+  const classify = async (bm) => {
+    let status = 'unknown';
+    let ctl, t;
+    try {
+      ctl = new AbortController();
+      t = setTimeout(() => ctl.abort(), 5000);
+      const corsRes = await fetch(bm.url, { method:'HEAD', mode:'cors', cache:'no-store', signal: ctl.signal });
+      status = corsRes.ok ? 'ok' : 'fail';
+    } catch {
+      try {
+        ctl = new AbortController();
+        t = setTimeout(() => ctl.abort(), 5000);
+        await fetch(bm.url, { method:'GET', mode:'no-cors', cache:'no-store', signal: ctl.signal });
+        status = 'unknown';
+      } catch {
+        status = 'unknown';
+      }
+    } finally {
+      if (t) clearTimeout(t);
+    }
+    bm.healthStatus = status;
+    bm.healthCheckedAt = Date.now();
+    if (status === 'ok') ok++;
+    else if (status === 'fail') fail++;
+    else unknown++;
+  };
+  try {
+    const concurrency = 6;
+    let i = 0;
+    const workers = Array.from({ length: Math.min(concurrency, list.length) }, async () => {
+      while (i < list.length) {
+        const idx = i++;
+        await classify(list[idx]);
+      }
+    });
+    await Promise.all(workers);
+    save();
+    renderBookmarks();
+    toast(`Health check done: ${ok} ok, ${fail} unreachable, ${unknown} unknown.`, fail ? 'inf' : 'ok');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'Check Links'; }
+  }
 }
 
 function renderBMCatPills() {
@@ -6876,8 +7114,8 @@ function bindHomeEvents() {
     if (e.key !== 'Enter') return;
     const val = quickIn.value.trim(); if (!val) return;
     if (quickMode === 'task') {
-      S.tasks.unshift({ id: uid(), text: val, status: 'pending', createdAt: Date.now(), tags: [] });
-      toast('Task added!', 'ok');
+      S.tasks.unshift({ id: uid(), text: val, status: 'pending', done:false, bucket:'inbox', priority:'medium', repeat:'none', due:null, tag:'', createdAt: Date.now(), tags: [] });
+      toast('Task captured in inbox!', 'ok');
     } else {
       const name = val.replace(/^https?:\/\//, '').split('/')[0] || val;
       S.bookmarks.unshift({ id: uid(), name, url: val.startsWith('http') ? val : 'https://'+val, category: 'Quick Add', description: '', createdAt: Date.now() });
@@ -6891,7 +7129,7 @@ function bindHomeEvents() {
     cb.addEventListener('change', () => {
       const tid = cb.dataset.tid;
       const task = S.tasks.find(t => t.id === tid);
-      if (task) { task.status = cb.checked ? 'done' : 'pending'; save(); renderHome(); }
+      if (task) { task.status = cb.checked ? 'done' : 'pending'; task.done = !!cb.checked; save(); renderHome(); }
     });
   });
 
@@ -6899,7 +7137,7 @@ function bindHomeEvents() {
   const taskQuickIn = document.querySelector('.home-task-quick-in');
   document.querySelector('.home-task-quick-add')?.addEventListener('click', () => {
     const val = taskQuickIn?.value.trim(); if (!val) return;
-    S.tasks.unshift({ id: uid(), text: val, status: 'pending', createdAt: Date.now(), tags: [] });
+    S.tasks.unshift({ id: uid(), text: val, status: 'pending', done:false, bucket:'active', priority:'medium', repeat:'none', due:null, tag:'', createdAt: Date.now(), tags: [] });
     if (taskQuickIn) taskQuickIn.value = '';
     save(); renderHome();
   });
@@ -7281,7 +7519,8 @@ function renderBookmarks(q='') {
   const bms = filteredBMs(q);
   const cat = S.settings.cat;
   const isGrid = S.settings.layout==='grid';
-  document.getElementById('bm-panel-title').textContent = cat==='all'?'All Bookmarks':cat;
+  const smartTitles = { all:'All Bookmarks', recent:'Recent Bookmarks', unused:'Unused Bookmarks', duplicates:'Duplicate Bookmarks', reminders:'Reminder Due Bookmarks' };
+  document.getElementById('bm-panel-title').textContent = cat==='all' ? (smartTitles[bmSmartFilter] || 'All Bookmarks') : cat;
   document.getElementById('bm-panel-count').textContent = `${bms.length} bookmark${bms.length!==1?'s':''}`;
   const c = document.getElementById('bm-container');
   c.className = isGrid ? 'work-sections' : 'bm-list';
@@ -7313,6 +7552,12 @@ function renderBookmarks(q='') {
       const cards = items.map(b => {
         const ageMs = Date.now() - (b.createdAt||0);
         const isNew = ageMs < 7 * 86400000;
+        const health = b.healthStatus || 'unknown';
+        const healthBadge = health === 'ok'
+          ? `<span style="font-size:10px;color:#34d399;background:rgba(16,185,129,0.12);padding:2px 6px;border-radius:99px;">● Reachable</span>`
+          : health === 'fail'
+            ? `<span style="font-size:10px;color:#f87171;background:rgba(239,68,68,0.14);padding:2px 6px;border-radius:99px;">● Unreachable</span>`
+            : `<span style="font-size:10px;color:var(--text-3);background:var(--surface-2);padding:2px 6px;border-radius:99px;">● Unknown</span>`;
         const isSelected = selectedBookmarks.has(b.id);
         const selectedClass = isSelected ? ' selected' : '';
         return `<div class="bm-card${selectedClass}" data-id="${b.id}" data-bm-id="${b.id}" data-url="${esc(b.url)}" onclick="bmCardClick(this,event)" style="padding-left:17px;position:relative;">
@@ -7336,6 +7581,10 @@ function renderBookmarks(q='') {
           <div class="bm-footer">
             <span class="bm-tag" style="background:${catBg};color:${catColor};border:1px solid ${catBorder};">${esc(b.category||'Uncategorized')}</span>
             ${(b.tags||[]).slice(0,2).map(t=>`<span style="font-size:10px;color:var(--text-3);background:var(--surface-2);padding:2px 6px;border-radius:99px;">#${esc(t)}</span>`).join('')}
+            ${healthBadge}
+            ${b.priority ? `<span style="font-size:10px;color:var(--text-3);background:var(--surface-2);padding:2px 6px;border-radius:99px;">${b.priority==='high'?'🔴':b.priority==='low'?'🟢':'🟡'} ${esc(b.priority)}</span>` : ''}
+            ${b.readingMins ? `<span style="font-size:10px;color:var(--text-3);background:var(--surface-2);padding:2px 6px;border-radius:99px;">⏱ ${Number(b.readingMins)}m</span>` : ''}
+            ${b.reminderDate ? `<span style="font-size:10px;color:#60a5fa;background:rgba(59,130,246,0.14);padding:2px 6px;border-radius:99px;">📅 ${esc(b.reminderDate)}</span>` : ''}
             ${isNew?`<span style="font-size:9px;font-weight:800;background:rgba(52,199,89,0.2);color:#34c759;padding:2px 6px;border-radius:99px;margin-left:auto;">NEW</span>`:''}
           </div>
         </div>`;
@@ -7353,13 +7602,20 @@ function renderBookmarks(q='') {
     c.innerHTML = bms.map(b=>{
       const isSelected = selectedBookmarks.has(b.id);
       const selectedClass = isSelected ? ' selected' : '';
+      const health = b.healthStatus || 'unknown';
+      const healthPill = health === 'ok'
+        ? `<span style="font-size:10px;color:#34d399;"><span aria-hidden="true">●</span> <span>Verified</span></span>`
+        : health === 'fail'
+          ? `<span style="font-size:10px;color:#f87171;"><span aria-hidden="true">●</span> <span>Unreachable</span></span>`
+          : `<span style="font-size:10px;color:var(--text-3);"><span aria-hidden="true">●</span> <span>Unknown</span></span>`;
       return `<div class="bm-row${selectedClass}" data-id="${b.id}" data-bm-id="${b.id}" data-url="${esc(b.url)}" onclick="bmCardClick(this,event)" style="position:relative;">
         <div class="bm-checkbox${isSelected ? ' checked' : ''}" onclick="toggleBookmarkSelection('${b.id}', event)" style="position:relative;left:0;"></div>
         <img src="${favicon(b.url)}" loading="lazy" onerror="this.style.display='none'" alt="">
         <div class="bm-row-name">${esc(b.name||b.url)}</div>
         <div class="bm-row-domain">${esc(domain(b.url))}</div>
-        <div class="bm-row-cat">${esc(b.category||'Uncategorized')}</div>
+        <div class="bm-row-cat">${esc(b.category||'Uncategorized')} ${healthPill}</div>
         ${dupUrls.has(b.url.replace(/\/$/,'').toLowerCase()) ? `<span style="font-size:9px;font-weight:800;background:var(--warning-dim);color:#f59e0b;border:1px solid var(--warning-border);border-radius:99px;padding:1px 6px;flex-shrink:0;">⚠️ Dup</span>` : ''}
+        ${b.reminderDate ? `<span style="font-size:9px;color:#60a5fa;flex-shrink:0;">📅 ${esc(b.reminderDate)}</span>` : ''}
         <div class="bm-row-acts">
           <a class="act-btn" href="${esc(b.url)}" target="_blank" rel="noopener noreferrer" title="Open in new tab" onclick="event.stopPropagation()" style="text-decoration:none;"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>
           <button class="act-btn copy-bm-url" data-url="${esc(b.url)}" title="Copy URL"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button>
@@ -7400,6 +7656,12 @@ let workBmSubcatFilter = 'all';
 // ─── BOOKMARKS SORT STATE ─────────────────────────────────────────────────────
 let bmSortKey = 'date';   // 'date' | 'name' | 'category' | 'url'
 let bmSortDir = 'desc';   // 'asc' | 'desc'
+let bmSmartFilter = 'all';
+let bmTagFilter = '';
+let bmPriorityFilter = 'all';
+let bmHealthFilter = 'all';
+let bmDateFromFilter = '';
+let bmDateToFilter = '';
 
 function renderWorkBookmarks(q='') {
   // Update group filter tab active states
@@ -7640,6 +7902,59 @@ document.getElementById('bm-inner-search')?.addEventListener('input', e => {
   clearTimeout(bmInnerSrchT);
   bmInnerSrchT = setTimeout(() => renderBookmarks(), 180);
 });
+renderSavedBookmarkSearches();
+
+document.getElementById('bm-saved-searches')?.addEventListener('change', e => {
+  const id = e.target.value;
+  if (!id) return;
+  applySavedBookmarkSearch(id);
+});
+document.getElementById('bm-save-search-btn')?.addEventListener('click', saveCurrentBookmarkSearch);
+document.getElementById('bm-delete-search-btn')?.addEventListener('click', deleteSelectedBookmarkSearch);
+
+document.querySelectorAll('[data-bmsmart]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    bmSmartFilter = btn.dataset.bmsmart || 'all';
+    document.querySelectorAll('[data-bmsmart]').forEach(b => b.classList.toggle('active', b === btn));
+    renderBookmarks();
+  });
+});
+document.getElementById('bm-filter-tag')?.addEventListener('input', e => {
+  bmTagFilter = (e.target.value || '').trim();
+  renderBookmarks();
+});
+document.getElementById('bm-filter-priority')?.addEventListener('change', e => {
+  bmPriorityFilter = e.target.value || 'all';
+  renderBookmarks();
+});
+document.getElementById('bm-filter-health')?.addEventListener('change', e => {
+  bmHealthFilter = e.target.value || 'all';
+  renderBookmarks();
+});
+document.getElementById('bm-filter-from')?.addEventListener('change', e => {
+  bmDateFromFilter = e.target.value || '';
+  renderBookmarks();
+});
+document.getElementById('bm-filter-to')?.addEventListener('change', e => {
+  bmDateToFilter = e.target.value || '';
+  renderBookmarks();
+});
+document.getElementById('bm-clear-filters-btn')?.addEventListener('click', () => {
+  bmSmartFilter = 'all';
+  bmTagFilter = '';
+  bmPriorityFilter = 'all';
+  bmHealthFilter = 'all';
+  bmDateFromFilter = '';
+  bmDateToFilter = '';
+  const t = document.getElementById('bm-filter-tag'); if (t) t.value = '';
+  const p = document.getElementById('bm-filter-priority'); if (p) p.value = 'all';
+  const h = document.getElementById('bm-filter-health'); if (h) h.value = 'all';
+  const f = document.getElementById('bm-filter-from'); if (f) f.value = '';
+  const to = document.getElementById('bm-filter-to'); if (to) to.value = '';
+  document.querySelectorAll('[data-bmsmart]').forEach(b => b.classList.toggle('active', b.dataset.bmsmart === 'all'));
+  renderBookmarks();
+});
+document.getElementById('bm-check-health-btn')?.addEventListener('click', checkBookmarkLinkHealth);
 
 // Bookmark sort pills
 document.querySelectorAll('[data-bmsort]').forEach(btn => {
@@ -7678,6 +7993,9 @@ function openAddBM() {
   document.getElementById('bm-cat').value = S.settings.cat!=='all'?S.settings.cat:'';
   document.getElementById('bm-desc').value='';
   document.getElementById('bm-tags').value='';
+  document.getElementById('bm-priority').value='medium';
+  document.getElementById('bm-reading-mins').value='';
+  document.getElementById('bm-reminder-date').value='';
   document.getElementById('bm-w-name').value='';
   document.getElementById('bm-w-url').value='';
   document.getElementById('bm-w-cat').value='';
@@ -7704,6 +8022,9 @@ function openEditBM(id) {
   document.getElementById('bm-cat').value=b.category||'';
   document.getElementById('bm-desc').value=b.description||'';
   document.getElementById('bm-tags').value=(b.tags||[]).join(', ');
+  document.getElementById('bm-priority').value=b.priority||'medium';
+  document.getElementById('bm-reading-mins').value=b.readingMins||'';
+  document.getElementById('bm-reminder-date').value=b.reminderDate||'';
   document.getElementById('bm-edit-id').value=id;
   window._bmPersonalAutoDetect?.reset();
   const prev = document.getElementById('bm-url-preview');
@@ -7742,16 +8063,30 @@ function saveBM() {
   const cat=document.getElementById('bm-cat').value.trim()||'Uncategorized';
   const desc=document.getElementById('bm-desc').value.trim();
   const tags=document.getElementById('bm-tags').value.split(',').map(t=>t.trim()).filter(Boolean);
+  const priority=(document.getElementById('bm-priority')?.value || 'medium');
+  const readingMins=Math.max(0, Number(document.getElementById('bm-reading-mins')?.value || 0)) || null;
+  const reminderDate=document.getElementById('bm-reminder-date')?.value || '';
   const eid=document.getElementById('bm-edit-id').value;
   if(!url){ toast('URL is required.','err'); return; }
   if(!url.match(/^https?:\/\//i)){ toast('URL must start with http:// or https://','err'); return; }
   if(!name) name = domain(url);
-  if(eid){ const i=S.bookmarks.findIndex(x=>x.id===eid); if(i!==-1){ S.bookmarks[i]={...S.bookmarks[i],name,url,category:cat,description:desc,tags}; toast('Updated!','ok'); } }
+  if(eid){
+    const i=S.bookmarks.findIndex(x=>x.id===eid);
+    if(i!==-1){
+      const oldUrl = S.bookmarks[i].url || '';
+      S.bookmarks[i]={...S.bookmarks[i],name,url,category:cat,description:desc,tags,priority,readingMins,reminderDate};
+      if ((oldUrl||'').replace(/\/$/,'') !== (url||'').replace(/\/$/,'')) {
+        S.bookmarks[i].healthStatus = 'unknown';
+        S.bookmarks[i].healthCheckedAt = null;
+      }
+      toast('Updated!','ok');
+    }
+  }
   else {
     const normUrl = url.replace(/\/$/,'').toLowerCase();
     const dupBM = S.bookmarks.find(b => b.url.replace(/\/$/,'').toLowerCase() === normUrl);
     if (dupBM && !confirm(`⚠️ Duplicate URL detected!\n\nA bookmark named "${dupBM.name}" already points to this URL.\n\nAdd anyway?`)) return;
-    S.bookmarks.unshift({id:uid(),name,url,category:cat,description:desc,tags,createdAt:Date.now()}); toast('Bookmark added!','ok');
+    S.bookmarks.unshift({id:uid(),name,url,category:cat,description:desc,tags,priority,readingMins,reminderDate,createdAt:Date.now(),healthStatus:'unknown'}); toast('Bookmark added!','ok');
   }
   save(); renderSidebar(); renderBookmarks(); closeBMModal();
 }
@@ -9068,6 +9403,8 @@ document.querySelectorAll('.notes-md-btn[data-md]').forEach(btn => {
 // ─── TASKS ────────────────────────────────────────────────────────────────────
 let tf='all';
 let taskSort = 'default';
+let taskWorkflow = 'all';
+const isTaskDone = t => t?.done === true || t?.status === 'done';
 
 function getDueBadgeClass(due) {
   if (!due) return '';
@@ -9079,8 +9416,8 @@ function getDueBadgeClass(due) {
 
 function renderTasks() {
   const all = S.tasks;
-  const pending = all.filter(t=>!t.done).length;
-  const done = all.filter(t=>t.done).length;
+  const pending = all.filter(t=>!isTaskDone(t)).length;
+  const done = all.filter(t=>isTaskDone(t)).length;
   document.getElementById('tasks-badge').textContent = pending||'';
 
   // Progress bar
@@ -9101,7 +9438,18 @@ function renderTasks() {
     }
   }
 
-  const filtered = tf==='active'?all.filter(t=>!t.done):tf==='done'?all.filter(t=>t.done):all;
+  let filtered = tf==='active'?all.filter(t=>!isTaskDone(t)):tf==='done'?all.filter(t=>isTaskDone(t)):all;
+  const tNow = today();
+  const weekEnd = new Date(Date.now() + 7*86400000).toISOString().slice(0,10);
+  if (taskWorkflow === 'inbox') {
+    filtered = filtered.filter(t => (t.bucket || '') === 'inbox' && !isTaskDone(t));
+  } else if (taskWorkflow === 'today') {
+    filtered = filtered.filter(t => !isTaskDone(t) && !!t.due && t.due === tNow);
+  } else if (taskWorkflow === 'week') {
+    filtered = filtered.filter(t => !isTaskDone(t) && !!t.due && t.due >= tNow && t.due <= weekEnd);
+  } else if (taskWorkflow === 'backlog') {
+    filtered = filtered.filter(t => !isTaskDone(t) && (t.bucket || '') !== 'inbox' && (!t.due || t.due > weekEnd));
+  }
 
   // Apply sort
   const sorted = [...filtered].sort((a,b) => {
@@ -9127,16 +9475,18 @@ function renderTasks() {
     const dueLabel = t.due ? (dueCls==='overdue'?`⚠️ Overdue: ${t.due}`:dueCls==='today-due'?`📅 Due today`:t.due) : '';
     return `
     <div class="task-item" data-id="${t.id}">
-      <div class="chk ${t.done?'on':''} tgl" data-id="${t.id}">${t.done?'<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>':''}</div>
+      <div class="chk ${isTaskDone(t)?'on':''} tgl" data-id="${t.id}">${isTaskDone(t)?'<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>':''}</div>
       <div class="task-dot ${pri(t.priority)}"></div>
       <div class="task-body" style="flex:1;min-width:0;">
-        <div class="task-txt ${t.done?'done':''}" data-id="${t.id}">${linkifyText(t.text)}</div>
+        <div class="task-txt ${isTaskDone(t)?'done':''}" data-id="${t.id}">${linkifyText(t.text)}</div>
         <div class="task-meta">
+          ${(t.bucket||'') === 'inbox' ? `<span class="task-repeat-badge" style="background:rgba(59,130,246,0.15);color:#60a5fa;">📥 Inbox</span>` : ''}
           ${t.repeat && t.repeat!=='none' ? `<span class="task-repeat-badge">🔁 ${t.repeat}</span>` : ''}
           ${t.due ? `<span class="task-due ${dueCls}" title="Due date">${dueLabel}</span>` : ''}
           ${t.tag ? `<span class="task-repeat-badge" style="background:rgba(16,185,129,0.12);color:#34d399;">🏷 ${esc(t.tag)}</span>` : ''}
         </div>
       </div>
+      ${(t.bucket||'') === 'inbox' ? `<button class="act-btn ttriage" data-id="${t.id}" title="Move to active" style="color:#60a5fa;">📤</button>` : ''}
       <button class="act-btn tedit" data-id="${t.id}" title="Edit task" style="color:var(--text-3);"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
       <button class="act-btn del tdel del-task" data-id="${t.id}" title="Delete"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
     </div>`;
@@ -9147,27 +9497,39 @@ function renderTasks() {
     c.innerHTML = sorted.map(row).join('');
   } else if(tf==='all'||tf==='active') {
     const grp=(title,items)=>items.length?`<div class="task-grp-title">${title}</div>${items.map(row).join('')}`:'' ;
-    c.innerHTML = grp('🔴 High Priority', sorted.filter(t=>t.priority==='high'&&!t.done))
-      +grp('🟡 Medium Priority', sorted.filter(t=>t.priority==='medium'&&!t.done))
-      +grp('🟢 Low Priority', sorted.filter(t=>t.priority==='low'&&!t.done))
-      +(tf==='all'?grp('✅ Completed', sorted.filter(t=>t.done)):'');
+    c.innerHTML = grp('🔴 High Priority', sorted.filter(t=>t.priority==='high'&&!isTaskDone(t)))
+      +grp('🟡 Medium Priority', sorted.filter(t=>t.priority==='medium'&&!isTaskDone(t)))
+      +grp('🟢 Low Priority', sorted.filter(t=>t.priority==='low'&&!isTaskDone(t)))
+      +(tf==='all'?grp('✅ Completed', sorted.filter(t=>isTaskDone(t))):'');
   } else {
-    c.innerHTML = '<div class="task-grp-title">✅ Completed</div>'+sorted.filter(t=>t.done).map(row).join('');
+    c.innerHTML = '<div class="task-grp-title">✅ Completed</div>'+sorted.filter(t=>isTaskDone(t)).map(row).join('');
   }
 
   c.querySelectorAll('.tgl').forEach(el=>el.addEventListener('click',()=>{
     const tid = el.dataset.id;
     const t = S.tasks.find(x=>x.id===tid);
     if(t) {
-      if(t.repeat && t.repeat !== 'none' && t.done !== true) {
+      if(t.repeat && t.repeat !== 'none' && !isTaskDone(t)) {
         S.tasks = S.tasks.filter(x => x.id !== tid);
-        S.tasks.push({id:uid(), text:t.text, priority:t.priority, status:'pending', repeat:t.repeat, due:t.due||null, tag:t.tag||'', createdAt:Date.now()});
+        S.tasks.push({id:uid(), text:t.text, priority:t.priority, status:'pending', done:false, repeat:t.repeat, due:t.due||null, tag:t.tag||'', bucket:t.bucket||'active', createdAt:Date.now()});
         save(); renderTasks(); return;
       }
-      t.done=!t.done; save(); renderTasks();
+      const nextDone = !isTaskDone(t);
+      t.done = nextDone;
+      t.status = nextDone ? 'done' : 'pending';
+      save(); renderTasks();
     }
   }));
   c.querySelectorAll('.del-task').forEach(el=>el.addEventListener('click',e=>{ e.stopPropagation(); S.tasks=S.tasks.filter(t=>t.id!==el.dataset.id); save(); renderTasks(); }));
+  c.querySelectorAll('.ttriage').forEach(el=>el.addEventListener('click',e=>{
+    e.stopPropagation();
+    const t = S.tasks.find(x => x.id === el.dataset.id);
+    if (!t) return;
+    t.bucket = 'active';
+    save();
+    renderTasks();
+    toast('Moved to active.', 'ok');
+  }));
   c.querySelectorAll('.tedit').forEach(el=>el.addEventListener('click',e=>{
     e.stopPropagation();
     const tid = el.dataset.id;
@@ -9195,23 +9557,40 @@ function addTask() {
   const repeat=document.getElementById('task-repeat')?.value || 'none';
   const due=document.getElementById('task-due')?.value || null;
   const tag=document.getElementById('task-tag-input')?.value.trim() || '';
-  S.tasks.unshift({id:uid(),text:txt,priority:pri,status:'pending',repeat,due,tag,createdAt:Date.now()});
+  S.tasks.unshift({id:uid(),text:txt,priority:pri,status:'pending',done:false,repeat,due,tag,bucket:'active',createdAt:Date.now()});
   document.getElementById('task-input').value='';
+  if(document.getElementById('task-pri')) document.getElementById('task-pri').value='medium';
+  if(document.getElementById('task-repeat')) document.getElementById('task-repeat').value='none';
   if(document.getElementById('task-due')) document.getElementById('task-due').value='';
   if(document.getElementById('task-tag-input')) document.getElementById('task-tag-input').value='';
   save(); renderTasks(); toast('Task added!','ok');
 }
+function addTaskToInbox() {
+  const txt = document.getElementById('task-inbox-input')?.value.trim();
+  if (!txt) return;
+  S.tasks.unshift({id:uid(),text:txt,priority:'medium',status:'pending',done:false,repeat:'none',due:null,tag:'',bucket:'inbox',createdAt:Date.now()});
+  document.getElementById('task-inbox-input').value = '';
+  save(); renderTasks(); toast('Task captured in inbox.', 'ok');
+}
 document.getElementById('add-task-btn').onclick=addTask;
 document.getElementById('task-input').addEventListener('keydown',e=>{ if(e.key==='Enter') addTask(); });
-document.querySelectorAll('#panel-tasks .pill').forEach(btn=>btn.addEventListener('click',()=>{ tf=btn.dataset.f; document.querySelectorAll('#panel-tasks .pill').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); renderTasks(); }));
+document.getElementById('task-inbox-add-btn')?.addEventListener('click', addTaskToInbox);
+document.getElementById('task-inbox-input')?.addEventListener('keydown', e => { if (e.key === 'Enter') addTaskToInbox(); });
+document.querySelectorAll('#panel-tasks [data-f]').forEach(btn=>btn.addEventListener('click',()=>{ tf=btn.dataset.f; document.querySelectorAll('#panel-tasks [data-f]').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); renderTasks(); }));
+document.querySelectorAll('#task-workflow-bar [data-twf]').forEach(btn=>btn.addEventListener('click',()=>{
+  taskWorkflow = btn.dataset.twf || 'all';
+  document.querySelectorAll('#task-workflow-bar [data-twf]').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTasks();
+}));
 
 document.getElementById('task-sort')?.addEventListener('change', e => { taskSort = e.target.value; renderTasks(); });
 
 document.getElementById('task-clear-done-btn')?.addEventListener('click', () => {
-  const n = S.tasks.filter(t=>t.done).length;
+  const n = S.tasks.filter(t=>isTaskDone(t)).length;
   if (!n) { toast('No completed tasks to clear.','inf'); return; }
   if (!confirm(`Remove ${n} completed task${n!==1?'s':''}?`)) return;
-  S.tasks = S.tasks.filter(t=>!t.done); save(); renderTasks(); toast(`Cleared ${n} completed task${n!==1?'s':''}.`,'ok');
+  S.tasks = S.tasks.filter(t=>!isTaskDone(t)); save(); renderTasks(); toast(`Cleared ${n} completed task${n!==1?'s':''}.`,'ok');
 });
 
 document.getElementById('tasks-export-btn')?.addEventListener('click', () => {
@@ -9233,9 +9612,31 @@ document.getElementById('tasks-import-file')?.addEventListener('change', (e) => 
       if (!Array.isArray(data)) throw new Error('Invalid tasks format');
       if (!confirm(`Import ${data.length} tasks? This will merge with your existing tasks.`)) { e.target.value=''; return; }
       const existing = new Set(S.tasks.map(t=>t.id));
-      data.forEach(t => { if (!existing.has(t.id)) S.tasks.push(t); });
+      const contentKey = t => [String(t.text||'').trim().toLowerCase(), String(t.due||''), String(t.tag||'').trim().toLowerCase(), String(t.bucket||''), String(t.priority||'medium')].join('|');
+      const existingContent = new Set(S.tasks.map(contentKey));
+      let added = 0;
+      data.forEach(t => {
+        const taskId = t.id || uid();
+        const done = t.done === true || t.status === 'done';
+        const bucket = t.bucket || (t.inbox === true || t.workflow === 'inbox' || t.list === 'inbox' ? 'inbox' : 'active');
+        const normalized = {
+          ...t,
+          id: taskId,
+          done,
+          status: done ? 'done' : 'pending',
+          priority: t.priority || 'medium',
+          repeat: t.repeat || 'none',
+          bucket
+        };
+        const key = contentKey(normalized);
+        if (existing.has(taskId) || existingContent.has(key)) return;
+        S.tasks.push(normalized);
+        existing.add(taskId);
+        existingContent.add(key);
+        added++;
+      });
       save(); renderTasks();
-      toast(`Imported ${data.length} tasks!`, 'ok');
+      toast(`Imported ${added} task${added!==1?'s':''}.`, 'ok');
     } catch(err) {
       toast('Import error: ' + err.message, 'err');
     }
