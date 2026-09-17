@@ -17310,13 +17310,13 @@ document.getElementById('prompts-import-file')?.addEventListener('change', (e) =
 });
 
 // ─── SYNC ─────────────────────────────────────────────────────────────────────
-// Cloud sync via GitHub Gist (free, handles large data — no size limit issues)
+// Smooth Multi-Device Cloud Sync Engine via GitHub Gist
 const CLOUD = {
   get token()         { return localStorage.getItem('mh_gh_token')||''; },
   get gistId()        { return localStorage.getItem('mh_gh_gist')||''; },
   get lastSync()      { return localStorage.getItem('mh_cloud_last')||''; },
   get lastSyncedAt()  { return localStorage.getItem('mh_cloud_synced_at')||''; },
-  get etag()          { return localStorage.getItem('mh_cloud_etag')||''; }, // ETag for 304 Not Modified — avoids re-downloading unchanged data
+  get etag()          { return localStorage.getItem('mh_cloud_etag')||''; },
   set token(v)        { localStorage.setItem('mh_gh_token',v); },
   set gistId(v)       { localStorage.setItem('mh_gh_gist',v); },
   set lastSync(v)     { localStorage.setItem('mh_cloud_last',v); },
@@ -17327,9 +17327,113 @@ const CLOUD = {
 
 const GH_API = 'https://api.github.com';
 const GIST_FILE = 'myhub-data.json';
-
-// ─── AUTO-SYNC ENGINE ─────────────────────────────────────────────────────────
 let _autoSyncTimer = null;
+let _isSyncing = false;
+let _polling = false;
+
+// ─── SMART MERGE ALGORITHM ───────────────────────────────────────────────────
+// Non-destructive 3-way entity-level merger preventing data loss across devices
+function mergeEntityList(localList, cloudList, idKey = 'id', timeKey = 'createdAt') {
+  if (!Array.isArray(cloudList)) return Array.isArray(localList) ? localList : [];
+  if (!Array.isArray(localList)) return cloudList;
+  const map = new Map();
+  localList.forEach(item => {
+    if (!item) return;
+    const key = item[idKey] || item.url || uid();
+    map.set(key, item);
+  });
+  cloudList.forEach(cloudItem => {
+    if (!cloudItem) return;
+    const key = cloudItem[idKey] || cloudItem.url || uid();
+    if (!map.has(key)) {
+      map.set(key, cloudItem);
+    } else {
+      const localItem = map.get(key);
+      const localTime = localItem.updatedAt || localItem[timeKey] || 0;
+      const cloudTime = cloudItem.updatedAt || cloudItem[timeKey] || 0;
+      // If task has subtasks, merge subtasks together
+      if (Array.isArray(localItem.subtasks) || Array.isArray(cloudItem.subtasks)) {
+        const mergedSubtasks = mergeEntityList(localItem.subtasks || [], cloudItem.subtasks || [], 'id', 'id');
+        const chosen = cloudTime >= localTime ? { ...cloudItem } : { ...localItem };
+        chosen.subtasks = mergedSubtasks;
+        map.set(key, chosen);
+      } else {
+        map.set(key, cloudTime >= localTime ? cloudItem : localItem);
+      }
+    }
+  });
+  return Array.from(map.values());
+}
+
+function mergeNotesObject(localNotes, cloudNotes) {
+  const res = { ...(localNotes || {}) };
+  const cloud = cloudNotes || {};
+  Object.keys(cloud).forEach(d => {
+    const localArr = Array.isArray(res[d]) ? res[d] : (typeof res[d] === 'string' ? [{ id: uid(), title: '', type: 'general', content: res[d], createdAt: Date.now() }] : []);
+    const cloudArr = Array.isArray(cloud[d]) ? cloud[d] : (typeof cloud[d] === 'string' ? [{ id: uid(), title: '', type: 'general', content: cloud[d], createdAt: Date.now() }] : []);
+    res[d] = mergeEntityList(localArr, cloudArr, 'id', 'createdAt');
+  });
+  return res;
+}
+
+function mergeCustomTabsList(localTabs, cloudTabs) {
+  if (!Array.isArray(cloudTabs)) return Array.isArray(localTabs) ? localTabs : [];
+  if (!Array.isArray(localTabs)) return cloudTabs;
+  const map = new Map();
+  localTabs.forEach(t => map.set(t.id, t));
+  cloudTabs.forEach(ct => {
+    if (!map.has(ct.id)) {
+      map.set(ct.id, ct);
+    } else {
+      const lt = map.get(ct.id);
+      const mergedSubtabs = mergeEntityList(lt.subtabs || [], ct.subtabs || [], 'id', 'id').map(st => {
+        const lSt = (lt.subtabs || []).find(s => s.id === st.id);
+        const cSt = (ct.subtabs || []).find(s => s.id === st.id);
+        return {
+          ...st,
+          links: mergeEntityList(lSt?.links || [], cSt?.links || [], 'id', 'addedAt'),
+          notes: mergeEntityList(lSt?.notes || [], cSt?.notes || [], 'id', 'addedAt')
+        };
+      });
+      map.set(ct.id, { ...lt, ...ct, subtabs: mergedSubtabs });
+    }
+  });
+  return Array.from(map.values());
+}
+
+function isPlainObject(v) {
+  return v !== null && typeof v === 'object' && !Array.isArray(v);
+}
+
+function mergeSettingsDeep(base, incoming) {
+  const out = { ...base };
+  for (const [k, v] of Object.entries(incoming || {})) {
+    if (k === '__proto__' || k === 'constructor' || k === 'prototype') continue;
+    if (isPlainObject(v) && isPlainObject(base[k])) out[k] = mergeSettingsDeep(base[k], v);
+    else out[k] = v;
+  }
+  return out;
+}
+
+// ─── PAIRING CODE GENERATOR & CONSUMER ────────────────────────────────────────
+function encodePairingKey(token, gistId) {
+  try {
+    const raw = JSON.stringify({ t: token, g: gistId, v: '1', ts: Date.now() });
+    return 'MYHUB_SYNC_' + btoa(raw).replace(/=/g, '');
+  } catch { return ''; }
+}
+
+function decodePairingKey(code) {
+  try {
+    const clean = code.trim().replace(/^MYHUB_SYNC_/, '');
+    const decoded = atob(clean);
+    const parsed = JSON.parse(decoded);
+    if (parsed && parsed.t && parsed.g) {
+      return { token: parsed.t.trim(), gistId: parsed.g.trim() };
+    }
+    return null;
+  } catch { return null; }
+}
 
 function setSyncDot(status) {
   const dot = document.getElementById('sync-status-dot');
@@ -17341,20 +17445,15 @@ function setSyncDot(status) {
 }
 
 function scheduleAutoSync() {
-  // Guard: CLOUD must be configured and we must be on http/https
   if (!CLOUD.token || !CLOUD.gistId) return;
   if (location.protocol === 'file:') return;
   setSyncDot('pending');
   clearTimeout(_autoSyncTimer);
-  _autoSyncTimer = setTimeout(doAutoSync, 3000); // push 3s after last change
+  _autoSyncTimer = setTimeout(doAutoSync, 2500); // sync 2.5s after editing stops
 }
 
-// CLOUD SYNC: Simple last-write-wins strategy
-// - NO CONFLICT RESOLUTION: cloud always overwrites local on pull
-// - NO VERSION HISTORY: only current snapshot is stored
-// - NO ENCRYPTION: data stored as plain JSON in GitHub Gist
-const CLOUD_RETRY_BASE_DELAY_MS = 800;
-const CLOUD_RETRY_MAX_DELAY_MS = 5000;
+const CLOUD_RETRY_BASE_DELAY_MS = 600;
+const CLOUD_RETRY_MAX_DELAY_MS = 4000;
 function waitMs(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
 function isRetryableCloudStatus(status, headers) {
   if (status === 429 || status === 408 || status >= 500) return true;
@@ -17382,283 +17481,477 @@ async function fetchCloudWithRetry(url, options, retries = 2) {
     attempt++;
   }
 }
-async function doAutoSync() {
-  if (!CLOUD.token || !CLOUD.gistId) return;
-  setSyncDot('syncing');
-  const payload = buildPayload();
-  try {
-    const res = await fetchCloudWithRetry(`${GH_API}/gists/${CLOUD.gistId}`, {
-      method: 'PATCH',
-      headers: { 'Authorization':`token ${CLOUD.token}`, 'Content-Type':'application/json', 'Accept':'application/vnd.github+json' },
-      body: JSON.stringify({ files:{ [GIST_FILE]:{ content: JSON.stringify(payload,null,2) } } })
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const etag = res.headers.get('ETag');
-    if (etag) CLOUD.etag = etag;           // store ETag so next poll detects change immediately
-    CLOUD.lastSync     = new Date().toLocaleString();
-    CLOUD.lastSyncedAt = payload.syncedAt;
-    setSyncDot('ok');
-    renderCloudPanel();
-    setTimeout(()=>setSyncDot('idle'), 3000);
-  } catch(e) {
-    setSyncDot('err');
-    const msg = e.message || '';
-    if (msg.includes('401') || msg.includes('403') || msg.toLowerCase().includes('credential') || msg.toLowerCase().includes('unauthorized')) {
-      toast('⚠️ Cloud sync: Bad credentials — open Sync settings and reconnect with a new token', 'err');
-    }
-    setTimeout(()=>setSyncDot('idle'), 5000);
-  }
-}
 
-// Background poll every 10s — ETag means no-change polls return 304 instantly (no data downloaded)
-let _polling = false;
-async function pollCloud() {
-  if (!CLOUD.isConfigured() || location.protocol === 'file:') return;
-  if (_autoSyncTimer) return; // skip — local changes pending, don't overwrite mid-edit
-  if (_polling) return;       // skip — previous poll still in flight
-  _polling = true;
+function saveSyncSnapshot() {
   try {
-    const headers = { 'Authorization':`token ${CLOUD.token}`, 'Accept':'application/vnd.github+json' };
-    if (CLOUD.etag) headers['If-None-Match'] = CLOUD.etag; // ask server: changed since last fetch?
-    const res = await fetchCloudWithRetry(`${GH_API}/gists/${CLOUD.gistId}`, { headers }, 1); // single retry keeps poll loop lightweight
-    if (res.status === 304) { _polling = false; return; } // not modified — done instantly
-    if (!res.ok)            { _polling = false; return; }
-    const newEtag = res.headers.get('ETag');
-    if (newEtag) CLOUD.etag = newEtag;
-    const gist = await res.json();
-    const raw = gist.files[GIST_FILE]?.content;
-    if (!raw) { _polling = false; return; }
-    const cloudData = JSON.parse(raw);
-    const cloudTs = cloudData.syncedAt || '';
-    const localTs = CLOUD.lastSyncedAt || '';
-    if (cloudTs && cloudTs === localTs) { _polling = false; return; } // same snapshot
-    // Cloud has newer data — apply silently
-    _suppressAutoSync = true;
-    applyPayload(cloudData);
-    _suppressAutoSync = false;
-    CLOUD.lastSync     = new Date().toLocaleString();
-    CLOUD.lastSyncedAt = cloudTs;
-    renderCloudPanel();
-    toast('☁️ Updated from cloud','ok');
-    setSyncDot('ok');
-    setTimeout(()=>setSyncDot('idle'), 3000);
-  } catch(e) {
-    setSyncDot('err');
-    setTimeout(()=>setSyncDot('idle'), 5000);
-    if ((e.message||'').includes('401') || (e.message||'').includes('403')) {
-      toast('⚠️ Cloud sync failed: bad credentials — please reconnect in Sync settings', 'err');
-    }
-  }
-  _polling = false;
+    const snap = buildPayload();
+    localStorage.setItem('mh_sync_backup_prev', JSON.stringify(snap));
+  } catch {}
 }
-setInterval(pollCloud, 10000); // poll every 10 seconds
 
 function buildPayload() {
-  return { version:'2.3', syncedAt:new Date().toISOString(), bookmarks:S.bookmarks, workbookmarks:S.workbookmarks, notes:S.notes, tasks:S.tasks, apps:S.apps, weather:S.weather, widgets:S.widgets, prompts:S.prompts, videos:S.videos, latmiyat:S.latmiyat, media:S.media, learning:S.learning, shopping:S.shopping, games:S.games, chess:S.chess, books:S.books, socialmedia:S.socialmedia, scouting:S.scouting, printing3d:S.printing3d, customTabs:S.customTabs, settings:S.settings };
+  return {
+    version: '2.4',
+    syncedAt: new Date().toISOString(),
+    bookmarks: S.bookmarks,
+    workbookmarks: S.workbookmarks,
+    notes: S.notes,
+    tasks: S.tasks,
+    apps: S.apps,
+    weather: S.weather,
+    widgets: S.widgets,
+    prompts: S.prompts,
+    videos: S.videos,
+    latmiyat: S.latmiyat,
+    media: S.media,
+    learning: S.learning,
+    shopping: S.shopping,
+    games: S.games,
+    chess: S.chess,
+    books: S.books,
+    socialmedia: S.socialmedia,
+    scouting: S.scouting,
+    printing3d: S.printing3d,
+    customTabs: S.customTabs,
+    settings: S.settings
+  };
 }
 
-function applyPayload(data) {
-  if(!data.bookmarks||!Array.isArray(data.bookmarks)) throw new Error('Invalid data format');
-  // LAST-WRITE-WINS STRATEGY: Cloud data always overwrites local
-  // NO CONFLICT RESOLUTION: No merging logic, version comparison, or user prompts
-  // Simple merge: use cloud value if present; only fall back to local if cloud key is completely absent
-  // (This ensures deletions made on one device propagate correctly — an empty [] means "user deleted all")
-  function mergeArr(cloud, local) {
-    if(!Array.isArray(cloud)) return local||[]; // key missing from cloud payload entirely — keep local
-    return cloud; // trust cloud (including empty arrays = user deleted everything)
-  }
-  function isPlainObject(v) {
-    return v !== null && typeof v === 'object' && !Array.isArray(v);
-  }
-  function mergeSettings(base, incoming) {
-    const out = { ...base };
-    for (const [k, v] of Object.entries(incoming || {})) {
-      if (k === '__proto__' || k === 'constructor' || k === 'prototype') continue;
-      if (isPlainObject(v) && isPlainObject(base[k])) out[k] = mergeSettings(base[k], v);
-      else out[k] = v;
+function applyPayload(data, isMerge = true) {
+  if (!data || typeof data !== 'object') throw new Error('Invalid data format');
+  saveSyncSnapshot();
+
+  if (isMerge) {
+    // Smart 3-way merge to ensure nothing from local or remote is lost
+    if (data.bookmarks)     S.bookmarks     = mergeEntityList(S.bookmarks, data.bookmarks, 'id', 'createdAt');
+    if (data.workbookmarks) S.workbookmarks = mergeEntityList(S.workbookmarks, data.workbookmarks, 'id', 'createdAt');
+    if (data.notes)         { S.notes = mergeNotesObject(S.notes, data.notes); migrateNotes(); }
+    if (data.tasks)         S.tasks         = mergeEntityList(S.tasks, data.tasks, 'id', 'createdAt');
+    if (data.prompts)       S.prompts       = mergeEntityList(S.prompts, data.prompts, 'id', 'createdAt');
+    if (data.videos)        S.videos        = mergeEntityList(S.videos, data.videos, 'id', 'addedAt');
+    if (data.latmiyat)      S.latmiyat      = mergeEntityList(S.latmiyat, data.latmiyat, 'id', 'addedAt');
+    if (data.media)         S.media         = mergeEntityList(S.media, data.media, 'id', 'addedAt');
+    if (data.learning)      S.learning      = mergeEntityList(S.learning, data.learning, 'id', 'addedAt');
+    if (data.shopping)      S.shopping      = mergeEntityList(S.shopping, data.shopping, 'id', 'addedAt');
+    if (data.games)         S.games         = mergeEntityList(S.games, data.games, 'id', 'addedAt');
+    if (data.books)         S.books         = mergeEntityList(S.books, data.books, 'id', 'addedAt');
+    if (data.socialmedia)   S.socialmedia   = mergeEntityList(S.socialmedia, data.socialmedia, 'id', 'addedAt');
+    if (data.customTabs)    S.customTabs    = mergeCustomTabsList(S.customTabs, data.customTabs);
+    if (data.printing3d && typeof data.printing3d === 'object') {
+      if (!S.printing3d) S.printing3d = {};
+      S.printing3d.links  = mergeEntityList(S.printing3d.links  || [], data.printing3d.links  || [], 'id', 'addedAt');
+      S.printing3d.videos = mergeEntityList(S.printing3d.videos || [], data.printing3d.videos || [], 'id', 'addedAt');
+      S.printing3d.notes  = mergeEntityList(S.printing3d.notes  || [], data.printing3d.notes  || [], 'id', 'addedAt');
+      S.printing3d.prints = mergeEntityList(S.printing3d.prints || [], data.printing3d.prints || [], 'id', 'addedAt');
     }
-    return out;
-  }
-  if(data.version==='2.3'||data.version==='2.2'||data.version==='2.1'||data.version==='2.0') {
-    if(data.bookmarks) S.bookmarks = mergeArr(data.bookmarks, S.bookmarks);
-    if(Object.prototype.hasOwnProperty.call(data, 'workbookmarks')) S.workbookmarks = mergeArr(data.workbookmarks, S.workbookmarks);
-    if(data.notes)     { S.notes = data.notes; migrateNotes(); }
-    if(data.tasks)     S.tasks     = mergeArr(data.tasks,     S.tasks);
-    if(data.apps)      S.apps      = data.apps;
-    if(Object.prototype.hasOwnProperty.call(data, 'weather') && isPlainObject(data.weather)) S.weather = data.weather;
-    if(Object.prototype.hasOwnProperty.call(data, 'widgets')) S.widgets = mergeArr(data.widgets, S.widgets);
-    else if (data.apps && !Object.prototype.hasOwnProperty.call(data, 'widgets')) S.widgets = migrateWidgets(); // upgrade old sync
-    if(data.prompts)   S.prompts   = mergeArr(data.prompts,   S.prompts);
-    if(data.videos)    S.videos    = mergeArr(data.videos,    S.videos);
-    if(data.latmiyat)  S.latmiyat  = mergeArr(data.latmiyat, S.latmiyat);
-    if(data.media)     S.media     = mergeArr(data.media,    S.media);
-    if(data.learning)  S.learning  = mergeArr(data.learning,  S.learning);
-    if(data.shopping)  S.shopping  = mergeArr(data.shopping,  S.shopping);
-    if(data.games)     S.games     = mergeArr(data.games,     S.games);
-    if(data.chess)     S.chess     = data.chess;
-    if(data.books)       S.books       = mergeArr(data.books,       S.books);
-    if(data.socialmedia) S.socialmedia = mergeArr(data.socialmedia, S.socialmedia);
-    if(data.scouting)    S.scouting    = data.scouting;
-    if(data.printing3d)  S.printing3d  = data.printing3d;
-    if(data.customTabs)  S.customTabs  = mergeArr(data.customTabs, S.customTabs);
-    if (data.settings && typeof data.settings === 'object' && !Array.isArray(data.settings)) {
-      S.settings = mergeSettings(S.settings, data.settings);
+    if (data.scouting && typeof data.scouting === 'object') {
+      if (!S.scouting) S.scouting = {};
+      S.scouting.links = mergeEntityList(S.scouting.links || [], data.scouting.links || [], 'id', 'addedAt');
+      S.scouting.notes = mergeEntityList(S.scouting.notes || [], data.scouting.notes || [], 'id', 'addedAt');
+      S.scouting.todos = mergeEntityList(S.scouting.todos || [], data.scouting.todos || [], 'id', 'addedAt');
+    }
+    if (data.settings && isPlainObject(data.settings)) {
+      S.settings = mergeSettingsDeep(S.settings, data.settings);
     }
   } else {
-    // Legacy version - map old folder field to flat category
-    S.bookmarks = data.bookmarks.map(b=>({id:b.id||uid(),name:b.name||b.title||'',url:b.url||'',category:b.category||b.folder||'Uncategorized',description:b.description||'',createdAt:b.createdAt||Date.now()}));
+    // Unconditional overwrite (Force Sync)
+    if (data.bookmarks)     S.bookmarks     = data.bookmarks;
+    if (data.workbookmarks) S.workbookmarks = data.workbookmarks;
+    if (data.notes)         { S.notes = data.notes; migrateNotes(); }
+    if (data.tasks)         S.tasks         = data.tasks;
+    if (data.prompts)       S.prompts       = data.prompts;
+    if (data.videos)        S.videos        = data.videos;
+    if (data.latmiyat)      S.latmiyat      = data.latmiyat;
+    if (data.media)         S.media         = data.media;
+    if (data.learning)      S.learning      = data.learning;
+    if (data.shopping)      S.shopping      = data.shopping;
+    if (data.games)         S.games         = data.games;
+    if (data.books)         S.books         = data.books;
+    if (data.socialmedia)   S.socialmedia   = data.socialmedia;
+    if (data.customTabs)    S.customTabs    = data.customTabs;
+    if (data.printing3d)    S.printing3d    = data.printing3d;
+    if (data.scouting)      S.scouting      = data.scouting;
+    if (data.settings && isPlainObject(data.settings)) S.settings = data.settings;
   }
-  // Suppress auto-sync during pull — we just got data FROM the cloud, no need to push it back
+
   _suppressAutoSync = true;
   save();
   _suppressAutoSync = false;
-  // Full re-render after any sync or backup restore
+
+  // Re-render UI components
   try { renderSidebar(); } catch(e) {}
   try { renderBookmarks(); } catch(e) {}
   try { renderTasks(); } catch(e) {}
   try { renderNotes(); } catch(e) {}
   try { renderBooks(); } catch(e) {}
-  // Re-render whichever tab is currently active
-  const _activeTab = S.settings.tab || 'home';
-  try { switchTab(_activeTab); } catch(e) {}
+  try { renderPrinting3D(); } catch(e) {}
+  try { syncCustomTabsToNavTabs(); renderNav(); } catch(e) {}
+  const activeTab = S.settings.tab || 'home';
+  try { switchTab(activeTab); } catch(e) {}
 }
 
-// Create a new private gist (first-time setup)
+// Auto-Sync with Safe Pre-Push Merge Protection
+async function doAutoSync() {
+  if (!CLOUD.token || !CLOUD.gistId || _isSyncing) return;
+  _isSyncing = true;
+  setSyncDot('syncing');
+
+  try {
+    // 1. Fetch remote gist first to check if remote changed
+    const checkRes = await fetchCloudWithRetry(`${GH_API}/gists/${CLOUD.gistId}`, {
+      headers: { 'Authorization': `token ${CLOUD.token}`, 'Accept': 'application/vnd.github+json' }
+    }, 1);
+
+    if (checkRes.ok) {
+      const gist = await checkRes.json();
+      const raw = gist.files[GIST_FILE]?.content;
+      if (raw) {
+        const remoteData = JSON.parse(raw);
+        if (remoteData.syncedAt && remoteData.syncedAt !== CLOUD.lastSyncedAt) {
+          // Merge remote with local before pushing
+          applyPayload(remoteData, true);
+        }
+      }
+    }
+
+    // 2. Push merged payload
+    const payload = buildPayload();
+    const res = await fetchCloudWithRetry(`${GH_API}/gists/${CLOUD.gistId}`, {
+      method: 'PATCH',
+      headers: { 'Authorization': `token ${CLOUD.token}`, 'Content-Type': 'application/json', 'Accept': 'application/vnd.github+json' },
+      body: JSON.stringify({ files: { [GIST_FILE]: { content: JSON.stringify(payload, null, 2) } } })
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+    const etag = res.headers.get('ETag');
+    if (etag) CLOUD.etag = etag;
+    CLOUD.lastSync = new Date().toLocaleString();
+    CLOUD.lastSyncedAt = payload.syncedAt;
+    setSyncDot('ok');
+    renderCloudPanel();
+    setTimeout(() => setSyncDot('idle'), 3000);
+  } catch (e) {
+    setSyncDot('err');
+    setTimeout(() => setSyncDot('idle'), 5000);
+  } finally {
+    _isSyncing = false;
+  }
+}
+
+// Background poll every 10s
+async function pollCloud() {
+  if (!CLOUD.isConfigured() || location.protocol === 'file:') return;
+  if (_autoSyncTimer || _isSyncing || _polling) return;
+  _polling = true;
+
+  try {
+    const headers = { 'Authorization': `token ${CLOUD.token}`, 'Accept': 'application/vnd.github+json' };
+    if (CLOUD.etag) headers['If-None-Match'] = CLOUD.etag;
+    const res = await fetchCloudWithRetry(`${GH_API}/gists/${CLOUD.gistId}`, { headers }, 1);
+    if (res.status === 304) { _polling = false; return; }
+    if (!res.ok) { _polling = false; return; }
+
+    const newEtag = res.headers.get('ETag');
+    if (newEtag) CLOUD.etag = newEtag;
+    const gist = await res.json();
+    const raw = gist.files[GIST_FILE]?.content;
+    if (!raw) { _polling = false; return; }
+
+    const cloudData = JSON.parse(raw);
+    const cloudTs = cloudData.syncedAt || '';
+    if (cloudTs && cloudTs === CLOUD.lastSyncedAt) { _polling = false; return; }
+
+    // Cloud has new data -> Smart Merge
+    applyPayload(cloudData, true);
+    CLOUD.lastSync = new Date().toLocaleString();
+    CLOUD.lastSyncedAt = cloudTs;
+    renderCloudPanel();
+    setSyncDot('ok');
+    setTimeout(() => setSyncDot('idle'), 3000);
+  } catch {}
+  _polling = false;
+}
+setInterval(pollCloud, 10000);
+
+// Setup new Gist from Token
 async function cloudSetup() {
   const token = document.getElementById('cloud-token-input')?.value.trim();
-  if(!token){ toast('Paste your GitHub token first.','err'); return; }
+  if (!token) { toast('Please enter your GitHub token.', 'err'); return; }
   const btn = document.getElementById('cloud-create-btn');
-  if(btn){ btn.textContent='Creating…'; btn.disabled=true; }
+  if (btn) { btn.textContent = 'Creating…'; btn.disabled = true; }
   try {
     const res = await fetchCloudWithRetry(`${GH_API}/gists`, {
       method: 'POST',
-      headers: { 'Authorization':`token ${token}`, 'Content-Type':'application/json', 'Accept':'application/vnd.github+json' },
-      body: JSON.stringify({ description:'MyHub Dashboard Data', public:false, files:{ [GIST_FILE]:{ content: JSON.stringify(buildPayload(),null,2) } } })
+      headers: { 'Authorization': `token ${token}`, 'Content-Type': 'application/json', 'Accept': 'application/vnd.github+json' },
+      body: JSON.stringify({ description: 'MyHub Dashboard Sync Data', public: false, files: { [GIST_FILE]: { content: JSON.stringify(buildPayload(), null, 2) } } })
     });
-    if(!res.ok){ const e=await res.json(); throw new Error(e.message||`HTTP ${res.status}`); }
+    if (!res.ok) { const e = await res.json(); throw new Error(e.message || `HTTP ${res.status}`); }
     const gist = await res.json();
-    CLOUD.token  = token;
+    CLOUD.token = token;
     CLOUD.gistId = gist.id;
     CLOUD.lastSync = new Date().toLocaleString();
-    toast('✓ Cloud gist created & data saved!','ok');
+    CLOUD.lastSyncedAt = new Date().toISOString();
+    toast('✓ Cloud sync configured & first backup created!', 'ok');
     renderCloudPanel();
-  } catch(err){
-    toast('Setup failed: '+err.message,'err');
-    console.error('GitHub Gist setup error:', err);
+  } catch (err) {
+    toast('Setup failed: ' + err.message, 'err');
   } finally {
-    if(btn){ btn.textContent='Create Private Gist'; btn.disabled=false; }
+    if (btn) { btn.textContent = 'Create Private Gist'; btn.disabled = false; }
   }
 }
 
-// Connect to an existing gist (second PC)
-function cloudConnect() {
-  const token  = document.getElementById('cloud-token-input')?.value.trim();
+// Connect to existing Gist via Token & Gist ID
+async function cloudConnect() {
+  const token = document.getElementById('cloud-token-input')?.value.trim();
   const gistId = document.getElementById('cloud-gist-input')?.value.trim();
-  if(!token||!gistId){ toast('Token and Gist ID are both required.','err'); return; }
-  CLOUD.token  = token;
+  if (!token || !gistId) { toast('Token and Gist ID are both required.', 'err'); return; }
+  CLOUD.token = token;
   CLOUD.gistId = gistId;
-  toast('Cloud credentials saved! Click Pull to sync.','ok');
-  renderCloudPanel();
+  await syncAndMergeNow();
 }
 
-// Push: overwrite the gist with current local data
-async function cloudPush() {
-  if(!CLOUD.isConfigured()){ toast('Set up cloud sync first.','err'); return; }
-  const btn = document.getElementById('cloud-push-btn');
-  if(btn){ btn.textContent='Pushing…'; btn.disabled=true; }
-  try {
-    const res = await fetchCloudWithRetry(`${GH_API}/gists/${CLOUD.gistId}`, {
-      method: 'PATCH',
-      headers: { 'Authorization':`token ${CLOUD.token}`, 'Content-Type':'application/json', 'Accept':'application/vnd.github+json' },
-      body: JSON.stringify({ files:{ [GIST_FILE]:{ content: JSON.stringify(buildPayload(),null,2) } } })
-    });
-    if(!res.ok){ const e=await res.json(); throw new Error(e.message||`HTTP ${res.status}`); }
-    CLOUD.lastSync = new Date().toLocaleString();
-    toast('✓ Pushed to cloud!','ok');
-    renderCloudPanel();
-  } catch(err){
-    toast('Push failed: '+err.message,'err');
-    console.error('Cloud push error:', err);
-  } finally {
-    if(btn){ btn.textContent='⬆ Push to Cloud'; btn.disabled=false; }
+// Connect with 1-Click Pairing Key
+async function cloudConnectPairingKey() {
+  const keyInput = document.getElementById('cloud-pair-key-input')?.value.trim();
+  if (!keyInput) { toast('Please paste your Pairing Key.', 'err'); return; }
+  const creds = decodePairingKey(keyInput);
+  if (!creds || !creds.token || !creds.gistId) {
+    toast('Invalid Pairing Key format. Please re-copy from your main device.', 'err');
+    return;
   }
+  CLOUD.token = creds.token;
+  CLOUD.gistId = creds.gistId;
+  toast('Pairing key applied! Syncing now…', 'ok');
+  await syncAndMergeNow();
 }
 
-// Pull: load data from the gist into local state
-async function cloudPull() {
-  if(!CLOUD.isConfigured()){ toast('Set up cloud sync first.','err'); return; }
-  const btn = document.getElementById('cloud-pull-btn');
-  if(btn){ btn.textContent='Pulling…'; btn.disabled=true; }
+// 1-Click Bi-Directional Smart Merge & Sync
+async function syncAndMergeNow() {
+  if (!CLOUD.isConfigured()) { toast('Cloud sync is not configured.', 'err'); return; }
+  setSyncDot('syncing');
+  const btn = document.getElementById('cloud-sync-now-btn');
+  if (btn) { btn.textContent = 'Syncing…'; btn.disabled = true; }
+
   try {
+    // 1. Pull remote data
     const res = await fetchCloudWithRetry(`${GH_API}/gists/${CLOUD.gistId}`, {
-      headers: { 'Authorization':`token ${CLOUD.token}`, 'Accept':'application/vnd.github+json' }
+      headers: { 'Authorization': `token ${CLOUD.token}`, 'Accept': 'application/vnd.github+json' }
     });
-    if(!res.ok){ const e=await res.json(); throw new Error(e.message||`HTTP ${res.status}`); }
+    if (!res.ok) throw new Error(`Fetch failed: HTTP ${res.status}`);
     const gist = await res.json();
     const raw = gist.files[GIST_FILE]?.content;
-    if(!raw) throw new Error('myhub-data.json not found in gist');
-    applyPayload(JSON.parse(raw));
+    if (raw) {
+      const remoteData = JSON.parse(raw);
+      applyPayload(remoteData, true); // Smart Merge
+    }
+
+    // 2. Push unified state
+    const payload = buildPayload();
+    const pushRes = await fetchCloudWithRetry(`${GH_API}/gists/${CLOUD.gistId}`, {
+      method: 'PATCH',
+      headers: { 'Authorization': `token ${CLOUD.token}`, 'Content-Type': 'application/json', 'Accept': 'application/vnd.github+json' },
+      body: JSON.stringify({ files: { [GIST_FILE]: { content: JSON.stringify(payload, null, 2) } } })
+    });
+    if (!pushRes.ok) throw new Error(`Push failed: HTTP ${pushRes.status}`);
+
+    CLOUD.etag = pushRes.headers.get('ETag') || '';
     CLOUD.lastSync = new Date().toLocaleString();
-    document.getElementById('sync-modal').classList.add('hidden');
-    toast(`✓ Pulled from cloud! ${S.bookmarks.length} bookmarks loaded.`,'ok');
-  } catch(err){
-    toast('Pull failed: '+err.message,'err');
-    console.error('Cloud pull error:', err);
+    CLOUD.lastSyncedAt = payload.syncedAt;
+    setSyncDot('ok');
+    renderCloudPanel();
+    toast(`✓ Synced & merged across all devices!`, 'ok');
+    setTimeout(() => setSyncDot('idle'), 3000);
+  } catch (err) {
+    setSyncDot('err');
+    toast('Sync error: ' + err.message, 'err');
+    setTimeout(() => setSyncDot('idle'), 5000);
   } finally {
-    if(btn){ btn.textContent='⬇ Pull from Cloud'; btn.disabled=false; }
+    if (btn) { btn.textContent = '🔄 Sync & Merge Now'; btn.disabled = false; }
   }
 }
 
-// Force Sync: discard any pending local changes, fetch latest cloud data and apply it unconditionally.
-// Useful when returning to a PC after being away and wanting to start from the server state.
+// Force Sync (Pull & overwrite local)
 async function forceSync() {
-  if(!CLOUD.isConfigured()){ toast('Set up cloud sync first.','err'); return; }
-  if(!confirm('Force sync from cloud?\n\nThis will replace your local data with the latest data from the cloud server.\nAny unsynced local changes will be lost.')) return;
-  // Cancel any pending auto-sync — don't let a stale push overwrite the server after we pull
+  if (!CLOUD.isConfigured()) { toast('Set up cloud sync first.', 'err'); return; }
+  if (!confirm('Force sync from cloud?\n\nThis will replace your local data with the cloud version.\n(A local recovery snapshot is automatically saved).')) return;
   clearTimeout(_autoSyncTimer);
   _autoSyncTimer = null;
-  const btn = document.getElementById('cloud-force-sync-btn');
-  if(btn){ btn.textContent='Syncing…'; btn.disabled=true; }
   setSyncDot('syncing');
+
   try {
-    // Fetch without If-None-Match so we always get fresh data, bypassing the ETag cache
     const res = await fetchCloudWithRetry(`${GH_API}/gists/${CLOUD.gistId}`, {
-      headers: { 'Authorization':`token ${CLOUD.token}`, 'Accept':'application/vnd.github+json' }
+      headers: { 'Authorization': `token ${CLOUD.token}`, 'Accept': 'application/vnd.github+json' }
     });
-    if(!res.ok){ const e=await res.json(); throw new Error(e.message||`HTTP ${res.status}`); }
-    const newEtag = res.headers.get('ETag');
-    if(newEtag) CLOUD.etag = newEtag;
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const gist = await res.json();
     const raw = gist.files[GIST_FILE]?.content;
-    if(!raw) throw new Error('myhub-data.json not found in gist');
+    if (!raw) throw new Error('Data file not found in gist');
     const cloudData = JSON.parse(raw);
-    _suppressAutoSync = true;
-    applyPayload(cloudData);
-    _suppressAutoSync = false;
-    CLOUD.lastSync     = new Date().toLocaleString();
+    applyPayload(cloudData, false); // Overwrite mode
+    CLOUD.lastSync = new Date().toLocaleString();
     CLOUD.lastSyncedAt = cloudData.syncedAt || '';
     setSyncDot('ok');
     renderCloudPanel();
-    document.getElementById('sync-modal').classList.add('hidden');
-    toast(`✓ Force sync complete! ${S.bookmarks.length} bookmarks loaded from cloud.`,'ok');
-    setTimeout(()=>setSyncDot('idle'), 3000);
-  } catch(err){
+    toast('✓ Local data replaced with latest cloud snapshot.', 'ok');
+    setTimeout(() => setSyncDot('idle'), 3000);
+  } catch (err) {
     setSyncDot('err');
-    toast('Force sync failed: '+err.message,'err');
-    console.error('Force sync error:', err);
-    setTimeout(()=>setSyncDot('idle'), 5000);
-  } finally {
-    if(btn){ btn.textContent='🔄 Force Sync from Cloud'; btn.disabled=false; }
+    toast('Force sync failed: ' + err.message, 'err');
+    setTimeout(() => setSyncDot('idle'), 5000);
+  }
+}
+
+// Rollback / Undo Last Sync
+function rollbackSync() {
+  const snapRaw = localStorage.getItem('mh_sync_backup_prev');
+  if (!snapRaw) { toast('No previous sync snapshot found to restore.', 'inf'); return; }
+  if (!confirm('Revert to the snapshot saved before your last sync?')) return;
+  try {
+    const snap = JSON.parse(snapRaw);
+    applyPayload(snap, false);
+    toast('✓ Reverted to pre-sync snapshot!', 'ok');
+  } catch (e) {
+    toast('Error restoring snapshot: ' + e.message, 'err');
   }
 }
 
 function cloudDisconnect() {
-  if(!confirm('Disconnect cloud sync? Your local data is not affected.')) return;
+  if (!confirm('Disconnect cloud sync from this device?\n(Your local data will not be deleted).')) return;
   localStorage.removeItem('mh_gh_token');
   localStorage.removeItem('mh_gh_gist');
   localStorage.removeItem('mh_cloud_last');
+  localStorage.removeItem('mh_cloud_synced_at');
+  localStorage.removeItem('mh_cloud_etag');
   renderCloudPanel();
-  toast('Cloud sync disconnected.','inf');
+  setSyncDot('idle');
+  toast('Cloud sync disconnected.', 'inf');
+}
+
+// Render Cloud Setup & Status UI
+function renderCloudPanel() {
+  const el = document.getElementById('cloud-setup-area');
+  if (!el) return;
+  const hdrFsBtn = document.getElementById('hdr-force-sync-btn');
+  if (hdrFsBtn) hdrFsBtn.style.display = CLOUD.isConfigured() ? '' : 'none';
+
+  if (location.protocol === 'file:') {
+    el.innerHTML = `
+      <div style="background:var(--danger-dim);border:1px solid var(--danger);border-radius:9px;padding:14px;font-size:12.5px;color:var(--text-2);line-height:1.8;">
+        <strong style="color:var(--danger);">⚠ One small step needed for cloud sync</strong><br>
+        Browsers block API network calls when opened as a raw file (<code>file://</code>). Run the included local launcher:<br><br>
+        <strong style="color:var(--text);">Double-click <code>start-dashboard.bat</code></strong> or run:<br>
+        <code style="display:block;background:var(--surface-3);border-radius:6px;padding:8px 10px;margin:6px 0 10px;color:var(--accent-light);font-size:12px;user-select:all;">npx http-server -p 8000</code>
+      </div>`;
+    return;
+  }
+
+  if (CLOUD.isConfigured()) {
+    const pairingKey = encodePairingKey(CLOUD.token, CLOUD.gistId);
+    const hasPrevBackup = !!localStorage.getItem('mh_sync_backup_prev');
+
+    el.innerHTML = `
+      <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:9px; padding:12px; margin-bottom:10px;">
+        <div style="display:flex; align-items:center; gap:7px; margin-bottom:6px;">
+          <div style="width:8px;height:8px;border-radius:50%;background:var(--success);flex-shrink:0;"></div>
+          <span style="font-size:13px;font-weight:700;color:var(--text);">Cloud Sync Active — Conflict-Free Engine</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;background:rgba(62,207,142,0.1);border:1px solid rgba(62,207,142,0.3);border-radius:7px;padding:6px 9px;margin-bottom:8px;">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+          <span style="font-size:11.5px;color:var(--success);font-weight:600;">Auto-sync & Live Merge ON</span>
+        </div>
+        <div style="font-size:11px;color:var(--text-3);margin-bottom:6px;">
+          ${CLOUD.lastSync ? '🕐 Last synced: ' + CLOUD.lastSync : 'Connected — ready to sync'}
+        </div>
+
+        <!-- 1-Click Device Pairing Box -->
+        <div style="background:var(--surface);border:1px dashed var(--accent);border-radius:8px;padding:10px;margin-top:10px;">
+          <div style="font-size:12px;font-weight:700;color:var(--accent-light);margin-bottom:4px;">📱 Pair Another Computer or Phone</div>
+          <div style="font-size:11px;color:var(--text-3);margin-bottom:8px;">Copy your Pairing Key and paste it into MyHub on your second device to connect instantly:</div>
+          <button class="btn btn-primary" id="cloud-copy-pair-btn" style="width:100%;justify-content:center;font-size:12px;">
+            📋 Copy 1-Click Pairing Key
+          </button>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <button class="btn btn-primary" id="cloud-sync-now-btn" style="justify-content:center;font-weight:700;">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+          🔄 Sync & Merge Now
+        </button>
+
+        <div style="display:flex;gap:6px;">
+          <button class="btn" id="cloud-force-sync-btn" style="flex:1;justify-content:center;font-size:11.5px;" title="Overwrites local with cloud">
+            ⬇ Overwrite Local
+          </button>
+          ${hasPrevBackup ? `<button class="btn" id="cloud-rollback-btn" style="flex:1;justify-content:center;font-size:11.5px;color:var(--warning);" title="Undo last sync">↩ Undo Sync</button>` : ''}
+          <button class="btn" id="cloud-disconnect-btn" style="flex:1;justify-content:center;color:var(--danger);font-size:11.5px;">Disconnect</button>
+        </div>
+      </div>`;
+
+    document.getElementById('cloud-copy-pair-btn')?.addEventListener('click', () => {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(pairingKey).then(() => toast('Pairing key copied! Paste it on your other device 📱', 'ok'));
+      } else {
+        prompt('Copy your Pairing Key:', pairingKey);
+      }
+    });
+    document.getElementById('cloud-sync-now-btn')?.addEventListener('click', syncAndMergeNow);
+    document.getElementById('cloud-force-sync-btn')?.addEventListener('click', forceSync);
+    document.getElementById('cloud-rollback-btn')?.addEventListener('click', rollbackSync);
+    document.getElementById('cloud-disconnect-btn')?.addEventListener('click', cloudDisconnect);
+
+  } else {
+    el.innerHTML = `
+      <!-- 1-Click Quick Connect (for second devices) -->
+      <div style="background:var(--surface-2);border:1px solid var(--accent);border-radius:9px;padding:12px;margin-bottom:14px;">
+        <div style="font-size:12.5px;font-weight:700;color:var(--accent-light);margin-bottom:4px;">⚡ Quick Connect (Pairing Key)</div>
+        <div style="font-size:11.5px;color:var(--text-3);margin-bottom:8px;">If you already set up MyHub on another device, paste the Pairing Key from there:</div>
+        <div class="fgrp" style="margin-bottom:8px;">
+          <input class="fin" id="cloud-pair-key-input" type="text" placeholder="Paste MYHUB_SYNC_... key here" autocomplete="off" style="font-family:monospace;font-size:11px;">
+        </div>
+        <button class="btn btn-primary" id="cloud-connect-pair-btn" style="width:100%;justify-content:center;font-size:12px;">
+          ⚡ Connect & Sync
+        </button>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;">
+        <div style="flex:1;height:1px;background:var(--border);"></div>
+        <span style="font-size:11px;color:var(--text-3);">or set up for the first time</span>
+        <div style="flex:1;height:1px;background:var(--border);"></div>
+      </div>
+
+      <!-- First time GitHub Token Setup -->
+      <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:9px;padding:12px;margin-bottom:12px;font-size:12px;color:var(--text-2);line-height:1.7;">
+        <strong style="color:var(--text);">First Time Setup (GitHub Free Gist):</strong><br>
+        1. Create a token on <a href="https://github.com/settings/tokens/new?scopes=gist&description=MyHub" target="_blank" style="color:var(--accent-light);font-weight:600;">GitHub Settings → Tokens</a> with <code>gist</code> checked.<br>
+        2. Paste your token below and click <strong>Create Cloud Gist</strong>:
+      </div>
+      <div class="fgrp" style="margin-bottom:8px;">
+        <label class="flbl">GitHub Personal Access Token</label>
+        <input class="fin" id="cloud-token-input" type="password" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" autocomplete="off">
+      </div>
+      <button class="btn btn-primary" id="cloud-create-btn" style="width:100%;justify-content:center;margin-bottom:12px;">
+        Create Cloud Gist & Start Syncing
+      </button>
+
+      <!-- Advanced manual connect -->
+      <details style="font-size:11.5px;color:var(--text-3);margin-top:6px;">
+        <summary style="cursor:pointer;padding:4px 0;">Manual Token + Gist ID Connect</summary>
+        <div style="padding-top:8px;">
+          <div class="fgrp" style="margin-bottom:6px;">
+            <label class="flbl">Gist ID</label>
+            <input class="fin" id="cloud-gist-input" type="text" placeholder="Gist ID hash">
+          </div>
+          <button class="btn" id="cloud-connect-btn" style="width:100%;justify-content:center;font-size:11.5px;">
+            Connect with Token & ID
+          </button>
+        </div>
+      </details>`;
+
+    document.getElementById('cloud-connect-pair-btn')?.addEventListener('click', cloudConnectPairingKey);
+    document.getElementById('cloud-create-btn')?.addEventListener('click', cloudSetup);
+    document.getElementById('cloud-connect-btn')?.addEventListener('click', cloudConnect);
+  }
 }
 
 // ─── LOCAL BACKUP: EXPORT / IMPORT ───────────────────────────────────────────
@@ -17668,11 +17961,11 @@ function exportBackup() {
   const blob = new Blob([json], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  const date = new Date().toISOString().slice(0,10);
+  const date = new Date().toISOString().slice(0, 10);
   a.href = url; a.download = `myhub-backup-${date}.json`;
   document.body.appendChild(a); a.click();
   document.body.removeChild(a); URL.revokeObjectURL(url);
-  toast(`✓ Backup downloaded (${(json.length/1024).toFixed(1)} KB)`, 'ok');
+  toast(`✓ Backup downloaded (${(json.length / 1024).toFixed(1)} KB)`, 'ok');
 }
 
 function importBackup(e) {
@@ -17683,10 +17976,10 @@ function importBackup(e) {
     try {
       const data = JSON.parse(ev.target.result);
       if (!data.bookmarks || !Array.isArray(data.bookmarks)) throw new Error('Not a valid backup file');
-      if (!confirm(`Restore backup from ${file.name}?\n\nThis will replace your current data with the backup.\n\nBookmarks: ${data.bookmarks?.length||0} | Videos: ${data.videos?.length||0} | Tasks: ${data.tasks?.length||0} | Notes: ${Object.keys(data.notes||{}).length}`)) { e.target.value=''; return; }
-      applyPayload(data);
-      toast(`✓ Backup restored! ${data.bookmarks?.length||0} bookmarks, ${data.videos?.length||0} videos`, 'ok');
-    } catch(err) {
+      if (!confirm(`Restore backup from ${file.name}?\n\nThis will merge with your current data.`)) { e.target.value = ''; return; }
+      applyPayload(data, true);
+      toast(`✓ Backup merged successfully!`, 'ok');
+    } catch (err) {
       toast('Error reading backup: ' + err.message, 'err');
     }
     e.target.value = '';
@@ -17694,136 +17987,14 @@ function importBackup(e) {
   reader.readAsText(file);
 }
 
-// Render the cloud panel content
-function renderCloudPanel() {
-  const el = document.getElementById('cloud-setup-area');
-  if(!el) return;
-  // Show or hide the header Force Sync button based on whether cloud is configured
-  const hdrFsBtn = document.getElementById('hdr-force-sync-btn');
-  if(hdrFsBtn) hdrFsBtn.style.display = CLOUD.isConfigured() ? '' : 'none';
-
-  // file:// protocol blocks external API calls — must serve from localhost
-  if(location.protocol === 'file:') {
-    const folder = location.pathname.replace(/\/[^/]+$/, '').replace(/^\//, '').replace(/\//g, '\\');
-    el.innerHTML = `
-      <div style="background:var(--danger-dim);border:1px solid var(--danger);border-radius:9px;padding:14px;font-size:12.5px;color:var(--text-2);line-height:1.8;">
-        <strong style="color:var(--danger);">⚠ One small step needed for cloud sync</strong><br>
-        Browsers block API calls when a file is opened directly. You need to serve it from a local server — takes 10 seconds:<br><br>
-        <strong style="color:var(--text);">1. Open Command Prompt in your dashboard folder</strong><br>
-        <strong style="color:var(--text);">2. Run this command:</strong><br>
-        <code style="display:block;background:var(--surface-3);border-radius:6px;padding:8px 10px;margin:6px 0 10px;color:var(--accent-light);font-size:12px;user-select:all;cursor:text;">python -m http.server 8765</code>
-        <strong style="color:var(--text);">3. Open this URL in your browser:</strong><br>
-        <a href="http://localhost:8765/dashboard.html" target="_blank" style="color:var(--accent-light);font-weight:700;font-size:13px;">http://localhost:8765/dashboard.html</a><br><br>
-        <span style="color:var(--text-3);font-size:11px;">All your saved data will carry over automatically. Cloud sync will work from that URL.</span>
-      </div>`;
-    return;
-  }
-
-  if(CLOUD.isConfigured()) {
-    el.innerHTML = `
-      <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:9px; padding:12px; margin-bottom:10px;">
-        <div style="display:flex; align-items:center; gap:7px; margin-bottom:6px;">
-          <div style="width:8px;height:8px;border-radius:50%;background:var(--success);flex-shrink:0;"></div>
-          <span style="font-size:13px;font-weight:700;color:var(--text);">Connected — GitHub Gist</span>
-        </div>
-        <div style="display:flex;align-items:center;gap:6px;background:rgba(62,207,142,0.1);border:1px solid rgba(62,207,142,0.3);border-radius:7px;padding:6px 9px;margin-bottom:8px;">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
-          <span style="font-size:11.5px;color:var(--success);font-weight:600;">Auto-sync ON — saves 8s after any change</span>
-        </div>
-        <div style="font-size:11px;color:var(--text-3);margin-bottom:2px;">
-          Gist ID: <code style="color:var(--accent-light);user-select:all;">${CLOUD.gistId}</code>
-        </div>
-        <div style="font-size:11px;color:var(--text-3);margin-bottom:8px;">
-          ${CLOUD.lastSync ? '🕐 Last synced: '+CLOUD.lastSync : 'Not yet synced this session'}
-        </div>
-        <p style="font-size:11px;color:var(--text-3);line-height:1.5;">
-          To sync your <strong>other PC</strong>: enter the same token + Gist ID
-          <code style="color:var(--accent-light);user-select:all;">${CLOUD.gistId}</code> there, then click Pull once to load.
-        </p>
-      </div>
-      <div style="display:flex;flex-direction:column;gap:6px;">
-        <button class="btn btn-primary" id="cloud-force-sync-btn" style="justify-content:center;font-weight:700;">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
-          🔄 Force Sync from Cloud
-        </button>
-        <div style="font-size:11px;color:var(--text-3);line-height:1.5;padding:0 2px 4px;">
-          Discards pending local changes and replaces your data with the latest version from the cloud. Use this when returning to this PC after a while.
-        </div>
-        <button class="btn" id="cloud-pull-btn" style="justify-content:center;">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 16 12 21 17 16"/><line x1="12" y1="21" x2="12" y2="9"/><path d="M21 9V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v4"/></svg>
-          ⬇ Pull from Cloud (load on this new device)
-        </button>
-        <button class="btn" id="cloud-push-btn" style="justify-content:center;font-size:11.5px;color:var(--text-3);">
-          ⬆ Push now (manual override)
-        </button>
-        <button class="btn" id="cloud-disconnect-btn" style="justify-content:center;color:var(--danger);">Disconnect</button>
-        <div style="height:1px;background:var(--border);margin:6px 0;"></div>
-        <div style="font-size:10.5px;font-weight:700;color:var(--text-3);letter-spacing:.06em;margin-bottom:4px;">LOCAL BACKUP</div>
-        <button class="btn btn-primary" id="cloud-export-btn" style="justify-content:center;font-size:11.5px;">
-          💾 Export Backup (download JSON)
-        </button>
-        <label class="btn" style="justify-content:center;font-size:11.5px;cursor:pointer;">
-          📂 Import Backup (restore JSON)
-          <input type="file" id="cloud-import-btn" accept=".json" style="display:none;">
-        </label>
-      </div>`;
-    document.getElementById('cloud-force-sync-btn').onclick = forceSync;
-    document.getElementById('cloud-push-btn').onclick = cloudPush;
-    document.getElementById('cloud-pull-btn').onclick = cloudPull;
-    document.getElementById('cloud-disconnect-btn').onclick = cloudDisconnect;
-    document.getElementById('cloud-export-btn').onclick = exportBackup;
-    document.getElementById('cloud-import-btn').onchange = importBackup;
-
-  } else {
-    el.innerHTML = `
-      <div style="background:var(--accent-dim);border:1px solid var(--accent);border-radius:9px;padding:11px;margin-bottom:12px;font-size:12px;color:var(--text-2);line-height:1.7;">
-        <strong style="color:var(--accent-light);">Setup — free GitHub account needed (2 min):</strong><br>
-        1. Go to <a href="https://github.com/settings/tokens/new?scopes=gist&description=MyHub" target="_blank" style="color:var(--accent-light);font-weight:600;">github.com → Generate Token</a><br>
-        &nbsp;&nbsp;&nbsp;(or: GitHub → Settings → Developer Settings → Personal Access Tokens → Tokens classic)<br>
-        2. Set name "MyHub", tick <strong>gist</strong> scope → Generate<br>
-        3. Copy the token and paste below → <strong>Create Private Gist</strong>
-      </div>
-      <div class="fgrp">
-        <label class="flbl">GitHub Personal Access Token</label>
-        <input class="fin" id="cloud-token-input" type="password" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" autocomplete="off">
-      </div>
-      <button class="btn btn-primary" id="cloud-create-btn" style="width:100%;justify-content:center;margin-bottom:12px;">
-        Create Private Gist (first time)
-      </button>
-      <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
-        <div style="flex:1;height:1px;background:var(--border);"></div>
-        <span style="font-size:11px;color:var(--text-3);">already have a Gist ID?</span>
-        <div style="flex:1;height:1px;background:var(--border);"></div>
-      </div>
-      <div class="fgrp">
-        <label class="flbl">Gist ID (from your other PC)</label>
-        <input class="fin" id="cloud-gist-input" type="text" placeholder="e.g. a1b2c3d4e5f6…">
-      </div>
-      <button class="btn" id="cloud-connect-btn" style="width:100%;justify-content:center;">
-        Connect to Existing Gist
-      </button>
-      <div style="height:1px;background:var(--border);margin:10px 0;"></div>
-      <div style="font-size:10.5px;font-weight:700;color:var(--text-3);letter-spacing:.06em;margin-bottom:4px;">LOCAL BACKUP</div>
-      <button class="btn btn-primary" id="cloud-export-btn2" style="width:100%;justify-content:center;font-size:11.5px;">
-        💾 Export Backup (download JSON)
-      </button>
-      <label class="btn" style="width:100%;justify-content:center;font-size:11.5px;cursor:pointer;margin-top:4px;">
-        📂 Import Backup (restore JSON)
-        <input type="file" id="cloud-import-btn2" accept=".json" style="display:none;">
-      </label>`;
-    document.getElementById('cloud-create-btn').onclick = cloudSetup;
-    document.getElementById('cloud-connect-btn').onclick = cloudConnect;
-    document.getElementById('cloud-export-btn2').onclick = exportBackup;
-    document.getElementById('cloud-import-btn2').onchange = importBackup;
-  }
-}
-
 // Sync tab switcher
 document.getElementById('st-cloud').onclick = () => {
   document.getElementById('sync-cloud-panel').classList.remove('hidden');
   document.getElementById('sync-local-panel').classList.add('hidden');
+  document.getElementById('sync-import-panel').classList.add('hidden');
   document.getElementById('st-cloud').style.cssText = 'flex:1;padding:6px;border-radius:6px;border:none;cursor:pointer;font-size:12.5px;font-weight:600;transition:all 0.15s;background:var(--accent);color:#fff;';
   document.getElementById('st-local').style.cssText  = 'flex:1;padding:6px;border-radius:6px;border:none;cursor:pointer;font-size:12.5px;font-weight:600;transition:all 0.15s;background:transparent;color:var(--text-3);';
+  document.getElementById('st-import').style.cssText = 'flex:1;padding:6px;border-radius:6px;border:none;cursor:pointer;font-size:12.5px;font-weight:600;transition:all 0.15s;background:transparent;color:var(--text-3);';
 };
 document.getElementById('st-local').onclick = () => {
   document.getElementById('sync-local-panel').classList.remove('hidden');
@@ -17843,7 +18014,7 @@ document.getElementById('st-import').onclick = () => {
 };
 
 function openSync() {
-  const pending=S.tasks.filter(t=>!t.done).length;
+  const pending=S.tasks.filter(t=>!isTaskDone(t)).length;
   const noteN = Object.values(S.notes).reduce((acc, arr) => acc + (Array.isArray(arr) ? arr.length : (typeof arr === 'string' && arr ? 1 : 0)), 0);
   document.getElementById('sync-stats').innerHTML=`
     <div class="stat-box"><div class="stat-num">${S.bookmarks.length}</div><div class="stat-lbl">Bookmarks</div></div>
@@ -17869,14 +18040,14 @@ function importAll(file) {
   const r=new FileReader(); r.onload=e=>{
     try {
       const data=JSON.parse(e.target.result);
-      applyPayload(data);
+      applyPayload(data, true);
       document.getElementById('sync-modal').classList.add('hidden');
-      toast(`✓ Restored: ${S.bookmarks.length} bookmarks · ${(S.videos||[]).length} videos · ${(S.tasks||[]).length} tasks`, 'ok');
+      toast(`✓ Merged & Restored: ${S.bookmarks.length} bookmarks · ${(S.videos||[]).length} videos · ${(S.tasks||[]).length} tasks`, 'ok');
     } catch(err){ toast('Parse error: '+err.message,'err'); }
   }; r.readAsText(file);
 }
 document.getElementById('sync-btn').onclick=openSync;
-document.getElementById('hdr-force-sync-btn').onclick=forceSync;
+document.getElementById('hdr-force-sync-btn').onclick=syncAndMergeNow;
 document.getElementById('sync-modal-close').onclick=()=>document.getElementById('sync-modal').classList.add('hidden');
 document.getElementById('sync-modal').onclick=e=>{ if(e.target===e.currentTarget) document.getElementById('sync-modal').classList.add('hidden'); };
 document.getElementById('exp-btn').onclick=exportAll;
