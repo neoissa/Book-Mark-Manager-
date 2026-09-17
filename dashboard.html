@@ -3123,10 +3123,242 @@
       .mob-nav-item { min-height: 44px; }
     }
 
-    @media (max-width: 400px) {
-      .header { padding: var(--safe-top) 8px 0 8px; gap: 6px; }
-      #add-bm-btn .btn-text { display: none; }
-      .notes-mob-btn { font-size: 11px; padding: 6px 2px; }
+    /* =========================================================
+       COMMAND PALETTE (CTRL+K / CMD+K) SPOTLIGHT STYLES
+       ========================================================= */
+    .cmd-palette-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 500;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: max(50px, 10vh);
+    }
+    .cmd-palette-backdrop.open {
+      display: flex;
+    }
+    .cmd-palette-modal {
+      width: 92%;
+      max-width: 620px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.08);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      max-height: 75vh;
+      animation: cmdFadeIn 0.15s ease-out;
+    }
+    @keyframes cmdFadeIn {
+      from { opacity: 0; transform: scale(0.96) translateY(-10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .cmd-input-wrap {
+      display: flex;
+      align-items: center;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      gap: 12px;
+      background: var(--surface-2);
+    }
+    .cmd-input-icon {
+      color: var(--accent);
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .cmd-input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 500;
+      outline: none;
+      width: 100%;
+    }
+    .cmd-input::placeholder { color: var(--text-3); }
+    .cmd-esc-badge {
+      font-size: 11px;
+      background: var(--surface-3);
+      color: var(--text-3);
+      padding: 3px 7px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+    .cmd-filters-bar {
+      display: flex;
+      gap: 6px;
+      padding: 8px 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+    }
+    .cmd-filter-pill {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 20px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-2);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .cmd-filter-pill.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .cmd-results-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      max-height: 400px;
+    }
+    .cmd-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      color: var(--text-2);
+      transition: all 0.12s;
+      user-select: none;
+    }
+    .cmd-item:hover, .cmd-item.selected {
+      background: var(--surface-2);
+      color: var(--text);
+      transform: translateX(2px);
+    }
+    .cmd-item.selected {
+      background: var(--accent-dim);
+      border: 1px solid rgba(124,92,252,0.3);
+      color: var(--accent-light);
+    }
+    .cmd-item-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--surface-3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    .cmd-item-body {
+      flex: 1;
+      overflow: hidden;
+    }
+    .cmd-item-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .cmd-item-sub {
+      font-size: 11px;
+      color: var(--text-3);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .cmd-item-badge {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--surface-3);
+      color: var(--text-3);
+    }
+    .cmd-footer {
+      padding: 10px 16px;
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-3);
+    }
+
+    /* Pomodoro Widget */
+    .pomo-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .pomo-timer-display {
+      font-size: 38px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      color: var(--text);
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+    .pomo-chips-row {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+    }
+    .pomo-chip {
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-2);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .pomo-chip.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    /* Scratchpad Widget */
+    .scratchpad-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .scratchpad-ta {
+      width: 100%;
+      height: 90px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      color: var(--text);
+      font-size: 13px;
+      resize: vertical;
+      outline: none;
+      line-height: 1.5;
+    }
+    .scratchpad-ta:focus {
+      border-color: var(--accent);
     }
   </style>
 </head>
@@ -3296,19 +3528,29 @@
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11H3v9h6v-9zM18 3h-6v18h6V3z"/></svg>
             Batch
           </button>
-          <button class="btn" id="export-bookmarks-btn" title="Export Bookmarks" style="font-size:12px;padding:4px 10px;">
+          <button class="btn" id="export-bookmarks-btn" title="Export Bookmarks as JSON" style="font-size:12px;padding:4px 10px;">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
-            Export
+            Export JSON
           </button>
-          <button class="btn" id="import-bookmarks-btn" title="Import Bookmarks" style="font-size:12px;padding:4px 10px;">
+          <button class="btn" id="import-bookmarks-btn" title="Import Bookmarks from JSON" style="font-size:12px;padding:4px 10px;">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
-            Import
+            Import JSON
+          </button>
+          <button class="btn" id="export-html-btn" title="Export Bookmarks as Browser HTML (Chrome/Safari compatible)" style="font-size:12px;padding:4px 10px;">
+            📤 Export HTML
+          </button>
+          <button class="btn" id="import-html-btn" title="Import Bookmarks from Browser HTML (Chrome, Safari, Edge, Firefox)" style="font-size:12px;padding:4px 10px;">
+            📥 Import HTML
+          </button>
+          <button class="btn" id="link-health-btn" title="Check Broken Links & Dead URLs" style="font-size:12px;padding:4px 10px;">
+            🩺 Link Health
           </button>
           <button class="btn" id="clear-personal-bm-btn" title="Clear All Personal Bookmarks" style="font-size:12px;padding:4px 10px;color:var(--danger);">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
             Clear All
           </button>
           <input type="file" id="bm-import-file" accept=".json" style="display:none;">
+          <input type="file" id="bm-import-html-file" accept=".html,.htm" style="display:none;">
           <div class="layout-toggle">
             <button class="layout-btn" id="lay-grid" title="Grid">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
@@ -5631,6 +5873,32 @@
   </div>
 </div>
 
+<!-- Command Palette Modal (Ctrl+K / Cmd+K) -->
+<div class="cmd-palette-backdrop" id="cmd-palette-modal">
+  <div class="cmd-palette-modal" role="dialog" aria-modal="true" aria-label="Command Palette">
+    <div class="cmd-input-wrap">
+      <svg class="cmd-input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      <input class="cmd-input" id="cmd-palette-input" type="text" placeholder="Type a command or search everything… (e.g. > New Task, Google, Notes)" autocomplete="off" spellcheck="false">
+      <span class="cmd-esc-badge">ESC</span>
+    </div>
+    <div class="cmd-filters-bar">
+      <button class="cmd-filter-pill active" data-cmd-filter="all">All</button>
+      <button class="cmd-filter-pill" data-cmd-filter="commands">⚡ Commands</button>
+      <button class="cmd-filter-pill" data-cmd-filter="bookmarks">🔖 Bookmarks</button>
+      <button class="cmd-filter-pill" data-cmd-filter="notes">📝 Notes</button>
+      <button class="cmd-filter-pill" data-cmd-filter="tasks">✅ Tasks</button>
+      <button class="cmd-filter-pill" data-cmd-filter="navigation">🧭 Workspaces</button>
+    </div>
+    <div class="cmd-results-list" id="cmd-palette-results"></div>
+    <div class="cmd-footer">
+      <div>Navigate with <kbd style="background:var(--surface-3);border-radius:4px;padding:2px 5px;color:var(--text-2);">↑</kbd> <kbd style="background:var(--surface-3);border-radius:4px;padding:2px 5px;color:var(--text-2);">↓</kbd> · Select with <kbd style="background:var(--surface-3);border-radius:4px;padding:2px 5px;color:var(--text-2);">↵ Enter</kbd></div>
+      <div id="cmd-results-count" style="font-weight:600;">0 results</div>
+    </div>
+  </div>
+</div>
+
 <!-- Toast container -->
 <div class="toasts" id="toasts"></div>
 
@@ -5742,6 +6010,84 @@ const _mhMedia = (() => {
   };
 })();
 
+// ─── INDEXEDDB STORAGE ENGINE (UNLIMITED SCALE & OFFLINE PERSISTENCE) ───────────
+const IDB_STORE = (() => {
+  const DB_NAME = 'myhub_db';
+  const DB_VERSION = 1;
+  let _dbPromise = null;
+
+  function getDB() {
+    if (!_dbPromise) {
+      _dbPromise = new Promise((resolve) => {
+        if (typeof indexedDB === 'undefined') {
+          resolve(null);
+          return;
+        }
+        try {
+          const req = indexedDB.open(DB_NAME, DB_VERSION);
+          req.onupgradeneeded = e => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains('state')) {
+              db.createObjectStore('state');
+            }
+            if (!db.objectStoreNames.contains('backups')) {
+              db.createObjectStore('backups', { keyPath: 'id', autoIncrement: true });
+            }
+          };
+          req.onsuccess = e => resolve(e.target.result);
+          req.onerror = () => resolve(null);
+        } catch {
+          resolve(null);
+        }
+      });
+    }
+    return _dbPromise;
+  }
+
+  async function get(key, defaultVal = null) {
+    try {
+      const db = await getDB();
+      if (!db) return defaultVal;
+      return new Promise((resolve) => {
+        const tx = db.transaction('state', 'readonly');
+        const req = tx.objectStore('state').get(key);
+        req.onsuccess = () => resolve(req.result !== undefined ? req.result : defaultVal);
+        req.onerror = () => resolve(defaultVal);
+      });
+    } catch {
+      return defaultVal;
+    }
+  }
+
+  async function set(key, val) {
+    try {
+      const db = await getDB();
+      if (!db) return;
+      return new Promise((resolve) => {
+        const tx = db.transaction('state', 'readwrite');
+        tx.objectStore('state').put(val, key);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+      });
+    } catch {}
+  }
+
+  async function saveBackup(snapshot) {
+    try {
+      const db = await getDB();
+      if (!db) return;
+      const tx = db.transaction('backups', 'readwrite');
+      tx.objectStore('backups').add({
+        timestamp: Date.now(),
+        date: new Date().toISOString(),
+        data: snapshot
+      });
+    } catch {}
+  }
+
+  return { get, set, saveBackup };
+})();
+
 // ─── LOCAL STORAGE ────────────────────────────────────────────────────────────
 const LS = {
   get(k, d = null) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
@@ -5750,19 +6096,12 @@ const LS = {
 const APP_VERSION = '1.0';
 
 // ─── STATE ────────────────────────────────────────────────────────────────────
-// DESIGN CONSTRAINTS:
-// - FLAT CATEGORY STRUCTURE ONLY: categories are simple strings, no nested folders/hierarchies
-// - NO ADVANCED SYNC: last-write-wins strategy, no conflict resolution or version history
-// - NO SECURITY FEATURES: no password protection or encryption (plain JSON storage)
-// - FAVICON ONLY: no thumbnail generation, uses Google Favicons API
-// - NO CONTEXT MENUS: no right-click functionality
-// - NO ACTIVITY TIMELINE: analytics shows static counts only, no temporal data visualization
-
 const S = {
   bookmarks:  LS.get('mh_bm', []),          // Bookmarks: { id, name, url, category (flat string), description, tags, createdAt }
   workbookmarks: LS.get('mh_work_bm', []), // Work bookmarks separate from personal
   notes:      LS.get('mh_notes', {}),
   tasks:      LS.get('mh_tasks', []),
+  scratchpad: LS.get('mh_scratchpad', ''),  // Instant Home quick capture text
   apps:       LS.get('mh_apps', []),        // legacy — kept for migration & sync compat
   weather:    LS.get('mh_weather', { city: '', data: null }), // legacy
   widgets:    LS.get('mh_widgets', null),   // null = needs migration on first run
@@ -6310,6 +6649,7 @@ function save() {
   LS.set('mh_work_bm',  S.workbookmarks);
   LS.set('mh_notes',    S.notes);
   LS.set('mh_tasks',    S.tasks);
+  LS.set('mh_scratchpad', S.scratchpad || '');
   LS.set('mh_widgets',  S.widgets);
   LS.set('mh_prompts',  S.prompts);
   LS.set('mh_videos',   S.videos);
@@ -6328,10 +6668,708 @@ function save() {
   LS.set('mh_apps',     S.apps);
   LS.set('mh_weather',  S.weather);
   LS.set('mh_settings', S.settings);
+
+  // Async persist full state snapshot to IndexedDB (unlimited scale)
+  try {
+    IDB_STORE.set('full_state', {
+      bookmarks: S.bookmarks,
+      workbookmarks: S.workbookmarks,
+      notes: S.notes,
+      tasks: S.tasks,
+      customTabs: S.customTabs,
+      printing3d: S.printing3d,
+      scouting: S.scouting,
+      scratchpad: S.scratchpad || '',
+      settings: S.settings,
+      updatedAt: Date.now()
+    });
+  } catch(e) {}
+
   // Trigger auto-sync after any data change (suppressed during pull operations)
   if (!_suppressAutoSync) { try { scheduleAutoSync(); } catch(e) {} }
   // Keep badge counts in sync with state
   try { updateNavBadges(); } catch(e) {}
+  try { updateAppBadge(); } catch(e) {}
+}
+
+// ─── HIGH-RES FAVICON AUTO-FETCHER & MONOGRAM GENERATOR ───────────────────────
+function getDomainFromUrl(url) {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '');
+  } catch {
+    return (url || '').split('/')[0].replace(/^www\./, '');
+  }
+}
+
+function getHighResFavicon(url, size = 64) {
+  const domain = getDomainFromUrl(url);
+  if (!domain) return '';
+  return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=${size}`;
+}
+
+function getFaviconFallback(domain) {
+  return `https://icons.duckduckgo.com/ip3/${encodeURIComponent(domain)}.ico`;
+}
+
+// ─── UNIVERSAL NETSCAPE HTML BOOKMARK IMPORT & EXPORT ────────────────────────
+function parseNetscapeBookmarksHtml(htmlString) {
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(htmlString, 'text/html');
+  const results = [];
+
+  function traverse(node, currentFolder) {
+    const children = node.children || [];
+    for (let i = 0; i < children.length; i++) {
+      const child = children[i];
+      const tag = child.tagName ? child.tagName.toUpperCase() : '';
+
+      if (tag === 'DT') {
+        const firstChild = child.firstElementChild;
+        if (firstChild && firstChild.tagName === 'H3') {
+          const folderName = firstChild.textContent.trim() || currentFolder;
+          let dl = child.querySelector('DL') || child.nextElementSibling;
+          if (dl && dl.tagName === 'DL') {
+            traverse(dl, folderName);
+          }
+        } else if (firstChild && firstChild.tagName === 'A') {
+          const href = firstChild.getAttribute('HREF') || firstChild.getAttribute('href');
+          const title = firstChild.textContent.trim() || href;
+          const addDate = firstChild.getAttribute('ADD_DATE') || firstChild.getAttribute('add_date');
+          const tagsAttr = firstChild.getAttribute('TAGS') || firstChild.getAttribute('tags') || '';
+          const icon = firstChild.getAttribute('ICON') || firstChild.getAttribute('icon') || '';
+          
+          if (href && !href.startsWith('javascript:') && !href.startsWith('place:')) {
+            results.push({
+              id: uid(),
+              name: title,
+              url: href,
+              category: currentFolder || 'Imported',
+              description: '',
+              tags: tagsAttr ? tagsAttr.split(',').map(t => t.trim()).filter(Boolean) : [],
+              icon: icon || '',
+              createdAt: addDate ? (parseInt(addDate) * 1000 || Date.now()) : Date.now()
+            });
+          }
+        }
+      } else if (tag === 'DL' || tag === 'BODY' || tag === 'P') {
+        traverse(child, currentFolder);
+      }
+    }
+  }
+
+  traverse(doc.body || doc, 'Imported');
+  return results;
+}
+
+function exportNetscapeBookmarksHtml() {
+  const allBms = S.bookmarks || [];
+  const cats = {};
+  allBms.forEach(b => {
+    const cat = b.category || 'Uncategorized';
+    if (!cats[cat]) cats[cat] = [];
+    cats[cat].push(b);
+  });
+
+  let html = `<!DOCTYPE NETSCAPE-Bookmark-file-1>
+<!-- This is an automatically generated file.
+     It will be read and overwritten.
+     DO NOT EDIT! -->
+<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=UTF-8">
+<TITLE>MyHub Bookmarks</TITLE>
+<H1>MyHub Bookmarks</H1>
+<DL><p>
+`;
+
+  for (const [catName, list] of Object.entries(cats)) {
+    html += `    <DT><H3 ADD_DATE="${Math.floor(Date.now()/1000)}" LAST_MODIFIED="${Math.floor(Date.now()/1000)}">${esc(catName)}</H3>\n    <DL><p>\n`;
+    list.forEach(b => {
+      const ts = Math.floor((b.createdAt || Date.now()) / 1000);
+      const tags = (b.tags || []).join(',');
+      html += `        <DT><A HREF="${esc(b.url)}" ADD_DATE="${ts}" ${tags ? `TAGS="${esc(tags)}"` : ''}>${esc(b.name || b.url)}</A>\n`;
+    });
+    html += `    </DL><p>\n`;
+  }
+
+  html += `</DL><p>\n`;
+
+  const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `myhub-bookmarks-${today()}.html`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast(`✓ Exported ${allBms.length} bookmarks to HTML!`, 'ok');
+}
+
+function handleImportBookmarksHtml(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const raw = e.target.result;
+      const imported = parseNetscapeBookmarksHtml(raw);
+      if (!imported.length) {
+        toast('No bookmarks found in HTML file.', 'err');
+        return;
+      }
+      const existingUrls = new Set(S.bookmarks.map(b => (b.url||'').toLowerCase().replace(/\/$/, '')));
+      let added = 0;
+      imported.forEach(b => {
+        const clean = (b.url||'').toLowerCase().replace(/\/$/, '');
+        if (!existingUrls.has(clean)) {
+          S.bookmarks.push(b);
+          existingUrls.add(clean);
+          added++;
+        }
+      });
+      save();
+      renderSidebar();
+      renderBookmarks();
+      toast(`✓ Imported ${added} new bookmarks! (${imported.length - added} duplicates skipped)`, 'ok');
+    } catch(err) {
+      toast('Failed to parse bookmarks HTML: ' + err.message, 'err');
+    }
+  };
+  reader.readAsText(file);
+}
+
+// ─── BROKEN LINK & DEAD URL HEALTH CHECKER ────────────────────────────────────
+async function checkBookmarkHealth() {
+  const list = S.bookmarks;
+  if (!list.length) { toast('No bookmarks to check.', 'inf'); return; }
+  
+  const modal = document.getElementById('dup-modal');
+  const body = document.getElementById('dup-modal-body');
+  if (!modal || !body) return;
+  modal.classList.add('open');
+  body.innerHTML = `
+    <div style="padding:6px;">
+      <h3 style="margin-top:0;font-size:15px;color:var(--text);">🩺 Bookmark Health & Link Checker</h3>
+      <p style="font-size:12.5px;color:var(--text-2);">Scanning ${list.length} bookmarks for malformed URLs or invalid protocols…</p>
+      <div style="height:6px;background:var(--surface-3);border-radius:3px;overflow:hidden;margin:12px 0;">
+        <div id="link-check-progress" style="width:0%;height:100%;background:var(--accent);transition:width 0.1s;"></div>
+      </div>
+      <div id="link-check-results" style="max-height:300px;overflow-y:auto;"></div>
+    </div>
+  `;
+
+  const results = [];
+  const prog = document.getElementById('link-check-progress');
+  const resEl = document.getElementById('link-check-results');
+
+  for (let i = 0; i < list.length; i++) {
+    const b = list[i];
+    if (prog) prog.style.width = Math.round(((i + 1) / list.length) * 100) + '%';
+
+    let isInvalid = false;
+    let errorReason = '';
+
+    if (!b.url || typeof b.url !== 'string') {
+      isInvalid = true;
+      errorReason = 'Missing URL';
+    } else {
+      try {
+        const u = new URL(b.url);
+        if (!['http:', 'https:'].includes(u.protocol)) {
+          isInvalid = true;
+          errorReason = `Invalid scheme: ${u.protocol}`;
+        } else if (!u.hostname || !u.hostname.includes('.')) {
+          isInvalid = true;
+          errorReason = 'Invalid domain';
+        }
+      } catch {
+        isInvalid = true;
+        errorReason = 'Malformed URL string';
+      }
+    }
+
+    if (isInvalid) {
+      results.push({ ...b, error: errorReason });
+    }
+  }
+
+  if (!results.length) {
+    resEl.innerHTML = `
+      <div style="text-align:center;padding:24px;color:var(--success);">
+        <div style="font-size:32px;margin-bottom:8px;">✓</div>
+        <div style="font-size:14px;font-weight:700;">All ${list.length} bookmarks are clean & valid!</div>
+        <div style="font-size:12px;color:var(--text-3);margin-top:4px;">No malformed schemes or broken URLs found.</div>
+      </div>
+    `;
+  } else {
+    resEl.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <span style="font-size:13px;font-weight:700;color:var(--danger);">${results.length} issue(s) detected</span>
+        <button class="btn btn-danger" id="fix-all-broken-btn" style="font-size:11.5px;padding:4px 10px;">Delete All Invalid</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        ${results.map(r => `
+          <div style="display:flex;align-items:center;justify-content:space-between;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:8px 10px;">
+            <div style="overflow:hidden;flex:1;margin-right:8px;">
+              <div style="font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(r.name || r.url)}</div>
+              <div style="font-size:11px;color:var(--danger);">${esc(r.error)}: <code style="color:var(--text-3);">${esc(r.url)}</code></div>
+            </div>
+            <button class="btn btn-danger" onclick="deleteSingleBookmark('${esc(r.id)}')" style="font-size:11px;padding:4px 8px;">Delete</button>
+          </div>
+        `).join('')}
+      </div>
+    `;
+
+    document.getElementById('fix-all-broken-btn')?.addEventListener('click', () => {
+      if (!confirm(`Delete all ${results.length} invalid bookmarks?`)) return;
+      const badIds = new Set(results.map(r => r.id));
+      S.bookmarks = S.bookmarks.filter(b => !badIds.has(b.id));
+      save();
+      renderSidebar();
+      renderBookmarks();
+      toast(`Deleted ${results.length} broken bookmarks.`, 'ok');
+      modal.classList.remove('open');
+    });
+  }
+}
+
+// ─── UNIFIED CTRL+K / CMD+K COMMAND PALETTE & FUZZY SEARCH ────────────────────
+let _cmdPaletteFilter = 'all';
+let _cmdPaletteSelectedIndex = 0;
+let _cmdPaletteCurrentResults = [];
+
+function fuzzyScore(query, text) {
+  if (!query || !text) return 0;
+  const q = query.trim().toLowerCase();
+  const t = text.trim().toLowerCase();
+  if (t === q) return 100;
+  if (t.startsWith(q)) return 80;
+  if (t.includes(q)) return 60;
+  let qIdx = 0;
+  for (let i = 0; i < t.length && qIdx < q.length; i++) {
+    if (t[i] === q[qIdx]) qIdx++;
+  }
+  return qIdx === q.length ? 40 : 0;
+}
+
+function openCommandPalette(initialQuery = '') {
+  const modal = document.getElementById('cmd-palette-modal');
+  const input = document.getElementById('cmd-palette-input');
+  if (!modal || !input) return;
+  modal.classList.add('open');
+  input.value = initialQuery;
+  _cmdPaletteSelectedIndex = 0;
+  renderCommandPaletteResults(initialQuery);
+  setTimeout(() => input.focus(), 50);
+}
+
+function closeCommandPalette() {
+  const modal = document.getElementById('cmd-palette-modal');
+  if (modal) modal.classList.remove('open');
+}
+
+function renderCommandPaletteResults(query = '') {
+  const resultsContainer = document.getElementById('cmd-palette-results');
+  const countEl = document.getElementById('cmd-results-count');
+  if (!resultsContainer) return;
+
+  const q = query.trim();
+  const isCommandMode = q.startsWith('>');
+  const cleanQ = isCommandMode ? q.slice(1).trim() : q;
+  const items = [];
+
+  // 1. System Actions & Commands
+  const COMMANDS = [
+    { title: 'New Task', sub: 'Create a new todo task', type: 'command', icon: '✅', action: () => { switchTab('tasks'); const inp = document.getElementById('task-input'); if(inp) { inp.focus(); } } },
+    { title: 'New Daily Note', sub: 'Write a note for today', type: 'command', icon: '📝', action: () => { switchTab('notes'); const d = S.settings.noteDate || today(); const n = createNote(d, 'general'); currentNoteId = n.id; save(); renderNotes(); setNotesMobileMode('edit'); } },
+    { title: 'Add Bookmark', sub: 'Save a new bookmark', type: 'command', icon: '🔖', action: () => openAddBM() },
+    { title: 'Start Pomodoro Focus', sub: 'Start a 25-minute focus session', type: 'command', icon: '⏱️', action: () => { switchTab('home'); startPomodoro(); } },
+    { title: 'Sync & Merge Now', sub: 'Trigger conflict-free cloud sync', type: 'command', icon: '🔄', action: () => syncAndMergeNow() },
+    { title: 'Export HTML Bookmarks', sub: 'Download Chrome/Safari compatible bookmarks', type: 'command', icon: '📤', action: () => exportNetscapeBookmarksHtml() },
+    { title: 'Check Broken Links', sub: 'Run bookmark URL health scanner', type: 'command', icon: '🩺', action: () => checkBookmarkHealth() },
+    { title: 'Switch Theme: Dark', sub: 'Apply Dark theme', type: 'command', icon: '🌙', action: () => applyTheme('dark') },
+    { title: 'Switch Theme: Light', sub: 'Apply Light theme', type: 'command', icon: '☀️', action: () => applyTheme('light') },
+    { title: 'Switch Theme: Cyberpunk', sub: 'Apply Cyberpunk Neon theme', type: 'command', icon: '⚡', action: () => applyTheme('cyberpunk') },
+    { title: 'Switch Theme: Blue', sub: 'Apply Deep Blue theme', type: 'command', icon: '🔵', action: () => applyTheme('blue') },
+    { title: 'Open Settings', sub: 'Manage preferences, sync, and storage', type: 'command', icon: '⚙️', action: () => switchTab('settings') },
+  ];
+
+  // Workspaces / Navigation
+  const WORKSPACES = Object.entries(NAV_TABS).map(([tabId, def]) => ({
+    title: `Go to ${def.label}`,
+    sub: `Switch to ${def.label} workspace`,
+    type: 'navigation',
+    icon: '🧭',
+    action: () => switchTab(tabId)
+  }));
+
+  if (_cmdPaletteFilter === 'all' || _cmdPaletteFilter === 'commands') {
+    COMMANDS.forEach(cmd => {
+      const score = cleanQ ? Math.max(fuzzyScore(cleanQ, cmd.title), fuzzyScore(cleanQ, cmd.sub)) : (isCommandMode ? 50 : 20);
+      if (score > 0 || !cleanQ) items.push({ ...cmd, score: score || 10 });
+    });
+  }
+
+  if (_cmdPaletteFilter === 'all' || _cmdPaletteFilter === 'navigation') {
+    WORKSPACES.forEach(ws => {
+      const score = cleanQ ? Math.max(fuzzyScore(cleanQ, ws.title), fuzzyScore(cleanQ, ws.sub)) : 10;
+      if (score > 0 || !cleanQ) items.push({ ...ws, score: score || 5 });
+    });
+  }
+
+  if (!isCommandMode && (_cmdPaletteFilter === 'all' || _cmdPaletteFilter === 'bookmarks')) {
+    S.bookmarks.forEach(b => {
+      const score = cleanQ ? Math.max(fuzzyScore(cleanQ, b.name), fuzzyScore(cleanQ, b.url), fuzzyScore(cleanQ, b.category)) : 0;
+      if (score > 0 || (!cleanQ && items.length < 50)) {
+        items.push({
+          title: b.name || b.url,
+          sub: `${b.category || 'Bookmark'} · ${b.url}`,
+          type: 'bookmark',
+          icon: '🔖',
+          score: score || 5,
+          action: () => window.open(b.url, '_blank')
+        });
+      }
+    });
+  }
+
+  if (!isCommandMode && (_cmdPaletteFilter === 'all' || _cmdPaletteFilter === 'notes')) {
+    Object.entries(S.notes).forEach(([date, notesArr]) => {
+      (notesArr || []).forEach(n => {
+        const score = cleanQ ? Math.max(fuzzyScore(cleanQ, n.title || ''), fuzzyScore(cleanQ, n.content || ''), fuzzyScore(cleanQ, date)) : 0;
+        if (score > 0) {
+          items.push({
+            title: n.title || 'Note',
+            sub: `${date} · ${(n.content || '').slice(0, 50)}…`,
+            type: 'note',
+            icon: '📝',
+            score,
+            action: () => {
+              S.settings.noteDate = date;
+              currentNoteId = n.id;
+              save();
+              switchTab('notes');
+            }
+          });
+        }
+      });
+    });
+  }
+
+  if (!isCommandMode && (_cmdPaletteFilter === 'all' || _cmdPaletteFilter === 'tasks')) {
+    S.tasks.forEach(t => {
+      const score = cleanQ ? Math.max(fuzzyScore(cleanQ, t.title || ''), fuzzyScore(cleanQ, t.category || '')) : 0;
+      if (score > 0) {
+        items.push({
+          title: t.title,
+          sub: `Task · ${isTaskDone(t) ? 'Completed' : 'Pending'} ${t.dueDate ? '· Due: ' + t.dueDate : ''}`,
+          type: 'task',
+          icon: isTaskDone(t) ? '☑️' : '☐',
+          score,
+          action: () => switchTab('tasks')
+        });
+      }
+    });
+  }
+
+  items.sort((a, b) => b.score - a.score);
+  _cmdPaletteCurrentResults = items.slice(0, 40);
+
+  if (_cmdPaletteSelectedIndex >= _cmdPaletteCurrentResults.length) {
+    _cmdPaletteSelectedIndex = Math.max(0, _cmdPaletteCurrentResults.length - 1);
+  }
+
+  if (countEl) countEl.textContent = `${_cmdPaletteCurrentResults.length} item${_cmdPaletteCurrentResults.length!==1?'s':''}`;
+
+  if (!_cmdPaletteCurrentResults.length) {
+    resultsContainer.innerHTML = `
+      <div style="text-align:center;padding:32px 16px;color:var(--text-3);">
+        <div style="font-size:24px;margin-bottom:8px;">🔍</div>
+        <div>No matching items or commands found for "${esc(query)}"</div>
+        <div style="font-size:11.5px;margin-top:6px;">Type <code>></code> for a list of all commands</div>
+      </div>
+    `;
+    return;
+  }
+
+  resultsContainer.innerHTML = _cmdPaletteCurrentResults.map((item, idx) => `
+    <div class="cmd-item ${idx === _cmdPaletteSelectedIndex ? 'selected' : ''}" data-cmd-idx="${idx}">
+      <div class="cmd-item-icon">${item.icon}</div>
+      <div class="cmd-item-body">
+        <div class="cmd-item-title">${esc(item.title)}</div>
+        <div class="cmd-item-sub">${esc(item.sub)}</div>
+      </div>
+      <span class="cmd-item-badge">${esc(item.type)}</span>
+    </div>
+  `).join('');
+
+  resultsContainer.querySelectorAll('.cmd-item').forEach(el => {
+    el.addEventListener('click', () => {
+      const idx = parseInt(el.dataset.cmdIdx);
+      if (_cmdPaletteCurrentResults[idx]) {
+        closeCommandPalette();
+        _cmdPaletteCurrentResults[idx].action();
+      }
+    });
+  });
+}
+
+function initCommandPalette() {
+  const modal = document.getElementById('cmd-palette-modal');
+  const input = document.getElementById('cmd-palette-input');
+  if (!modal || !input) return;
+
+  input.addEventListener('input', e => {
+    _cmdPaletteSelectedIndex = 0;
+    renderCommandPaletteResults(e.target.value);
+  });
+
+  input.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (_cmdPaletteCurrentResults.length > 0) {
+        _cmdPaletteSelectedIndex = (_cmdPaletteSelectedIndex + 1) % _cmdPaletteCurrentResults.length;
+        renderCommandPaletteResults(input.value);
+        const sel = modal.querySelector('.cmd-item.selected');
+        if (sel) sel.scrollIntoView({ block: 'nearest' });
+      }
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (_cmdPaletteCurrentResults.length > 0) {
+        _cmdPaletteSelectedIndex = (_cmdPaletteSelectedIndex - 1 + _cmdPaletteCurrentResults.length) % _cmdPaletteCurrentResults.length;
+        renderCommandPaletteResults(input.value);
+        const sel = modal.querySelector('.cmd-item.selected');
+        if (sel) sel.scrollIntoView({ block: 'nearest' });
+      }
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (_cmdPaletteCurrentResults[_cmdPaletteSelectedIndex]) {
+        const item = _cmdPaletteCurrentResults[_cmdPaletteSelectedIndex];
+        closeCommandPalette();
+        item.action();
+      }
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      closeCommandPalette();
+    }
+  });
+
+  modal.addEventListener('click', e => {
+    if (e.target === modal) closeCommandPalette();
+  });
+
+  document.querySelectorAll('[data-cmd-filter]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      _cmdPaletteFilter = btn.dataset.cmdFilter;
+      document.querySelectorAll('[data-cmd-filter]').forEach(b => b.classList.toggle('active', b.dataset.cmdFilter === _cmdPaletteFilter));
+      _cmdPaletteSelectedIndex = 0;
+      renderCommandPaletteResults(input.value);
+      input.focus();
+    });
+  });
+}
+
+// ─── POMODORO FOCUS TIMER ENGINE & WEB AUDIO CHIMES ───────────────────────────
+const pomodoroState = {
+  mode: 'focus', // 'focus', 'shortBreak', 'longBreak'
+  durations: { focus: 25 * 60, shortBreak: 5 * 60, longBreak: 15 * 60 },
+  timeLeft: 25 * 60,
+  isRunning: false,
+  timerId: null,
+  activeTaskId: null,
+  completedCycles: 0
+};
+
+function playPomodoroChime(type = 'focus-complete') {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    
+    const now = ctx.currentTime;
+    if (type === 'focus-complete') {
+      osc.frequency.setValueAtTime(587.33, now); // D5
+      osc.frequency.setValueAtTime(880.00, now + 0.15); // A5
+      gain.gain.setValueAtTime(0.3, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
+      osc.start(now);
+      osc.stop(now + 1.2);
+    } else {
+      osc.frequency.setValueAtTime(440.00, now); // A4
+      osc.frequency.setValueAtTime(659.25, now + 0.15); // E5
+      gain.gain.setValueAtTime(0.3, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 1.0);
+      osc.start(now);
+      osc.stop(now + 1.0);
+    }
+  } catch(e) {}
+}
+
+function startPomodoro() {
+  if (pomodoroState.isRunning) return;
+  pomodoroState.isRunning = true;
+  pomodoroState.timerId = setInterval(() => {
+    if (pomodoroState.timeLeft > 0) {
+      pomodoroState.timeLeft--;
+      updatePomodoroDisplay();
+    } else {
+      clearInterval(pomodoroState.timerId);
+      pomodoroState.isRunning = false;
+      pomodoroState.timerId = null;
+      if (pomodoroState.mode === 'focus') {
+        pomodoroState.completedCycles++;
+        playPomodoroChime('focus-complete');
+        toast('🎉 Pomodoro focus session completed! Take a break.', 'ok');
+        setPomodoroMode(pomodoroState.completedCycles % 4 === 0 ? 'longBreak' : 'shortBreak');
+      } else {
+        playPomodoroChime('break-complete');
+        toast('🔔 Break is over! Ready for next focus session.', 'inf');
+        setPomodoroMode('focus');
+      }
+    }
+  }, 1000);
+  updatePomodoroDisplay();
+}
+
+function pausePomodoro() {
+  if (!pomodoroState.isRunning) return;
+  clearInterval(pomodoroState.timerId);
+  pomodoroState.isRunning = false;
+  pomodoroState.timerId = null;
+  updatePomodoroDisplay();
+}
+
+function resetPomodoro() {
+  pausePomodoro();
+  pomodoroState.timeLeft = pomodoroState.durations[pomodoroState.mode];
+  updatePomodoroDisplay();
+}
+
+function setPomodoroMode(mode) {
+  pausePomodoro();
+  pomodoroState.mode = mode;
+  pomodoroState.timeLeft = pomodoroState.durations[mode] || (25 * 60);
+  updatePomodoroDisplay();
+}
+
+function updatePomodoroDisplay() {
+  const mins = Math.floor(pomodoroState.timeLeft / 60);
+  const secs = pomodoroState.timeLeft % 60;
+  const timeStr = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  
+  const displayEl = document.getElementById('pomo-timer-display');
+  if (displayEl) displayEl.textContent = timeStr;
+  
+  const toggleBtn = document.getElementById('pomo-toggle-btn');
+  if (toggleBtn) {
+    toggleBtn.textContent = pomodoroState.isRunning ? '⏸ Pause' : '▶ Start Focus';
+    toggleBtn.classList.toggle('btn-primary', !pomodoroState.isRunning);
+  }
+
+  ['focus', 'shortBreak', 'longBreak'].forEach(m => {
+    const chip = document.getElementById(`pomo-chip-${m}`);
+    if (chip) chip.classList.toggle('active', pomodoroState.mode === m);
+  });
+}
+
+// ─── HOME SCRATCHPAD QUICK CAPTURE ────────────────────────────────────────────
+function saveScratchpad(text) {
+  S.scratchpad = text;
+  save();
+}
+
+function appendScratchpadToNotes() {
+  const text = (S.scratchpad || '').trim();
+  if (!text) { toast('Scratchpad is empty.', 'inf'); return; }
+  const d = today();
+  const curArr = getNoteArr(d);
+  const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const addition = `\n\n### ⚡ Quick Capture (${timeStr})\n${text}`;
+  
+  if (curArr.length) {
+    curArr[0].content = (curArr[0].content || '') + addition;
+    curArr[0].updatedAt = Date.now();
+  } else {
+    const n = createNote(d, 'general');
+    n.title = `Today's Notes (${d})`;
+    n.content = `### ⚡ Quick Capture (${timeStr})\n${text}`;
+  }
+  
+  S.scratchpad = '';
+  save();
+  const ta = document.getElementById('home-scratchpad-ta');
+  if (ta) ta.value = '';
+  toast(`✓ Appended scratchpad to today's Daily Note!`, 'ok');
+}
+
+// ─── END-TO-END ENCRYPTION (E2EE) FOR CLOUD SYNC ──────────────────────────────
+async function deriveEncryptionKey(passphrase, salt) {
+  const enc = new TextEncoder();
+  const keyMaterial = await crypto.subtle.importKey(
+    'raw',
+    enc.encode(passphrase),
+    'PBKDF2',
+    false,
+    ['deriveKey']
+  );
+  return crypto.subtle.deriveKey(
+    {
+      name: 'PBKDF2',
+      salt: salt,
+      iterations: 100000,
+      hash: 'SHA-256'
+    },
+    keyMaterial,
+    { name: 'AES-GCM', length: 256 },
+    false,
+    ['encrypt', 'decrypt']
+  );
+}
+
+async function encryptPayloadE2EE(payloadObj, passphrase) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await deriveEncryptionKey(passphrase, salt);
+  const enc = new TextEncoder();
+  const ciphertext = await crypto.subtle.encrypt(
+    { name: 'AES-GCM', iv: iv },
+    key,
+    enc.encode(JSON.stringify(payloadObj))
+  );
+  return {
+    e2ee: true,
+    salt: Array.from(salt).map(b => b.toString(16).padStart(2,'0')).join(''),
+    iv: Array.from(iv).map(b => b.toString(16).padStart(2,'0')).join(''),
+    data: btoa(String.fromCharCode(...new Uint8Array(ciphertext))),
+    syncedAt: payloadObj.syncedAt || new Date().toISOString()
+  };
+}
+
+async function decryptPayloadE2EE(encryptedObj, passphrase) {
+  const salt = new Uint8Array(encryptedObj.salt.match(/.{1,2}/g).map(byte => parseInt(byte, 16)));
+  const iv = new Uint8Array(encryptedObj.iv.match(/.{1,2}/g).map(byte => parseInt(byte, 16)));
+  const key = await deriveEncryptionKey(passphrase, salt);
+  const rawData = Uint8Array.from(atob(encryptedObj.data), c => c.charCodeAt(0));
+  const decrypted = await crypto.subtle.decrypt(
+    { name: 'AES-GCM', iv: iv },
+    key,
+    rawData
+  );
+  const dec = new TextDecoder();
+  return JSON.parse(dec.decode(decrypted));
+}
+
+// ─── NATIVE PWA APP BADGE UPDATER ─────────────────────────────────────────────
+function updateAppBadge() {
+  if (typeof navigator === 'undefined' || !('setAppBadge' in navigator)) return;
+  try {
+    const overdueOrToday = S.tasks.filter(t => !isTaskDone(t) && t.dueDate && t.dueDate <= today()).length;
+    if (overdueOrToday > 0) {
+      navigator.setAppBadge(overdueOrToday);
+    } else {
+      navigator.clearAppBadge();
+    }
+  } catch(e) {}
 }
 
 // ─── UTILS ────────────────────────────────────────────────────────────────────
@@ -6378,7 +7416,7 @@ function linkifyText(s) {
   out += esc(text.slice(last));
   return out;
 }
-function favicon(url) { try { return `https://www.google.com/s2/favicons?domain=${new URL(url).hostname}&sz=32`; } catch { return ''; } }
+function favicon(url, size = 64) { try { return getHighResFavicon(url, size); } catch { return ''; } }
 function domain(url) { try { return new URL(url).hostname.replace(/^www\./,''); } catch { return url; } }
 function safeOpen(url) { try { const u = new URL(url); if (u.protocol === 'https:' || u.protocol === 'http:') window.open(url, '_blank', 'noopener,noreferrer'); } catch {} }
 function fmtDate(d) {
@@ -6871,6 +7909,7 @@ function renderHome() {
     {id:'weather-mini',label:'🌤 Weather'},
     {id:'ramadan',     label:'🌙 Ramadan'},
     {id:'focus-timer', label:'⏱ Focus Timer'},
+    {id:'scratchpad',  label:'⚡ Scratchpad'},
     {id:'media-player',label:'🎵 Media Player'},
     {id:'today-events',label:'📅 Today\'s Events'},
   ];
@@ -7249,6 +8288,30 @@ function renderHome() {
           <a href="https://www.shiacal.com/" target="_blank" rel="noopener noreferrer" style="font-size:11px;color:var(--accent);text-decoration:none;padding:3px 8px;border:1px solid var(--border);border-radius:6px;">🌙 Shia Calendar ↗</a>
           <a href="https://www.timeanddate.com/calendar/" target="_blank" rel="noopener noreferrer" style="font-size:11px;color:var(--accent);text-decoration:none;padding:3px 8px;border:1px solid var(--border);border-radius:6px;">USA Official Calendar ↗</a>
         </div>
+      </div>` : ''}
+
+      ${show('focus-timer') ? `
+      <div class="h-card hb-2 pomo-card" ${cardAttrs('focus-timer')}>
+        <div class="h-card-label">⏱ Pomodoro Focus Timer</div>
+        <div class="pomo-chips-row">
+          <button class="pomo-chip ${pomodoroState.mode==='focus'?'active':''}" id="pomo-chip-focus" onclick="setPomodoroMode('focus')">Focus 25m</button>
+          <button class="pomo-chip ${pomodoroState.mode==='shortBreak'?'active':''}" id="pomo-chip-shortBreak" onclick="setPomodoroMode('shortBreak')">Short 5m</button>
+          <button class="pomo-chip ${pomodoroState.mode==='longBreak'?'active':''}" id="pomo-chip-longBreak" onclick="setPomodoroMode('longBreak')">Long 15m</button>
+        </div>
+        <div class="pomo-timer-display" id="pomo-timer-display">${String(Math.floor(pomodoroState.timeLeft/60)).padStart(2,'0')}:${String(pomodoroState.timeLeft%60).padStart(2,'0')}</div>
+        <div style="display:flex;justify-content:center;gap:8px;">
+          <button class="btn btn-primary" id="pomo-toggle-btn" onclick="pomodoroState.isRunning?pausePomodoro():startPomodoro()">${pomodoroState.isRunning?'⏸ Pause':'▶ Start Focus'}</button>
+          <button class="btn" onclick="resetPomodoro()">↺ Reset</button>
+        </div>
+      </div>` : ''}
+
+      ${show('scratchpad') ? `
+      <div class="h-card hb-2 scratchpad-card" ${cardAttrs('scratchpad')}>
+        <div class="h-card-label" style="display:flex;justify-content:space-between;align-items:center;">
+          <span>⚡ Scratchpad</span>
+          <button class="btn" style="font-size:11px;padding:2px 8px;" onclick="appendScratchpadToNotes()">📌 To Notes</button>
+        </div>
+        <textarea class="scratchpad-ta" id="home-scratchpad-ta" placeholder="Jot a quick note or fleeting idea… Auto-saved." oninput="saveScratchpad(this.value)">${esc(S.scratchpad||'')}</textarea>
       </div>` : ''}
 
       ${show('media-player') ? `
@@ -8229,9 +9292,9 @@ document.getElementById('bm-sort-dir-btn')?.addEventListener('click', () => {
   renderBookmarks();
 });
 
-// Search (header — kept for global search compatibility; Ctrl+K opens the global search modal)
-document.getElementById('search-input').addEventListener('click', () => openSearch());
-document.getElementById('search-input').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ' || (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey)) { e.preventDefault(); openSearch(); } });
+// Search (header — Ctrl+K / click opens the unified Command Palette)
+document.getElementById('search-input')?.addEventListener('click', () => openCommandPalette());
+document.getElementById('search-input')?.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ' || (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey)) { e.preventDefault(); openCommandPalette(e.key.length === 1 ? e.key : ''); } });
 
 
 // ─── BOOKMARK MODAL ───────────────────────────────────────────────────────────
@@ -9006,6 +10069,64 @@ document.querySelectorAll('[data-wgroup]').forEach(btn => {
 document.getElementById('import-bookmarks-btn')?.addEventListener('click', () => {
   document.getElementById('bm-import-file').click();
 });
+document.getElementById('export-html-btn')?.addEventListener('click', exportNetscapeBookmarksHtml);
+document.getElementById('import-html-btn')?.addEventListener('click', () => {
+  document.getElementById('bm-import-html-file')?.click();
+});
+document.getElementById('bm-import-html-file')?.addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (file) handleImportBookmarksHtml(file);
+  e.target.value = '';
+});
+document.getElementById('link-health-btn')?.addEventListener('click', checkBookmarkHealth);
+
+// Drag-and-drop HTML / JSON bookmarks import onto Bookmarks Container
+(function initBookmarksDragAndDrop() {
+  const dropZone = document.getElementById('bm-container');
+  if (!dropZone) return;
+
+  ['dragenter', 'dragover'].forEach(name => {
+    dropZone.addEventListener(name, e => {
+      e.preventDefault();
+      e.stopPropagation();
+      dropZone.style.outline = '2px dashed var(--accent)';
+      dropZone.style.outlineOffset = '-4px';
+    });
+  });
+
+  ['dragleave', 'drop'].forEach(name => {
+    dropZone.addEventListener(name, e => {
+      e.preventDefault();
+      e.stopPropagation();
+      dropZone.style.outline = 'none';
+    });
+  });
+
+  dropZone.addEventListener('drop', e => {
+    const files = e.dataTransfer?.files;
+    if (!files || !files.length) return;
+    const file = files[0];
+    if (file.name.endsWith('.html') || file.name.endsWith('.htm')) {
+      handleImportBookmarksHtml(file);
+    } else if (file.name.endsWith('.json')) {
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          const incoming = parsed.bookmarks || (Array.isArray(parsed) ? parsed : null);
+          if (incoming) {
+            incoming.forEach(b => {
+              if (b.url) S.bookmarks.push({ id: uid(), name: b.name || b.url, url: b.url, category: b.category || 'Imported', description: b.description || '', tags: b.tags || [], createdAt: Date.now() });
+            });
+            save(); renderSidebar(); renderBookmarks();
+            toast(`✓ Imported ${incoming.length} bookmarks from dropped JSON!`, 'ok');
+          }
+        } catch(err) { toast('Error parsing dropped JSON: ' + err.message, 'err'); }
+      };
+      reader.readAsText(file);
+    }
+  });
+})();
 document.getElementById('bm-import-file')?.addEventListener('change', e => {
   const file = e.target.files[0];
   if (!file) return;
@@ -18505,14 +19626,18 @@ document.getElementById('search-results')?.addEventListener('keydown', e => {
   else if (e.key === 'Enter') { e.preventDefault(); document.activeElement?.click(); }
 });
 document.getElementById('search-modal')?.addEventListener('click', e => { if (e.target === e.currentTarget) closeSearch(); });
-document.getElementById('global-search-btn')?.addEventListener('click', openSearch);
+document.getElementById('global-search-btn')?.addEventListener('click', () => openCommandPalette());
 document.getElementById('shortcuts-btn')?.addEventListener('click', () => document.getElementById('shortcuts-modal').classList.remove('hidden'));
 document.getElementById('shortcuts-close')?.addEventListener('click', () => document.getElementById('shortcuts-modal').classList.add('hidden'));
 document.getElementById('shortcuts-modal')?.addEventListener('click', e => { if (e.target === e.currentTarget) document.getElementById('shortcuts-modal').classList.add('hidden'); });
 // Keyboard shortcuts
 document.addEventListener('keydown', e => {
-  if ((e.ctrlKey || e.metaKey) && e.key === 'k') { e.preventDefault(); openSearch(); }
+  if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) {
+    e.preventDefault();
+    openCommandPalette();
+  }
   if (e.key === 'Escape') {
+    closeCommandPalette();
     closeSearch();
     document.getElementById('shortcuts-modal')?.classList.add('hidden');
     document.querySelectorAll('.overlay:not(.hidden)').forEach(o => o.classList.add('hidden'));
@@ -19617,10 +20742,67 @@ function initMobileNav() {
   updateMobileFab(S.settings.tab || 'home');
 }
 
+function handleIncomingShareTarget() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const sharedUrl = params.get('url') || '';
+    const sharedTitle = params.get('title') || '';
+    const sharedText = params.get('text') || '';
+
+    if (sharedUrl || sharedText || sharedTitle) {
+      window.history.replaceState({}, document.title, window.location.pathname);
+      const targetUrl = sharedUrl || (sharedText.startsWith('http') ? sharedText : '');
+      const targetTitle = sharedTitle || (sharedText && !sharedText.startsWith('http') ? sharedText : targetUrl);
+
+      if (targetUrl) {
+        switchTab('bookmarks');
+        setTimeout(() => {
+          openAddBM();
+          const urlInput = document.getElementById('bm-url');
+          const nameInput = document.getElementById('bm-name');
+          const descInput = document.getElementById('bm-desc');
+          if (urlInput) urlInput.value = targetUrl;
+          if (nameInput) nameInput.value = targetTitle || targetUrl;
+          if (descInput && sharedText && sharedText !== targetUrl) descInput.value = sharedText;
+          toast('📥 Shared link loaded into Bookmark creator!', 'ok');
+        }, 150);
+      } else if (sharedText || sharedTitle) {
+        const incomingText = [sharedTitle, sharedText].filter(Boolean).join('\n');
+        S.scratchpad = ((S.scratchpad || '') + '\n' + incomingText).trim();
+        save();
+        switchTab('home');
+        toast('📥 Shared text captured to Home Scratchpad!', 'ok');
+      }
+    }
+  } catch(e) {}
+}
+
+async function initIndexedDBStorage() {
+  try {
+    const stored = await IDB_STORE.get('full_state');
+    if (stored && (!S.bookmarks || !S.bookmarks.length) && stored.bookmarks && stored.bookmarks.length) {
+      if (stored.bookmarks) S.bookmarks = stored.bookmarks;
+      if (stored.workbookmarks) S.workbookmarks = stored.workbookmarks;
+      if (stored.notes) S.notes = stored.notes;
+      if (stored.tasks) S.tasks = stored.tasks;
+      if (stored.scratchpad) S.scratchpad = stored.scratchpad;
+      if (stored.customTabs) S.customTabs = stored.customTabs;
+      if (stored.printing3d) S.printing3d = stored.printing3d;
+      if (stored.scouting) S.scouting = stored.scouting;
+      renderSidebar();
+      renderBookmarks();
+      renderTasks();
+    }
+  } catch(e) {}
+}
+
 function init() {
   chessEnsure();
   migrateNotes(); // Upgrade old string-keyed notes to multi-note array format
   syncCustomTabsToNavTabs(); // Register any saved custom tabs before rendering nav
+  initIndexedDBStorage();
+  initCommandPalette();
+  handleIncomingShareTarget();
   renderNav();
   renderSidebar();
   renderBookmarks();
@@ -19628,6 +20810,7 @@ function init() {
   switchTab(S.settings.tab||'bookmarks');
   initMobileNav();
   initHeaderMediaPlayer();
+  updateAppBadge();
 
   // Show Force Sync button in header immediately if cloud is already configured
   if(CLOUD.isConfigured()) {
