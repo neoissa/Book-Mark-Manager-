@@ -2,11 +2,11 @@
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#7c5cfc">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="MyHub">
   <meta name="application-name" content="MyHub">
   <meta name="description" content="MyHub bookmark and media dashboard">
@@ -19,7 +19,15 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer">
   <style>
-    /* ===== VARIABLES ===== */
+    /* ===== SAFE AREA & ROOT VARIABLES ===== */
+    :root {
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+      --hdr-height: calc(52px + var(--safe-top));
+      --bot-nav-height: calc(58px + var(--safe-bottom));
+    }
     :root[data-theme="dark"] {
       --bg: #0d0b14;
       --surface: #161224;
@@ -2830,8 +2838,10 @@
       background: var(--surface); border-top: 1px solid var(--border);
       z-index: 150; padding: 0; box-shadow: 0 -4px 20px rgba(0,0,0,0.18);
       justify-content: stretch; align-items: stretch;
-      height: calc(60px + env(safe-area-inset-bottom)); overflow: hidden;
-      padding-bottom: env(safe-area-inset-bottom);
+      height: calc(58px + env(safe-area-inset-bottom, 0px)); overflow: hidden;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
     }
     .mobile-bottom-nav .mob-nav-item {
       flex: 1; display: flex; flex-direction: column; align-items: center;
@@ -2840,126 +2850,283 @@
       background: transparent; transition: all 0.15s; min-width: 0;
       -webkit-tap-highlight-color: transparent; user-select: none;
     }
-    .mobile-bottom-nav .mob-nav-item:hover { color: var(--text); background: var(--surface-2); }
+    .mobile-bottom-nav .mob-nav-item:hover, .mobile-bottom-nav .mob-nav-item:active { color: var(--text); background: var(--surface-2); }
     .mobile-bottom-nav .mob-nav-item.active { color: var(--accent-light); }
     .mobile-bottom-nav .mob-nav-item .mob-icon { font-size: 18px; line-height: 1; color: var(--tab-color, var(--text-3)); transition: color 0.15s; }
     .mobile-bottom-nav .mob-nav-item.active .mob-icon { color: var(--tab-color, var(--accent-light)); filter: brightness(1.15); }
     .mobile-bottom-nav .mob-nav-item .mob-label { font-size: 9.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
     .mobile-bottom-nav .mob-nav-item.mob-more .mob-icon { font-size: 16px; color: var(--text-3); }
 
-    /* Add padding to main content on mobile so bottom nav doesn't cover content */
-    @media (max-width: 720px) {
-      body { overflow: hidden; overscroll-behavior: none; }
+    /* Mobile Floating Action Button (FAB) */
+    .mobile-fab {
+      display: none;
+      position: fixed;
+      right: max(16px, env(safe-area-inset-right, 16px));
+      bottom: calc(66px + env(safe-area-inset-bottom, 0px));
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.2);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.35), 0 2px 6px rgba(124,92,252,0.4);
+      z-index: 140;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.15s, box-shadow 0.15s;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    .mobile-fab:active {
+      transform: scale(0.90);
+      background: var(--accent-light);
+    }
+
+    /* Daily Notes Mobile Segmented Switcher */
+    .notes-mobile-nav {
+      display: none;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      margin-bottom: 8px;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .notes-mob-btn {
+      flex: 1;
+      padding: 7px 4px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-2);
+      background: transparent;
+      border: none;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .notes-mob-btn.active {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 2px 6px var(--accent-dim);
+    }
+    .notes-mob-back-btn {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 8px;
+      border-radius: 6px;
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+      color: var(--text-2);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* =========================================================
+       COMPREHENSIVE RESPONSIVE STYLES (MOBILE / TABLET / PHONES)
+       ========================================================= */
+    @media (max-width: 768px) {
+      body {
+        overflow: hidden;
+        overscroll-behavior: none;
+        -webkit-font-smoothing: antialiased;
+      }
+
       .mobile-menu-btn { display: inline-flex; }
       .mobile-bottom-nav { display: flex; }
+      .mobile-fab { display: flex; }
+      .notes-mobile-nav { display: flex; }
 
-      /* Push body content up so it's not behind the fixed bottom nav */
-      .body-layout { height: calc(100vh - 54px - 60px - env(safe-area-inset-bottom)); }
-
-      /* Header adjustments */
-      .header { padding: 0 10px; gap: 8px; }
-      .hdr-clock, .hdr-cal-link, .hdr-media { display: none; }
-      .header-right .btn:not(#add-bm-btn):not(#sync-btn):not(#install-app-btn) { display: none; }
-      /* Show the add bookmark btn as icon-only on very small screens */
-      @media (max-width: 400px) {
-        #add-bm-btn span, #add-bm-btn { font-size: 0; padding: 6px 10px; }
-        #add-bm-btn svg { width: 16px; height: 16px; margin: 0; }
+      /* Safe-area aware Header */
+      .header {
+        height: var(--hdr-height);
+        padding: var(--safe-top) max(10px, var(--safe-right)) 0 max(10px, var(--safe-left));
+        gap: 8px;
       }
-      .search-wrap { max-width: none; }
+      .hdr-clock, .hdr-cal-link, .hdr-media { display: none !important; }
+      .header-right .btn:not(#add-bm-btn):not(#sync-btn):not(#install-app-btn):not(#global-search-btn) { display: none !important; }
+      #shortcuts-btn { display: none !important; }
+      
+      /* Search in Header: full touch */
+      .search-wrap { max-width: none; flex: 1; }
+      .search-input { font-size: 16px !important; min-height: 38px; }
 
-      /* Toolbar: allow horizontal scrolling on small screens — !important overrides inline flex-wrap:wrap */
-      .toolbar { flex-wrap: nowrap !important; overflow-x: auto; padding-bottom: 6px; -webkit-overflow-scrolling: touch; }
-      .toolbar::-webkit-scrollbar { height: 0; }
+      /* Push body content between safe-area header and safe-area bottom nav */
+      .body-layout {
+        height: calc(100vh - var(--hdr-height) - var(--bot-nav-height));
+        height: calc(100dvh - var(--hdr-height) - var(--bot-nav-height));
+      }
 
-      /* Panels — reduce outer padding */
-      .panel { padding: 12px 12px; }
+      /* Panels */
+      .panel {
+        padding: 10px 10px;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+      }
 
-      /* Home bento full width */
-      .home-bento { grid-template-columns: 1fr; grid-auto-rows: auto; }
+      /* Horizontal scrolling for all toolbars & subnavs with smooth touch inertia */
+      .toolbar, .scouting-subnav, .tdp-subnav, .ct-subnav, .chess-subnav, .notes-md-toolbar, .work-subcat-bar, .task-quick-dates-bar, .task-tags-bar, .notes-filter-pills {
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        padding-bottom: 4px !important;
+      }
+      .toolbar::-webkit-scrollbar,
+      .scouting-subnav::-webkit-scrollbar,
+      .tdp-subnav::-webkit-scrollbar,
+      .ct-subnav::-webkit-scrollbar,
+      .chess-subnav::-webkit-scrollbar,
+      .notes-md-toolbar::-webkit-scrollbar,
+      .work-subcat-bar::-webkit-scrollbar,
+      .task-quick-dates-bar::-webkit-scrollbar,
+      .task-tags-bar::-webkit-scrollbar,
+      .notes-filter-pills::-webkit-scrollbar { height: 0; display: none; }
+
+      /* === HOME BENTO GRID === */
+      .home-bento { grid-template-columns: 1fr; grid-auto-rows: auto; gap: 10px; }
       .hb-1,.hb-2,.hb-3,.hb-4,.hb-full { grid-column: 1/-1; grid-row: auto; }
       .hr-1,.hr-2,.hr-3,.hr-4,.hr-5 { grid-row: auto; }
-      .home-hero { border-radius: 12px; padding: 16px; }
-      .home-hero-greeting { font-size: 20px; }
+      .home-hero { border-radius: 12px; padding: 14px; }
+      .home-hero-greeting { font-size: 19px; }
 
-      /* Bookmarks grid: larger cards on phones for readability */
-      .bm-grid { grid-template-columns: 1fr; gap: 10px; padding: 10px 8px; }
+      /* === BOOKMARKS & WORK BOOKMARKS === */
+      .bm-grid { grid-template-columns: 1fr; gap: 10px; padding: 8px 4px; }
       .bm-card { padding: 12px; }
       .bm-name { font-size: 14px; }
       .bm-domain, .bm-desc { font-size: 12px; }
-      .bm-row { padding: 14px 12px; }
-      .bm-row-name { font-size: 14px; }
-      .bm-row-acts { opacity: 1; }
+      .bm-row { padding: 12px 10px; }
+      .bm-row-name { font-size: 13.5px; }
+      .bm-actions, .bm-row-acts { opacity: 1 !important; }
 
-      /* Videos: keep one readable card per row on phones */
-      .yt-grid, .lat-grid { grid-template-columns: 1fr; gap: 10px; }
+      /* === DAILY NOTES === */
+      .notes-wrap {
+        flex-direction: column !important;
+        height: 100% !important;
+        gap: 0 !important;
+      }
+      .notes-mob-back-btn { display: inline-flex !important; }
+
+      /* List view mode */
+      .notes-mode-list #notes-sidebar { display: flex !important; width: 100% !important; flex: 1 !important; max-width: none !important; }
+      .notes-mode-list #notes-editor-container { display: none !important; }
+
+      /* Edit view mode */
+      .notes-mode-edit #notes-sidebar { display: none !important; }
+      .notes-mode-edit #notes-editor-container { display: flex !important; width: 100% !important; flex: 1 !important; }
+      .notes-mode-edit .notes-ta { display: block !important; }
+      .notes-mode-edit .notes-preview-pane { display: none !important; }
+      .notes-mode-edit .notes-split-btn { display: none !important; }
+
+      /* Preview view mode */
+      .notes-mode-preview #notes-sidebar { display: none !important; }
+      .notes-mode-preview #notes-editor-container { display: flex !important; width: 100% !important; flex: 1 !important; }
+      .notes-mode-preview .notes-ta { display: none !important; }
+      .notes-mode-preview .notes-preview-pane { display: block !important; width: 100% !important; }
+      .notes-mode-preview .notes-md-toolbar { display: none !important; }
+      .notes-mode-preview .notes-meta-row { display: none !important; }
+
+      .notes-ta { font-size: 16px !important; }
+      .notes-preview-pane { padding: 12px 8px !important; font-size: 15px !important; }
+
+      /* === TASKS & WORKFLOW === */
+      .tasks-top { flex-wrap: wrap !important; gap: 8px !important; }
+      .task-input-bar {
+        flex-direction: column !important;
+        gap: 8px !important;
+        padding: 10px !important;
+      }
+      .task-input-row-top { width: 100% !important; }
+      .task-input-row-bot { width: 100% !important; display: flex !important; flex-wrap: wrap !important; gap: 6px !important; }
+      .task-item { padding: 10px 10px !important; gap: 8px !important; }
+      .task-subtasks-wrap { padding-left: 18px !important; }
+      .task-subtask-row { min-height: 38px !important; }
+
+      /* === WHITEBOARD === */
+      #panel-whiteboard { touch-action: none !important; overscroll-behavior: none !important; }
+      #wb-canvas { touch-action: none !important; }
+
+      /* === CHESS === */
+      .chess-layout-wrap { flex-direction: column !important; align-items: center !important; gap: 12px !important; }
+      .chess-board-container { width: 100% !important; max-width: min(calc(100vw - 28px), 380px) !important; aspect-ratio: 1 !important; margin: 0 auto !important; }
+      .chess-sidebar-panel { width: 100% !important; max-width: min(calc(100vw - 28px), 380px) !important; }
+
+      /* === VIDEOS & LATMIYAT & MEDIA === */
+      .yt-grid, .lat-grid { grid-template-columns: 1fr !important; gap: 10px !important; }
       .yt-card { border-radius: 12px; }
-      .yt-card-body { padding: 10px 12px 12px; }
-      .yt-card-title { font-size: 13px; -webkit-line-clamp: 2; }
       .yt-thumb-wrap { aspect-ratio: 16 / 9; height: auto; }
-      .yt-grid[data-size="xs"] .yt-card,
-      .yt-grid[data-size="compact"] .yt-card,
-      .lat-grid[data-size="xs"] .yt-card,
-      .lat-grid[data-size="compact"] .yt-card { display: block; }
-      .yt-grid[data-size="xs"] .yt-thumb-wrap,
-      .yt-grid[data-size="compact"] .yt-thumb-wrap,
-      .lat-grid[data-size="xs"] .yt-thumb-wrap,
-      .lat-grid[data-size="compact"] .yt-thumb-wrap { width: 100%; height: auto; aspect-ratio: 16 / 9; }
+      .yt-player-bar { flex-wrap: nowrap !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch !important; gap: 6px; }
+      .yt-player-title { max-width: 130px; flex-shrink: 1; }
+      .yt-iframe { min-height: 190px; }
 
-      /* Modals fit the screen and scroll when keyboard is open */
-      .modal { width: 96%; max-width: none; margin: 8px; padding: 16px; max-height: 85vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+      /* === SECTION GRIDS === */
+      .scout-links-grid, .tdp-links-grid, .ct-grid, .scout-video-grid, .tdp-video-grid, .apps-grid, .widgets-grid, .shopping-grid, .books-grid, .games-grid, .prompts-grid {
+        grid-template-columns: 1fr !important;
+        gap: 10px !important;
+      }
+
+      /* === ALL MODALS (BOTTOM SHEET BEHAVIOR ON PHONES) === */
+      .modal-wrap, .modal-backdrop, .modal-overlay {
+        align-items: flex-end !important;
+        justify-content: center !important;
+        padding: 0 !important;
+      }
+      .modal {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        border-radius: 20px 20px 0 0 !important;
+        max-height: 90vh !important;
+        max-height: 90dvh !important;
+        padding: 18px 16px max(24px, env(safe-area-inset-bottom, 24px)) 16px !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        box-shadow: 0 -8px 32px rgba(0,0,0,0.5) !important;
+      }
+      .modal-close, .modal-close-btn {
+        min-width: 42px !important;
+        min-height: 42px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        font-size: 18px !important;
+      }
 
       /* Prevent iOS auto-zoom on input focus (requires font-size >= 16px) */
       .fin, .fin.fin-title, .search-input, .task-edit-input, .wth-in, .field-input,
       input[type="text"], input[type="url"], input[type="email"], input[type="search"],
-      input[type="password"], input[type="number"], textarea, select { font-size: 16px !important; }
-
-      /* Toast: float above bottom nav */
-      .toasts { bottom: calc(60px + env(safe-area-inset-bottom) + 10px); right: 10px; }
-
-      /* Make buttons bigger touch targets */
-      .btn { min-height: 44px; }
-      .act-btn { min-width: 44px; min-height: 44px; }
-
-      /* Larger touch target for bottom nav items */
-      .mob-nav-item { min-height: 44px; }
-
-      /* === YOUTUBE / VIDEO PLAYER === */
-      /* Player control bar: scroll horizontally instead of wrapping vertically */
-      .yt-player-bar { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; gap: 6px; padding-bottom: 10px; }
-      .yt-player-bar::-webkit-scrollbar { height: 0; }
-      /* Give player title a max-width so it doesn't push buttons off-screen */
-      .yt-player-title { max-width: 140px; flex-shrink: 1; }
-      /* Ensure the iframe always shows even when the bar is tall */
-      .yt-iframe { min-height: 200px; }
-
-      /* Panels that manage their own internal scrolling must be overflow:hidden
-         so iOS Safari can correctly resolve height:100% on their flex children */
-      #panel-videos, #panel-latmiyat, #panel-media, #panel-shopping,
-      #panel-books, #panel-socialmedia, #panel-prompts,
-      #panel-learning, #panel-noor, #panel-whiteboard, #panel-shiacalendar { overflow: hidden; }
-
-      /* === SUBNAVS === */
-      /* Scouting, TDP, and Custom-Tab subnavs: scroll horizontally (same pattern as toolbar) */
-      .scouting-subnav, .tdp-subnav, .ct-subnav {
-        flex-wrap: nowrap !important; overflow-x: auto; -webkit-overflow-scrolling: touch;
+      input[type="password"], input[type="number"], textarea, select {
+        font-size: 16px !important;
       }
-      .scouting-subnav::-webkit-scrollbar,
-      .tdp-subnav::-webkit-scrollbar,
-      .ct-subnav::-webkit-scrollbar { height: 0; }
 
-      /* === LINK / VIDEO GRIDS === */
-      /* Force single-column on phones for all section grids */
-      .scout-links-grid, .tdp-links-grid, .ct-grid { grid-template-columns: 1fr; }
-      .scout-video-grid, .tdp-video-grid { grid-template-columns: 1fr; }
+      /* Floating Toast above bottom nav */
+      .toasts {
+        bottom: calc(64px + env(safe-area-inset-bottom, 0px) + 8px) !important;
+        right: 12px !important;
+        left: 12px !important;
+        max-width: none !important;
+      }
 
-      /* === BOOKMARK CARD ACTIONS === */
-      /* Touch devices have no hover — keep action buttons always visible */
-      .bm-actions { opacity: 1; }
+      /* Touch target heights */
+      .btn { min-height: 42px; }
+      .act-btn { min-width: 42px; min-height: 42px; }
+      .mob-nav-item { min-height: 44px; }
     }
 
     @media (max-width: 400px) {
-      .header { padding: 0 8px; gap: 6px; }
+      .header { padding: var(--safe-top) 8px 0 8px; gap: 6px; }
       #add-bm-btn .btn-text { display: none; }
+      .notes-mob-btn { font-size: 11px; padding: 6px 2px; }
     }
   </style>
 </head>
@@ -2993,6 +3160,11 @@
 
   <!-- ===== MOBILE BOTTOM NAV ===== -->
   <nav class="mobile-bottom-nav" id="mobile-bottom-nav" aria-label="Main navigation"></nav>
+
+  <!-- ===== MOBILE FLOATING ACTION BUTTON (FAB) ===== -->
+  <button class="mobile-fab" id="mobile-fab" aria-label="Quick Action" title="Quick Action" onclick="handleMobileFabClick()">
+    <span id="mobile-fab-icon">＋</span>
+  </button>
 
   <!-- ===== HEADER ===== -->
   <header class="header">
@@ -3293,7 +3465,12 @@
           </button>
           <input type="file" id="notes-import-file" accept=".json,.csv" style="display:none;">
         </div>
-        <div class="notes-wrap">
+        <div class="notes-mobile-nav" id="notes-mobile-nav">
+          <button class="notes-mob-btn active" id="notes-mob-tab-list" onclick="setNotesMobileMode('list')">📅 Notes (<span id="notes-mob-count">0</span>)</button>
+          <button class="notes-mob-btn" id="notes-mob-tab-edit" onclick="setNotesMobileMode('edit')">✍️ Edit</button>
+          <button class="notes-mob-btn" id="notes-mob-tab-prev" onclick="setNotesMobileMode('preview')">👁️ Preview</button>
+        </div>
+        <div class="notes-wrap notes-mode-list" id="notes-wrap">
           <div class="notes-left" id="notes-sidebar">
             <input class="notes-search" id="notes-search" type="search" placeholder="🔍 Search notes…" autocomplete="off">
             <div class="notes-filter-pills" id="notes-filter-pills">
@@ -3309,6 +3486,7 @@
           </div>
           <div class="notes-editor" id="notes-editor-container">
             <div class="notes-hdr">
+              <button class="notes-mob-back-btn" id="notes-mob-back-btn" onclick="setNotesMobileMode('list')">← List</button>
               <div class="notes-hdr-title" id="note-title">Today's Notes</div>
               <div class="notes-word-count" id="notes-word-count">0 words</div>
               <div class="save-dot ok" id="save-dot">✓ Saved</div>
@@ -6287,9 +6465,10 @@ function switchTab(tab) {
   document.querySelectorAll('[data-tab]').forEach(el => el.classList.toggle('active', el.dataset.tab===tab));
   renderNav();
   document.getElementById('cat-section').style.display = (tab==='bookmarks' || tab==='workbookmarks') ? '' : 'none';
-  // Mobile: close drawer and sync bottom nav
+  // Mobile: close drawer and sync bottom nav & FAB
   closeMobileDrawer();
   renderMobileBottomNav();
+  updateMobileFab(tab);
   if (tab==='home')           renderHome();
   if (tab==='bookmarks')      renderBookmarks();
   if (tab==='workbookmarks')  renderWorkBookmarks();
@@ -9248,6 +9427,25 @@ function simpleMarkdown(md) {
   return html;
 }
 
+let _notesMobileMode = 'list';
+function setNotesMobileMode(mode) {
+  _notesMobileMode = mode;
+  const wrap = document.getElementById('notes-wrap');
+  if (wrap) {
+    wrap.classList.remove('notes-mode-list', 'notes-mode-edit', 'notes-mode-preview');
+    wrap.classList.add(`notes-mode-${mode}`);
+  }
+  const btnList = document.getElementById('notes-mob-tab-list');
+  const btnEdit = document.getElementById('notes-mob-tab-edit');
+  const btnPrev = document.getElementById('notes-mob-tab-prev');
+  if (btnList) btnList.classList.toggle('active', mode === 'list');
+  if (btnEdit) btnEdit.classList.toggle('active', mode === 'edit');
+  if (btnPrev) btnPrev.classList.toggle('active', mode === 'preview');
+  if (mode === 'preview') {
+    renderNotesPreview();
+  }
+}
+
 function renderNotes() {
   const allDates = [...new Set([today(), ...Object.keys(S.notes)])].sort().reverse();
   const q = notesSearchQ.trim().toLowerCase();
@@ -9269,6 +9467,9 @@ function renderNotes() {
 
   const badge = document.getElementById('notes-count-badge');
   if (badge) badge.textContent = q ? `Found in ${filteredDates.length} days` : `${totalNoteCount} note${totalNoteCount!==1?'s':''}`;
+
+  const mobCount = document.getElementById('notes-mob-count');
+  if (mobCount) mobCount.textContent = totalNoteCount;
 
   document.getElementById('notes-date-list').innerHTML = filteredDates.map(d => {
     let arr = getNoteArr(d);
@@ -9310,6 +9511,9 @@ function renderNotes() {
     S.settings.noteDate = el.dataset.date;
     currentNoteId = el.dataset.id;
     save(); loadNote(); renderNotes();
+    if (window.innerWidth <= 768) {
+      setNotesMobileMode('edit');
+    }
   }));
 
   document.querySelectorAll('#notes-date-list .nd-del').forEach(btn => btn.addEventListener('click', e => {
@@ -9342,6 +9546,9 @@ function renderNotes() {
     S.settings.noteDate = date;
     currentNoteId = newNote.id;
     save(); renderNotes(); loadNote();
+    if (window.innerWidth <= 768) {
+      setNotesMobileMode('edit');
+    }
     setTimeout(() => { const ti = document.getElementById('note-title-input'); if (ti) ti.focus(); }, 50);
   }));
 
@@ -18477,7 +18684,7 @@ function initWhiteboard() {
   canvas.addEventListener('mouseup', stopDrawing);
   canvas.addEventListener('mouseleave', stopDrawing);
   
-  // Touch events for mobile
+  // Touch events for mobile (with passive: false to prevent scrolling while drawing)
   canvas.addEventListener('touchstart', (e) => {
     e.preventDefault();
     const touch = e.touches[0];
@@ -18486,7 +18693,7 @@ function initWhiteboard() {
       clientY: touch.clientY
     });
     canvas.dispatchEvent(mouseEvent);
-  });
+  }, { passive: false });
   
   canvas.addEventListener('touchmove', (e) => {
     e.preventDefault();
@@ -18496,13 +18703,18 @@ function initWhiteboard() {
       clientY: touch.clientY
     });
     canvas.dispatchEvent(mouseEvent);
-  });
+  }, { passive: false });
   
   canvas.addEventListener('touchend', (e) => {
     e.preventDefault();
     const mouseEvent = new MouseEvent('mouseup', {});
     canvas.dispatchEvent(mouseEvent);
-  });
+  }, { passive: false });
+  
+  canvas.addEventListener('touchcancel', (e) => {
+    const mouseEvent = new MouseEvent('mouseup', {});
+    canvas.dispatchEvent(mouseEvent);
+  }, { passive: true });
   
   // Handle window resize
   const handleResize = () => {
@@ -19301,6 +19513,86 @@ function renderMobileBottomNav() {
   if (moreBtn) moreBtn.addEventListener('click', openMobileDrawer);
 }
 
+function updateMobileFab(tab) {
+  const fab = document.getElementById('mobile-fab');
+  const icon = document.getElementById('mobile-fab-icon');
+  if (!fab || !icon) return;
+
+  const isMobile = window.innerWidth <= 768;
+  fab.style.display = isMobile ? 'flex' : 'none';
+
+  if (tab === 'bookmarks' || tab === 'workbookmarks') {
+    icon.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>`;
+    fab.title = 'Add Bookmark';
+  } else if (tab === 'notes') {
+    icon.innerHTML = `✏️`;
+    fab.title = 'New Note';
+  } else if (tab === 'tasks') {
+    icon.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>`;
+    fab.title = 'Add Task';
+  } else if (tab === 'videos' || tab === 'latmiyat' || tab === 'media') {
+    icon.innerHTML = `➕`;
+    fab.title = 'Add Media';
+  } else if (tab === 'prompts') {
+    icon.innerHTML = `➕`;
+    fab.title = 'Add Prompt';
+  } else if (tab === 'shopping' || tab === 'learning' || tab === 'books' || tab === 'games') {
+    icon.innerHTML = `➕`;
+    fab.title = 'Add Item';
+  } else if (tab === 'whiteboard') {
+    icon.innerHTML = `🧹`;
+    fab.title = 'Clear Board';
+  } else {
+    icon.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>`;
+    fab.title = 'Add';
+  }
+}
+
+function handleMobileFabClick() {
+  const tab = S.settings.tab || 'home';
+  if (tab === 'bookmarks') {
+    openAddBM();
+  } else if (tab === 'workbookmarks') {
+    openAddWorkBM();
+  } else if (tab === 'notes') {
+    const d = S.settings.noteDate || today();
+    const newNote = createNote(d, 'general');
+    currentNoteId = newNote.id;
+    save();
+    renderNotes();
+    setNotesMobileMode('edit');
+    setTimeout(() => { const ti = document.getElementById('note-title-input'); if (ti) ti.focus(); }, 80);
+  } else if (tab === 'tasks') {
+    const inp = document.getElementById('task-input');
+    if (inp) {
+      inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      inp.focus();
+    }
+  } else if (tab === 'prompts') {
+    openAddPromptModal();
+  } else if (tab === 'videos') {
+    openYTEditModal(null);
+  } else if (tab === 'latmiyat') {
+    const btn = document.getElementById('lat-add-btn');
+    if (btn) btn.click();
+  } else if (tab === 'media') {
+    openMediaEditModal(null);
+  } else if (tab === 'shopping') {
+    const inp = document.getElementById('shop-name');
+    if (inp) { inp.scrollIntoView({ behavior: 'smooth', block: 'center' }); inp.focus(); }
+  } else if (tab === 'books') {
+    openBklEditModal(null);
+  } else if (tab === 'games') {
+    const inp = document.getElementById('games-title-in');
+    if (inp) { inp.scrollIntoView({ behavior: 'smooth', block: 'center' }); inp.focus(); }
+  } else if (tab === 'whiteboard') {
+    const btn = document.getElementById('wb-clear-btn');
+    if (btn) btn.click();
+  } else {
+    openAddBM();
+  }
+}
+
 function initMobileNav() {
   const menuBtn   = document.getElementById('mobile-menu-btn');
   const overlay   = document.getElementById('mobile-overlay');
@@ -19318,7 +19610,11 @@ function initMobileNav() {
       if (dx > SWIPE_CLOSE_THRESHOLD) closeMobileDrawer();
     }, { passive: true });
   }
+  window.addEventListener('resize', () => {
+    updateMobileFab(S.settings.tab || 'home');
+  });
   renderMobileBottomNav();
+  updateMobileFab(S.settings.tab || 'home');
 }
 
 function init() {
