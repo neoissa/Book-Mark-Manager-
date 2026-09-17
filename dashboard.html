@@ -1048,6 +1048,10 @@
       font-family: inherit; line-height: 1.3;
     }
     .notes-font-btn:hover { background: var(--surface-2); color: var(--text); }
+    .notes-editor.split-view .notes-body-wrap { display: grid; grid-template-columns: 1fr 1fr; }
+    .notes-editor.split-view .notes-ta { display: block !important; border-right: 1px solid var(--border); border-radius: 0; }
+    .notes-editor.split-view .notes-preview-pane { display: block !important; flex: 1; }
+    .notes-body-wrap { display: flex; flex: 1; overflow: hidden; min-height: 0; position: relative; }
     .notes-ta {
       flex: 1; background: transparent; border: none; padding: 14px;
       color: var(--text); font-size: var(--note-font-size, 13.5px); line-height: 1.75; resize: none; outline: none;
@@ -1060,7 +1064,18 @@
     }
     .notes-preview-pane.active { display: block; }
     .notes-ta.hidden-ta { display: none; }
+    /* Enhanced Markdown Render Styling */
+    .notes-preview-pane table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 12.5px; border-radius: 6px; overflow: hidden; }
+    .notes-preview-pane th, .notes-preview-pane td { border: 1px solid var(--border); padding: 7px 11px; text-align: left; }
+    .notes-preview-pane th { background: var(--surface-2); font-weight: 600; color: var(--text); }
+    .notes-preview-pane tr:nth-child(even) td { background: var(--surface-2); }
+    .notes-preview-pane blockquote { border-left: 3px solid var(--accent); margin: 10px 0; padding: 6px 12px; color: var(--text-2); background: var(--accent-dim); border-radius: 0 6px 6px 0; }
+    .notes-preview-pane mark { background: rgba(255, 220, 0, 0.25); color: inherit; padding: 1px 4px; border-radius: 3px; font-weight: 500; }
+    .notes-chk-item { display: flex; align-items: center; gap: 8px; padding: 3px 0; }
+    .notes-chk-item input[type="checkbox"] { cursor: pointer; accent-color: var(--accent); width: 15px; height: 15px; margin: 0; }
+    .notes-chk-item.checked span { text-decoration: line-through; color: var(--text-3); }
     /* multi-note sidebar */
+    .notes-filter-pills { display: flex; gap: 4px; overflow-x: auto; padding: 2px 0 6px; flex-shrink: 0; }
     .note-date-group { margin-bottom: 2px; }
     .note-date-hdr { display: flex; align-items: center; gap: 4px; padding: 4px 6px; }
     .note-date-hdr .nd-main { flex: 1; font-size: 12.5px; font-weight: 600; color: var(--text-2); }
@@ -1071,10 +1086,13 @@
     .note-item { display: flex; align-items: center; gap: 6px; padding: 5px 8px 5px 18px; border-radius: 7px; cursor: pointer; border: 1px solid transparent; transition: all 0.13s; font-size: 12px; color: var(--text-2); position: relative; }
     .note-item:hover { background: var(--surface); border-color: var(--border); }
     .note-item.active { background: var(--accent-dim); border-color: var(--accent); color: var(--accent-light); }
+    .note-item.pinned { border-left: 3px solid var(--warning); padding-left: 15px; }
     .note-item-title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .note-type-badge { font-size: 12px; flex-shrink: 0; }
     .note-item .nd-del { display: none; position: absolute; right: 4px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--danger); cursor: pointer; font-size: 10px; padding: 2px 4px; border-radius: 4px; line-height: 1; }
     .note-item:hover .nd-del { display: block; }
+    .note-pin-btn { background: none; border: none; cursor: pointer; font-size: 12px; padding: 2px 5px; border-radius: 4px; color: var(--text-3); transition: all 0.12s; }
+    .note-pin-btn:hover, .note-pin-btn.pinned { color: var(--warning); }
     /* meta row: title + type */
     .notes-meta-row { display: flex; align-items: center; gap: 8px; padding: 7px 14px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
     .notes-title-input { flex: 1; background: transparent; border: none; border-bottom: 1px solid var(--border); padding: 2px 4px; color: var(--text); font-size: 13px; font-family: inherit; outline: none; transition: border-color 0.2s; min-width: 0; }
@@ -1103,7 +1121,8 @@
     .pill-cat-btn:hover { background: var(--surface-2); }
     .pill-cat-btn.del:hover { color: var(--danger); background: var(--danger-dim); }
     .pill-cat-btn.ren:hover { color: var(--accent-light); background: var(--accent-dim); }
-    .add-task-row { display: flex; gap: 6px; margin-bottom: 18px; }
+    .add-task-row { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+    .add-task-row-2 { display: flex; gap: 6px; margin-bottom: 14px; align-items: center; flex-wrap: wrap; }
     .task-in {
       flex: 1; background: var(--surface); border: 1px solid var(--border);
       border-radius: 7px; padding: 8px 12px; color: var(--text);
@@ -1117,11 +1136,15 @@
       color: var(--text-3); margin-bottom: 8px; margin-top: 4px;
     }
     .task-item {
-      display: flex; align-items: flex-start; gap: 9px; padding: 9px 11px;
+      display: flex; flex-direction: column; gap: 6px; padding: 9px 11px;
       background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
       margin-bottom: 5px; transition: all 0.13s;
     }
+    .task-main-row { display: flex; align-items: flex-start; gap: 9px; width: 100%; }
     .task-item:hover .tdel { opacity: 1; }
+    .task-item[draggable="true"] { cursor: grab; }
+    .task-item.task-dragging { opacity: 0.4; }
+    .task-item.task-drag-over { border-top: 2px solid var(--accent); }
     .chk {
       width: 16px; height: 16px; border: 2px solid var(--border); border-radius: 4px;
       cursor: pointer; flex-shrink: 0; margin-top: 1px; display: flex;
@@ -1132,11 +1155,11 @@
     .p-h { background: var(--danger); }
     .p-m { background: var(--warning); }
     .p-l { background: var(--success); }
-    .task-txt { flex: 1; font-size: 13.5px; color: var(--text); line-height: 1.4; }
+    .task-txt { flex: 1; font-size: 13.5px; color: var(--text); line-height: 1.4; word-break: break-word; }
     .task-txt.done { text-decoration: line-through; color: var(--text-3); }
     .tdel { opacity: 0; transition: opacity 0.13s; }
-    .task-item:hover .tedit { opacity: 1; }
-    .tedit { opacity: 0; transition: opacity 0.13s; margin-right: 2px; }
+    .task-item:hover .tedit, .task-item:hover .tsub-add-btn { opacity: 1; }
+    .tedit, .tsub-add-btn { opacity: 0; transition: opacity 0.13s; margin-right: 2px; }
     .task-meta { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 2px; }
     .task-due {
       font-size: 10.5px; padding: 1px 6px; border-radius: 10px;
@@ -1157,8 +1180,33 @@
       flex: 1; background: var(--surface-2); border: 1px solid var(--accent); border-radius: 5px;
       padding: 2px 8px; color: var(--text); font-size: 13.5px; outline: none; font-family: inherit;
     }
-    .add-task-row { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
-    .add-task-row-2 { display: flex; gap: 6px; margin-bottom: 14px; align-items: center; }
+    /* Subtasks */
+    .task-subtasks {
+      padding-left: 26px; display: flex; flex-direction: column; gap: 4px;
+      margin-top: 2px; border-top: 1px dashed var(--border); padding-top: 6px;
+    }
+    .task-subtask-row { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+    .task-subtask-chk {
+      width: 13px; height: 13px; border: 1.5px solid var(--border); border-radius: 3px;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .task-subtask-chk.on { background: var(--accent); border-color: var(--accent); }
+    .task-subtask-txt { flex: 1; min-width: 0; color: var(--text-2); }
+    .task-subtask-txt.done { text-decoration: line-through; color: var(--text-3); }
+    .task-subtask-del { background: none; border: none; color: var(--danger); cursor: pointer; font-size: 10px; opacity: 0; transition: opacity 0.12s; padding: 0 4px; }
+    .task-subtask-row:hover .task-subtask-del { opacity: 1; }
+    .task-subtask-add { display: flex; align-items: center; gap: 4px; margin-top: 2px; }
+    .task-subtask-in { background: var(--surface-2); border: 1px solid var(--border); border-radius: 4px; padding: 2px 6px; font-size: 11px; color: var(--text); outline: none; flex: 1; max-width: 260px; }
+    .task-subtask-in:focus { border-color: var(--accent); }
+    .task-subtask-btn { font-size: 10.5px; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text-2); cursor: pointer; }
+    .task-subtask-btn:hover { border-color: var(--accent); color: var(--accent-light); }
+    .due-presets { display: inline-flex; align-items: center; gap: 4px; }
+    .due-preset-chip {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px;
+      font-size: 11px; padding: 3px 7px; color: var(--text-2); cursor: pointer; transition: all 0.12s;
+    }
+    .due-preset-chip:hover { border-color: var(--accent); color: var(--accent-light); background: var(--accent-dim); }
+    .task-tags-bar { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-bottom: 8px; }
     .task-due-in {
       background: var(--surface); border: 1px solid var(--border); border-radius: 7px;
       padding: 7px 10px; color: var(--text); font-size: 12.5px; outline: none;
@@ -3233,13 +3281,14 @@
             Today
           </button>
           <div class="spacer"></div>
-          <button class="btn" id="notes-export-btn" title="Export Notes" style="font-size:12px;">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <button class="btn" id="notes-export-md-btn" title="Download current note as Markdown (.md)" style="font-size:12px;">⬇️ .md</button>
+          <button class="btn" id="notes-export-btn" title="Export Notes as JSON" style="font-size:12px;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
             Export
           </button>
           <button class="btn" id="notes-export-csv-btn" title="Export Notes as CSV" style="font-size:12px;">📊 CSV</button>
           <button class="btn" id="notes-import-btn" title="Import Notes" style="font-size:12px;">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
             Import
           </button>
           <input type="file" id="notes-import-file" accept=".json,.csv" style="display:none;">
@@ -3247,17 +3296,27 @@
         <div class="notes-wrap">
           <div class="notes-left" id="notes-sidebar">
             <input class="notes-search" id="notes-search" type="search" placeholder="🔍 Search notes…" autocomplete="off">
+            <div class="notes-filter-pills" id="notes-filter-pills">
+              <button class="pill active" data-nfilter="all">All</button>
+              <button class="pill" data-nfilter="pinned">📌</button>
+              <button class="pill" data-nfilter="work">💼 Work</button>
+              <button class="pill" data-nfilter="personal">🏠 Personal</button>
+              <button class="pill" data-nfilter="idea">💡 Idea</button>
+              <button class="pill" data-nfilter="todo">✅ Todo</button>
+            </div>
             <div class="notes-count-badge" id="notes-count-badge"></div>
             <div id="notes-date-list" style="display:flex;flex-direction:column;gap:4px;overflow-y:auto;flex:1;"></div>
           </div>
-          <div class="notes-editor">
+          <div class="notes-editor" id="notes-editor-container">
             <div class="notes-hdr">
               <div class="notes-hdr-title" id="note-title">Today's Notes</div>
               <div class="notes-word-count" id="notes-word-count">0 words</div>
               <div class="save-dot ok" id="save-dot">✓ Saved</div>
               <div class="notes-hdr-btns">
+                <button class="notes-hdr-btn" id="note-pin-btn" title="Pin note to top">📌 Pin</button>
                 <button class="notes-hdr-btn" id="notes-copy-btn" title="Copy note to clipboard">📋 Copy</button>
-                <button class="notes-hdr-btn" id="notes-preview-btn" title="Toggle Markdown preview">✏️ Edit</button>
+                <button class="notes-hdr-btn" id="notes-split-btn" title="Toggle Split Edit/Preview">◫ Split</button>
+                <button class="notes-hdr-btn" id="notes-preview-btn" title="Toggle Markdown preview">👁 Preview</button>
               </div>
             </div>
             <div class="notes-meta-row">
@@ -3275,6 +3334,7 @@
               <button class="notes-md-btn" data-md="bold" title="Bold">𝐁</button>
               <button class="notes-md-btn" data-md="italic" title="Italic">𝘐</button>
               <button class="notes-md-btn" data-md="strike" title="Strikethrough">S̶</button>
+              <button class="notes-md-btn" data-md="highlight" title="Highlight">==H==</button>
               <div class="notes-md-sep"></div>
               <button class="notes-md-btn" data-md="h1" title="Heading 1">H1</button>
               <button class="notes-md-btn" data-md="h2" title="Heading 2">H2</button>
@@ -3282,7 +3342,9 @@
               <div class="notes-md-sep"></div>
               <button class="notes-md-btn" data-md="ul" title="Bullet list">• List</button>
               <button class="notes-md-btn" data-md="ol" title="Numbered list">1. List</button>
-              <button class="notes-md-btn" data-md="todo" title="To-do item">☐ Todo</button>
+              <button class="notes-md-btn" data-md="todo" title="To-do checkbox">☐ Todo</button>
+              <button class="notes-md-btn" data-md="table" title="Table">▦ Table</button>
+              <button class="notes-md-btn" data-md="quote" title="Quote">❝ Quote</button>
               <div class="notes-md-sep"></div>
               <button class="notes-md-btn" data-md="code" title="Inline code">`code`</button>
               <button class="notes-md-btn" data-md="codeblock" title="Code block">``` block</button>
@@ -3293,8 +3355,10 @@
                 <button class="notes-font-btn" id="notes-font-inc" title="Increase font size">A+</button>
               </div>
             </div>
-            <textarea class="notes-ta" id="notes-ta" placeholder="Write anything… notes, ideas, reminders. Auto-saved. Markdown supported."></textarea>
-            <div class="notes-preview-pane" id="notes-preview-pane"></div>
+            <div class="notes-body-wrap" id="notes-body-wrap">
+              <textarea class="notes-ta" id="notes-ta" placeholder="Write anything… notes, ideas, reminders. Auto-saved. Markdown supported."></textarea>
+              <div class="notes-preview-pane" id="notes-preview-pane"></div>
+            </div>
           </div>
         </div>
       </div>
@@ -3309,7 +3373,7 @@
           <button class="pill" data-f="done">Done</button>
           <div class="notes-md-sep" style="height:18px;"></div>
           <select id="task-sort" class="fin" style="font-size:12px;padding:4px 8px;width:auto;flex-shrink:0;" title="Sort tasks">
-            <option value="default">Sort: Default</option>
+            <option value="default">Sort: Default (Manual Drag)</option>
             <option value="priority">Sort: Priority</option>
             <option value="due">Sort: Due Date</option>
             <option value="az">Sort: A → Z</option>
@@ -3317,7 +3381,7 @@
           </select>
           <button class="btn" id="task-clear-done-btn" title="Remove all completed tasks" style="font-size:12px;">🗑 Clear Done</button>
           <button class="btn" id="tasks-export-btn" title="Export tasks" style="font-size:12px;">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
             Export
           </button>
           <button class="btn" id="tasks-import-btn" title="Import tasks" style="font-size:12px;">
@@ -3334,6 +3398,7 @@
           <button class="pill" data-twf="week">This Week</button>
           <button class="pill" data-twf="backlog">Backlog</button>
         </div>
+        <div class="task-tags-bar" id="task-tags-bar" style="display:none;"></div>
         <div id="task-progress-wrap" class="task-progress-wrap" style="display:none;">
           <div class="task-progress-stats" id="task-progress-stats"></div>
           <div class="task-progress-bar-outer"><div class="task-progress-bar-inner" id="task-progress-bar" style="width:0%"></div></div>
@@ -3358,6 +3423,12 @@
             📅 Due:
             <input type="date" id="task-due" class="task-due-in" title="Due date (optional)">
           </label>
+          <div class="due-presets">
+            <button type="button" class="due-preset-chip" data-set-due="today">Today</button>
+            <button type="button" class="due-preset-chip" data-set-due="tomorrow">Tomorrow</button>
+            <button type="button" class="due-preset-chip" data-set-due="week">+1 Wk</button>
+            <button type="button" class="due-preset-chip" data-set-due="clear">✕</button>
+          </div>
           <input class="task-in" id="task-tag-input" type="text" placeholder="🏷 Tag (optional)" style="max-width:160px;font-size:12.5px;padding:6px 10px;">
         </div>
         <div class="add-task-row-2" style="margin-top:0;">
@@ -9010,7 +9081,9 @@ document.querySelectorAll('#bm-modal-tabs .bm-modal-tab').forEach(btn => {
 let noteTimer;
 let noteFontSize = parseFloat(localStorage.getItem('mh_note_font') || '13.5');
 let notesPreviewing = false;
+let notesSplitView = localStorage.getItem('mh_note_split') === 'true';
 let notesSearchQ = '';
+let noteFilter = 'all';
 let currentNoteId = null;
 
 const NOTE_TYPES = { general:'📋', work:'💼', personal:'🏠', meeting:'🤝', idea:'💡', todo:'✅' };
@@ -9021,9 +9094,11 @@ function migrateNotes() {
   Object.keys(S.notes).forEach(date => {
     const val = S.notes[date];
     if (typeof val === 'string') {
-      S.notes[date] = [{ id: uid(), title: '', type: 'general', content: val, createdAt: new Date(date).getTime() || Date.now() }];
+      S.notes[date] = [{ id: uid(), title: '', type: 'general', content: val, pinned: false, createdAt: new Date(date).getTime() || Date.now() }];
       changed = true;
-    } else if (!Array.isArray(val)) {
+    } else if (Array.isArray(val)) {
+      val.forEach(n => { if (typeof n.pinned === 'undefined') n.pinned = false; });
+    } else {
       S.notes[date] = [];
       changed = true;
     }
@@ -9037,7 +9112,7 @@ function getNoteArr(date) {
 }
 
 function createNote(date, type) {
-  const note = { id: uid(), title: '', type: type || 'general', content: '', createdAt: Date.now() };
+  const note = { id: uid(), title: '', type: type || 'general', content: '', pinned: false, createdAt: Date.now() };
   if (!Array.isArray(S.notes[date])) S.notes[date] = [];
   S.notes[date].unshift(note);
   return note;
@@ -9061,46 +9136,112 @@ function applyNoteFontSize() {
   localStorage.setItem('mh_note_font', noteFontSize);
 }
 
-// Simple Markdown → HTML renderer for preview
+// Interactive checkbox toggle in Markdown preview
+window.toggleNoteCheckbox = function(el, todoIndex) {
+  const d = S.settings.noteDate || today();
+  const arr = getNoteArr(d);
+  const note = arr.find(n => n.id === currentNoteId);
+  if (!note) return;
+
+  const lines = (note.content || '').split('\n');
+  let curTodoIdx = 0;
+  for (let i = 0; i < lines.length; i++) {
+    if (/^[-*]\s*\[([ xX])\]/.test(lines[i])) {
+      if (curTodoIdx === todoIndex) {
+        const isChecked = el.checked;
+        lines[i] = lines[i].replace(/^([-*]\s*\[)([ xX])(\])/, `$1${isChecked ? 'x' : ' '}$3`);
+        break;
+      }
+      curTodoIdx++;
+    }
+  }
+
+  note.content = lines.join('\n');
+  const ta = document.getElementById('notes-ta');
+  if (ta) ta.value = note.content;
+  save();
+  updateNoteWordCount();
+  renderNotePreview();
+};
+
+// Enhanced Markdown → HTML renderer
 function simpleMarkdown(md) {
   if (!md) return '';
   let html = esc(md);
-  // code blocks (must be before inline code)
-  html = html.replace(/```([\s\S]*?)```/g, (_,c)=>`<pre style="background:var(--surface-2);border:1px solid var(--border);border-radius:6px;padding:10px 12px;overflow-x:auto;font-size:12px;line-height:1.5;"><code>${c.trim()}</code></pre>`);
-  // headings
+
+  // Code blocks (preserve content)
+  html = html.replace(/```([\s\S]*?)```/g, (_, c) => `<pre style="background:var(--surface-2);border:1px solid var(--border);border-radius:6px;padding:10px 12px;overflow-x:auto;font-size:12px;line-height:1.5;"><code>${c.trim()}</code></pre>`);
+
+  // Headings
   html = html.replace(/^### (.+)$/gm, '<h3 style="margin:14px 0 6px;font-size:1em;color:var(--text)">$1</h3>');
   html = html.replace(/^## (.+)$/gm, '<h2 style="margin:16px 0 8px;font-size:1.15em;color:var(--text)">$1</h2>');
   html = html.replace(/^# (.+)$/gm, '<h1 style="margin:18px 0 10px;font-size:1.3em;color:var(--text)">$1</h1>');
-  // hr
+
+  // Horizontal Rule
   html = html.replace(/^---$/gm, '<hr style="border:none;border-top:1px solid var(--border);margin:14px 0;">');
-  // bold + italic
+
+  // Blockquotes
+  html = html.replace(/^>\s*(.+)$/gm, '<blockquote>$1</blockquote>');
+
+  // Highlights
+  html = html.replace(/==(.+?)==/g, '<mark>$1</mark>');
+
+  // Bold & Italic & Strike
   html = html.replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>');
   html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
   html = html.replace(/\*(.+?)\*/g, '<em>$1</em>');
-  // strikethrough
   html = html.replace(/~~(.+?)~~/g, '<del>$1</del>');
-  // inline code
+
+  // Inline Code
   html = html.replace(/`([^`]+)`/g, '<code style="background:var(--surface-2);border:1px solid var(--border);border-radius:3px;padding:1px 5px;font-size:0.9em;">$1</code>');
-  // links
+
+  // Links
   html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener" style="color:var(--accent-light);">$1</a>');
-  // auto-link bare URLs (not already inside an <a> tag)
-  { let inA = false;
-    html = html.replace(/(<\/a>|<a [^>]*>|https?:\/\/[^\s<"']+)/g, m => {
-      if (m.startsWith('<a ')) { inA = true; return m; }
-      if (m.startsWith('</a>')) { inA = false; return m; }
-      if (inA) return m;
+
+  // Markdown Tables
+  html = html.replace(/((?:\|[^\n]+\|\r?\n)+)/g, match => {
+    const rows = match.trim().split('\n').map(r => r.trim()).filter(Boolean);
+    if (rows.length < 2) return match;
+    let tableHtml = '<table>';
+    let isHeader = true;
+    for (let i = 0; i < rows.length; i++) {
+      const row = rows[i];
+      if (/^\|[-:\s|]+\|$/.test(row)) { isHeader = false; continue; }
+      const cells = row.split('|').slice(1, -1).map(c => c.trim());
+      tableHtml += '<tr>';
+      cells.forEach(c => {
+        tableHtml += isHeader ? `<th>${c}</th>` : `<td>${c}</td>`;
+      });
+      tableHtml += '</tr>';
+      if (i === 0) isHeader = false;
+    }
+    tableHtml += '</table>';
+    return tableHtml;
+  });
+
+  // Auto-link bare URLs
+  {
+    let inTag = false;
+    html = html.replace(/(<\/?[a-zA-Z][^>]*>|https?:\/\/[^\s<"']+)/g, m => {
+      if (m.startsWith('<')) return m;
       return `<a href="${m}" target="_blank" rel="noopener" style="color:var(--accent-light);">${m}</a>`;
     });
   }
-  // todo items
-  html = html.replace(/^- \[ \] (.+)$/gm, '<div style="display:flex;align-items:center;gap:6px;padding:2px 0;"><span style="width:14px;height:14px;border:2px solid var(--border);border-radius:3px;display:inline-block;flex-shrink:0;"></span><span>$1</span></div>');
-  html = html.replace(/^- \[x\] (.+)$/gm, '<div style="display:flex;align-items:center;gap:6px;padding:2px 0;"><span style="width:14px;height:14px;border:2px solid var(--accent);background:var(--accent);border-radius:3px;display:inline-block;flex-shrink:0;"></span><span style="text-decoration:line-through;color:var(--text-3);">$1</span></div>');
-  // unordered lists
-  html = html.replace(/^[-*] (.+)$/gm, '<li style="margin:2px 0;padding-left:4px;">$1</li>');
+
+  // Interactive Todo items (with checkbox index)
+  let todoCount = 0;
+  html = html.replace(/^[-*]\s*\[([ xX])\]\s*(.+)$/gm, (_, check, label) => {
+    const isChecked = check.toLowerCase() === 'x';
+    const idx = todoCount++;
+    return `<div class="notes-chk-item ${isChecked ? 'checked' : ''}"><input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleNoteCheckbox(this, ${idx})"><span>${label}</span></div>`;
+  });
+
+  // Unordered & Ordered lists
+  html = html.replace(/^[-*]\s+(.+)$/gm, '<li style="margin:2px 0;padding-left:4px;">$1</li>');
   html = html.replace(/(<li[^>]*>.*<\/li>)/gs, '<ul style="padding-left:18px;margin:6px 0;">$1</ul>');
-  // ordered lists
-  html = html.replace(/^\d+\. (.+)$/gm, '<li style="margin:2px 0;padding-left:4px;">$1</li>');
-  // paragraphs: double newlines → paragraph break
+  html = html.replace(/^\d+\.\s+(.+)$/gm, '<li style="margin:2px 0;padding-left:4px;">$1</li>');
+
+  // Paragraphs
   html = html.replace(/\n{2,}/g, '</p><p style="margin:0 0 10px;">');
   html = '<p style="margin:0 0 10px;">' + html + '</p>';
   html = html.replace(/\n/g, '<br>');
@@ -9111,30 +9252,43 @@ function renderNotes() {
   const allDates = [...new Set([today(), ...Object.keys(S.notes)])].sort().reverse();
   const q = notesSearchQ.trim().toLowerCase();
 
-  const filteredDates = q ? allDates.filter(d => {
-    if (d.includes(q)) return true;
+  const filteredDates = allDates.filter(d => {
     const arr = getNoteArr(d);
-    return arr.some(n => (n.title||'').toLowerCase().includes(q) || (n.content||'').toLowerCase().includes(q) || (n.type||'').toLowerCase().includes(q));
-  }) : allDates;
+    if (!arr.length && d !== today()) return false;
+    if (q) {
+      if (d.includes(q)) return true;
+      return arr.some(n => (n.title||'').toLowerCase().includes(q) || (n.content||'').toLowerCase().includes(q) || (n.type||'').toLowerCase().includes(q));
+    }
+    if (noteFilter === 'pinned') return arr.some(n => !!n.pinned);
+    if (noteFilter !== 'all') return arr.some(n => (n.type||'general') === noteFilter);
+    return true;
+  });
 
   const cur = S.settings.noteDate || today();
   const totalNoteCount = allDates.reduce((acc, d) => acc + getNoteArr(d).length, 0);
-  const filteredNoteCount = filteredDates.reduce((acc, d) => {
-    if (!q) return acc + getNoteArr(d).length;
-    return acc + getNoteArr(d).filter(n => (n.title||'').toLowerCase().includes(q) || (n.content||'').toLowerCase().includes(q) || (n.type||'').toLowerCase().includes(q)).length;
-  }, 0);
 
   const badge = document.getElementById('notes-count-badge');
-  if (badge) badge.textContent = q ? `${filteredNoteCount} of ${totalNoteCount} note${totalNoteCount!==1?'s':''}` : `${totalNoteCount} note${totalNoteCount!==1?'s':''}`;
+  if (badge) badge.textContent = q ? `Found in ${filteredDates.length} days` : `${totalNoteCount} note${totalNoteCount!==1?'s':''}`;
 
   document.getElementById('notes-date-list').innerHTML = filteredDates.map(d => {
-    const arr = getNoteArr(d);
+    let arr = getNoteArr(d);
+    if (q) {
+      arr = arr.filter(n => (n.title||'').toLowerCase().includes(q) || (n.content||'').toLowerCase().includes(q) || (n.type||'').toLowerCase().includes(q));
+    } else if (noteFilter === 'pinned') {
+      arr = arr.filter(n => !!n.pinned);
+    } else if (noteFilter !== 'all') {
+      arr = arr.filter(n => (n.type||'general') === noteFilter);
+    }
+
+    // Sort notes inside date: pinned first
+    arr.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+
     const noteItems = arr.map(n => {
       const isActive = d === cur && n.id === currentNoteId;
       const typeEmoji = NOTE_TYPES[n.type] || '📋';
-      const displayTitle = n.title || (n.content||'').replace(/[#*`\-~]/g,'').replace(/\s+/g,' ').trim().slice(0,38) || 'Untitled';
-      return `<div class="note-item ${isActive?'active':''}" data-date="${esc(d)}" data-id="${esc(n.id)}">
-        <span class="note-type-badge">${typeEmoji}</span>
+      const displayTitle = n.title || (n.content||'').replace(/[#*`\-~|]/g,'').replace(/\s+/g,' ').trim().slice(0,38) || 'Untitled';
+      return `<div class="note-item ${isActive?'active':''} ${n.pinned?'pinned':''}" data-date="${esc(d)}" data-id="${esc(n.id)}">
+        <span class="note-type-badge">${n.pinned ? '📌' : typeEmoji}</span>
         <span class="note-item-title">${esc(displayTitle)}</span>
         <button class="nd-del" data-date="${esc(d)}" data-id="${esc(n.id)}" title="Delete note">✕</button>
       </div>`;
@@ -9144,7 +9298,7 @@ function renderNotes() {
       <div class="note-date-hdr">
         <div class="nd-main">${fmtDate(d)}</div>
         <span class="nd-sub">${d}</span>
-        <span class="nd-count">${arr.length}</span>
+        <span class="nd-count">${getNoteArr(d).length}</span>
         <button class="nd-add-btn" data-date="${esc(d)}" title="Add note for ${d}">+</button>
       </div>
       ${noteItems}
@@ -9206,10 +9360,17 @@ function loadNote() {
   const ta = document.getElementById('notes-ta');
   const titleInput = document.getElementById('note-title-input');
   const typeSelect = document.getElementById('note-type-select');
+  const pinBtn = document.getElementById('note-pin-btn');
 
   ta.value = note ? (note.content || '') : '';
   if (titleInput) titleInput.value = note ? (note.title || '') : '';
   if (typeSelect) typeSelect.value = note ? (note.type || 'general') : 'general';
+
+  if (pinBtn) {
+    const isPinned = !!(note && note.pinned);
+    pinBtn.textContent = isPinned ? '📌 Pinned' : '📌 Pin';
+    pinBtn.classList.toggle('pinned', isPinned);
+  }
 
   const hdrTitle = note && note.title ? note.title : fmtDate(d) + ' — Notes';
   document.getElementById('note-title').textContent = hdrTitle;
@@ -9218,24 +9379,37 @@ function loadNote() {
   updateNoteWordCount();
   applyNoteFontSize();
 
+  const editorContainer = document.getElementById('notes-editor-container');
   const pane = document.getElementById('notes-preview-pane');
-  const btn = document.getElementById('notes-preview-btn');
-  if (notesPreviewing) {
-    ta.classList.add('hidden-ta');
-    if (pane) pane.classList.add('active');
-    if (btn) btn.textContent = '✏️ Edit';
-    renderNotePreview();
-  } else {
+  const previewBtn = document.getElementById('notes-preview-btn');
+  const splitBtn = document.getElementById('notes-split-btn');
+
+  if (notesSplitView) {
+    editorContainer?.classList.add('split-view');
     ta.classList.remove('hidden-ta');
     if (pane) pane.classList.remove('active');
-    if (btn) btn.textContent = '👁 Preview';
+    if (splitBtn) splitBtn.style.color = 'var(--accent-light)';
+    renderNotePreview();
+  } else {
+    editorContainer?.classList.remove('split-view');
+    if (splitBtn) splitBtn.style.color = '';
+    if (notesPreviewing) {
+      ta.classList.add('hidden-ta');
+      if (pane) pane.classList.add('active');
+      if (previewBtn) previewBtn.textContent = '✏️ Edit';
+      renderNotePreview();
+    } else {
+      ta.classList.remove('hidden-ta');
+      if (pane) pane.classList.remove('active');
+      if (previewBtn) previewBtn.textContent = '👁 Preview';
+    }
   }
 }
 
 function renderNotePreview() {
   const ta = document.getElementById('notes-ta');
   const pane = document.getElementById('notes-preview-pane');
-  if (pane) pane.innerHTML = simpleMarkdown(ta.value);
+  if (pane && ta) pane.innerHTML = simpleMarkdown(ta.value);
 }
 
 // Note content input
@@ -9251,9 +9425,27 @@ document.getElementById('notes-ta').addEventListener('input', e => {
   document.getElementById('save-dot').textContent = 'Saving…';
   document.getElementById('save-dot').className = 'save-dot';
   updateNoteWordCount();
-  if (notesPreviewing) renderNotePreview();
+  if (notesPreviewing || notesSplitView) renderNotePreview();
   clearTimeout(noteTimer);
-  noteTimer = setTimeout(() => { save(); document.getElementById('save-dot').textContent = '✓ Saved'; document.getElementById('save-dot').className = 'save-dot ok'; renderNotes(); }, 700);
+  noteTimer = setTimeout(() => { save(); document.getElementById('save-dot').textContent = '✓ Saved'; document.getElementById('save-dot').className = 'save-dot ok'; renderNotes(); }, 600);
+});
+
+// Textarea keyboard shortcuts: Tab support and Ctrl+B / Ctrl+I
+document.getElementById('notes-ta').addEventListener('keydown', e => {
+  const ta = e.target;
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    const start = ta.selectionStart, end = ta.selectionEnd;
+    ta.value = ta.value.substring(0, start) + '  ' + ta.value.substring(end);
+    ta.selectionStart = ta.selectionEnd = start + 2;
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
+  } else if ((e.ctrlKey || e.metaKey) && e.key === 'b') {
+    e.preventDefault();
+    document.querySelector('.notes-md-btn[data-md="bold"]')?.click();
+  } else if ((e.ctrlKey || e.metaKey) && e.key === 'i') {
+    e.preventDefault();
+    document.querySelector('.notes-md-btn[data-md="italic"]')?.click();
+  }
 });
 
 // Note title input
@@ -9267,7 +9459,7 @@ document.getElementById('note-title-input')?.addEventListener('input', e => {
     document.getElementById('save-dot').textContent = 'Saving…';
     document.getElementById('save-dot').className = 'save-dot';
     clearTimeout(noteTimer);
-    noteTimer = setTimeout(() => { save(); document.getElementById('save-dot').textContent = '✓ Saved'; document.getElementById('save-dot').className = 'save-dot ok'; renderNotes(); }, 700);
+    noteTimer = setTimeout(() => { save(); document.getElementById('save-dot').textContent = '✓ Saved'; document.getElementById('save-dot').className = 'save-dot ok'; renderNotes(); }, 600);
   }
 });
 
@@ -9279,6 +9471,28 @@ document.getElementById('note-type-select')?.addEventListener('change', e => {
   if (note) { note.type = e.target.value; save(); renderNotes(); }
 });
 
+// Note pin toggle button
+document.getElementById('note-pin-btn')?.addEventListener('click', () => {
+  const d = S.settings.noteDate || today();
+  const arr = getNoteArr(d);
+  const note = arr.find(n => n.id === currentNoteId);
+  if (!note) return;
+  note.pinned = !note.pinned;
+  save();
+  loadNote();
+  renderNotes();
+  toast(note.pinned ? 'Note pinned to top 📌' : 'Note unpinned', 'ok');
+});
+
+// Notes filter pills
+document.querySelectorAll('#notes-filter-pills [data-nfilter]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    noteFilter = btn.dataset.nfilter || 'all';
+    document.querySelectorAll('#notes-filter-pills [data-nfilter]').forEach(b => b.classList.toggle('active', b === btn));
+    renderNotes();
+  });
+});
+
 // New note button → add note for today
 document.getElementById('new-note-btn').onclick = () => {
   const newNote = createNote(today(), 'general');
@@ -9287,6 +9501,24 @@ document.getElementById('new-note-btn').onclick = () => {
   save(); renderNotes();
   setTimeout(() => { const ti = document.getElementById('note-title-input'); if (ti) ti.focus(); }, 50);
 };
+
+// Export note as .md file
+document.getElementById('notes-export-md-btn')?.addEventListener('click', () => {
+  const d = S.settings.noteDate || today();
+  const arr = getNoteArr(d);
+  const note = arr.find(n => n.id === currentNoteId) || arr[0];
+  if (!note) { toast('No note to download.', 'inf'); return; }
+  const title = note.title || `note-${d}`;
+  const content = `# ${title}\nDate: ${d}\nType: ${note.type || 'general'}\n\n${note.content || ''}`;
+  const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${title.replace(/[^a-zA-Z0-9_-]/g, '_')}.md`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('Markdown file downloaded! ⬇️', 'ok');
+});
 
 document.getElementById('notes-export-btn')?.addEventListener('click', () => {
   exportTabJSON('notes', S.notes);
@@ -9346,19 +9578,22 @@ document.getElementById('notes-copy-btn')?.addEventListener('click', () => {
   } else { ta.select(); document.execCommand('copy'); toast('Note copied!', 'ok'); }
 });
 
+// Notes Split View toggle
+document.getElementById('notes-split-btn')?.addEventListener('click', () => {
+  notesSplitView = !notesSplitView;
+  localStorage.setItem('mh_note_split', notesSplitView);
+  notesPreviewing = false;
+  loadNote();
+});
+
 // Notes preview toggle
 document.getElementById('notes-preview-btn')?.addEventListener('click', () => {
-  notesPreviewing = !notesPreviewing;
-  const ta = document.getElementById('notes-ta');
-  const pane = document.getElementById('notes-preview-pane');
-  const btn = document.getElementById('notes-preview-btn');
-  if (notesPreviewing) {
-    ta.classList.add('hidden-ta'); pane.classList.add('active');
-    btn.textContent = '✏️ Edit'; renderNotePreview();
-  } else {
-    ta.classList.remove('hidden-ta'); pane.classList.remove('active');
-    btn.textContent = '👁 Preview';
+  if (notesSplitView) {
+    notesSplitView = false;
+    localStorage.setItem('mh_note_split', false);
   }
+  notesPreviewing = !notesPreviewing;
+  loadNote();
 });
 
 // Notes font size controls
@@ -9384,12 +9619,15 @@ document.querySelectorAll('.notes-md-btn[data-md]').forEach(btn => {
       case 'bold':       insert = `**${sel||'bold text'}**`; cursorOffset = sel ? insert.length : 2; break;
       case 'italic':     insert = `*${sel||'italic text'}*`; cursorOffset = sel ? insert.length : 1; break;
       case 'strike':     insert = `~~${sel||'strikethrough'}~~`; cursorOffset = sel ? insert.length : 2; break;
+      case 'highlight':  insert = `==${sel||'highlighted text'}==`; cursorOffset = sel ? insert.length : 2; break;
       case 'h1':         insert = `\n# ${sel||'Heading 1'}`; cursorOffset = insert.length; break;
       case 'h2':         insert = `\n## ${sel||'Heading 2'}`; cursorOffset = insert.length; break;
       case 'h3':         insert = `\n### ${sel||'Heading 3'}`; cursorOffset = insert.length; break;
       case 'ul':         insert = `\n- ${sel||'List item'}`; cursorOffset = insert.length; break;
       case 'ol':         insert = `\n1. ${sel||'List item'}`; cursorOffset = insert.length; break;
       case 'todo':       insert = `\n- [ ] ${sel||'Todo item'}`; cursorOffset = insert.length; break;
+      case 'table':      insert = `\n\n| Column 1 | Column 2 | Column 3 |\n| -------- | -------- | -------- |\n| Item 1   | Value    | Note     |\n| Item 2   | Value    | Note     |\n\n`; cursorOffset = insert.length; break;
+      case 'quote':      insert = `\n> ${sel||'Quote text here'}\n`; cursorOffset = insert.length; break;
       case 'code':       insert = `\`${sel||'code'}\``; cursorOffset = sel ? insert.length : 1; break;
       case 'codeblock':  insert = `\n\`\`\`\n${sel||'code here'}\n\`\`\``; cursorOffset = insert.length; break;
       case 'link':       insert = `[${sel||'link text'}](url)`; cursorOffset = sel ? insert.length - 1 : insert.length - 4; break;
@@ -9408,6 +9646,7 @@ document.querySelectorAll('.notes-md-btn[data-md]').forEach(btn => {
 let tf='all';
 let taskSort = 'default';
 let taskWorkflow = 'all';
+let taskTagFilter = 'all';
 const isTaskDone = t => t?.done === true || t?.status === 'done';
 
 function getDueBadgeClass(due) {
@@ -9418,11 +9657,44 @@ function getDueBadgeClass(due) {
   return '';
 }
 
+function getNextRecurringDate(currentDue, repeat) {
+  const baseDate = currentDue ? new Date(currentDue + 'T00:00:00') : new Date();
+  if (repeat === 'daily') {
+    baseDate.setDate(baseDate.getDate() + 1);
+  } else if (repeat === 'weekly') {
+    baseDate.setDate(baseDate.getDate() + 7);
+  } else if (repeat === 'monthly') {
+    baseDate.setMonth(baseDate.getMonth() + 1);
+  }
+  return baseDate.toISOString().slice(0, 10);
+}
+
+function renderTaskTagsBar() {
+  const tagBar = document.getElementById('task-tags-bar');
+  if (!tagBar) return;
+  const tags = [...new Set(S.tasks.map(t => (t.tag||'').trim()).filter(Boolean))].sort();
+  if (!tags.length) { tagBar.style.display = 'none'; return; }
+  tagBar.style.display = 'flex';
+  tagBar.innerHTML = `<span style="font-size:11px;color:var(--text-3);">Tags:</span>` +
+    `<button class="pill ${taskTagFilter==='all'?'active':''}" data-ttag="all">All</button>` +
+    tags.map(tag => `<button class="pill ${taskTagFilter===tag?'active':''}" data-ttag="${esc(tag)}">🏷 ${esc(tag)}</button>`).join('');
+
+  tagBar.querySelectorAll('[data-ttag]').forEach(b => {
+    b.addEventListener('click', () => {
+      taskTagFilter = b.dataset.ttag || 'all';
+      renderTasks();
+    });
+  });
+}
+
 function renderTasks() {
   const all = S.tasks;
   const pending = all.filter(t=>!isTaskDone(t)).length;
   const done = all.filter(t=>isTaskDone(t)).length;
-  document.getElementById('tasks-badge').textContent = pending||'';
+  const badge = document.getElementById('tasks-badge');
+  if (badge) badge.textContent = pending||'';
+
+  renderTaskTagsBar();
 
   // Progress bar
   const total = all.length;
@@ -9455,6 +9727,10 @@ function renderTasks() {
     filtered = filtered.filter(t => !isTaskDone(t) && (t.bucket || '') !== 'inbox' && (!t.due || t.due > weekEnd));
   }
 
+  if (taskTagFilter !== 'all') {
+    filtered = filtered.filter(t => (t.tag||'').trim() === taskTagFilter);
+  }
+
   // Apply sort
   const sorted = [...filtered].sort((a,b) => {
     if (taskSort === 'priority') {
@@ -9474,30 +9750,59 @@ function renderTasks() {
   const c = document.getElementById('tasks-container');
   if(!sorted.length){ c.innerHTML=`<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><p>${tf==='done'?'No completed tasks.':tf==='active'?'All done! No pending tasks.':'No tasks yet — add one above.'}</p></div>`; return; }
   const pri = p=>p==='high'?'p-h':p==='low'?'p-l':'p-m';
-  const row = t=>{
+  const isDraggable = taskSort === 'default';
+
+  const row = t => {
     const dueCls = getDueBadgeClass(t.due);
     const dueLabel = t.due ? (dueCls==='overdue'?`⚠️ Overdue: ${t.due}`:dueCls==='today-due'?`📅 Due today`:t.due) : '';
+    const subtasks = Array.isArray(t.subtasks) ? t.subtasks : [];
+    const doneSub = subtasks.filter(s => !!s.done).length;
+    const subProgress = subtasks.length ? `<span class="task-repeat-badge" style="background:rgba(124,92,252,0.12);color:var(--accent-light);">☑ ${doneSub}/${subtasks.length}</span>` : '';
+
+    const subtasksHtml = subtasks.length || t._showAddSub ? `
+      <div class="task-subtasks">
+        ${subtasks.map((s, sidx) => `
+          <div class="task-subtask-row">
+            <div class="task-subtask-chk ${s.done?'on':''}" data-task-id="${t.id}" data-sub-idx="${sidx}">
+              ${s.done?'<svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>':''}
+            </div>
+            <span class="task-subtask-txt ${s.done?'done':''}">${esc(s.text)}</span>
+            <button class="task-subtask-del" data-task-id="${t.id}" data-sub-del="${sidx}" title="Delete subtask">✕</button>
+          </div>
+        `).join('')}
+        ${t._showAddSub ? `
+          <div class="task-subtask-add">
+            <input type="text" class="task-subtask-in" placeholder="New subtask… press Enter" data-task-id="${t.id}">
+            <button class="task-subtask-btn" data-task-id="${t.id}" data-sub-cancel="1">Cancel</button>
+          </div>
+        ` : ''}
+      </div>` : '';
+
     return `
-    <div class="task-item" data-id="${t.id}">
-      <div class="chk ${isTaskDone(t)?'on':''} tgl" data-id="${t.id}">${isTaskDone(t)?'<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>':''}</div>
-      <div class="task-dot ${pri(t.priority)}"></div>
-      <div class="task-body" style="flex:1;min-width:0;">
-        <div class="task-txt ${isTaskDone(t)?'done':''}" data-id="${t.id}">${linkifyText(t.text)}</div>
-        <div class="task-meta">
-          ${(t.bucket||'') === 'inbox' ? `<span class="task-repeat-badge" style="background:rgba(59,130,246,0.15);color:#60a5fa;">📥 Inbox</span>` : ''}
-          ${t.repeat && t.repeat!=='none' ? `<span class="task-repeat-badge">🔁 ${t.repeat}</span>` : ''}
-          ${t.due ? `<span class="task-due ${dueCls}" title="Due date">${dueLabel}</span>` : ''}
-          ${t.tag ? `<span class="task-repeat-badge" style="background:rgba(16,185,129,0.12);color:#34d399;">🏷 ${esc(t.tag)}</span>` : ''}
+    <div class="task-item" data-id="${t.id}" ${isDraggable?'draggable="true"':''}>
+      <div class="task-main-row">
+        <div class="chk ${isTaskDone(t)?'on':''} tgl" data-id="${t.id}">${isTaskDone(t)?'<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>':''}</div>
+        <div class="task-dot ${pri(t.priority)}"></div>
+        <div class="task-body" style="flex:1;min-width:0;">
+          <div class="task-txt ${isTaskDone(t)?'done':''}" data-id="${t.id}">${linkifyText(t.text)}</div>
+          <div class="task-meta">
+            ${(t.bucket||'') === 'inbox' ? `<span class="task-repeat-badge" style="background:rgba(59,130,246,0.15);color:#60a5fa;">📥 Inbox</span>` : ''}
+            ${t.repeat && t.repeat!=='none' ? `<span class="task-repeat-badge">🔁 ${t.repeat}</span>` : ''}
+            ${t.due ? `<span class="task-due ${dueCls}" title="Due date">${dueLabel}</span>` : ''}
+            ${t.tag ? `<span class="task-repeat-badge" style="background:rgba(16,185,129,0.12);color:#34d399;">🏷 ${esc(t.tag)}</span>` : ''}
+            ${subProgress}
+          </div>
         </div>
+        <button class="act-btn tsub-add-btn" data-id="${t.id}" title="Add subtask" style="color:var(--text-3);font-size:11px;">＋sub</button>
+        ${(t.bucket||'') === 'inbox' ? `<button class="act-btn ttriage" data-id="${t.id}" title="Move to active" style="color:#60a5fa;">📤</button>` : ''}
+        <button class="act-btn tedit" data-id="${t.id}" title="Edit task" style="color:var(--text-3);"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+        <button class="act-btn del tdel del-task" data-id="${t.id}" title="Delete"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
       </div>
-      ${(t.bucket||'') === 'inbox' ? `<button class="act-btn ttriage" data-id="${t.id}" title="Move to active" style="color:#60a5fa;">📤</button>` : ''}
-      <button class="act-btn tedit" data-id="${t.id}" title="Edit task" style="color:var(--text-3);"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
-      <button class="act-btn del tdel del-task" data-id="${t.id}" title="Delete"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      ${subtasksHtml}
     </div>`;
   };
 
   if (taskSort !== 'default') {
-    // Flat sorted list
     c.innerHTML = sorted.map(row).join('');
   } else if(tf==='all'||tf==='active') {
     const grp=(title,items)=>items.length?`<div class="task-grp-title">${title}</div>${items.map(row).join('')}`:'' ;
@@ -9509,14 +9814,34 @@ function renderTasks() {
     c.innerHTML = '<div class="task-grp-title">✅ Completed</div>'+sorted.filter(t=>isTaskDone(t)).map(row).join('');
   }
 
+  // Toggle task complete / recurrence handling
   c.querySelectorAll('.tgl').forEach(el=>el.addEventListener('click',()=>{
     const tid = el.dataset.id;
     const t = S.tasks.find(x=>x.id===tid);
     if(t) {
       if(t.repeat && t.repeat !== 'none' && !isTaskDone(t)) {
-        S.tasks = S.tasks.filter(x => x.id !== tid);
-        S.tasks.push({id:uid(), text:t.text, priority:t.priority, status:'pending', done:false, repeat:t.repeat, due:t.due||null, tag:t.tag||'', bucket:t.bucket||'active', createdAt:Date.now()});
-        save(); renderTasks(); return;
+        // Compute next recurrence date
+        const nextDue = getNextRecurringDate(t.due, t.repeat);
+        // Mark current as done
+        t.done = true;
+        t.status = 'done';
+        // Spawn next task instance
+        S.tasks.unshift({
+          id: uid(),
+          text: t.text,
+          priority: t.priority,
+          status: 'pending',
+          done: false,
+          repeat: t.repeat,
+          due: nextDue,
+          tag: t.tag || '',
+          bucket: t.bucket || 'active',
+          subtasks: Array.isArray(t.subtasks) ? t.subtasks.map(s => ({ ...s, id: uid(), done: false })) : [],
+          createdAt: Date.now()
+        });
+        save(); renderTasks();
+        toast(`Task completed! Next due on ${nextDue} 🔁`, 'ok');
+        return;
       }
       const nextDone = !isTaskDone(t);
       t.done = nextDone;
@@ -9524,7 +9849,11 @@ function renderTasks() {
       save(); renderTasks();
     }
   }));
+
+  // Delete task
   c.querySelectorAll('.del-task').forEach(el=>el.addEventListener('click',e=>{ e.stopPropagation(); S.tasks=S.tasks.filter(t=>t.id!==el.dataset.id); save(); renderTasks(); }));
+
+  // Move from inbox to active
   c.querySelectorAll('.ttriage').forEach(el=>el.addEventListener('click',e=>{
     e.stopPropagation();
     const t = S.tasks.find(x => x.id === el.dataset.id);
@@ -9534,6 +9863,8 @@ function renderTasks() {
     renderTasks();
     toast('Moved to active.', 'ok');
   }));
+
+  // Inline edit task title
   c.querySelectorAll('.tedit').forEach(el=>el.addEventListener('click',e=>{
     e.stopPropagation();
     const tid = el.dataset.id;
@@ -9554,14 +9885,122 @@ function renderTasks() {
     input.addEventListener('keydown', e2 => { if (e2.key==='Enter') commit(); if (e2.key==='Escape') renderTasks(); });
     input.addEventListener('blur', commit);
   }));
+
+  // Toggle subtask add row
+  c.querySelectorAll('.tsub-add-btn').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      const t = S.tasks.find(x => x.id === btn.dataset.id);
+      if (!t) return;
+      t._showAddSub = !t._showAddSub;
+      renderTasks();
+      if (t._showAddSub) {
+        setTimeout(() => {
+          c.querySelector(`.task-subtask-in[data-task-id="${t.id}"]`)?.focus();
+        }, 50);
+      }
+    });
+  });
+
+  // Cancel subtask add row
+  c.querySelectorAll('[data-sub-cancel]').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      const t = S.tasks.find(x => x.id === btn.dataset.taskId);
+      if (!t) return;
+      t._showAddSub = false;
+      renderTasks();
+    });
+  });
+
+  // Add subtask input handler
+  c.querySelectorAll('.task-subtask-in').forEach(inEl => {
+    inEl.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        const val = inEl.value.trim();
+        if (!val) return;
+        const t = S.tasks.find(x => x.id === inEl.dataset.taskId);
+        if (!t) return;
+        if (!Array.isArray(t.subtasks)) t.subtasks = [];
+        t.subtasks.push({ id: uid(), text: val, done: false });
+        inEl.value = '';
+        save();
+        renderTasks();
+      }
+    });
+  });
+
+  // Toggle subtask check
+  c.querySelectorAll('.task-subtask-chk').forEach(chk => {
+    chk.addEventListener('click', e => {
+      e.stopPropagation();
+      const t = S.tasks.find(x => x.id === chk.dataset.taskId);
+      if (!t || !Array.isArray(t.subtasks)) return;
+      const sidx = parseInt(chk.dataset.subIdx, 10);
+      if (t.subtasks[sidx]) {
+        t.subtasks[sidx].done = !t.subtasks[sidx].done;
+        save();
+        renderTasks();
+      }
+    });
+  });
+
+  // Delete subtask
+  c.querySelectorAll('[data-sub-del]').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      const t = S.tasks.find(x => x.id === btn.dataset.taskId);
+      if (!t || !Array.isArray(t.subtasks)) return;
+      const sidx = parseInt(btn.dataset.subDel, 10);
+      t.subtasks.splice(sidx, 1);
+      save();
+      renderTasks();
+    });
+  });
+
+  // Drag and drop task manual reordering (in default sort mode)
+  if (isDraggable) {
+    let _dragTaskId = null;
+    c.querySelectorAll('.task-item[draggable="true"]').forEach(el => {
+      el.addEventListener('dragstart', e => {
+        _dragTaskId = el.dataset.id;
+        el.classList.add('task-dragging');
+        e.dataTransfer.effectAllowed = 'move';
+      });
+      el.addEventListener('dragend', () => {
+        el.classList.remove('task-dragging');
+        c.querySelectorAll('.task-drag-over').forEach(x => x.classList.remove('task-drag-over'));
+      });
+      el.addEventListener('dragover', e => {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        c.querySelectorAll('.task-drag-over').forEach(x => x.classList.remove('task-drag-over'));
+        if (el.dataset.id !== _dragTaskId) el.classList.add('task-drag-over');
+      });
+      el.addEventListener('dragleave', () => el.classList.remove('task-drag-over'));
+      el.addEventListener('drop', e => {
+        e.preventDefault();
+        const targetId = el.dataset.id;
+        if (!_dragTaskId || _dragTaskId === targetId) return;
+        const fromIdx = S.tasks.findIndex(x => x.id === _dragTaskId);
+        const toIdx = S.tasks.findIndex(x => x.id === targetId);
+        if (fromIdx < 0 || toIdx < 0) return;
+        const [moved] = S.tasks.splice(fromIdx, 1);
+        S.tasks.splice(toIdx, 0, moved);
+        save();
+        renderTasks();
+      });
+    });
+  }
 }
+
 function addTask() {
   const txt=document.getElementById('task-input').value.trim(); if(!txt) return;
   const pri=document.getElementById('task-pri').value;
   const repeat=document.getElementById('task-repeat')?.value || 'none';
   const due=document.getElementById('task-due')?.value || null;
   const tag=document.getElementById('task-tag-input')?.value.trim() || '';
-  S.tasks.unshift({id:uid(),text:txt,priority:pri,status:'pending',done:false,repeat,due,tag,bucket:'active',createdAt:Date.now()});
+  S.tasks.unshift({id:uid(),text:txt,priority:pri,status:'pending',done:false,repeat,due,tag,bucket:'active',subtasks:[],createdAt:Date.now()});
   document.getElementById('task-input').value='';
   if(document.getElementById('task-pri')) document.getElementById('task-pri').value='medium';
   if(document.getElementById('task-repeat')) document.getElementById('task-repeat').value='none';
@@ -9572,10 +10011,29 @@ function addTask() {
 function addTaskToInbox() {
   const txt = document.getElementById('task-inbox-input')?.value.trim();
   if (!txt) return;
-  S.tasks.unshift({id:uid(),text:txt,priority:'medium',status:'pending',done:false,repeat:'none',due:null,tag:'',bucket:'inbox',createdAt:Date.now()});
+  S.tasks.unshift({id:uid(),text:txt,priority:'medium',status:'pending',done:false,repeat:'none',due:null,tag:'',bucket:'inbox',subtasks:[],createdAt:Date.now()});
   document.getElementById('task-inbox-input').value = '';
   save(); renderTasks(); toast('Task captured in inbox.', 'ok');
 }
+
+// Quick Due Date Presets
+document.querySelectorAll('[data-set-due]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const dueIn = document.getElementById('task-due');
+    if (!dueIn) return;
+    const mode = btn.dataset.setDue;
+    if (mode === 'today') {
+      dueIn.value = today();
+    } else if (mode === 'tomorrow') {
+      dueIn.value = new Date(Date.now() + 86400000).toISOString().slice(0,10);
+    } else if (mode === 'week') {
+      dueIn.value = new Date(Date.now() + 7*86400000).toISOString().slice(0,10);
+    } else if (mode === 'clear') {
+      dueIn.value = '';
+    }
+  });
+});
+
 document.getElementById('add-task-btn').onclick=addTask;
 document.getElementById('task-input').addEventListener('keydown',e=>{ if(e.key==='Enter') addTask(); });
 document.getElementById('task-inbox-add-btn')?.addEventListener('click', addTaskToInbox);
@@ -9630,6 +10088,7 @@ document.getElementById('tasks-import-file')?.addEventListener('change', (e) => 
           status: done ? 'done' : 'pending',
           priority: t.priority || 'medium',
           repeat: t.repeat || 'none',
+          subtasks: Array.isArray(t.subtasks) ? t.subtasks : [],
           bucket
         };
         const key = contentKey(normalized);
