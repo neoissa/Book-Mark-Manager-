@@ -1,15 +1,28 @@
 {
-    "version": 2,
-    "builds": [
+  "version": 2,
+  "cleanUrls": true,
+  "headers": [
+    {
+      "source": "/sw.js",
+      "headers": [
         {
-            "src": "dashboard.html",
-            "use": "@vercel/static"
-        }
-    ],
-    "routes": [
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate"
+        },
         {
-            "src": "/(.*)",
-            "dest": "/dashboard.html"
+          "key": "Service-Worker-Allowed",
+          "value": "/"
         }
-    ]
+      ]
+    },
+    {
+      "source": "/manifest.webmanifest",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/manifest+json"
+        }
+      ]
+    }
+  ]
 }

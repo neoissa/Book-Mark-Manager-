@@ -1,152 +1,110 @@
-# 📚 Book-Mark-Manager
+# ⚡ MyHub — Modern Bookmark Manager & Productivity Suite
 
-A beautiful, modern bookmark management dashboard built with a single HTML file. Organize, search, and access all your bookmarks in one elegant interface.
+A fast, zero-build personal dashboard and bookmark management suite with offline persistence, seamless multi-device cloud synchronization, native mobile PWA support, and a unified Command Palette.
 
-## ✨ Features
+---
 
-- 🎨 Beautiful dark/light theme support
-- 🔍 Fast search functionality
-- 📱 Fully responsive design
-- 🏷️ Organize bookmarks by categories
-- ⚡ No build process required - pure HTML, CSS, and JavaScript
-- 🚀 Deployed on Vercel for instant access
+## ✨ Features at a Glance
+
+### 🔖 Bookmarks & Media Management
+- **Personal & Work Separation**: Distinct workspaces for personal and work bookmark collections.
+- **Universal HTML Import & Export**: 1-click Netscape HTML export/import compatible with Chrome, Safari, Edge, Firefox, and Brave.
+- **High-Res Favicons**: Crisp 64px favicons with dynamic SVG generated monogram fallbacks.
+- **Link Health Scanner**: Detect broken links, malformed URLs, or unreachable domains with 1-click batch repair.
+- **Drag-and-Drop**: Drop `.html` or `.json` bookmark files directly onto the screen.
+
+### ⚡ Unified Command Palette (`Ctrl+K` / `⌘K`)
+- Instant spotlight search matching across bookmarks, notes, tasks, 3D printing, games, and videos.
+- Direct system commands: `> New Task`, `> New Daily Note`, `> Start Pomodoro`, `> Sync Now`, `> Switch Theme`, etc.
+- Complete keyboard navigation with `↑`, `↓`, `Enter`, and `Esc`.
+
+### 📱 Full Mobile & Native PWA Experience
+- **Responsive Layout**: Optimized bottom navigation, swipeable sidebar drawer, and safe-area inset protection.
+- **Web Share Target**: Share links directly from Safari/Chrome share sheet into MyHub.
+- **Live App Icon Badges**: Displays pending and overdue task count badges on your phone's home screen.
+- **Offline First**: Service worker caching (`sw.js`) and unlimited IndexedDB storage (`IDB_STORE`).
+
+### ⏱️ Integrated Productivity
+- **Pomodoro Focus Timer**: 25m Focus / 5m Break / 15m Long Break with synthesized Web Audio chimes.
+- **Home Quick Capture / Scratchpad**: Fast note-taking on the Home Bento grid with 1-click append to today's Daily Notes.
+- **Daily Notes**: Multi-note daily journal with rich formatting and category tagging.
+- **Tasks & Subtasks**: Hierarchical task tracking with due dates, priority tags, and category filters.
+
+### ☁️ Smooth Multi-Device Cloud Sync
+- **1-Click Device Pairing**: Copy your pairing key on Computer 1, paste it on your phone or Computer 2, and connect instantly.
+- **Conflict-Free 3-Way Merge**: Non-destructive merger ensures no bookmark, task, or note is lost during concurrent edits.
+- **Optional End-to-End Encryption (E2EE)**: Client-side AES-GCM-256 encryption with PBKDF2 key derivation.
+
+---
 
 ## 🚀 Quick Start
 
-### View Live
+### 1. Run Locally
+- **Windows**: Double-click `start-dashboard.bat`.
+- **Local Server**:
+  ```bash
+  # Python
+  python -m http.server 8000
+  # Node.js
+  npx http-server -p 8000
+  ```
+  Then open `http://localhost:8000` or `http://localhost:8000/dashboard.html`.
 
-**Production:** [Your production URL on Vercel]
+### 2. Deploy to GitHub Pages (Free HTTPS)
+1. Go to your repository on GitHub.
+2. Navigate to **Settings** → **Pages**.
+3. Under **Build and deployment** → **Branch**, select `main` and `/ (root)` → Click **Save**.
+4. Your dashboard will be live at:
+   ```
+   https://<your-username>.github.io/Book-Mark-Manager-/
+   ```
 
-### Run Locally
+### 3. Deploy to Vercel
+1. Import this repository into [vercel.com](https://vercel.com).
+2. The project uses `vercel.json` with preconfigured PWA headers and clean routing.
 
-#### Option 1: Open Directly
-Simply open `dashboard.html` in your web browser.
+---
 
-#### Option 2: Windows Batch File
-Double-click `start-dashboard.bat` (Windows only)
+## 📱 Mobile Installation (Add to Home Screen)
 
-#### Option 3: Local Server
-```bash
-# Using Python
-python -m http.server 8000
+### iPhone (iOS Safari)
+1. Open your live HTTPS URL in **Safari**.
+2. Tap the **Share** button (square with arrow pointing up).
+3. Scroll down and tap **Add to Home Screen**.
+4. Launch MyHub directly from your home screen in full-screen standalone mode.
 
-# Using Node.js
-npx http-server
+### Android (Google Chrome)
+1. Open your live HTTPS URL in **Chrome**.
+2. Tap the **3-dots menu** in the top right corner.
+3. Tap **Install App** or **Add to Home screen**.
 
-# Then visit http://localhost:8000/dashboard.html
-```
+---
+
+## ⌨️ Keyboard Shortcuts
+
+| Shortcut | Action |
+|---|---|
+| `Ctrl + K` / `⌘ + K` | Open Unified Command Palette |
+| `/` | Focus Search Input |
+| `Esc` | Close Modals / Command Palette |
+| `?` | View Keyboard Shortcuts Modal |
+
+---
 
 ## 📂 Repository Structure
 
 ```
 Book-Mark-Manager/
-├── dashboard.html           # Main application (single file!)
-├── bookmarks_data.json      # Sample bookmarks data
-├── vercel.json             # Vercel deployment configuration
-├── start-dashboard.bat     # Windows launcher script
-├── DEPLOYMENT.md           # Deployment guide
-├── GITHUB-DEPLOYMENTS-GUIDE.md  # Visual guide for GitHub deployments
-└── README.md               # This file
+├── dashboard.html           # Monolithic core dashboard application
+├── index.html               # Root redirect entrypoint for static hosting
+├── manifest.webmanifest     # PWA manifest with Web Share Target
+├── sw.js                    # Service worker offline caching
+├── vercel.json              # Vercel deployment configuration
+├── start-dashboard.bat      # Windows one-click local launcher
+├── bookmarks_data.json      # Default bookmarks dataset
+├── DEPLOYMENT.md            # Detailed deployment guide
+└── README.md                # Project documentation
 ```
-
-## 🌐 Deployment
-
-This project uses **Vercel** for automatic deployments.
-
-### What You See in GitHub
-
-#### Production (main branch)
-- ✅ Automatic deployment when merged to `main`
-- 🟢 Live at production URL
-- Green checkmarks on commits
-
-#### Preview (Pull Requests)
-- ✅ Automatic preview for each PR
-- 🔗 Unique URL for each PR/commit
-- Vercel bot comments with preview links
-
-### Detailed Deployment Info
-
-For detailed information about deployments:
-- 📖 [DEPLOYMENT.md](DEPLOYMENT.md) - Complete deployment guide
-- 📸 [GITHUB-DEPLOYMENTS-GUIDE.md](GITHUB-DEPLOYMENTS-GUIDE.md) - Visual guide with examples
-
-### Quick Deployment Reference
-
-| Action | Result |
-|--------|--------|
-| Merge to `main` | 🚀 Production deployment |
-| Open PR | 🔍 Preview deployment |
-| Push to PR | 🔄 Preview updated |
-| Merge PR | ✅ Production updated, preview deleted |
-
-## 🛠️ Configuration
-
-### Vercel Configuration (`vercel.json`)
-
-```json
-{
-    "version": 2,
-    "builds": [
-        {
-            "src": "dashboard.html",
-            "use": "@vercel/static"
-        }
-    ],
-    "routes": [
-        {
-            "src": "/(.*)",
-            "dest": "/dashboard.html"
-        }
-    ]
-}
-```
-
-### Customizing Bookmarks
-
-Edit `bookmarks_data.json` or use the dashboard's built-in bookmark management features.
-
-## 🎨 Theming
-
-The dashboard supports both dark and light themes:
-- Toggle theme using the theme switcher in the UI
-- Theme preference is saved to localStorage
-- Default theme: Dark mode
-
-## 📱 Browser Support
-
-- ✅ Chrome/Edge (latest)
-- ✅ Firefox (latest)
-- ✅ Safari (latest)
-- ✅ Mobile browsers (iOS Safari, Chrome Mobile)
-
-## 🧪 Development
-
-### No Build Process!
-
-This is a **zero-build** project. Everything is contained in a single HTML file:
-- Embedded CSS styles
-- Inline JavaScript
-- No dependencies to install
-- No compilation required
-
-### Making Changes
-
-1. Edit `dashboard.html` directly
-2. Refresh your browser to see changes
-3. Commit and push to GitHub
-4. Vercel automatically deploys
-
-### Testing Locally
-
-Open the file in any browser - that's it! No local server required (though recommended for best experience).
-
-## 🔐 Security
-
-- No backend required
-- All data stored client-side
-- No API keys or secrets needed
-- Safe to deploy publicly
 
 ## 📊 Tech Stack
 

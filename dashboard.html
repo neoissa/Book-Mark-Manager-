@@ -477,15 +477,17 @@
 
     /* ===== HEADER ===== */
     .header {
-      background: var(--surface);
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
-      padding: 0 20px; min-height: 58px;
-      gap: 12px;
+      padding: 0 16px; min-height: 54px;
+      gap: 10px;
       z-index: 100;
       flex-shrink: 0;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
     }
     .logo {
       display: flex; align-items: center; gap: 8px;
@@ -493,11 +495,11 @@
       text-decoration: none; white-space: nowrap; letter-spacing: -0.3px;
     }
     .logo svg { width: 22px; height: 22px; }
-    .search-wrap { flex: 1; max-width: 500px; position: relative; }
+    .search-wrap { flex: 1; max-width: 440px; position: relative; cursor: pointer; }
     .search-input {
       width: 100%; background: var(--surface-2); border: 1px solid var(--border);
-      border-radius: 8px; padding: 7px 12px 7px 34px;
-      color: var(--text); font-size: 13.5px; outline: none;
+      border-radius: 8px; padding: 7px 42px 7px 34px;
+      color: var(--text); font-size: 13px; outline: none; cursor: pointer;
       transition: border-color 0.2s, box-shadow 0.2s;
     }
     .search-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-dim); }
@@ -506,15 +508,80 @@
       position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
       color: var(--text-3); pointer-events: none;
     }
+    .search-kbd {
+      position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+      background: var(--surface-3); border: 1px solid var(--border); border-radius: 4px;
+      padding: 1px 5px; font-size: 10px; font-weight: 700; color: var(--text-3);
+      pointer-events: none;
+    }
     .header-right { display: flex; align-items: center; gap: 6px; margin-left: auto; min-width: 0; }
     .hdr-clock {
-      font-size: 12.5px; color: var(--text-2); background: var(--surface-2);
-      border: 1px solid var(--border); border-radius: 7px; padding: 4px 10px;
+      font-size: 12px; color: var(--text-2); background: var(--surface-2);
+      border: 1px solid var(--border); border-radius: 7px; padding: 4px 8px;
       white-space: nowrap; cursor: default;
     }
     .hdr-clock .t { font-weight: 700; color: var(--accent-light); }
+    
+    /* Live Pomodoro Mini-Pill in Header */
+    .hdr-pomo-pill {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      background: rgba(124, 92, 252, 0.12);
+      border: 1px solid rgba(124, 92, 252, 0.3);
+      padding: 3px 8px;
+      border-radius: 99px;
+      font-size: 11.5px;
+      color: var(--accent-light);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+      white-space: nowrap;
+    }
+    .hdr-pomo-pill.running {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.35);
+      color: #34d399;
+    }
+    .hdr-pomo-time { font-weight: 700; font-family: monospace; font-size: 12px; }
+    .hdr-pomo-label { font-size: 10px; opacity: 0.8; text-transform: uppercase; letter-spacing: 0.4px; }
+    .hdr-pomo-toggle {
+      background: transparent; border: none; color: inherit;
+      cursor: pointer; font-size: 11px; padding: 0 2px; border-radius: 4px;
+    }
+    .hdr-pomo-toggle:hover { background: var(--surface-3); }
+
+    /* Header Dropdown Menus */
+    .hdr-dropdown-wrap { position: relative; display: inline-block; }
+    .hdr-dropdown-menu {
+      position: absolute; top: calc(100% + 6px); right: 0;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+      padding: 6px; min-width: 220px; display: none; flex-direction: column;
+      gap: 2px; z-index: 1000; backdrop-filter: blur(16px);
+      animation: hdrDropdownIn 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .hdr-dropdown-menu.open { display: flex; }
+    @keyframes hdrDropdownIn {
+      from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .hdr-dropdown-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 8px 10px; border-radius: 8px; border: none;
+      background: transparent; color: var(--text); text-decoration: none;
+      cursor: pointer; text-align: left; font-family: inherit; font-size: 12.5px;
+      transition: background 0.12s ease;
+    }
+    .hdr-dropdown-item:hover { background: var(--surface-2); }
+    .hdr-dropdown-icon { font-size: 16px; flex-shrink: 0; }
+    .hdr-dropdown-text { display: flex; flex-direction: column; min-width: 0; }
+    .hdr-dropdown-text strong { font-size: 12px; font-weight: 600; color: var(--text); }
+    .hdr-dropdown-text span { font-size: 10px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Collapsible Media Player */
     .hdr-media {
-      display: flex;
+      display: none;
       align-items: center;
       gap: 6px;
       background: var(--surface-2);
@@ -522,48 +589,22 @@
       border-radius: 8px;
       padding: 4px 8px;
       min-width: 0;
-      max-width: 360px;
+      max-width: 280px;
       flex: 1 1 auto;
     }
     .hdr-media .mc-art {
-      width: 30px;
-      height: 30px;
+      width: 28px;
+      height: 28px;
       border-radius: 6px;
-      font-size: 14px;
+      font-size: 13px;
     }
     .hdr-media .mc-info { min-width: 0; }
-    .hdr-media .mc-title {
-      font-size: 11.5px;
-      line-height: 1.1;
-    }
-    .hdr-media .mc-artist {
-      font-size: 10.5px;
-      margin-top: 1px;
-    }
-    .hdr-media .mc-state {
-      font-size: 9px;
-      margin-top: 1px;
-      letter-spacing: .2px;
-    }
-    .hdr-media .mc-controls {
-      gap: 4px;
-      margin-left: auto;
-      flex-shrink: 0;
-    }
-    .hdr-media .mc-btn {
-      padding: 4px 6px;
-      font-size: 11px;
-      border-radius: 6px;
-      line-height: 1;
-    }
-    .hdr-cal-link {
-      font-size: 11.5px; font-weight: 700; text-decoration: none; white-space: nowrap;
-      padding: 4px 10px; border-radius: 7px; border: 1px solid transparent;
-      transition: background .15s, border-color .15s;
-    }
-    .hdr-cal-link.usa  { color: var(--text); background: rgba(59,130,246,0.15); border-color: rgba(59,130,246,0.3); }
-    .hdr-cal-link.shia { color: var(--text); background: rgba(16,185,129,0.15); border-color: rgba(16,185,129,0.3); }
-    .hdr-cal-link:hover { background: var(--surface); }
+    .hdr-media .mc-title { font-size: 11px; line-height: 1.1; }
+    .hdr-media .mc-artist { font-size: 10px; margin-top: 1px; }
+    .hdr-media .mc-state { font-size: 8.5px; margin-top: 1px; letter-spacing: .2px; }
+    .hdr-media .mc-controls { gap: 3px; margin-left: auto; flex-shrink: 0; }
+    .hdr-media .mc-btn { padding: 3px 5px; font-size: 10.5px; border-radius: 5px; line-height: 1; }
+
     .sync-dot { width: 7px; height: 7px; border-radius: 50%; display: none; margin-left: 3px; flex-shrink: 0; }
     .sync-dot.sync-pending { background: var(--warning); animation: syncpulse 1s ease-in-out infinite; }
     .sync-dot.sync-syncing { background: var(--accent-light); animation: syncpulse 0.6s ease-in-out infinite; }
@@ -3411,11 +3452,12 @@
       MyHub
     </a>
 
-    <div class="search-wrap">
+    <div class="search-wrap" onclick="openCommandPalette()">
       <svg class="search-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
       </svg>
-      <input class="search-input" id="search-input" type="text" placeholder="Search everything… (Ctrl+K)" autocomplete="off" readonly role="button" aria-label="Open global search (Ctrl+K)" aria-haspopup="dialog">
+      <input class="search-input" id="search-input" type="text" placeholder="Search everything or type > for commands…" autocomplete="off" readonly role="button" aria-label="Open command palette (Ctrl+K)" aria-haspopup="dialog">
+      <span class="search-kbd">⌘K</span>
     </div>
 
     <div class="header-right">
@@ -3423,6 +3465,16 @@
         <span class="t" id="hdr-time">00:00</span>
         <span id="hdr-date"> Mon, Jan 1</span>
       </div>
+
+      <!-- Live Pomodoro Mini-Pill -->
+      <div class="hdr-pomo-pill" id="hdr-pomodoro-pill" title="Pomodoro Focus Timer (Click to open Focus card)" onclick="switchTab('home')">
+        <span class="hdr-pomo-icon">⏱️</span>
+        <span class="hdr-pomo-time" id="hdr-pomo-time">25:00</span>
+        <span class="hdr-pomo-label" id="hdr-pomo-label">Focus</span>
+        <button class="hdr-pomo-toggle" id="hdr-pomo-toggle" title="Play/Pause Focus Timer" onclick="event.stopPropagation(); togglePomodoroFromHeader();">⏸</button>
+      </div>
+
+      <!-- Collapsible Media Player -->
       <div class="hdr-media" id="hdr-media-player">
         <div class="mc-art" id="hdr-mc-art">🎵</div>
         <div class="mc-info">
@@ -3438,36 +3490,105 @@
         </div>
         <audio id="hdr-mc-audio" style="display:none;"></audio>
       </div>
-      <a class="hdr-cal-link usa" href="https://www.timeanddate.com/calendar/" target="_blank" rel="noopener noreferrer" aria-label="Open USA Official Calendar in new tab">USA Calendar</a>
-      <a class="hdr-cal-link shia" href="https://www.shiacal.com/" target="_blank" rel="noopener noreferrer" aria-label="Open Shi'a Official Calendar in new tab">Shi'a Calendar</a>
 
-      <button class="btn" id="sync-btn">
+      <!-- Calendars Dropdown -->
+      <div class="hdr-dropdown-wrap" id="hdr-cal-wrap">
+        <button class="btn" id="hdr-cal-btn" title="Calendars & Schedules" style="font-size:12px;padding:5px 9px;">
+          <span>📅</span>
+          <span class="hide-sm">Calendars</span>
+          <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.7;"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="hdr-dropdown-menu" id="hdr-cal-menu">
+          <a class="hdr-dropdown-item" href="https://www.timeanddate.com/calendar/" target="_blank" rel="noopener noreferrer">
+            <span class="hdr-dropdown-icon">🇺🇸</span>
+            <div class="hdr-dropdown-text">
+              <strong>USA Calendar</strong>
+              <span>Official national & federal holidays</span>
+            </div>
+          </a>
+          <a class="hdr-dropdown-item" href="https://www.shiacal.com/" target="_blank" rel="noopener noreferrer">
+            <span class="hdr-dropdown-icon">🌙</span>
+            <div class="hdr-dropdown-text">
+              <strong>Shi'a Official Calendar</strong>
+              <span>Islamic lunar dates & events</span>
+            </div>
+          </a>
+          <button class="hdr-dropdown-item" onclick="switchTab('shiacalendar'); closeHdrDropdowns();">
+            <span class="hdr-dropdown-icon">🕌</span>
+            <div class="hdr-dropdown-text">
+              <strong>MyHub Shia Calendar</strong>
+              <span>Integrated in-app calendar workspace</span>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Cloud Sync Button -->
+      <button class="btn" id="sync-btn" title="Cloud Sync Center">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
           <path d="M3 3v5h5"/>
           <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
           <path d="M16 16h5v5"/>
         </svg>
-        Sync
+        <span>Sync</span>
         <span class="sync-dot" id="sync-status-dot"></span>
       </button>
 
-      <button class="btn" id="hdr-force-sync-btn" title="Force Sync from Cloud — pull latest data from the server, discarding any local pending changes" style="display:none;font-size:11.5px;gap:5px;">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
-        Force Sync
-      </button>
-
-      <button class="btn" id="global-search-btn" title="Search (Ctrl+K)" style="font-size:12px;gap:5px;">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-        Search
-      </button>
-
-      <button class="btn btn-primary" id="add-bm-btn">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M5 12h14"/><path d="M12 5v14"/>
-        </svg>
-        Add Bookmark
-      </button>
+      <!-- Universal Quick Create Dropdown -->
+      <div class="hdr-dropdown-wrap" id="hdr-create-wrap">
+        <button class="btn btn-primary" id="hdr-create-btn" title="Quick Create (Bookmarks, Notes, Tasks, Prompts)">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14"/><path d="M12 5v14"/>
+          </svg>
+          <span>Create</span>
+          <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.75;"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="hdr-dropdown-menu" id="hdr-create-menu">
+          <button class="hdr-dropdown-item" onclick="openAddBM(); closeHdrDropdowns();">
+            <span class="hdr-dropdown-icon">🔖</span>
+            <div class="hdr-dropdown-text">
+              <strong>New Bookmark</strong>
+              <span>Personal bookmark collection</span>
+            </div>
+          </button>
+          <button class="hdr-dropdown-item" onclick="openAddWorkBM(); closeHdrDropdowns();">
+            <span class="hdr-dropdown-icon">💼</span>
+            <div class="hdr-dropdown-text">
+              <strong>New Work Bookmark</strong>
+              <span>Company & work resources</span>
+            </div>
+          </button>
+          <button class="hdr-dropdown-item" onclick="quickCreateDailyNote(); closeHdrDropdowns();">
+            <span class="hdr-dropdown-icon">📝</span>
+            <div class="hdr-dropdown-text">
+              <strong>New Daily Note</strong>
+              <span>Capture thoughts for today</span>
+            </div>
+          </button>
+          <button class="hdr-dropdown-item" onclick="switchTab('tasks'); document.getElementById('task-input')?.focus(); closeHdrDropdowns();">
+            <span class="hdr-dropdown-icon">✅</span>
+            <div class="hdr-dropdown-text">
+              <strong>New Task</strong>
+              <span>Add a todo or action item</span>
+            </div>
+          </button>
+          <button class="hdr-dropdown-item" onclick="openAddPromptModal(); closeHdrDropdowns();">
+            <span class="hdr-dropdown-icon">🤖</span>
+            <div class="hdr-dropdown-text">
+              <strong>New AI Prompt</strong>
+              <span>Save a reusable prompt</span>
+            </div>
+          </button>
+          <button class="hdr-dropdown-item" onclick="switchTab('home'); setTimeout(() => document.getElementById('home-scratchpad-ta')?.focus(), 150); closeHdrDropdowns();">
+            <span class="hdr-dropdown-icon">⚡</span>
+            <div class="hdr-dropdown-text">
+              <strong>Quick Scratchpad</strong>
+              <span>Fleeting capture widget</span>
+            </div>
+          </button>
+        </div>
+      </div>
 
       <button class="btn-icon" id="shortcuts-btn" title="Keyboard shortcuts (?)" style="font-size:13px;">?</button>
 
@@ -3476,6 +3597,10 @@
           <circle cx="12" cy="12" r="4"/>
           <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
         </svg>
+      </button>
+
+      <button class="btn-icon" id="hdr-settings-btn" title="Settings & Sync (⚙️)" onclick="switchTab('settings')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
       </button>
     </div>
   </header>
@@ -7270,7 +7395,72 @@ function updatePomodoroDisplay() {
     const chip = document.getElementById(`pomo-chip-${m}`);
     if (chip) chip.classList.toggle('active', pomodoroState.mode === m);
   });
+
+  // Sync with Live Header Mini Pill
+  const hdrPill = document.getElementById('hdr-pomodoro-pill');
+  const hdrTime = document.getElementById('hdr-pomo-time');
+  const hdrLabel = document.getElementById('hdr-pomo-label');
+  const hdrToggle = document.getElementById('hdr-pomo-toggle');
+  if (hdrPill) {
+    const isUnstarted = !pomodoroState.isRunning && pomodoroState.timeLeft === pomodoroState.durations[pomodoroState.mode];
+    hdrPill.style.display = isUnstarted ? 'none' : 'inline-flex';
+    if (hdrTime) hdrTime.textContent = timeStr;
+    if (hdrLabel) hdrLabel.textContent = pomodoroState.mode === 'focus' ? 'Focus' : 'Break';
+    if (hdrToggle) hdrToggle.textContent = pomodoroState.isRunning ? '⏸' : '▶';
+    hdrPill.classList.toggle('running', pomodoroState.isRunning);
+  }
 }
+
+function togglePomodoroFromHeader() {
+  if (pomodoroState.isRunning) {
+    pausePomodoro();
+  } else {
+    startPomodoro();
+  }
+}
+
+function quickCreateDailyNote() {
+  const d = today();
+  switchTab('notes');
+  const n = createNote(d, 'general');
+  currentNoteId = n.id;
+  save();
+  renderNotes();
+  setNotesMobileMode('edit');
+  setTimeout(() => {
+    const titleInp = document.getElementById('note-title-input');
+    if (titleInp) titleInp.focus();
+  }, 100);
+}
+
+function closeHdrDropdowns() {
+  document.querySelectorAll('.hdr-dropdown-menu.open').forEach(m => m.classList.remove('open'));
+}
+
+// Wire header dropdown openers
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('hdr-create-btn')?.addEventListener('click', e => {
+    e.stopPropagation();
+    const menu = document.getElementById('hdr-create-menu');
+    const wasOpen = menu?.classList.contains('open');
+    closeHdrDropdowns();
+    if (!wasOpen) menu?.classList.add('open');
+  });
+
+  document.getElementById('hdr-cal-btn')?.addEventListener('click', e => {
+    e.stopPropagation();
+    const menu = document.getElementById('hdr-cal-menu');
+    const wasOpen = menu?.classList.contains('open');
+    closeHdrDropdowns();
+    if (!wasOpen) menu?.classList.add('open');
+  });
+
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.hdr-dropdown-wrap')) {
+      closeHdrDropdowns();
+    }
+  });
+});
 
 // ─── HOME SCRATCHPAD QUICK CAPTURE ────────────────────────────────────────────
 function saveScratchpad(text) {
@@ -8805,9 +8995,10 @@ function initHeaderMediaPlayer() {
       artEl.innerHTML      = '🎵';
       stateEl.textContent  = '';
       playBtn.classList.remove('active');
-      bar.style.opacity    = '0.55';
+      bar.style.display    = 'none';
       return;
     }
+    bar.style.display    = 'flex';
     bar.style.opacity    = '1';
     titleEl.textContent  = st.title  || 'Now Playing';
     artistEl.textContent = st.artist || '–';
@@ -18765,8 +18956,22 @@ function decodePairingKey(code) {
 
 function setSyncDot(status) {
   const dot = document.getElementById('sync-status-dot');
+  const btn = document.getElementById('sync-btn');
   if (!dot) return;
   const configured = CLOUD.token && CLOUD.gistId;
+  if (btn) {
+    if (!configured) {
+      btn.title = 'Cloud Sync (Not connected — click to set up)';
+    } else if (status === 'syncing') {
+      btn.title = 'Cloud Sync: Syncing in progress…';
+    } else if (status === 'pending') {
+      btn.title = 'Cloud Sync: Local edits pending sync…';
+    } else if (status === 'err') {
+      btn.title = 'Cloud Sync: Connection error (click to inspect)';
+    } else {
+      btn.title = CLOUD.lastSync ? `Cloud Sync Active (Last synced: ${CLOUD.lastSync})` : 'Cloud Sync Active & Ready';
+    }
+  }
   if (!configured || status === 'idle') { dot.className = 'sync-dot'; dot.style.display='none'; return; }
   dot.style.display = 'inline-block';
   dot.className = 'sync-dot sync-' + status;

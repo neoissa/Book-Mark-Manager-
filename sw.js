@@ -1,6 +1,7 @@
-const CACHE_NAME = 'myhub-static-v4';
+const CACHE_NAME = 'myhub-static-v5';
 const CORE_ASSETS = [
   './',
+  './index.html',
   './dashboard.html',
   './favicon.svg',
   './favicon-32x32.png',
