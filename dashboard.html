@@ -7566,7 +7566,13 @@ function updateAppBadge() {
 
 // ─── UTILS ────────────────────────────────────────────────────────────────────
 function today() { return new Date().toISOString().split('T')[0]; }
-function uid() { return crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2); }
+function uid() {
+  try {
+    const c = (typeof window !== 'undefined' && window.crypto) ? window.crypto : (typeof crypto !== 'undefined' ? crypto : null);
+    if (c && typeof c.randomUUID === 'function') return c.randomUUID();
+  } catch (e) {}
+  return Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+}
 function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 function linkifyText(s) {
   const text = String(s || '');
@@ -10162,11 +10168,11 @@ function renderAnalytics() {
   `;
 }
 
-document.getElementById('add-bm-btn').onclick = openAddBM;
-document.getElementById('bm-modal-close').onclick = closeBMModal;
-document.getElementById('bm-cancel').onclick = closeBMModal;
-document.getElementById('bm-save').onclick = saveBM;
-document.getElementById('bm-modal').onclick = e=>{ if(e.target===e.currentTarget) closeBMModal(); };
+document.getElementById('add-bm-btn')?.addEventListener('click', openAddBM);
+document.getElementById('bm-modal-close')?.addEventListener('click', closeBMModal);
+document.getElementById('bm-cancel')?.addEventListener('click', closeBMModal);
+document.getElementById('bm-save')?.addEventListener('click', saveBM);
+document.getElementById('bm-modal')?.addEventListener('click', e => { if(e.target===e.currentTarget) closeBMModal(); });
 
 // Tag Manager
 document.getElementById('tag-manager-btn')?.addEventListener('click', openTagManager);
@@ -12113,7 +12119,7 @@ function renderWidgets() {
         e.stopPropagation();
         if (!confirm('Replace all links with the built-in defaults? This cannot be undone.')) return;
         const widget = w(); if (!widget) return;
-        widget.config.links = structuredClone(AI_DEFAULTS);
+        widget.config.links = JSON.parse(JSON.stringify(AI_DEFAULTS));
         save(); renderWidgets();
       });
     }
@@ -12459,7 +12465,7 @@ async function fetchPrayerTimesForSettings() {
 // ─── AI LAUNCHPAD WIDGET ───────────────────────────────────────────────────────
 function renderAILaunchpadWidget(w) {
   // Use per-widget custom links, falling back to AI_DEFAULTS on first render
-  if (!w.config.links) { w.config.links = structuredClone(AI_DEFAULTS); save(); }
+  if (!w.config.links) { w.config.links = JSON.parse(JSON.stringify(AI_DEFAULTS)); save(); }
   const links   = w.config.links || [];
   const editing = w.config._editing || false;
   const bulkAdding = w.config._bulkAdding || false;
@@ -14790,10 +14796,12 @@ document.getElementById('add-video-btn').addEventListener('click', () => {
   form.classList.remove('hidden');
   document.getElementById('yt-url-in').focus();
 });
-document.getElementById('yt-cancel-btn').addEventListener('click', () => {
-  document.getElementById('yt-add-form').classList.add('hidden');
-  document.getElementById('yt-url-in').value = '';
-  document.getElementById('yt-title-in').value = '';
+document.getElementById('yt-cancel-btn')?.addEventListener('click', () => {
+  document.getElementById('yt-add-form')?.classList.add('hidden');
+  const urlIn = document.getElementById('yt-url-in');
+  if (urlIn) urlIn.value = '';
+  const titleIn = document.getElementById('yt-title-in');
+  if (titleIn) titleIn.value = '';
 });
 document.getElementById('yt-save-btn').addEventListener('click', async () => {
   const urlVal = document.getElementById('yt-url-in').value.trim();
@@ -19601,22 +19609,22 @@ function importAll(file) {
     } catch(err){ toast('Parse error: '+err.message,'err'); }
   }; r.readAsText(file);
 }
-document.getElementById('sync-btn').onclick=openSync;
-document.getElementById('hdr-force-sync-btn').onclick=syncAndMergeNow;
-document.getElementById('sync-modal-close').onclick=()=>document.getElementById('sync-modal').classList.add('hidden');
-document.getElementById('sync-modal').onclick=e=>{ if(e.target===e.currentTarget) document.getElementById('sync-modal').classList.add('hidden'); };
-document.getElementById('exp-btn').onclick=exportAll;
-document.getElementById('imp-btn').onclick=()=>document.getElementById('imp-file').click();
-document.getElementById('imp-file').onchange=e=>{ if(e.target.files[0]){ importAll(e.target.files[0]); e.target.value=''; } };
-document.getElementById('load-orig-btn').onclick=async()=>{
+document.getElementById('sync-btn')?.addEventListener('click', openSync);
+document.getElementById('hdr-force-sync-btn')?.addEventListener('click', syncAndMergeNow);
+document.getElementById('sync-modal-close')?.addEventListener('click', () => document.getElementById('sync-modal')?.classList.add('hidden'));
+document.getElementById('sync-modal')?.addEventListener('click', e => { if(e.target===e.currentTarget) document.getElementById('sync-modal')?.classList.add('hidden'); });
+document.getElementById('exp-btn')?.addEventListener('click', exportAll);
+document.getElementById('imp-btn')?.addEventListener('click', () => document.getElementById('imp-file')?.click());
+document.getElementById('imp-file')?.addEventListener('change', e => { if(e.target.files[0]){ importAll(e.target.files[0]); e.target.value=''; } });
+document.getElementById('load-orig-btn')?.addEventListener('click', async () => {
   try {
     const res=await fetch('./bookmarks_data.json'); if(!res.ok) throw new Error('not found');
     const data=await res.json();
     S.bookmarks=data.bookmarks.map(b=>({id:b.id||uid(),name:b.name||'',url:b.url||'',category:b.category||'Uncategorized',description:b.description||'',createdAt:b.createdAt||Date.now()}));
-    save(); renderSidebar(); renderBookmarks(); document.getElementById('sync-modal').classList.add('hidden');
+    save(); renderSidebar(); renderBookmarks(); document.getElementById('sync-modal')?.classList.add('hidden');
     toast(`Loaded ${S.bookmarks.length} bookmarks!`,'ok');
   } catch(e){ toast('Could not load bookmarks_data.json automatically. Use Import instead.','err'); }
-};
+});
 
 // ─── IMPORT ───────────────────────────────────────────────────────────────────
 document.getElementById('import-json-btn')?.addEventListener('click', () => {
@@ -19912,24 +19920,28 @@ function initWhiteboard() {
   if (whiteboardState.initialized) {
     // Just resize canvas if already initialized
     const container = canvas.parentElement;
-    canvas.width = container.clientWidth;
-    canvas.height = container.clientHeight;
+    if (container) {
+      canvas.width = container.clientWidth || 800;
+      canvas.height = container.clientHeight || 600;
+    }
     if (whiteboardState.savedData) {
       const img = new Image();
-      img.onload = () => whiteboardState.ctx.drawImage(img, 0, 0);
+      img.onload = () => whiteboardState.ctx?.drawImage(img, 0, 0);
       img.src = whiteboardState.savedData;
     }
     return;
   }
   
   whiteboardState.canvas = canvas;
-  whiteboardState.ctx = canvas.getContext('2d');
+  whiteboardState.ctx = canvas.getContext ? canvas.getContext('2d') : null;
   whiteboardState.initialized = true;
   
   // Resize canvas to fill parent
   const container = canvas.parentElement;
-  canvas.width = container.clientWidth;
-  canvas.height = container.clientHeight;
+  if (container) {
+    canvas.width = container.clientWidth || 800;
+    canvas.height = container.clientHeight || 600;
+  }
   
   // Restore saved canvas if exists
   if (whiteboardState.savedData) {
