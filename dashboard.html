@@ -27,6 +27,8 @@
       --safe-right: env(safe-area-inset-right, 0px);
       --hdr-height: calc(52px + var(--safe-top));
       --bot-nav-height: calc(58px + var(--safe-bottom));
+      --surface-1: var(--surface);
+      --text-1: var(--text);
     }
     :root[data-theme="dark"] {
       --bg: #0d0b14;
@@ -19207,11 +19209,11 @@ async function pollCloud() {
 setInterval(pollCloud, 10000);
 
 // Setup new Gist from Token
-async function cloudSetup() {
-  const token = document.getElementById('cloud-token-input')?.value.trim();
+async function cloudSetup(tokenArg) {
+  const token = (typeof tokenArg === 'string' && tokenArg.trim()) ? tokenArg.trim() : (document.querySelector('.cloud-token-input')?.value.trim() || document.getElementById('cloud-token-input')?.value.trim() || '');
   if (!token) { toast('Please enter your GitHub token.', 'err'); return; }
-  const btn = document.getElementById('cloud-create-btn');
-  if (btn) { btn.textContent = 'Creating…'; btn.disabled = true; }
+  const btns = document.querySelectorAll('.cloud-create-btn, #cloud-create-btn');
+  btns.forEach(b => { b.textContent = 'Creating…'; b.disabled = true; });
   try {
     const res = await fetchCloudWithRetry(`${GH_API}/gists`, {
       method: 'POST',
@@ -19229,14 +19231,14 @@ async function cloudSetup() {
   } catch (err) {
     toast('Setup failed: ' + err.message, 'err');
   } finally {
-    if (btn) { btn.textContent = 'Create Private Gist'; btn.disabled = false; }
+    btns.forEach(b => { b.textContent = 'Create Cloud Gist & Start Syncing'; b.disabled = false; });
   }
 }
 
 // Connect to existing Gist via Token & Gist ID
-async function cloudConnect() {
-  const token = document.getElementById('cloud-token-input')?.value.trim();
-  const gistId = document.getElementById('cloud-gist-input')?.value.trim();
+async function cloudConnect(tokenArg, gistIdArg) {
+  const token = (typeof tokenArg === 'string' && tokenArg.trim()) ? tokenArg.trim() : (document.querySelector('.cloud-token-input')?.value.trim() || document.getElementById('cloud-token-input')?.value.trim() || '');
+  const gistId = (typeof gistIdArg === 'string' && gistIdArg.trim()) ? gistIdArg.trim() : (document.querySelector('.cloud-gist-input')?.value.trim() || document.getElementById('cloud-gist-input')?.value.trim() || '');
   if (!token || !gistId) { toast('Token and Gist ID are both required.', 'err'); return; }
   CLOUD.token = token;
   CLOUD.gistId = gistId;
@@ -19244,8 +19246,8 @@ async function cloudConnect() {
 }
 
 // Connect with 1-Click Pairing Key
-async function cloudConnectPairingKey() {
-  const keyInput = document.getElementById('cloud-pair-key-input')?.value.trim();
+async function cloudConnectPairingKey(keyArg) {
+  const keyInput = (typeof keyArg === 'string' && keyArg.trim()) ? keyArg.trim() : (document.querySelector('.cloud-pair-key-input')?.value.trim() || document.getElementById('cloud-pair-key-input')?.value.trim() || '');
   if (!keyInput) { toast('Please paste your Pairing Key.', 'err'); return; }
   const creds = decodePairingKey(keyInput);
   if (!creds || !creds.token || !creds.gistId) {
@@ -19262,8 +19264,8 @@ async function cloudConnectPairingKey() {
 async function syncAndMergeNow() {
   if (!CLOUD.isConfigured()) { toast('Cloud sync is not configured.', 'err'); return; }
   setSyncDot('syncing');
-  const btn = document.getElementById('cloud-sync-now-btn');
-  if (btn) { btn.textContent = 'Syncing…'; btn.disabled = true; }
+  const btns = document.querySelectorAll('.cloud-sync-now-btn, #cloud-sync-now-btn');
+  btns.forEach(b => { b.textContent = 'Syncing…'; b.disabled = true; });
 
   try {
     // 1. Pull remote data
@@ -19299,7 +19301,10 @@ async function syncAndMergeNow() {
     toast('Sync error: ' + err.message, 'err');
     setTimeout(() => setSyncDot('idle'), 5000);
   } finally {
-    if (btn) { btn.textContent = '🔄 Sync & Merge Now'; btn.disabled = false; }
+    btns.forEach(b => {
+      b.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg> 🔄 Sync & Merge Now';
+      b.disabled = false;
+    });
   }
 }
 
@@ -19362,129 +19367,146 @@ function cloudDisconnect() {
 
 // Render Cloud Setup & Status UI
 function renderCloudPanel() {
-  const el = document.getElementById('cloud-setup-area');
-  if (!el) return;
+  const containers = [
+    document.getElementById('cloud-setup-area'),
+    document.getElementById('settings-cloud-area')
+  ].filter(Boolean);
+
   const hdrFsBtn = document.getElementById('hdr-force-sync-btn');
   if (hdrFsBtn) hdrFsBtn.style.display = CLOUD.isConfigured() ? '' : 'none';
 
-  if (location.protocol === 'file:') {
-    el.innerHTML = `
-      <div style="background:var(--danger-dim);border:1px solid var(--danger);border-radius:9px;padding:14px;font-size:12.5px;color:var(--text-2);line-height:1.8;">
-        <strong style="color:var(--danger);">⚠ One small step needed for cloud sync</strong><br>
-        Browsers block API network calls when opened as a raw file (<code>file://</code>). Run the included local launcher:<br><br>
-        <strong style="color:var(--text);">Double-click <code>start-dashboard.bat</code></strong> or run:<br>
-        <code style="display:block;background:var(--surface-3);border-radius:6px;padding:8px 10px;margin:6px 0 10px;color:var(--accent-light);font-size:12px;user-select:all;">npx http-server -p 8000</code>
-      </div>`;
-    return;
-  }
+  if (containers.length === 0) return;
 
-  if (CLOUD.isConfigured()) {
-    const pairingKey = encodePairingKey(CLOUD.token, CLOUD.gistId);
-    const hasPrevBackup = !!localStorage.getItem('mh_sync_backup_prev');
+  containers.forEach(el => {
+    if (location.protocol === 'file:') {
+      el.innerHTML = `
+        <div style="background:var(--danger-dim);border:1px solid var(--danger);border-radius:9px;padding:14px;font-size:12.5px;color:var(--text-2);line-height:1.8;">
+          <strong style="color:var(--danger);">⚠ One small step needed for cloud sync</strong><br>
+          Browsers block API network calls when opened as a raw file (<code>file://</code>). Run the included local launcher:<br><br>
+          <strong style="color:var(--text);">Double-click <code>start-dashboard.bat</code></strong> or run:<br>
+          <code style="display:block;background:var(--surface-3);border-radius:6px;padding:8px 10px;margin:6px 0 10px;color:var(--accent-light);font-size:12px;user-select:all;">npx http-server -p 8000</code>
+        </div>`;
+      return;
+    }
 
-    el.innerHTML = `
-      <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:9px; padding:12px; margin-bottom:10px;">
-        <div style="display:flex; align-items:center; gap:7px; margin-bottom:6px;">
-          <div style="width:8px;height:8px;border-radius:50%;background:var(--success);flex-shrink:0;"></div>
-          <span style="font-size:13px;font-weight:700;color:var(--text);">Cloud Sync Active — Conflict-Free Engine</span>
-        </div>
-        <div style="display:flex;align-items:center;gap:6px;background:rgba(62,207,142,0.1);border:1px solid rgba(62,207,142,0.3);border-radius:7px;padding:6px 9px;margin-bottom:8px;">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
-          <span style="font-size:11.5px;color:var(--success);font-weight:600;">Auto-sync & Live Merge ON</span>
-        </div>
-        <div style="font-size:11px;color:var(--text-3);margin-bottom:6px;">
-          ${CLOUD.lastSync ? '🕐 Last synced: ' + CLOUD.lastSync : 'Connected — ready to sync'}
-        </div>
+    if (CLOUD.isConfigured()) {
+      const pairingKey = encodePairingKey(CLOUD.token, CLOUD.gistId);
+      const hasPrevBackup = !!localStorage.getItem('mh_sync_backup_prev');
 
-        <!-- 1-Click Device Pairing Box -->
-        <div style="background:var(--surface);border:1px dashed var(--accent);border-radius:8px;padding:10px;margin-top:10px;">
-          <div style="font-size:12px;font-weight:700;color:var(--accent-light);margin-bottom:4px;">📱 Pair Another Computer or Phone</div>
-          <div style="font-size:11px;color:var(--text-3);margin-bottom:8px;">Copy your Pairing Key and paste it into MyHub on your second device to connect instantly:</div>
-          <button class="btn btn-primary" id="cloud-copy-pair-btn" style="width:100%;justify-content:center;font-size:12px;">
-            📋 Copy 1-Click Pairing Key
-          </button>
-        </div>
-      </div>
-
-      <div style="display:flex;flex-direction:column;gap:6px;">
-        <button class="btn btn-primary" id="cloud-sync-now-btn" style="justify-content:center;font-weight:700;">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
-          🔄 Sync & Merge Now
-        </button>
-
-        <div style="display:flex;gap:6px;">
-          <button class="btn" id="cloud-force-sync-btn" style="flex:1;justify-content:center;font-size:11.5px;" title="Overwrites local with cloud">
-            ⬇ Overwrite Local
-          </button>
-          ${hasPrevBackup ? `<button class="btn" id="cloud-rollback-btn" style="flex:1;justify-content:center;font-size:11.5px;color:var(--warning);" title="Undo last sync">↩ Undo Sync</button>` : ''}
-          <button class="btn" id="cloud-disconnect-btn" style="flex:1;justify-content:center;color:var(--danger);font-size:11.5px;">Disconnect</button>
-        </div>
-      </div>`;
-
-    document.getElementById('cloud-copy-pair-btn')?.addEventListener('click', () => {
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(pairingKey).then(() => toast('Pairing key copied! Paste it on your other device 📱', 'ok'));
-      } else {
-        prompt('Copy your Pairing Key:', pairingKey);
-      }
-    });
-    document.getElementById('cloud-sync-now-btn')?.addEventListener('click', syncAndMergeNow);
-    document.getElementById('cloud-force-sync-btn')?.addEventListener('click', forceSync);
-    document.getElementById('cloud-rollback-btn')?.addEventListener('click', rollbackSync);
-    document.getElementById('cloud-disconnect-btn')?.addEventListener('click', cloudDisconnect);
-
-  } else {
-    el.innerHTML = `
-      <!-- 1-Click Quick Connect (for second devices) -->
-      <div style="background:var(--surface-2);border:1px solid var(--accent);border-radius:9px;padding:12px;margin-bottom:14px;">
-        <div style="font-size:12.5px;font-weight:700;color:var(--accent-light);margin-bottom:4px;">⚡ Quick Connect (Pairing Key)</div>
-        <div style="font-size:11.5px;color:var(--text-3);margin-bottom:8px;">If you already set up MyHub on another device, paste the Pairing Key from there:</div>
-        <div class="fgrp" style="margin-bottom:8px;">
-          <input class="fin" id="cloud-pair-key-input" type="text" placeholder="Paste MYHUB_SYNC_... key here" autocomplete="off" style="font-family:monospace;font-size:11px;">
-        </div>
-        <button class="btn btn-primary" id="cloud-connect-pair-btn" style="width:100%;justify-content:center;font-size:12px;">
-          ⚡ Connect & Sync
-        </button>
-      </div>
-
-      <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;">
-        <div style="flex:1;height:1px;background:var(--border);"></div>
-        <span style="font-size:11px;color:var(--text-3);">or set up for the first time</span>
-        <div style="flex:1;height:1px;background:var(--border);"></div>
-      </div>
-
-      <!-- First time GitHub Token Setup -->
-      <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:9px;padding:12px;margin-bottom:12px;font-size:12px;color:var(--text-2);line-height:1.7;">
-        <strong style="color:var(--text);">First Time Setup (GitHub Free Gist):</strong><br>
-        1. Create a token on <a href="https://github.com/settings/tokens/new?scopes=gist&description=MyHub" target="_blank" style="color:var(--accent-light);font-weight:600;">GitHub Settings → Tokens</a> with <code>gist</code> checked.<br>
-        2. Paste your token below and click <strong>Create Cloud Gist</strong>:
-      </div>
-      <div class="fgrp" style="margin-bottom:8px;">
-        <label class="flbl">GitHub Personal Access Token</label>
-        <input class="fin" id="cloud-token-input" type="password" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" autocomplete="off">
-      </div>
-      <button class="btn btn-primary" id="cloud-create-btn" style="width:100%;justify-content:center;margin-bottom:12px;">
-        Create Cloud Gist & Start Syncing
-      </button>
-
-      <!-- Advanced manual connect -->
-      <details style="font-size:11.5px;color:var(--text-3);margin-top:6px;">
-        <summary style="cursor:pointer;padding:4px 0;">Manual Token + Gist ID Connect</summary>
-        <div style="padding-top:8px;">
-          <div class="fgrp" style="margin-bottom:6px;">
-            <label class="flbl">Gist ID</label>
-            <input class="fin" id="cloud-gist-input" type="text" placeholder="Gist ID hash">
+      el.innerHTML = `
+        <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:9px; padding:12px; margin-bottom:10px;">
+          <div style="display:flex; align-items:center; gap:7px; margin-bottom:6px;">
+            <div style="width:8px;height:8px;border-radius:50%;background:var(--success);flex-shrink:0;"></div>
+            <span style="font-size:13px;font-weight:700;color:var(--text);">Cloud Sync Active — Conflict-Free Engine</span>
           </div>
-          <button class="btn" id="cloud-connect-btn" style="width:100%;justify-content:center;font-size:11.5px;">
-            Connect with Token & ID
+          <div style="display:flex;align-items:center;gap:6px;background:rgba(62,207,142,0.1);border:1px solid rgba(62,207,142,0.3);border-radius:7px;padding:6px 9px;margin-bottom:8px;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+            <span style="font-size:11.5px;color:var(--success);font-weight:600;">Auto-sync & Live Merge ON</span>
+          </div>
+          <div style="font-size:11px;color:var(--text-3);margin-bottom:6px;">
+            ${CLOUD.lastSync ? '🕐 Last synced: ' + CLOUD.lastSync : 'Connected — ready to sync'}
+          </div>
+
+          <!-- 1-Click Device Pairing Box -->
+          <div style="background:var(--surface);border:1px dashed var(--accent);border-radius:8px;padding:10px;margin-top:10px;">
+            <div style="font-size:12px;font-weight:700;color:var(--accent-light);margin-bottom:4px;">📱 Pair Another Computer or Phone</div>
+            <div style="font-size:11px;color:var(--text-3);margin-bottom:8px;">Copy your Pairing Key and paste it into MyHub on your second device to connect instantly:</div>
+            <button class="btn btn-primary cloud-copy-pair-btn" style="width:100%;justify-content:center;font-size:12px;">
+              📋 Copy 1-Click Pairing Key
+            </button>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <button class="btn btn-primary cloud-sync-now-btn" style="width:100%;justify-content:center;font-weight:700;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+            🔄 Sync & Merge Now
+          </button>
+
+          <div style="display:flex;gap:6px;">
+            <button class="btn cloud-force-sync-btn" style="flex:1;justify-content:center;font-size:11.5px;" title="Overwrites local with cloud">
+              ⬇ Overwrite Local
+            </button>
+            ${hasPrevBackup ? `<button class="btn cloud-rollback-btn" style="flex:1;justify-content:center;font-size:11.5px;color:var(--warning);" title="Undo last sync">↩ Undo Sync</button>` : ''}
+            <button class="btn cloud-disconnect-btn" style="flex:1;justify-content:center;color:var(--danger);font-size:11.5px;">Disconnect</button>
+          </div>
+        </div>`;
+
+      el.querySelector('.cloud-copy-pair-btn')?.addEventListener('click', () => {
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(pairingKey).then(() => toast('Pairing key copied! Paste it on your other device 📱', 'ok'));
+        } else {
+          prompt('Copy your Pairing Key:', pairingKey);
+        }
+      });
+      el.querySelector('.cloud-sync-now-btn')?.addEventListener('click', syncAndMergeNow);
+      el.querySelector('.cloud-force-sync-btn')?.addEventListener('click', forceSync);
+      el.querySelector('.cloud-rollback-btn')?.addEventListener('click', rollbackSync);
+      el.querySelector('.cloud-disconnect-btn')?.addEventListener('click', cloudDisconnect);
+
+    } else {
+      el.innerHTML = `
+        <!-- 1-Click Quick Connect (for second devices) -->
+        <div style="background:var(--surface-2);border:1px solid var(--accent);border-radius:9px;padding:12px;margin-bottom:14px;">
+          <div style="font-size:12.5px;font-weight:700;color:var(--accent-light);margin-bottom:4px;">⚡ Quick Connect (Pairing Key)</div>
+          <div style="font-size:11.5px;color:var(--text-3);margin-bottom:8px;">If you already set up MyHub on another device, paste the Pairing Key from there:</div>
+          <div class="fgrp" style="margin-bottom:8px;">
+            <input class="fin cloud-pair-key-input" type="text" placeholder="Paste MYHUB_SYNC_... key here" autocomplete="off" style="font-family:monospace;font-size:11px;">
+          </div>
+          <button class="btn btn-primary cloud-connect-pair-btn" style="width:100%;justify-content:center;font-size:12px;">
+            ⚡ Connect & Sync
           </button>
         </div>
-      </details>`;
 
-    document.getElementById('cloud-connect-pair-btn')?.addEventListener('click', cloudConnectPairingKey);
-    document.getElementById('cloud-create-btn')?.addEventListener('click', cloudSetup);
-    document.getElementById('cloud-connect-btn')?.addEventListener('click', cloudConnect);
-  }
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;">
+          <div style="flex:1;height:1px;background:var(--border);"></div>
+          <span style="font-size:11px;color:var(--text-3);">or set up for the first time</span>
+          <div style="flex:1;height:1px;background:var(--border);"></div>
+        </div>
+
+        <!-- First time GitHub Token Setup -->
+        <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:9px;padding:12px;margin-bottom:12px;font-size:12px;color:var(--text-2);line-height:1.7;">
+          <strong style="color:var(--text);">First Time Setup (GitHub Free Gist):</strong><br>
+          1. Create a token on <a href="https://github.com/settings/tokens/new?scopes=gist&description=MyHub" target="_blank" style="color:var(--accent-light);font-weight:600;">GitHub Settings → Tokens</a> with <code>gist</code> checked.<br>
+          2. Paste your token below and click <strong>Create Cloud Gist</strong>:
+        </div>
+        <div class="fgrp" style="margin-bottom:8px;">
+          <label class="flbl">GitHub Personal Access Token</label>
+          <input class="fin cloud-token-input" type="password" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" autocomplete="off">
+        </div>
+        <button class="btn btn-primary cloud-create-btn" style="width:100%;justify-content:center;margin-bottom:12px;">
+          Create Cloud Gist & Start Syncing
+        </button>
+
+        <!-- Advanced manual connect -->
+        <details style="font-size:11.5px;color:var(--text-3);margin-top:6px;">
+          <summary style="cursor:pointer;padding:4px 0;">Manual Token + Gist ID Connect</summary>
+          <div style="padding-top:8px;">
+            <div class="fgrp" style="margin-bottom:6px;">
+              <label class="flbl">Gist ID</label>
+              <input class="fin cloud-gist-input" type="text" placeholder="Gist ID hash">
+            </div>
+            <button class="btn cloud-connect-btn" style="width:100%;justify-content:center;font-size:11.5px;">
+              Connect with Token & ID
+            </button>
+          </div>
+        </details>`;
+
+      el.querySelector('.cloud-connect-pair-btn')?.addEventListener('click', () => {
+        const key = el.querySelector('.cloud-pair-key-input')?.value.trim();
+        cloudConnectPairingKey(key);
+      });
+      el.querySelector('.cloud-create-btn')?.addEventListener('click', () => {
+        const token = el.querySelector('.cloud-token-input')?.value.trim();
+        cloudSetup(token);
+      });
+      el.querySelector('.cloud-connect-btn')?.addEventListener('click', () => {
+        const token = el.querySelector('.cloud-token-input')?.value.trim();
+        const gistId = el.querySelector('.cloud-gist-input')?.value.trim();
+        cloudConnect(token, gistId);
+      });
+    }
+  });
 }
 
 // ─── LOCAL BACKUP: EXPORT / IMPORT ───────────────────────────────────────────
@@ -20349,6 +20371,15 @@ function renderSettings() {
         </div>
       </div>
       
+      <!-- Cloud Sync & Multi-Device Pairing -->
+      <div style="background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:20px;">
+        <h3 style="margin:0 0 8px 0;font-size:18px;color:var(--text-1);display:flex;align-items:center;gap:8px;">
+          ☁️ Cloud Sync & Multi-Device Pairing
+        </h3>
+        <p style="margin:0 0 16px 0;font-size:13px;color:var(--text-3);">Sync all your bookmarks, notes, and tasks conflict-free between computers and mobile devices.</p>
+        <div id="settings-cloud-area"></div>
+      </div>
+      
       <!-- Data & Backup -->
       <div style="background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:20px;">
         <h3 style="margin:0 0 16px 0;font-size:18px;color:var(--text-1);display:flex;align-items:center;gap:8px;">
@@ -20356,21 +20387,25 @@ function renderSettings() {
         </h3>
         
         <div style="display:flex;flex-direction:column;gap:12px;">
-          <button class="btn btn-primary" id="settings-export-btn" style="justify-content:center;">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            Export Backup
-          </button>
-          
-          <button class="btn" id="settings-import-btn" style="justify-content:center;">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-            Import Backup
-          </button>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <button class="btn btn-primary" id="settings-export-btn" style="justify-content:center;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Export JSON Backup
+            </button>
+            <button class="btn" id="settings-import-btn" style="justify-content:center;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Import JSON Backup
+            </button>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <button class="btn" onclick="exportNetscapeBookmarksHtml()" style="justify-content:center;font-size:12px;">
+              📤 Export HTML (Chrome/Safari)
+            </button>
+            <button class="btn" onclick="document.getElementById('bm-import-html-file')?.click()" style="justify-content:center;font-size:12px;">
+              📥 Import HTML Bookmarks
+            </button>
+          </div>
           <input type="file" id="settings-import-file" accept=".json" style="display:none;">
-          
-          <button class="btn" id="settings-sync-btn" style="justify-content:center;background:var(--surface-2);">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
-            Open Sync Settings
-          </button>
         </div>
       </div>
       
@@ -20442,8 +20477,9 @@ function renderSettings() {
     </div>
   `;
   
-  // Attach event listeners
+  // Attach event listeners & render cloud panel
   attachSettingsListeners();
+  renderCloudPanel();
 }
 
 function renderHomeCardToggles() {
@@ -20488,31 +20524,34 @@ function renderTabToggles() {
   return Object.keys(NAV_TABS).filter(tab => tab !== 'home' && !tab.startsWith('ct_')).map(tabId => {
     const tab = NAV_TABS[tabId];
     const isVisible = visibleTabs.includes(tabId);
+    let iconEmoji = '📄';
+    const ic = (tab.icon || '');
+    if (ic.includes('fa-bookmark')) iconEmoji = '🔖';
+    else if (ic.includes('fa-briefcase')) iconEmoji = '💼';
+    else if (ic.includes('fa-note-sticky')) iconEmoji = '📝';
+    else if (ic.includes('fa-list-check')) iconEmoji = '✓';
+    else if (ic.includes('fa-rocket')) iconEmoji = '🚀';
+    else if (ic.includes('fa-th-large')) iconEmoji = '🧩';
+    else if (ic.includes('fa-robot')) iconEmoji = '🤖';
+    else if (ic.includes('fa-youtube')) iconEmoji = '▶️';
+    else if (ic.includes('fa-music')) iconEmoji = '🎵';
+    else if (ic.includes('fa-film')) iconEmoji = '🎬';
+    else if (ic.includes('fa-book-open') || ic.includes('fa-book')) iconEmoji = '📚';
+    else if (ic.includes('fa-cart-shopping')) iconEmoji = '🛒';
+    else if (ic.includes('fa-gamepad')) iconEmoji = '🎮';
+    else if (ic.includes('fa-chess')) iconEmoji = '♟️';
+    else if (ic.includes('fa-language')) iconEmoji = '📖';
+    else if (ic.includes('fa-palette')) iconEmoji = '🎨';
+    else if (ic.includes('fa-share-nodes')) iconEmoji = '🌐';
+    else if (ic.includes('fa-moon')) iconEmoji = '🌙';
+    else if (ic.includes('fa-campground')) iconEmoji = '⛺';
+    else if (ic.includes('fa-print')) iconEmoji = '🖨️';
+    else if (ic.includes('fa-gear')) iconEmoji = '⚙️';
+
     return `
       <label style="display:flex;align-items:center;gap:8px;padding:10px;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;cursor:pointer;transition:all 0.2s;" class="tab-toggle">
         <input type="checkbox" data-tab="${tabId}" ${isVisible ? 'checked' : ''} style="width:16px;height:16px;cursor:pointer;">
-        <span style="font-size:13px;color:var(--text-2);flex:1;">${tab.icon.replace('tab-icon', 'tab-icon').replace(/<i class="([^"]+)"[^>]*><\/i>/, (m, cls) => {
-          const iconMap = {
-            'fa-bookmark': '🔖',
-            'fa-briefcase': '💼',
-            'fa-note-sticky': '📝',
-            'fa-list-check': '✓',
-            'fa-rocket': '🚀',
-            'fa-th-large': '🧩',
-            'fa-robot': '🤖',
-            'fa-youtube': '▶️',
-            'fa-music': '🎵',
-            'fa-book-open': '📚',
-            'fa-cart-shopping': '🛒',
-            'fa-gamepad': '🎮',
-            'fa-palette': '🎨',
-            'fa-gear': '⚙️'
-          };
-          for (let key in iconMap) {
-            if (cls.includes(key)) return iconMap[key];
-          }
-          return '📄';
-        })} ${tab.label}</span>
+        <span style="font-size:13px;color:var(--text-2);flex:1;">${iconEmoji} ${esc(tab.label)}</span>
       </label>
     `;
   }).join('');
@@ -20624,47 +20663,59 @@ function attachSettingsListeners() {
   });
 
   // Export backup
-  document.getElementById('settings-export-btn').onclick = exportBackup;
+  const exportBtn = document.getElementById('settings-export-btn');
+  if (exportBtn) exportBtn.onclick = exportBackup;
   
   // Import backup
-  document.getElementById('settings-import-btn').onclick = () => {
-    document.getElementById('settings-import-file').click();
-  };
-  document.getElementById('settings-import-file').onchange = importBackup;
+  const importBtn = document.getElementById('settings-import-btn');
+  const importFile = document.getElementById('settings-import-file');
+  if (importBtn && importFile) {
+    importBtn.onclick = () => importFile.click();
+    importFile.onchange = importBackup;
+  }
   
-  // Open sync modal
-  document.getElementById('settings-sync-btn').onclick = () => {
-    document.getElementById('sync-modal').classList.remove('hidden');
-  };
+  // Open sync modal if button exists
+  document.getElementById('settings-sync-btn')?.addEventListener('click', () => {
+    document.getElementById('sync-modal')?.classList.remove('hidden');
+  });
   
   // Clear all bookmarks
-  document.getElementById('settings-clear-bookmarks-btn').onclick = () => {
-    const total = S.bookmarks.length + S.workbookmarks.length;
-    if (!total) { toast('No bookmarks to clear.', 'inf'); return; }
-    if (confirm(`⚠️ Delete all ${total} bookmark${total!==1?'s':''}? This cannot be undone!\n\nConsider exporting first.`)) {
-      S.bookmarks = [];
-      S.workbookmarks = [];
-      save(); renderSidebar(); renderBookmarks();
-      updateNavBadges();
-      toast('All bookmarks cleared.', 'inf');
-    }
-  };
+  const clrBmBtn = document.getElementById('settings-clear-bookmarks-btn');
+  if (clrBmBtn) {
+    clrBmBtn.onclick = () => {
+      const total = S.bookmarks.length + S.workbookmarks.length;
+      if (!total) { toast('No bookmarks to clear.', 'inf'); return; }
+      if (confirm(`⚠️ Delete all ${total} bookmark${total!==1?'s':''}? This cannot be undone!\n\nConsider exporting first.`)) {
+        S.bookmarks = [];
+        S.workbookmarks = [];
+        save(); renderSidebar(); renderBookmarks();
+        updateNavBadges();
+        toast('All bookmarks cleared.', 'inf');
+      }
+    };
+  }
 
   // Clear all data
-  document.getElementById('settings-clear-btn').onclick = () => {
-    if (confirm('⚠️ Are you sure you want to clear ALL data? This action cannot be undone!\n\nConsider exporting a backup first.')) {
-      if (confirm('This will delete all bookmarks, notes, tasks, and settings. Are you absolutely sure?')) {
-        localStorage.clear();
-        location.reload();
+  const clrAllBtn = document.getElementById('settings-clear-btn');
+  if (clrAllBtn) {
+    clrAllBtn.onclick = () => {
+      if (confirm('⚠️ Are you sure you want to clear ALL data? This action cannot be undone!\n\nConsider exporting a backup first.')) {
+        if (confirm('This will delete all bookmarks, notes, tasks, and settings. Are you absolutely sure?')) {
+          localStorage.clear();
+          location.reload();
+        }
       }
-    }
-  };
+    };
+  }
 
   // Save Settings button
-  document.getElementById('settings-save-btn').onclick = () => {
-    save();
-    toast('Settings saved ✓', 'ok');
-  };
+  const saveBtn = document.getElementById('settings-save-btn');
+  if (saveBtn) {
+    saveBtn.onclick = () => {
+      save();
+      toast('Settings saved ✓', 'ok');
+    };
+  }
 
   // Ramadan widget settings
   const ramSaveBtn = document.getElementById('ram-settings-save');
