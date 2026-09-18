@@ -3592,6 +3592,11 @@
         </div>
       </div>
 
+      <button class="btn btn-sm" id="install-app-btn" title="Install MyHub as App" style="display:none;align-items:center;gap:6px;font-size:12px;padding:5px 12px;background:var(--accent-dim);border:1px solid var(--accent);color:var(--accent-light);border-radius:8px;cursor:pointer;font-weight:600;">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>Install App</span>
+      </button>
+
       <button class="btn-icon" id="shortcuts-btn" title="Keyboard shortcuts (?)" style="font-size:13px;">?</button>
 
       <button class="btn-icon" id="theme-btn" title="Toggle theme">
@@ -5256,6 +5261,40 @@
 </div><!-- /app -->
 
 <!-- ===== MODALS ===== -->
+
+<!-- iOS Safari PWA Install Instructions Modal -->
+<div class="overlay hidden" id="ios-pwa-modal">
+  <div class="modal" style="max-width:420px;text-align:center;">
+    <div class="modal-title" style="justify-content:center;position:relative;">
+      <span style="font-size:16px;font-weight:700;">📲 Install MyHub on iPhone / iPad</span>
+      <button class="btn-icon modal-close" id="ios-pwa-close" style="position:absolute;right:0;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div style="padding:16px 8px;text-align:left;display:flex;flex-direction:column;gap:14px;font-size:13px;color:var(--text-2);line-height:1.6;">
+      <div style="display:flex;align-items:flex-start;gap:12px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:12px;">
+        <span style="font-size:22px;line-height:1;">1️⃣</span>
+        <div>
+          <strong style="color:var(--text);display:block;margin-bottom:2px;">Tap the Share Button</strong>
+          In Safari, tap the <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:middle;color:var(--accent-light);"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg> <strong>Share</strong> button at the bottom (or top) of your screen.
+        </div>
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:12px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:12px;">
+        <span style="font-size:22px;line-height:1;">2️⃣</span>
+        <div>
+          <strong style="color:var(--text);display:block;margin-bottom:2px;">Scroll to 'Add to Home Screen'</strong>
+          Scroll down the share menu and select ➕ <strong>Add to Home Screen</strong>.
+        </div>
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:12px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:12px;">
+        <span style="font-size:22px;line-height:1;">3️⃣</span>
+        <div>
+          <strong style="color:var(--text);display:block;margin-bottom:2px;">Tap 'Add'</strong>
+          Tap <strong>Add</strong> in the top-right corner. MyHub is now installed on your home screen with zero browser bars!
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-primary" id="ios-pwa-ok-btn" style="width:100%;justify-content:center;padding:10px;font-size:13px;font-weight:700;">Got It! 👍</button>
+  </div>
+</div>
 
 <!-- Create / Edit Custom Tab modal -->
 <div class="overlay hidden" id="ct-tab-modal">
@@ -19373,6 +19412,178 @@ function cloudDisconnect() {
   toast('Cloud sync disconnected.', 'inf');
 }
 
+// ─── PURE JS QR CODE GENERATOR (ZERO DEPENDENCIES) ───────────────────────────
+const QRCodeGenerator = (function() {
+  const MODE_8BIT_BYTE = 4, EC_L = 1;
+  function QRBitBuffer() { this.buffer = []; this.length = 0; }
+  QRBitBuffer.prototype = {
+    get: function(index) { return ((this.buffer[Math.floor(index / 8)] >>> (7 - index % 8)) & 1) === 1; },
+    put: function(num, length) { for (let i = 0; i < length; i++) this.putBit(((num >>> (length - i - 1)) & 1) === 1); },
+    putBit: function(bit) {
+      const bufIndex = Math.floor(this.length / 8);
+      if (this.buffer.length <= bufIndex) this.buffer.push(0);
+      if (bit) this.buffer[bufIndex] |= (0x80 >>> (this.length % 8));
+      this.length++;
+    }
+  };
+  const QRMath = {
+    glog: function(n) { if (n < 1) throw new Error("glog(" + n + ")"); return QRMath.LOG_TABLE[n]; },
+    gexp: function(n) { while (n < 0) n += 255; while (n >= 255) n -= 255; return QRMath.EXP_TABLE[n]; },
+    EXP_TABLE: new Array(256), LOG_TABLE: new Array(256)
+  };
+  for (let i = 0; i < 8; i++) QRMath.EXP_TABLE[i] = 1 << i;
+  for (let i = 8; i < 256; i++) QRMath.EXP_TABLE[i] = QRMath.EXP_TABLE[i - 4] ^ QRMath.EXP_TABLE[i - 5] ^ QRMath.EXP_TABLE[i - 6] ^ QRMath.EXP_TABLE[i - 8];
+  for (let i = 0; i < 255; i++) QRMath.LOG_TABLE[QRMath.EXP_TABLE[i]] = i;
+
+  function QRPolynomial(num, shift) {
+    let offset = 0; while (offset < num.length && num[offset] === 0) offset++;
+    this.num = new Array(num.length - offset + shift);
+    for (let i = 0; i < num.length - offset; i++) this.num[i] = num[i + offset];
+  }
+  QRPolynomial.prototype = {
+    get: function(index) { return this.num[index]; },
+    getLength: function() { return this.num.length; },
+    multiply: function(e) {
+      const num = new Array(this.getLength() + e.getLength() - 1).fill(0);
+      for (let i = 0; i < this.getLength(); i++) {
+        for (let j = 0; j < e.getLength(); j++) num[i + j] ^= QRMath.gexp(QRMath.glog(this.get(i)) + QRMath.glog(e.get(j)));
+      }
+      return new QRPolynomial(num, 0);
+    },
+    mod: function(e) {
+      if (this.getLength() - e.getLength() < 0) return this;
+      const ratio = QRMath.glog(this.get(0)) - QRMath.glog(e.get(0));
+      const num = new Array(this.getLength());
+      for (let i = 0; i < this.getLength(); i++) num[i] = this.get(i);
+      for (let i = 0; i < e.getLength(); i++) num[i] ^= QRMath.gexp(QRMath.glog(e.get(i)) + ratio);
+      return new QRPolynomial(num, 0).mod(e);
+    }
+  };
+  const QRRSBlock = {
+    RS_BLOCK_TABLE: [
+      [1, 26, 19], [1, 44, 34], [1, 70, 55], [1, 100, 80], [1, 134, 108],
+      [2, 86, 68], [2, 98, 78], [2, 121, 97], [2, 146, 116], [2, 86, 68]
+    ],
+    getRSBlocks: function(typeNumber) {
+      const rsBlock = QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) % QRRSBlock.RS_BLOCK_TABLE.length];
+      const list = []; for (let i = 0; i < rsBlock[0]; i++) list.push({ totalCount: rsBlock[1], dataCount: rsBlock[2] });
+      return list;
+    }
+  };
+  function QRCode(typeNumber, errorCorrectLevel) {
+    this.typeNumber = typeNumber; this.errorCorrectLevel = errorCorrectLevel;
+    this.modules = null; this.moduleCount = 0; this.dataList = [];
+  }
+  QRCode.prototype = {
+    addData: function(data) { this.dataList.push(data); },
+    make: function() {
+      this.moduleCount = this.typeNumber * 4 + 17;
+      this.modules = new Array(this.moduleCount);
+      for (let row = 0; row < this.moduleCount; row++) this.modules[row] = new Array(this.moduleCount).fill(null);
+      this.setupPositionProbePattern(0, 0);
+      this.setupPositionProbePattern(this.moduleCount - 7, 0);
+      this.setupPositionProbePattern(0, this.moduleCount - 7);
+      this.setupTimingPattern();
+      this.setupTypeInfo(false, 0);
+      this.mapData(this.createData(this.typeNumber, this.errorCorrectLevel, this.dataList), 0);
+    },
+    setupPositionProbePattern: function(row, col) {
+      for (let r = -1; r <= 7; r++) {
+        if (row + r <= -1 || this.moduleCount <= row + r) continue;
+        for (let c = -1; c <= 7; c++) {
+          if (col + c <= -1 || this.moduleCount <= col + c) continue;
+          if ((0 <= r && r <= 6 && (c === 0 || c === 6)) || (0 <= c && c <= 6 && (r === 0 || r === 6)) || (2 <= r && r <= 4 && 2 <= c && c <= 4)) this.modules[row + r][col + c] = true;
+          else this.modules[row + r][col + c] = false;
+        }
+      }
+    },
+    setupTimingPattern: function() {
+      for (let r = 8; r < this.moduleCount - 8; r++) { if (this.modules[r][6] === null) this.modules[r][6] = (r % 2 === 0); }
+      for (let c = 8; c < this.moduleCount - 8; c++) { if (this.modules[6][c] === null) this.modules[6][c] = (c % 2 === 0); }
+    },
+    setupTypeInfo: function(test, maskPattern) {
+      const data = (this.errorCorrectLevel << 3) | maskPattern;
+      let d = data << 10;
+      while (this.getBCHDigit(d) - this.getBCHDigit(1335) >= 0) d ^= (1335 << (this.getBCHDigit(d) - this.getBCHDigit(1335)));
+      const bits = ((data << 10) | d) ^ 21522;
+      for (let i = 0; i < 15; i++) {
+        const mod = ((bits >> i) & 1) === 1;
+        if (i < 6) this.modules[i][8] = mod;
+        else if (i < 8) this.modules[i + 1][8] = mod;
+        else this.modules[this.moduleCount - 15 + i][8] = mod;
+        if (i < 8) this.modules[8][this.moduleCount - i - 1] = mod;
+        else if (i < 9) this.modules[8][15 - i - 1 + 1] = mod;
+        else this.modules[8][15 - i - 1] = mod;
+      }
+      this.modules[this.moduleCount - 8][8] = true;
+    },
+    getBCHDigit: function(data) { let digit = 0; while (data !== 0) { digit++; data >>>= 1; } return digit; },
+    mapData: function(data, maskPattern) {
+      let inc = -1, row = this.moduleCount - 1, bitIndex = 7, byteIndex = 0;
+      for (let col = this.moduleCount - 1; col > 0; col -= 2) {
+        if (col === 6) col--;
+        while (true) {
+          for (let c = 0; c < 2; c++) {
+            if (this.modules[row][col - c] === null) {
+              let dark = false;
+              if (byteIndex < data.length) dark = (((data[byteIndex] >>> bitIndex) & 1) === 1);
+              if ((row + (col - c)) % 2 === 0) dark = !dark;
+              this.modules[row][col - c] = dark;
+              bitIndex--;
+              if (bitIndex === -1) { byteIndex++; bitIndex = 7; }
+            }
+          }
+          row += inc;
+          if (row < 0 || this.moduleCount <= row) { row -= inc; inc = -inc; break; }
+        }
+      }
+    },
+    createData: function(typeNumber, errorCorrectLevel, dataList) {
+      const rsBlocks = QRRSBlock.getRSBlocks(typeNumber);
+      const buffer = new QRBitBuffer();
+      for (let i = 0; i < dataList.length; i++) {
+        const d = dataList[i]; buffer.put(MODE_8BIT_BYTE, 4); buffer.put(d.length, 8);
+        for (let j = 0; j < d.length; j++) buffer.put(d.charCodeAt(j), 8);
+      }
+      let totalDataCount = 0; for (let i = 0; i < rsBlocks.length; i++) totalDataCount += rsBlocks[i].dataCount;
+      if (buffer.length + 4 <= totalDataCount * 8) buffer.put(0, 4);
+      while (buffer.length % 8 !== 0) buffer.putBit(false);
+      while (true) {
+        if (buffer.length >= totalDataCount * 8) break; buffer.put(0xEC, 8);
+        if (buffer.length >= totalDataCount * 8) break; buffer.put(0x11, 8);
+      }
+      return buffer.buffer;
+    }
+  };
+  return {
+    generateSVG: function(text, size = 180) {
+      try {
+        const typeNum = text.length > 80 ? 6 : (text.length > 40 ? 4 : 2);
+        const qr = new QRCode(typeNum, EC_L);
+        qr.addData(text);
+        qr.make();
+        const count = qr.moduleCount;
+        const cellSize = (size / count).toFixed(3);
+        let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" style="background:#ffffff;border-radius:10px;padding:8px;box-sizing:border-box;box-shadow:0 4px 16px rgba(0,0,0,0.35);">`;
+        svg += `<rect width="100%" height="100%" fill="#ffffff" rx="10"/>`;
+        for (let r = 0; r < count; r++) {
+          for (let c = 0; c < count; c++) {
+            if (qr.modules[r][c]) {
+              const x = (c * cellSize), y = (r * cellSize);
+              svg += `<rect x="${x.toFixed(2)}" y="${y.toFixed(2)}" width="${cellSize}" height="${cellSize}" fill="#0d0b14"/>`;
+            }
+          }
+        }
+        svg += `</svg>`;
+        return svg;
+      } catch (err) {
+        return `<img src="https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&data=${encodeURIComponent(text)}" width="${size}" height="${size}" style="border-radius:10px;background:#fff;padding:8px;" alt="QR Code" />`;
+      }
+    }
+  };
+})();
+window.QRCodeGenerator = QRCodeGenerator;
+
 // Render Cloud Setup & Status UI
 function renderCloudPanel() {
   const containers = [
@@ -19400,6 +19611,8 @@ function renderCloudPanel() {
     if (CLOUD.isConfigured()) {
       const pairingKey = encodePairingKey(CLOUD.token, CLOUD.gistId);
       const hasPrevBackup = !!localStorage.getItem('mh_sync_backup_prev');
+      const cleanUrl = window.location.href.split('#')[0].split('?')[0];
+      const pairUrl = cleanUrl + '#sync=' + encodeURIComponent(pairingKey);
 
       el.innerHTML = `
         <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:9px; padding:12px; margin-bottom:10px;">
@@ -19411,17 +19624,32 @@ function renderCloudPanel() {
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
             <span style="font-size:11.5px;color:var(--success);font-weight:600;">Auto-sync & Live Merge ON</span>
           </div>
-          <div style="font-size:11px;color:var(--text-3);margin-bottom:6px;">
+          <div style="font-size:11px;color:var(--text-3);margin-bottom:8px;">
             ${CLOUD.lastSync ? '🕐 Last synced: ' + CLOUD.lastSync : 'Connected — ready to sync'}
           </div>
 
           <!-- 1-Click Device Pairing Box -->
-          <div style="background:var(--surface);border:1px dashed var(--accent);border-radius:8px;padding:10px;margin-top:10px;">
-            <div style="font-size:12px;font-weight:700;color:var(--accent-light);margin-bottom:4px;">📱 Pair Another Computer or Phone</div>
-            <div style="font-size:11px;color:var(--text-3);margin-bottom:8px;">Copy your Pairing Key and paste it into MyHub on your second device to connect instantly:</div>
-            <button class="btn btn-primary cloud-copy-pair-btn" style="width:100%;justify-content:center;font-size:12px;">
-              📋 Copy 1-Click Pairing Key
-            </button>
+          <div style="background:var(--surface);border:1px dashed var(--accent);border-radius:8px;padding:12px;margin-top:10px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+              <div style="font-size:12.5px;font-weight:700;color:var(--accent-light);">📱 Pair Phone or Second Computer</div>
+              <span style="font-size:11px;background:var(--accent-dim);color:var(--accent-light);padding:2px 8px;border-radius:12px;font-weight:600;">Instant Connect</span>
+            </div>
+            <div style="font-size:11px;color:var(--text-3);margin-bottom:10px;">Choose either method to connect your second device:</div>
+            
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <button class="btn btn-primary cloud-copy-pair-btn" style="width:100%;justify-content:center;font-size:12px;">
+                📋 Copy 1-Click Pairing Key
+              </button>
+              <button class="btn cloud-toggle-qr-btn" style="width:100%;justify-content:center;font-size:12px;background:var(--surface-2);">
+                📷 Scan QR Code with Phone Camera
+              </button>
+            </div>
+
+            <div class="cloud-qr-wrapper hidden" style="margin-top:12px;padding:14px;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;text-align:center;">
+              <div style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:6px;">Point your phone camera here:</div>
+              <div class="cloud-qr-container" style="display:flex;justify-content:center;margin:10px 0;"></div>
+              <div style="font-size:11px;color:var(--text-3);line-height:1.5;">Opens MyHub on your phone and automatically syncs all your data!</div>
+            </div>
           </div>
         </div>
 
@@ -19447,6 +19675,25 @@ function renderCloudPanel() {
           prompt('Copy your Pairing Key:', pairingKey);
         }
       });
+
+      const qrToggleBtn = el.querySelector('.cloud-toggle-qr-btn');
+      const qrWrapper = el.querySelector('.cloud-qr-wrapper');
+      const qrContainer = el.querySelector('.cloud-qr-container');
+
+      if (qrToggleBtn && qrWrapper && qrContainer) {
+        qrToggleBtn.addEventListener('click', () => {
+          const isHidden = qrWrapper.classList.contains('hidden');
+          if (isHidden) {
+            qrContainer.innerHTML = QRCodeGenerator.generateSVG(pairUrl, 200);
+            qrWrapper.classList.remove('hidden');
+            qrToggleBtn.textContent = '✕ Hide QR Code';
+          } else {
+            qrWrapper.classList.add('hidden');
+            qrToggleBtn.textContent = '📷 Scan QR Code with Phone Camera';
+          }
+        });
+      }
+
       el.querySelector('.cloud-sync-now-btn')?.addEventListener('click', syncAndMergeNow);
       el.querySelector('.cloud-force-sync-btn')?.addEventListener('click', forceSync);
       el.querySelector('.cloud-rollback-btn')?.addEventListener('click', rollbackSync);
@@ -19515,6 +19762,119 @@ function renderCloudPanel() {
       });
     }
   });
+}
+
+// Automatically apply Pairing Key from URL hash/search (#sync=MYHUB_SYNC_...)
+function handleIncomingPairingLink() {
+  try {
+    let pairKey = '';
+    if (location.hash && location.hash.startsWith('#sync=')) {
+      pairKey = decodeURIComponent(location.hash.slice(6));
+    } else if (location.search && location.search.includes('sync=')) {
+      const p = new URLSearchParams(location.search);
+      pairKey = p.get('sync') || '';
+    }
+    if (pairKey && pairKey.startsWith('MYHUB_SYNC_')) {
+      const creds = decodePairingKey(pairKey);
+      if (creds && creds.token && creds.gistId) {
+        CLOUD.token = creds.token;
+        CLOUD.gistId = creds.gistId;
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState(null, '', window.location.pathname);
+        }
+        toast('🎉 Pairing key applied! Syncing to your device…', 'ok');
+        syncAndMergeNow();
+      }
+    }
+  } catch(e) {}
+}
+
+// ─── PWA INSTALLATION MANAGER ────────────────────────────────────────────────
+let _pwaInstallPrompt = null;
+
+function initPWAInstall() {
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || ('standalone' in navigator && navigator.standalone === true);
+  const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) && !window.MSStream;
+  const hdrBtn = document.getElementById('install-app-btn');
+
+  // Handle Chrome / Edge / Android install prompt
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    _pwaInstallPrompt = e;
+    if (hdrBtn && !isStandalone) hdrBtn.style.display = 'inline-flex';
+    updateSettingsPWAStatus();
+  });
+
+  window.addEventListener('appinstalled', () => {
+    _pwaInstallPrompt = null;
+    if (hdrBtn) hdrBtn.style.display = 'none';
+    toast('🎉 MyHub installed successfully!', 'ok');
+    updateSettingsPWAStatus();
+  });
+
+  // Show header install button on iOS if not installed
+  if (isIOS && !isStandalone && hdrBtn) {
+    hdrBtn.style.display = 'inline-flex';
+  }
+
+  // Header button click
+  if (hdrBtn) {
+    hdrBtn.onclick = () => triggerPWAInstallFlow();
+  }
+
+  // iOS modal buttons
+  document.getElementById('ios-pwa-close')?.addEventListener('click', () => {
+    document.getElementById('ios-pwa-modal')?.classList.add('hidden');
+  });
+  document.getElementById('ios-pwa-ok-btn')?.addEventListener('click', () => {
+    document.getElementById('ios-pwa-modal')?.classList.add('hidden');
+  });
+  document.getElementById('ios-pwa-modal')?.addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) document.getElementById('ios-pwa-modal')?.classList.add('hidden');
+  });
+}
+
+function triggerPWAInstallFlow() {
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || ('standalone' in navigator && navigator.standalone === true);
+  if (isStandalone) {
+    toast('✓ MyHub is already running as an installed app!', 'ok');
+    return;
+  }
+  const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) && !window.MSStream;
+  if (_pwaInstallPrompt) {
+    _pwaInstallPrompt.prompt();
+    _pwaInstallPrompt.userChoice.then((choice) => {
+      if (choice.outcome === 'accepted') {
+        toast('Installing MyHub…', 'ok');
+      }
+      _pwaInstallPrompt = null;
+    });
+  } else if (isIOS) {
+    document.getElementById('ios-pwa-modal')?.classList.remove('hidden');
+  } else {
+    // Other browsers / desktop instructions
+    toast('💡 In your browser menu, click "Install MyHub" or "Add to Home screen"', 'inf');
+  }
+}
+
+function updateSettingsPWAStatus() {
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || ('standalone' in navigator && navigator.standalone === true);
+  const title = document.getElementById('settings-pwa-title');
+  const desc = document.getElementById('settings-pwa-desc');
+  const icon = document.getElementById('settings-pwa-icon');
+  const btn = document.getElementById('settings-install-pwa-btn');
+
+  if (isStandalone) {
+    if (title) title.textContent = '✓ Installed & Running as Standalone App';
+    if (desc) desc.textContent = 'Full offline caching, instant load, and native window frame active.';
+    if (icon) icon.textContent = '📱';
+    if (btn) { btn.textContent = '✓ Already Installed'; btn.disabled = true; }
+  } else {
+    if (title) title.textContent = 'Installable Web Application';
+    if (desc) desc.textContent = 'Install to your home screen or desktop for fullscreen app experience.';
+    if (icon) icon.textContent = '✨';
+    if (btn) { btn.textContent = '📲 Install MyHub App'; btn.disabled = false; }
+  }
 }
 
 // ─── LOCAL BACKUP: EXPORT / IMPORT ───────────────────────────────────────────
@@ -19944,15 +20304,17 @@ function initWhiteboard() {
   }
   
   // Restore saved canvas if exists
-  if (whiteboardState.savedData) {
+  if (whiteboardState.savedData && whiteboardState.ctx) {
     const img = new Image();
-    img.onload = () => whiteboardState.ctx.drawImage(img, 0, 0);
+    img.onload = () => whiteboardState.ctx?.drawImage(img, 0, 0);
     img.src = whiteboardState.savedData;
   }
   
   // Set up drawing settings
-  whiteboardState.ctx.lineCap = 'round';
-  whiteboardState.ctx.lineJoin = 'round';
+  if (whiteboardState.ctx) {
+    whiteboardState.ctx.lineCap = 'round';
+    whiteboardState.ctx.lineJoin = 'round';
+  }
   
   // Color picker event
   document.getElementById('wb-color-picker')?.addEventListener('input', (e) => {
@@ -20392,6 +20754,24 @@ function renderSettings() {
         <div id="settings-cloud-area"></div>
       </div>
       
+      <!-- Install as App (PWA) -->
+      <div style="background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:20px;">
+        <h3 style="margin:0 0 8px 0;font-size:18px;color:var(--text-1);display:flex;align-items:center;gap:8px;">
+          <span id="settings-pwa-icon">📲</span> <span id="settings-pwa-title">Install MyHub App & Mobile PWA</span>
+        </h3>
+        <p id="settings-pwa-desc" style="margin:0 0 16px 0;font-size:13px;color:var(--text-3);">
+          Run MyHub as a fast, standalone desktop and mobile application with offline capabilities, instant launch, and zero browser bars.
+        </p>
+        <div id="settings-pwa-status-box" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+          <button class="btn btn-primary" id="settings-install-pwa-btn" style="font-size:13px;padding:9px 18px;font-weight:600;">
+            📲 Install MyHub App
+          </button>
+          <button class="btn" id="settings-ios-guide-btn" style="font-size:12px;padding:9px 14px;background:var(--surface-2);">
+            🍎 iPhone / iPad (iOS) Guide
+          </button>
+        </div>
+      </div>
+      
       <!-- Data & Backup -->
       <div style="background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:20px;">
         <h3 style="margin:0 0 16px 0;font-size:18px;color:var(--text-1);display:flex;align-items:center;gap:8px;">
@@ -20793,6 +21173,19 @@ function attachSettingsListeners() {
       }
     };
   });
+
+  // PWA installation actions in settings
+  const settingsPwaBtn = document.getElementById('settings-install-pwa-btn');
+  if (settingsPwaBtn) {
+    settingsPwaBtn.onclick = () => triggerPWAInstallFlow();
+  }
+  const settingsIosBtn = document.getElementById('settings-ios-guide-btn');
+  if (settingsIosBtn) {
+    settingsIosBtn.onclick = () => {
+      document.getElementById('ios-pwa-modal')?.classList.remove('hidden');
+    };
+  }
+  updateSettingsPWAStatus();
 }
 
 // ─── INIT ─────────────────────────────────────────────────────────────────────
@@ -21071,6 +21464,8 @@ function init() {
   initIndexedDBStorage();
   initCommandPalette();
   handleIncomingShareTarget();
+  handleIncomingPairingLink();
+  initPWAInstall();
   renderNav();
   renderSidebar();
   renderBookmarks();
