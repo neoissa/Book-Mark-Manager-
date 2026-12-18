@@ -8061,6 +8061,9 @@ let _suppressAutoSync = false; // must be declared before any save() call below
 })();
 
 function save() {
+  // Automatically stamp updatedAt on edited items and record tombstones for deleted items
+  if (!_suppressAutoSync) { try { if (typeof trackSyncChanges === 'function') trackSyncChanges(); } catch(e) {} }
+
   LS.set('mh_bm',       S.bookmarks);
   LS.set('mh_work_bm',  S.workbookmarks);
   LS.set('mh_notes',    S.notes);
@@ -8092,6 +8095,8 @@ function save() {
       workbookmarks: S.workbookmarks,
       notes: S.notes,
       tasks: S.tasks,
+      widgets: S.widgets,
+      chess: S.chess,
       customTabs: S.customTabs,
       printing3d: S.printing3d,
       scouting: S.scouting,
@@ -20197,95 +20202,469 @@ document.getElementById('prompts-import-file')?.addEventListener('change', (e) =
 });
 
 // ─── SYNC ─────────────────────────────────────────────────────────────────────
-// Smooth Multi-Device Cloud Sync Engine via GitHub Gist
+// Reliable Multi-Device Cloud Sync Engine via GitHub Gist (v3)
 const CLOUD = {
-  get token()         { return localStorage.getItem('mh_gh_token')||''; },
-  get gistId()        { return localStorage.getItem('mh_gh_gist')||''; },
-  get lastSync()      { return localStorage.getItem('mh_cloud_last')||''; },
-  get lastSyncedAt()  { return localStorage.getItem('mh_cloud_synced_at')||''; },
-  get etag()          { return localStorage.getItem('mh_cloud_etag')||''; },
-  set token(v)        { localStorage.setItem('mh_gh_token',v); },
-  set gistId(v)       { localStorage.setItem('mh_gh_gist',v); },
-  set lastSync(v)     { localStorage.setItem('mh_cloud_last',v); },
-  set lastSyncedAt(v) { localStorage.setItem('mh_cloud_synced_at',v); },
-  set etag(v)         { localStorage.setItem('mh_cloud_etag',v); },
+  get token()         { return localStorage.getItem('mh_gh_token') || ''; },
+  get gistId()        { return localStorage.getItem('mh_gh_gist') || ''; },
+  get username()      { return localStorage.getItem('mh_gh_user') || ''; },
+  get lastSync()      { return localStorage.getItem('mh_cloud_last') || ''; },
+  get lastSyncMs()    { return Number(localStorage.getItem('mh_cloud_last_ms') || '0') || 0; },
+  get lastSyncedAt()  { return localStorage.getItem('mh_cloud_synced_at') || ''; },
+  get etag()          { return localStorage.getItem('mh_cloud_etag') || ''; },
+  get lastError()     { return localStorage.getItem('mh_cloud_last_err') || ''; },
+  get dirty()         { return localStorage.getItem('mh_cloud_dirty') === '1'; },
+  get lastDigest()    { return localStorage.getItem('mh_cloud_digest') || ''; },
+  get scratchpadUpdatedAt() { return Number(localStorage.getItem('mh_scratchpad_ts') || '0') || 0; },
+  set token(v)        { v ? localStorage.setItem('mh_gh_token', v) : localStorage.removeItem('mh_gh_token'); },
+  set gistId(v)       { v ? localStorage.setItem('mh_gh_gist', v) : localStorage.removeItem('mh_gh_gist'); },
+  set username(v)     { v ? localStorage.setItem('mh_gh_user', v) : localStorage.removeItem('mh_gh_user'); },
+  set lastSync(v)     { v ? localStorage.setItem('mh_cloud_last', v) : localStorage.removeItem('mh_cloud_last'); },
+  set lastSyncMs(v)   { v ? localStorage.setItem('mh_cloud_last_ms', String(v)) : localStorage.removeItem('mh_cloud_last_ms'); },
+  set lastSyncedAt(v) { v ? localStorage.setItem('mh_cloud_synced_at', v) : localStorage.removeItem('mh_cloud_synced_at'); },
+  set etag(v)         { v ? localStorage.setItem('mh_cloud_etag', v) : localStorage.removeItem('mh_cloud_etag'); },
+  set lastError(v)    { v ? localStorage.setItem('mh_cloud_last_err', v) : localStorage.removeItem('mh_cloud_last_err'); },
+  set dirty(v)        { v ? localStorage.setItem('mh_cloud_dirty', '1') : localStorage.removeItem('mh_cloud_dirty'); },
+  set lastDigest(v)   { v ? localStorage.setItem('mh_cloud_digest', v) : localStorage.removeItem('mh_cloud_digest'); },
+  set scratchpadUpdatedAt(v) { v ? localStorage.setItem('mh_scratchpad_ts', String(v)) : localStorage.removeItem('mh_scratchpad_ts'); },
+  getDeleted() {
+    try {
+      const raw = localStorage.getItem('mh_sync_deleted');
+      const parsed = raw ? JSON.parse(raw) : {};
+      return (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : {};
+    } catch { return {}; }
+  },
+  setDeleted(obj) {
+    try { localStorage.setItem('mh_sync_deleted', JSON.stringify(obj || {})); } catch {}
+  },
   isConfigured()      { return !!(this.token && this.gistId); }
 };
 
 const GH_API = 'https://api.github.com';
 const GIST_FILE = 'myhub-data.json';
+const GIST_DESC = 'MyHub Dashboard Sync Data';
+const TOMBSTONE_TTL_MS = 90 * 24 * 60 * 60 * 1000; // 90 days
+const CLOUD_RETRY_BASE_DELAY_MS = 600;
+const CLOUD_RETRY_MAX_DELAY_MS = 4000;
+const CLOUD_FETCH_TIMEOUT_MS = 15000;
+
 let _autoSyncTimer = null;
 let _isSyncing = false;
 let _polling = false;
+let _pendingSyncAfterCurrent = false;
+let _lastFocusPollMs = 0;
+let _syncBaseline = {};
+let _syncBaselineReady = false;
+let _lastScratchpadVal = S.scratchpad || '';
+let _discoveredGistsState = null; // { token, username, gists: [...] } when multiple MyHub gists are found
+let _pairedOnBoot = false;
 
-// ─── SMART MERGE ALGORITHM ───────────────────────────────────────────────────
-// Non-destructive 3-way entity-level merger preventing data loss across devices
-function mergeEntityList(localList, cloudList, idKey = 'id', timeKey = 'createdAt') {
-  if (!Array.isArray(cloudList)) return Array.isArray(localList) ? localList : [];
-  if (!Array.isArray(localList)) return cloudList;
+// ─── SYNC HELPERS: TIMESTAMPS, HASHES & TOMBSTONES ───────────────────────────
+function toTimestampMs(v) {
+  if (typeof v === 'number' && Number.isFinite(v)) return v;
+  if (typeof v === 'string' && v.trim()) {
+    const n = Number(v);
+    if (Number.isFinite(n)) return n;
+    const parsed = Date.parse(v);
+    if (!Number.isNaN(parsed)) return parsed;
+  }
+  return 0;
+}
+
+function formatRelativeSyncTime(ms) {
+  if (!ms) return '';
+  const diff = Math.max(0, Date.now() - ms);
+  if (diff < 10000) return 'just now';
+  if (diff < 60000) return `${Math.floor(diff / 1000)}s ago`;
+  if (diff < 3600000) return `${Math.floor(diff / 60000)}m ago`;
+  if (diff < 86400000) return `${Math.floor(diff / 3600000)}h ago`;
+  return new Date(ms).toLocaleDateString();
+}
+
+function getEntityKey(item, idKey = 'id') {
+  if (!item || typeof item !== 'object') return '';
+  const k = item[idKey] || item.url;
+  return k !== undefined && k !== null ? String(k) : '';
+}
+
+function snapshotItemForDiff(item) {
+  if (!item || typeof item !== 'object') return String(item);
+  try {
+    return JSON.stringify(item, (k, v) => (k === 'updatedAt' ? undefined : v));
+  } catch { return ''; }
+}
+
+function fastHashStr(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0).toString(36) + '_' + str.length;
+}
+
+function computeSyncDigest(payload) {
+  if (!payload || typeof payload !== 'object') return '';
+  const settingsCopy = isPlainObject(payload.settings) ? { ...payload.settings } : {};
+  // Exclude per-device active navigation state so switching tabs/filters never triggers cloud uploads
+  delete settingsCopy.tab;
+  delete settingsCopy.cat;
+  delete settingsCopy.noteDate;
+  const comparable = { ...payload, settings: settingsCopy };
+  delete comparable.syncedAt;
+  delete comparable.version;
+  try { return fastHashStr(JSON.stringify(comparable)); } catch { return ''; }
+}
+
+function pruneTombstones(delObj) {
+  const now = Date.now();
+  const out = {};
+  if (!delObj || typeof delObj !== 'object') return out;
+  for (const [col, map] of Object.entries(delObj)) {
+    if (!map || typeof map !== 'object') continue;
+    const kept = {};
+    let count = 0;
+    for (const [id, ts] of Object.entries(map)) {
+      const ms = toTimestampMs(ts);
+      if (ms > 0 && (now - ms) <= TOMBSTONE_TTL_MS) {
+        kept[id] = ms;
+        count++;
+      }
+    }
+    if (count > 0) out[col] = kept;
+  }
+  return out;
+}
+
+function mergeTombstones(localDel, cloudDel) {
+  const out = {};
+  const addFrom = (src) => {
+    if (!src || typeof src !== 'object') return;
+    for (const [col, map] of Object.entries(src)) {
+      if (!map || typeof map !== 'object') continue;
+      if (!out[col]) out[col] = {};
+      for (const [id, ts] of Object.entries(map)) {
+        const ms = toTimestampMs(ts);
+        if (ms > (out[col][id] || 0)) out[col][id] = ms;
+      }
+    }
+  };
+  addFrom(localDel);
+  addFrom(cloudDel);
+  return pruneTombstones(out);
+}
+
+function getAllTrackedCollections() {
+  const cols = {};
+  const addArr = (colKey, arr, idKey = 'id') => {
+    const map = new Map();
+    if (Array.isArray(arr)) {
+      arr.forEach(item => {
+        const k = getEntityKey(item, idKey);
+        if (k) map.set(k, item);
+      });
+    }
+    cols[colKey] = map;
+  };
+
+  addArr('bookmarks', S.bookmarks);
+  addArr('workbookmarks', S.workbookmarks);
+  addArr('tasks', S.tasks);
+  addArr('prompts', S.prompts);
+  addArr('videos', S.videos);
+  addArr('latmiyat', S.latmiyat);
+  addArr('media', S.media);
+  addArr('learning', S.learning);
+  addArr('shopping', S.shopping);
+  addArr('games', S.games);
+  addArr('books', S.books);
+  addArr('socialmedia', S.socialmedia);
+  addArr('widgets', S.widgets);
+  addArr('apps', S.apps);
+  addArr('customTabs', S.customTabs);
+
+  // Flattened daily notes (date::id)
+  const notesMap = new Map();
+  if (S.notes && typeof S.notes === 'object') {
+    for (const [d, arr] of Object.entries(S.notes)) {
+      if (Array.isArray(arr)) {
+        arr.forEach(n => {
+          const k = getEntityKey(n, 'id');
+          if (k) notesMap.set(`${d}::${k}`, n);
+        });
+      }
+    }
+  }
+  cols.notes = notesMap;
+
+  // Task subtasks (taskId::subtaskId)
+  const subMap = new Map();
+  if (Array.isArray(S.tasks)) {
+    S.tasks.forEach(t => {
+      if (t && t.id && Array.isArray(t.subtasks)) {
+        t.subtasks.forEach(st => {
+          const sk = getEntityKey(st, 'id');
+          if (sk) subMap.set(`${t.id}::${sk}`, st);
+        });
+      }
+    });
+  }
+  cols.taskSubtasks = subMap;
+
+  // 3D Printing
+  addArr('printing3d.links',  S.printing3d?.links);
+  addArr('printing3d.videos', S.printing3d?.videos);
+  addArr('printing3d.notes',  S.printing3d?.notes);
+  addArr('printing3d.prints', S.printing3d?.prints);
+
+  // Scouting
+  addArr('scouting.links',     S.scouting?.links);
+  addArr('scouting.notes',     S.scouting?.notes);
+  addArr('scouting.todos',     S.scouting?.todos);
+  addArr('scouting.videos',    S.scouting?.videos);
+  addArr('scouting.pages',     S.scouting?.pages);
+  addArr('scouting.resources', S.scouting?.resources);
+
+  // Chess
+  addArr('chess.savedGames',     S.chess?.savedGames);
+  addArr('chess.savedPositions', S.chess?.savedPositions);
+  addArr('chess.famousGames',    S.chess?.famousGames);
+  addArr('chess.openings',       S.chess?.openings);
+  addArr('chess.players',        S.chess?.players);
+
+  // Custom tabs nested items
+  const ctSubMap = new Map();
+  const ctLinkMap = new Map();
+  const ctNoteMap = new Map();
+  if (Array.isArray(S.customTabs)) {
+    S.customTabs.forEach(ct => {
+      if (!ct || !ct.id || !Array.isArray(ct.subtabs)) return;
+      ct.subtabs.forEach(st => {
+        if (!st || !st.id) return;
+        ctSubMap.set(`${ct.id}::${st.id}`, st);
+        (st.links || []).forEach(lk => {
+          const lkId = getEntityKey(lk, 'id');
+          if (lkId) ctLinkMap.set(`${ct.id}::${st.id}::${lkId}`, lk);
+        });
+        (st.notes || []).forEach(nt => {
+          const ntId = getEntityKey(nt, 'id');
+          if (ntId) ctNoteMap.set(`${ct.id}::${st.id}::${ntId}`, nt);
+        });
+      });
+    });
+  }
+  cols.customTabSubtabs = ctSubMap;
+  cols.customTabLinks = ctLinkMap;
+  cols.customTabNotes = ctNoteMap;
+
+  return cols;
+}
+
+function captureSyncBaseline() {
+  const cols = getAllTrackedCollections();
+  const base = {};
+  for (const [colKey, map] of Object.entries(cols)) {
+    const snapMap = new Map();
+    for (const [id, item] of map.entries()) {
+      snapMap.set(id, snapshotItemForDiff(item));
+    }
+    base[colKey] = snapMap;
+  }
+  _syncBaseline = base;
+  _lastScratchpadVal = S.scratchpad || '';
+  _syncBaselineReady = true;
+}
+
+function trackSyncChanges() {
+  if (!_syncBaselineReady) {
+    captureSyncBaseline();
+    return;
+  }
+  const cols = getAllTrackedCollections();
+  const tombstones = CLOUD.getDeleted();
+  const now = Date.now();
+  let tombstonesChanged = false;
+
+  for (const [colKey, currMap] of Object.entries(cols)) {
+    const prevMap = _syncBaseline[colKey] || new Map();
+    const nextMap = new Map();
+
+    // Detect deletions (present before, missing now)
+    for (const prevId of prevMap.keys()) {
+      if (!currMap.has(prevId)) {
+        if (!tombstones[colKey]) tombstones[colKey] = {};
+        tombstones[colKey][prevId] = now;
+        tombstonesChanged = true;
+      }
+    }
+
+    // Detect additions and edits
+    for (const [id, item] of currMap.entries()) {
+      const snap = snapshotItemForDiff(item);
+      if (!prevMap.has(id)) {
+        // Newly added or restored item: clear any older tombstone
+        if (tombstones[colKey] && tombstones[colKey][id]) {
+          delete tombstones[colKey][id];
+          tombstonesChanged = true;
+        }
+        if (item && typeof item === 'object' && !item.updatedAt) {
+          item.updatedAt = toTimestampMs(item.createdAt || item.addedAt) || now;
+        }
+      } else if (prevMap.get(id) !== snap) {
+        // Existing item modified locally: stamp updatedAt so local edit wins merge
+        if (item && typeof item === 'object') {
+          item.updatedAt = now;
+        }
+      }
+      nextMap.set(id, snap);
+    }
+
+    _syncBaseline[colKey] = nextMap;
+  }
+
+  // Track scratchpad edits
+  const curScratch = S.scratchpad || '';
+  if (curScratch !== _lastScratchpadVal) {
+    CLOUD.scratchpadUpdatedAt = now;
+    _lastScratchpadVal = curScratch;
+  }
+
+  if (tombstonesChanged) {
+    CLOUD.setDeleted(pruneTombstones(tombstones));
+  }
+}
+
+// ─── SMART 3-WAY MERGE ALGORITHM (TOMBSTONE-AWARE) ───────────────────────────
+function mergeEntityList(localList, cloudList, idKey = 'id', timeKey = 'createdAt', colTombstones = null, subtaskTombstones = null) {
+  const localArr = Array.isArray(localList) ? localList : [];
+  const cloudArr = Array.isArray(cloudList) ? cloudList : [];
+  const delMap = (colTombstones && typeof colTombstones === 'object') ? colTombstones : null;
   const map = new Map();
-  localList.forEach(item => {
+
+  localArr.forEach(item => {
     if (!item) return;
-    const key = item[idKey] || item.url || uid();
+    const key = getEntityKey(item, idKey) || uid();
     map.set(key, item);
   });
-  cloudList.forEach(cloudItem => {
+
+  cloudArr.forEach(cloudItem => {
     if (!cloudItem) return;
-    const key = cloudItem[idKey] || cloudItem.url || uid();
+    const key = getEntityKey(cloudItem, idKey) || uid();
     if (!map.has(key)) {
       map.set(key, cloudItem);
     } else {
       const localItem = map.get(key);
-      const localTime = localItem.updatedAt || localItem[timeKey] || 0;
-      const cloudTime = cloudItem.updatedAt || cloudItem[timeKey] || 0;
-      // If task has subtasks, merge subtasks together
+      const localTime = toTimestampMs(localItem.updatedAt || localItem[timeKey]);
+      const cloudTime = toTimestampMs(cloudItem.updatedAt || cloudItem[timeKey]);
       if (Array.isArray(localItem.subtasks) || Array.isArray(cloudItem.subtasks)) {
-        const mergedSubtasks = mergeEntityList(localItem.subtasks || [], cloudItem.subtasks || [], 'id', 'id');
-        const chosen = cloudTime >= localTime ? { ...cloudItem } : { ...localItem };
+        // Scope subtask tombstones to this task
+        let scopedSubDel = null;
+        if (subtaskTombstones && localItem.id) {
+          const prefix = `${localItem.id}::`;
+          scopedSubDel = {};
+          for (const [k, ts] of Object.entries(subtaskTombstones)) {
+            if (k.startsWith(prefix)) scopedSubDel[k.slice(prefix.length)] = ts;
+          }
+        }
+        const mergedSubtasks = mergeEntityList(localItem.subtasks || [], cloudItem.subtasks || [], 'id', 'createdAt', scopedSubDel);
+        const chosen = cloudTime > localTime ? { ...cloudItem } : { ...localItem };
         chosen.subtasks = mergedSubtasks;
         map.set(key, chosen);
       } else {
-        map.set(key, cloudTime >= localTime ? cloudItem : localItem);
+        map.set(key, cloudTime > localTime ? cloudItem : localItem);
       }
     }
   });
-  return Array.from(map.values());
+
+  // Filter out items deleted more recently than their last update
+  const result = [];
+  for (const [key, item] of map.entries()) {
+    if (delMap && delMap[key]) {
+      const delTs = toTimestampMs(delMap[key]);
+      const itemTime = toTimestampMs(item.updatedAt || item[timeKey]);
+      if (delTs >= itemTime) continue; // Keep deleted!
+    }
+    result.push(item);
+  }
+  return result;
 }
 
-function mergeNotesObject(localNotes, cloudNotes) {
-  const res = { ...(localNotes || {}) };
-  const cloud = cloudNotes || {};
-  Object.keys(cloud).forEach(d => {
-    const localArr = Array.isArray(res[d]) ? res[d] : (typeof res[d] === 'string' ? [{ id: uid(), title: '', type: 'general', content: res[d], createdAt: Date.now() }] : []);
-    const cloudArr = Array.isArray(cloud[d]) ? cloud[d] : (typeof cloud[d] === 'string' ? [{ id: uid(), title: '', type: 'general', content: cloud[d], createdAt: Date.now() }] : []);
-    res[d] = mergeEntityList(localArr, cloudArr, 'id', 'createdAt');
+function mergeNotesObject(localNotes, cloudNotes, noteTombstones = null) {
+  const local = (localNotes && typeof localNotes === 'object') ? localNotes : {};
+  const cloud = (cloudNotes && typeof cloudNotes === 'object') ? cloudNotes : {};
+  const allDates = new Set([...Object.keys(local), ...Object.keys(cloud)]);
+  const res = {};
+
+  allDates.forEach(d => {
+    const localArr = Array.isArray(local[d]) ? local[d] : (typeof local[d] === 'string' && local[d] ? [{ id: uid(), title: '', type: 'general', content: local[d], createdAt: Date.now() }] : []);
+    const cloudArr = Array.isArray(cloud[d]) ? cloud[d] : (typeof cloud[d] === 'string' && cloud[d] ? [{ id: uid(), title: '', type: 'general', content: cloud[d], createdAt: Date.now() }] : []);
+    let scopedDel = null;
+    if (noteTombstones) {
+      const prefix = `${d}::`;
+      scopedDel = {};
+      for (const [k, ts] of Object.entries(noteTombstones)) {
+        if (k.startsWith(prefix)) scopedDel[k.slice(prefix.length)] = ts;
+      }
+    }
+    const merged = mergeEntityList(localArr, cloudArr, 'id', 'createdAt', scopedDel);
+    if (merged.length > 0) res[d] = merged;
   });
   return res;
 }
 
-function mergeCustomTabsList(localTabs, cloudTabs) {
-  if (!Array.isArray(cloudTabs)) return Array.isArray(localTabs) ? localTabs : [];
-  if (!Array.isArray(localTabs)) return cloudTabs;
+function mergeCustomTabsList(localTabs, cloudTabs, tombstones = null) {
+  const localArr = Array.isArray(localTabs) ? localTabs : [];
+  const cloudArr = Array.isArray(cloudTabs) ? cloudTabs : [];
+  const tabDel = tombstones?.customTabs || null;
+  const subDelAll = tombstones?.customTabSubtabs || null;
+  const linkDelAll = tombstones?.customTabLinks || null;
+  const noteDelAll = tombstones?.customTabNotes || null;
+
+  const scopeDel = (allMap, prefix) => {
+    if (!allMap) return null;
+    const out = {};
+    for (const [k, ts] of Object.entries(allMap)) {
+      if (k.startsWith(prefix)) out[k.slice(prefix.length)] = ts;
+    }
+    return out;
+  };
+
   const map = new Map();
-  localTabs.forEach(t => map.set(t.id, t));
-  cloudTabs.forEach(ct => {
+  localArr.forEach(t => { if (t && t.id) map.set(t.id, t); });
+  cloudArr.forEach(ct => {
+    if (!ct || !ct.id) return;
     if (!map.has(ct.id)) {
       map.set(ct.id, ct);
     } else {
       const lt = map.get(ct.id);
-      const mergedSubtabs = mergeEntityList(lt.subtabs || [], ct.subtabs || [], 'id', 'id').map(st => {
+      const subDel = scopeDel(subDelAll, `${ct.id}::`);
+      const mergedSubtabs = mergeEntityList(lt.subtabs || [], ct.subtabs || [], 'id', 'addedAt', subDel).map(st => {
         const lSt = (lt.subtabs || []).find(s => s.id === st.id);
         const cSt = (ct.subtabs || []).find(s => s.id === st.id);
+        const linkDel = scopeDel(linkDelAll, `${ct.id}::${st.id}::`);
+        const noteDel = scopeDel(noteDelAll, `${ct.id}::${st.id}::`);
         return {
           ...st,
-          links: mergeEntityList(lSt?.links || [], cSt?.links || [], 'id', 'addedAt'),
-          notes: mergeEntityList(lSt?.notes || [], cSt?.notes || [], 'id', 'addedAt')
+          links: mergeEntityList(lSt?.links || [], cSt?.links || [], 'id', 'addedAt', linkDel),
+          notes: mergeEntityList(lSt?.notes || [], cSt?.notes || [], 'id', 'addedAt', noteDel)
         };
       });
-      map.set(ct.id, { ...lt, ...ct, subtabs: mergedSubtabs });
+      const ltTime = toTimestampMs(lt.updatedAt || lt.createdAt);
+      const ctTime = toTimestampMs(ct.updatedAt || ct.createdAt);
+      const base = ctTime > ltTime ? { ...lt, ...ct } : { ...ct, ...lt };
+      map.set(ct.id, { ...base, subtabs: mergedSubtabs });
     }
   });
-  return Array.from(map.values());
+
+  const out = [];
+  for (const [id, tab] of map.entries()) {
+    if (tabDel && tabDel[id]) {
+      const delTs = toTimestampMs(tabDel[id]);
+      const itemTs = toTimestampMs(tab.updatedAt || tab.createdAt);
+      if (delTs >= itemTs) continue;
+    }
+    out.push(tab);
+  }
+  return out;
 }
 
 function isPlainObject(v) {
@@ -20303,62 +20682,114 @@ function mergeSettingsDeep(base, incoming) {
 }
 
 // ─── PAIRING CODE GENERATOR & CONSUMER ────────────────────────────────────────
-function encodePairingKey(token, gistId) {
+function encodePairingKey(token, gistId, username = '') {
   try {
-    const raw = JSON.stringify({ t: token, g: gistId, v: '1' });
-    return 'MYHUB_SYNC_' + btoa(raw);
+    const obj = { t: token, g: gistId, v: '2' };
+    if (username) obj.u = username;
+    return 'MYHUB_SYNC_' + btoa(JSON.stringify(obj));
   } catch { return ''; }
 }
 
 function decodePairingKey(code) {
   try {
     if (!code) return null;
-    const clean = code.trim().replace(/^MYHUB_SYNC_/, '');
+    let rawCode = code.trim();
+    // Allow pasting a full pairing URL directly into the Pairing Key box!
+    const hashIdx = rawCode.indexOf('#sync=');
+    if (hashIdx !== -1) rawCode = decodeURIComponent(rawCode.slice(hashIdx + 6));
+    else if (rawCode.includes('sync=MYHUB_SYNC_')) {
+      const m = rawCode.match(/sync=(MYHUB_SYNC_[^&\s#]+)/);
+      if (m) rawCode = decodeURIComponent(m[1]);
+    }
+    const clean = rawCode.trim().replace(/^MYHUB_SYNC_/, '');
     let padded = clean.replace(/-/g, '+').replace(/_/g, '/');
     while (padded.length % 4 !== 0) padded += '=';
     const decoded = atob(padded);
     const parsed = JSON.parse(decoded);
     if (parsed && parsed.t && parsed.g) {
-      return { token: parsed.t.trim(), gistId: parsed.g.trim() };
+      return { token: parsed.t.trim(), gistId: parsed.g.trim(), username: (parsed.u || '').trim() };
     }
     return null;
   } catch { return null; }
 }
 
+// ─── HEADER STATUS DOT & SCHEDULER ────────────────────────────────────────────
 function setSyncDot(status) {
   const dot = document.getElementById('sync-status-dot');
   const btn = document.getElementById('sync-btn');
   if (!dot) return;
-  const configured = CLOUD.token && CLOUD.gistId;
+  const configured = CLOUD.isConfigured();
+
   if (btn) {
     if (!configured) {
       btn.title = 'Cloud Sync (Not connected — click to set up)';
     } else if (status === 'syncing') {
-      btn.title = 'Cloud Sync: Syncing in progress…';
+      btn.title = 'Cloud Sync: Syncing now…';
     } else if (status === 'pending') {
-      btn.title = 'Cloud Sync: Local edits pending sync…';
+      btn.title = navigator.onLine
+        ? 'Cloud Sync: Saving local changes…'
+        : 'Cloud Sync: Offline — changes queued locally';
     } else if (status === 'err') {
-      btn.title = 'Cloud Sync: Connection error (click to inspect)';
+      btn.title = 'Cloud Sync Error: ' + (CLOUD.lastError || 'Click to inspect');
     } else {
-      btn.title = CLOUD.lastSync ? `Cloud Sync Active (Last synced: ${CLOUD.lastSync})` : 'Cloud Sync Active & Ready';
+      const rel = CLOUD.lastSyncMs ? formatRelativeSyncTime(CLOUD.lastSyncMs) : CLOUD.lastSync;
+      btn.title = rel ? `Cloud Sync Active (Synced ${rel})` : 'Cloud Sync Active';
     }
   }
-  if (!configured || status === 'idle') { dot.className = 'sync-dot'; dot.style.display='none'; return; }
+
+  if (!configured) {
+    dot.className = 'sync-dot';
+    dot.style.display = 'none';
+    return;
+  }
+
+  // Keep a calm steady green dot when connected & healthy, or persistent red on error
+  const effectiveStatus = (status === 'idle')
+    ? (CLOUD.lastError ? 'err' : (CLOUD.dirty ? 'pending' : 'ok'))
+    : status;
+
   dot.style.display = 'inline-block';
-  dot.className = 'sync-dot sync-' + status;
+  dot.className = 'sync-dot sync-' + effectiveStatus;
 }
 
-function scheduleAutoSync() {
-  if (!CLOUD.token || !CLOUD.gistId) return;
+function scheduleAutoSync(delayMs = 2000) {
+  if (!CLOUD.isConfigured()) return;
   if (location.protocol === 'file:') return;
+
+  // Skip upload if nothing syncable actually changed (e.g. just switching tabs)
+  const digest = computeSyncDigest(buildPayload());
+  if (digest && digest === CLOUD.lastDigest && !CLOUD.dirty) return;
+
+  CLOUD.dirty = true;
+  if (!navigator.onLine) {
+    setSyncDot('pending');
+    return;
+  }
+
   setSyncDot('pending');
+  if (_isSyncing) {
+    _pendingSyncAfterCurrent = true;
+    return;
+  }
   clearTimeout(_autoSyncTimer);
-  _autoSyncTimer = setTimeout(doAutoSync, 2500); // sync 2.5s after editing stops
+  _autoSyncTimer = setTimeout(() => {
+    _autoSyncTimer = null;
+    doAutoSync();
+  }, delayMs);
 }
 
-const CLOUD_RETRY_BASE_DELAY_MS = 600;
-const CLOUD_RETRY_MAX_DELAY_MS = 4000;
+// ─── GITHUB HTTP & ERROR HANDLING ─────────────────────────────────────────────
 function waitMs(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+
+function ghHeaders(token, extra = {}) {
+  return {
+    'Authorization': `Bearer ${token}`,
+    'Accept': 'application/vnd.github+json',
+    'X-GitHub-Api-Version': '2022-11-28',
+    ...extra
+  };
+}
+
 function isRetryableCloudStatus(status, headers) {
   if (status === 429 || status === 408 || status >= 500) return true;
   if (status !== 403) return false;
@@ -20367,18 +20798,30 @@ function isRetryableCloudStatus(status, headers) {
   const retryAfter = hasGet ? String(headers.get('Retry-After') || '').trim() : '';
   return remaining === '0' || retryAfter !== '';
 }
+
 function isRetryableCloudError(err) {
   const msg = String(err?.message || '').toLowerCase();
   const name = String(err?.name || '').toLowerCase();
   return msg.includes('network') || msg.includes('fetch') || msg.includes('timeout') || name === 'typeerror' || name === 'aborterror';
 }
-async function fetchCloudWithRetry(url, options, retries = 2) {
+
+async function fetchCloudWithRetry(url, options = {}, retries = 2) {
   let attempt = 0;
   while (true) {
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), CLOUD_FETCH_TIMEOUT_MS) : null;
     try {
-      const res = await fetch(url, options);
-      if (res.ok || !isRetryableCloudStatus(res.status, res.headers) || attempt === retries) return res;
+      const res = await fetch(url, {
+        ...options,
+        cache: 'no-store',
+        signal: controller ? controller.signal : options.signal
+      });
+      if (timer) clearTimeout(timer);
+      if (res.ok || res.status === 304 || !isRetryableCloudStatus(res.status, res.headers) || attempt === retries) {
+        return res;
+      }
     } catch (err) {
+      if (timer) clearTimeout(timer);
       if (attempt === retries || !isRetryableCloudError(err)) throw err;
     }
     await waitMs(Math.min(CLOUD_RETRY_MAX_DELAY_MS, CLOUD_RETRY_BASE_DELAY_MS * Math.pow(2, attempt)));
@@ -20386,6 +20829,51 @@ async function fetchCloudWithRetry(url, options, retries = 2) {
   }
 }
 
+async function parseGitHubError(res) {
+  let apiMsg = '';
+  try {
+    const body = await res.json();
+    apiMsg = body?.message || '';
+  } catch {}
+  if (res.status === 401) {
+    return 'GitHub token is invalid or expired. Click "Update Token" or create a fresh token with the gist scope.';
+  }
+  if (res.status === 403) {
+    const remaining = res.headers?.get('X-RateLimit-Remaining');
+    if (remaining === '0') return 'GitHub rate limit reached. Sync will resume automatically in a few minutes.';
+    return 'Your GitHub token does not have permission to access Gists. Make sure the "gist" scope is checked.';
+  }
+  if (res.status === 404) {
+    return 'Sync Gist not found (or token lacks gist access). Disconnect and reconnect with your token to auto-find it.';
+  }
+  return apiMsg ? `GitHub error (${res.status}): ${apiMsg}` : `GitHub HTTP ${res.status}`;
+}
+
+function formatSyncException(err) {
+  if (!navigator.onLine) return 'Offline — your edits are saved locally and will sync automatically when reconnected.';
+  const name = String(err?.name || '');
+  const msg = String(err?.message || err || 'Unknown error');
+  if (name === 'AbortError') return 'Connection timed out reaching GitHub. Will retry automatically.';
+  if (name === 'TypeError' && /fetch|network/i.test(msg)) return 'Network error reaching GitHub. Check your internet connection.';
+  return msg;
+}
+
+async function readGistPayload(gist) {
+  if (!gist || !gist.files) return null;
+  const file = gist.files[GIST_FILE] || Object.values(gist.files).find(f => f && f.filename && f.filename.endsWith('.json'));
+  if (!file) return null;
+  let raw = file.content || '';
+  // GitHub truncates gist file.content above ~1MB; fetch raw_url when truncated
+  if ((file.truncated || !raw) && file.raw_url) {
+    const rawRes = await fetchCloudWithRetry(file.raw_url, { cache: 'no-store' }, 1);
+    if (!rawRes.ok) throw new Error(`Could not download full sync file (HTTP ${rawRes.status})`);
+    raw = await rawRes.text();
+  }
+  if (!raw || !raw.trim()) return null;
+  return JSON.parse(raw);
+}
+
+// ─── PAYLOAD BUILD / APPLY / UI REFRESH ───────────────────────────────────────
 function saveSyncSnapshot() {
   try {
     const snap = buildPayload();
@@ -20395,12 +20883,14 @@ function saveSyncSnapshot() {
 
 function buildPayload() {
   return {
-    version: '2.4',
+    version: '3.0',
     syncedAt: new Date().toISOString(),
     bookmarks: S.bookmarks,
     workbookmarks: S.workbookmarks,
     notes: S.notes,
     tasks: S.tasks,
+    scratchpad: S.scratchpad || '',
+    scratchpadUpdatedAt: CLOUD.scratchpadUpdatedAt || 0,
     apps: S.apps,
     weather: S.weather,
     widgets: S.widgets,
@@ -20417,52 +20907,145 @@ function buildPayload() {
     scouting: S.scouting,
     printing3d: S.printing3d,
     customTabs: S.customTabs,
-    settings: S.settings
+    settings: S.settings,
+    _deleted: pruneTombstones(CLOUD.getDeleted())
   };
+}
+
+function refreshAllSyncViews() {
+  const prevSuppress = _suppressAutoSync;
+  _suppressAutoSync = true;
+  try {
+    const safeCall = (fn) => { try { if (typeof fn === 'function') fn(); } catch(e) {} };
+    safeCall(typeof syncCustomTabsToNavTabs === 'function' ? syncCustomTabsToNavTabs : null);
+    safeCall(typeof renderNav === 'function' ? renderNav : null);
+    safeCall(typeof renderSidebar === 'function' ? renderSidebar : null);
+    safeCall(typeof renderBookmarks === 'function' ? renderBookmarks : null);
+    safeCall(typeof renderWorkBookmarks === 'function' ? renderWorkBookmarks : null);
+    safeCall(typeof renderTasks === 'function' ? renderTasks : null);
+    safeCall(typeof renderNotes === 'function' ? renderNotes : null);
+    safeCall(typeof renderBooks === 'function' ? renderBooks : null);
+    safeCall(typeof renderPrinting3D === 'function' ? renderPrinting3D : null);
+    safeCall(typeof renderWidgets === 'function' ? renderWidgets : null);
+    safeCall(typeof renderPrompts === 'function' ? renderPrompts : null);
+    safeCall(typeof renderVideos === 'function' ? renderVideos : null);
+    safeCall(typeof renderLatmiyat === 'function' ? renderLatmiyat : null);
+    safeCall(typeof renderMedia === 'function' ? renderMedia : null);
+    safeCall(typeof renderLearning === 'function' ? renderLearning : null);
+    safeCall(typeof renderShopping === 'function' ? renderShopping : null);
+    safeCall(typeof renderGames === 'function' ? renderGames : null);
+    safeCall(typeof renderSocialMedia === 'function' ? renderSocialMedia : null);
+    safeCall(typeof renderScouting === 'function' ? renderScouting : null);
+    safeCall(typeof updateNavBadges === 'function' ? updateNavBadges : null);
+    safeCall(typeof updateAppBadge === 'function' ? updateAppBadge : null);
+
+    // Update scratchpad textarea if not actively being typed in
+    const ta = document.getElementById('home-scratchpad-ta');
+    if (ta && document.activeElement !== ta) ta.value = S.scratchpad || '';
+
+    // Refresh active tab content without triggering save()/auto-sync
+    const activeTab = S.settings?.tab || 'home';
+    if (activeTab === 'home') {
+      safeCall(typeof renderHome === 'function' ? renderHome : null);
+    } else if (activeTab.startsWith('ct_') && typeof renderCustomTab === 'function') {
+      try { renderCustomTab(activeTab); } catch(e) {}
+    }
+  } finally {
+    _suppressAutoSync = prevSuppress;
+  }
 }
 
 function applyPayload(data, isMerge = true) {
   if (!data || typeof data !== 'object') throw new Error('Invalid data format');
   saveSyncSnapshot();
 
+  // Preserve current device's local navigation state during merges so cloud pulls don't jump tabs
+  const prevTab = S.settings?.tab;
+  const prevCat = S.settings?.cat;
+  const prevNoteDate = S.settings?.noteDate;
+
   if (isMerge) {
-    // Smart 3-way merge to ensure nothing from local or remote is lost
-    if (data.bookmarks)     S.bookmarks     = mergeEntityList(S.bookmarks, data.bookmarks, 'id', 'createdAt');
-    if (data.workbookmarks) S.workbookmarks = mergeEntityList(S.workbookmarks, data.workbookmarks, 'id', 'createdAt');
-    if (data.notes)         { S.notes = mergeNotesObject(S.notes, data.notes); migrateNotes(); }
-    if (data.tasks)         S.tasks         = mergeEntityList(S.tasks, data.tasks, 'id', 'createdAt');
-    if (data.prompts)       S.prompts       = mergeEntityList(S.prompts, data.prompts, 'id', 'createdAt');
-    if (data.videos)        S.videos        = mergeEntityList(S.videos, data.videos, 'id', 'addedAt');
-    if (data.latmiyat)      S.latmiyat      = mergeEntityList(S.latmiyat, data.latmiyat, 'id', 'addedAt');
-    if (data.media)         S.media         = mergeEntityList(S.media, data.media, 'id', 'addedAt');
-    if (data.learning)      S.learning      = mergeEntityList(S.learning, data.learning, 'id', 'addedAt');
-    if (data.shopping)      S.shopping      = mergeEntityList(S.shopping, data.shopping, 'id', 'addedAt');
-    if (data.games)         S.games         = mergeEntityList(S.games, data.games, 'id', 'addedAt');
-    if (data.books)         S.books         = mergeEntityList(S.books, data.books, 'id', 'addedAt');
-    if (data.socialmedia)   S.socialmedia   = mergeEntityList(S.socialmedia, data.socialmedia, 'id', 'addedAt');
-    if (data.customTabs)    S.customTabs    = mergeCustomTabsList(S.customTabs, data.customTabs);
+    const mergedDel = mergeTombstones(CLOUD.getDeleted(), data._deleted || {});
+    CLOUD.setDeleted(mergedDel);
+
+    if (data.bookmarks)     S.bookmarks     = mergeEntityList(S.bookmarks, data.bookmarks, 'id', 'createdAt', mergedDel.bookmarks);
+    if (data.workbookmarks) S.workbookmarks = mergeEntityList(S.workbookmarks, data.workbookmarks, 'id', 'createdAt', mergedDel.workbookmarks);
+    if (data.notes)         { S.notes = mergeNotesObject(S.notes, data.notes, mergedDel.notes); migrateNotes(); }
+    if (data.tasks)         S.tasks         = mergeEntityList(S.tasks, data.tasks, 'id', 'createdAt', mergedDel.tasks, mergedDel.taskSubtasks);
+    if (data.prompts)       S.prompts       = mergeEntityList(S.prompts, data.prompts, 'id', 'createdAt', mergedDel.prompts);
+    if (data.videos)        S.videos        = mergeEntityList(S.videos, data.videos, 'id', 'addedAt', mergedDel.videos);
+    if (data.latmiyat)      S.latmiyat      = mergeEntityList(S.latmiyat, data.latmiyat, 'id', 'addedAt', mergedDel.latmiyat);
+    if (data.media)         S.media         = mergeEntityList(S.media, data.media, 'id', 'addedAt', mergedDel.media);
+    if (data.learning)      S.learning      = mergeEntityList(S.learning, data.learning, 'id', 'addedAt', mergedDel.learning);
+    if (data.shopping)      S.shopping      = mergeEntityList(S.shopping, data.shopping, 'id', 'addedAt', mergedDel.shopping);
+    if (data.games)         S.games         = mergeEntityList(S.games, data.games, 'id', 'addedAt', mergedDel.games);
+    if (data.books)         S.books         = mergeEntityList(S.books, data.books, 'id', 'addedAt', mergedDel.books);
+    if (data.socialmedia)   S.socialmedia   = mergeEntityList(S.socialmedia, data.socialmedia, 'id', 'addedAt', mergedDel.socialmedia);
+    if (Array.isArray(data.widgets)) {
+      S.widgets = mergeEntityList(Array.isArray(S.widgets) ? S.widgets : [], data.widgets, 'id', 'createdAt', mergedDel.widgets);
+    }
+    if (Array.isArray(data.apps)) {
+      S.apps = mergeEntityList(Array.isArray(S.apps) ? S.apps : [], data.apps, 'id', 'createdAt', mergedDel.apps);
+    }
+    if (data.weather && isPlainObject(data.weather) && data.weather.city) {
+      S.weather = mergeSettingsDeep(S.weather || {}, data.weather);
+    }
+    if (typeof data.scratchpad === 'string') {
+      const remoteTs = toTimestampMs(data.scratchpadUpdatedAt || data.syncedAt);
+      const localTs = CLOUD.scratchpadUpdatedAt;
+      if (remoteTs > localTs || (!S.scratchpad && data.scratchpad)) {
+        S.scratchpad = data.scratchpad;
+        CLOUD.scratchpadUpdatedAt = remoteTs || Date.now();
+      }
+    }
+    if (data.customTabs)    S.customTabs    = mergeCustomTabsList(S.customTabs, data.customTabs, mergedDel);
     if (data.printing3d && typeof data.printing3d === 'object') {
       if (!S.printing3d) S.printing3d = {};
-      S.printing3d.links  = mergeEntityList(S.printing3d.links  || [], data.printing3d.links  || [], 'id', 'addedAt');
-      S.printing3d.videos = mergeEntityList(S.printing3d.videos || [], data.printing3d.videos || [], 'id', 'addedAt');
-      S.printing3d.notes  = mergeEntityList(S.printing3d.notes  || [], data.printing3d.notes  || [], 'id', 'addedAt');
-      S.printing3d.prints = mergeEntityList(S.printing3d.prints || [], data.printing3d.prints || [], 'id', 'addedAt');
+      S.printing3d.links  = mergeEntityList(S.printing3d.links  || [], data.printing3d.links  || [], 'id', 'addedAt', mergedDel['printing3d.links']);
+      S.printing3d.videos = mergeEntityList(S.printing3d.videos || [], data.printing3d.videos || [], 'id', 'addedAt', mergedDel['printing3d.videos']);
+      S.printing3d.notes  = mergeEntityList(S.printing3d.notes  || [], data.printing3d.notes  || [], 'id', 'addedAt', mergedDel['printing3d.notes']);
+      S.printing3d.prints = mergeEntityList(S.printing3d.prints || [], data.printing3d.prints || [], 'id', 'addedAt', mergedDel['printing3d.prints']);
     }
     if (data.scouting && typeof data.scouting === 'object') {
       if (!S.scouting) S.scouting = {};
-      S.scouting.links = mergeEntityList(S.scouting.links || [], data.scouting.links || [], 'id', 'addedAt');
-      S.scouting.notes = mergeEntityList(S.scouting.notes || [], data.scouting.notes || [], 'id', 'addedAt');
-      S.scouting.todos = mergeEntityList(S.scouting.todos || [], data.scouting.todos || [], 'id', 'addedAt');
+      S.scouting.links     = mergeEntityList(S.scouting.links     || [], data.scouting.links     || [], 'id', 'addedAt', mergedDel['scouting.links']);
+      S.scouting.notes     = mergeEntityList(S.scouting.notes     || [], data.scouting.notes     || [], 'id', 'addedAt', mergedDel['scouting.notes']);
+      S.scouting.todos     = mergeEntityList(S.scouting.todos     || [], data.scouting.todos     || [], 'id', 'addedAt', mergedDel['scouting.todos']);
+      S.scouting.videos    = mergeEntityList(S.scouting.videos    || [], data.scouting.videos    || [], 'id', 'addedAt', mergedDel['scouting.videos']);
+      S.scouting.pages     = mergeEntityList(S.scouting.pages     || [], data.scouting.pages     || [], 'id', 'addedAt', mergedDel['scouting.pages']);
+      S.scouting.resources = mergeEntityList(S.scouting.resources || [], data.scouting.resources || [], 'id', 'addedAt', mergedDel['scouting.resources']);
+      if (isPlainObject(data.scouting.badges)) {
+        S.scouting.badges = mergeSettingsDeep(S.scouting.badges || {}, data.scouting.badges);
+      }
+    }
+    if (data.chess && typeof data.chess === 'object') {
+      if (!S.chess) S.chess = {};
+      S.chess.savedGames     = mergeEntityList(S.chess.savedGames     || [], data.chess.savedGames     || [], 'id', 'addedAt', mergedDel['chess.savedGames']);
+      S.chess.savedPositions = mergeEntityList(S.chess.savedPositions || [], data.chess.savedPositions || [], 'id', 'addedAt', mergedDel['chess.savedPositions']);
+      S.chess.famousGames    = mergeEntityList(S.chess.famousGames    || [], data.chess.famousGames    || [], 'id', 'addedAt', mergedDel['chess.famousGames']);
+      S.chess.openings       = mergeEntityList(S.chess.openings       || [], data.chess.openings       || [], 'id', 'addedAt', mergedDel['chess.openings']);
+      S.chess.players        = mergeEntityList(S.chess.players        || [], data.chess.players        || [], 'id', 'addedAt', mergedDel['chess.players']);
     }
     if (data.settings && isPlainObject(data.settings)) {
       S.settings = mergeSettingsDeep(S.settings, data.settings);
+      if (prevTab) S.settings.tab = prevTab;
+      if (prevCat) S.settings.cat = prevCat;
+      if (prevNoteDate) S.settings.noteDate = prevNoteDate;
     }
   } else {
-    // Unconditional overwrite (Force Sync)
+    // Unconditional overwrite (Force Pull or Undo Sync)
+    CLOUD.setDeleted(pruneTombstones(data._deleted || {}));
     if (data.bookmarks)     S.bookmarks     = data.bookmarks;
     if (data.workbookmarks) S.workbookmarks = data.workbookmarks;
     if (data.notes)         { S.notes = data.notes; migrateNotes(); }
     if (data.tasks)         S.tasks         = data.tasks;
+    if (typeof data.scratchpad === 'string') {
+      S.scratchpad = data.scratchpad;
+      CLOUD.scratchpadUpdatedAt = toTimestampMs(data.scratchpadUpdatedAt || data.syncedAt) || Date.now();
+    }
+    if (Array.isArray(data.widgets)) S.widgets = data.widgets;
+    if (Array.isArray(data.apps))    S.apps = data.apps;
+    if (data.weather && isPlainObject(data.weather)) S.weather = data.weather;
     if (data.prompts)       S.prompts       = data.prompts;
     if (data.videos)        S.videos        = data.videos;
     if (data.latmiyat)      S.latmiyat      = data.latmiyat;
@@ -20470,241 +21053,531 @@ function applyPayload(data, isMerge = true) {
     if (data.learning)      S.learning      = data.learning;
     if (data.shopping)      S.shopping      = data.shopping;
     if (data.games)         S.games         = data.games;
+    if (data.chess)         S.chess         = data.chess;
     if (data.books)         S.books         = data.books;
     if (data.socialmedia)   S.socialmedia   = data.socialmedia;
     if (data.customTabs)    S.customTabs    = data.customTabs;
     if (data.printing3d)    S.printing3d    = data.printing3d;
     if (data.scouting)      S.scouting      = data.scouting;
-    if (data.settings && isPlainObject(data.settings)) S.settings = data.settings;
+    if (data.settings && isPlainObject(data.settings)) {
+      S.settings = data.settings;
+      if (prevTab) S.settings.tab = prevTab;
+    }
   }
 
   _suppressAutoSync = true;
-  save();
-  _suppressAutoSync = false;
-
-  // Re-render UI components
-  try { renderSidebar(); } catch(e) {}
-  try { renderBookmarks(); } catch(e) {}
-  try { renderTasks(); } catch(e) {}
-  try { renderNotes(); } catch(e) {}
-  try { renderBooks(); } catch(e) {}
-  try { renderPrinting3D(); } catch(e) {}
-  try { syncCustomTabsToNavTabs(); renderNav(); } catch(e) {}
-  const activeTab = S.settings.tab || 'home';
-  try { switchTab(activeTab); } catch(e) {}
+  try {
+    save();
+    captureSyncBaseline();
+    refreshAllSyncViews();
+  } finally {
+    _suppressAutoSync = false;
+  }
 }
 
-// Auto-Sync with Safe Pre-Push Merge Protection
+// ─── CORE SYNC OPERATIONS ─────────────────────────────────────────────────────
+async function pushPayloadToGist(payload) {
+  const res = await fetchCloudWithRetry(`${GH_API}/gists/${CLOUD.gistId}`, {
+    method: 'PATCH',
+    headers: ghHeaders(CLOUD.token, { 'Content-Type': 'application/json' }),
+    body: JSON.stringify({
+      description: GIST_DESC,
+      files: { [GIST_FILE]: { content: JSON.stringify(payload) } }
+    })
+  });
+  if (!res.ok) throw new Error(await parseGitHubError(res));
+  const etag = res.headers.get('ETag');
+  if (etag) CLOUD.etag = etag;
+  CLOUD.lastSync = new Date().toLocaleString();
+  CLOUD.lastSyncMs = Date.now();
+  CLOUD.lastSyncedAt = payload.syncedAt;
+  CLOUD.lastDigest = computeSyncDigest(payload);
+  CLOUD.dirty = false;
+  CLOUD.lastError = '';
+  return res;
+}
+
+// Auto-Sync with Safe Pre-Push Merge & Change Deduplication
 async function doAutoSync() {
-  if (!CLOUD.token || !CLOUD.gistId || _isSyncing) return;
+  _autoSyncTimer = null;
+  if (!CLOUD.isConfigured() || location.protocol === 'file:') return;
+  if (!navigator.onLine) {
+    setSyncDot('pending');
+    return;
+  }
+  if (_isSyncing) {
+    _pendingSyncAfterCurrent = true;
+    return;
+  }
+
   _isSyncing = true;
   setSyncDot('syncing');
 
   try {
-    // 1. Fetch remote gist first to check if remote changed
+    // 1. Fetch remote gist to check if another device pushed newer changes
     const checkRes = await fetchCloudWithRetry(`${GH_API}/gists/${CLOUD.gistId}`, {
-      headers: { 'Authorization': `token ${CLOUD.token}`, 'Accept': 'application/vnd.github+json' }
+      headers: ghHeaders(CLOUD.token)
     }, 1);
 
+    let remoteData = null;
     if (checkRes.ok) {
       const gist = await checkRes.json();
-      const raw = gist.files[GIST_FILE]?.content;
-      if (raw) {
-        const remoteData = JSON.parse(raw);
-        if (remoteData.syncedAt && remoteData.syncedAt !== CLOUD.lastSyncedAt) {
-          // Merge remote with local before pushing
-          applyPayload(remoteData, true);
-        }
+      remoteData = await readGistPayload(gist);
+      if (remoteData && remoteData.syncedAt && remoteData.syncedAt !== CLOUD.lastSyncedAt) {
+        applyPayload(remoteData, true);
       }
+    } else if (checkRes.status === 401 || checkRes.status === 403 || checkRes.status === 404) {
+      throw new Error(await parseGitHubError(checkRes));
     }
 
-    // 2. Push merged payload
+    // 2. Push unified payload only if it differs from remote
     const payload = buildPayload();
-    const res = await fetchCloudWithRetry(`${GH_API}/gists/${CLOUD.gistId}`, {
-      method: 'PATCH',
-      headers: { 'Authorization': `token ${CLOUD.token}`, 'Content-Type': 'application/json', 'Accept': 'application/vnd.github+json' },
-      body: JSON.stringify({ files: { [GIST_FILE]: { content: JSON.stringify(payload, null, 2) } } })
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const localDigest = computeSyncDigest(payload);
+    const remoteDigest = remoteData ? computeSyncDigest(remoteData) : '';
 
+    if (remoteData && localDigest && localDigest === remoteDigest) {
+      const etag = checkRes.headers.get('ETag');
+      if (etag) CLOUD.etag = etag;
+      CLOUD.lastSync = new Date().toLocaleString();
+      CLOUD.lastSyncMs = Date.now();
+      CLOUD.lastSyncedAt = remoteData.syncedAt || payload.syncedAt;
+      CLOUD.lastDigest = localDigest;
+      CLOUD.dirty = false;
+      CLOUD.lastError = '';
+    } else {
+      await pushPayloadToGist(payload);
+    }
+
+    setSyncDot('ok');
+    renderCloudPanel();
+  } catch (e) {
+    CLOUD.lastError = formatSyncException(e);
+    setSyncDot('err');
+    renderCloudPanel();
+  } finally {
+    _isSyncing = false;
+    if (_pendingSyncAfterCurrent) {
+      _pendingSyncAfterCurrent = false;
+      scheduleAutoSync(1200);
+    }
+  }
+}
+
+// Background Poll (ETag-conditional, skips when tab hidden or offline)
+async function pollCloud(silent = true) {
+  if (!CLOUD.isConfigured() || location.protocol === 'file:') return;
+  if (!navigator.onLine) return;
+  if (silent && document.visibilityState !== 'visible') return;
+  if (_autoSyncTimer || _isSyncing || _polling) return;
+
+  // If local unsynced changes exist, run full bi-directional auto-sync instead of pull-only poll
+  if (CLOUD.dirty) {
+    doAutoSync();
+    return;
+  }
+
+  _polling = true;
+  try {
+    const headers = ghHeaders(CLOUD.token);
+    if (CLOUD.etag) headers['If-None-Match'] = CLOUD.etag;
+    const res = await fetchCloudWithRetry(`${GH_API}/gists/${CLOUD.gistId}`, { headers }, 1);
+    if (res.status === 304) {
+      CLOUD.lastError = '';
+      setSyncDot('ok');
+      return;
+    }
+    if (!res.ok) {
+      if (res.status === 401 || res.status === 403 || res.status === 404) {
+        CLOUD.lastError = await parseGitHubError(res);
+        setSyncDot('err');
+        renderCloudPanel();
+      }
+      return;
+    }
+
+    const newEtag = res.headers.get('ETag');
+    if (newEtag) CLOUD.etag = newEtag;
+    const gist = await res.json();
+    const cloudData = await readGistPayload(gist);
+    if (!cloudData) return;
+
+    const cloudTs = cloudData.syncedAt || '';
+    const cloudDigest = computeSyncDigest(cloudData);
+    if ((cloudTs && cloudTs === CLOUD.lastSyncedAt) || (cloudDigest && cloudDigest === CLOUD.lastDigest)) {
+      CLOUD.lastError = '';
+      setSyncDot('ok');
+      return;
+    }
+
+    // Cloud has new changes -> Smart Merge
+    applyPayload(cloudData, true);
+    const mergedDigest = computeSyncDigest(buildPayload());
+    CLOUD.lastSync = new Date().toLocaleString();
+    CLOUD.lastSyncMs = Date.now();
+    CLOUD.lastSyncedAt = cloudTs;
+    CLOUD.lastDigest = mergedDigest;
+    CLOUD.lastError = '';
+
+    // If local had distinct items that weren't in cloud, push back merged result
+    if (mergedDigest && cloudDigest && mergedDigest !== cloudDigest) {
+      CLOUD.dirty = true;
+      scheduleAutoSync(1000);
+    }
+
+    setSyncDot('ok');
+    renderCloudPanel();
+  } catch (e) {
+    if (!silent) {
+      CLOUD.lastError = formatSyncException(e);
+      setSyncDot('err');
+      renderCloudPanel();
+    }
+  } finally {
+    _polling = false;
+  }
+}
+
+// ─── 1-CLICK GITHUB CONNECT & AUTO-DISCOVERY ──────────────────────────────────
+async function verifyGitHubToken(token) {
+  const userRes = await fetchCloudWithRetry(`${GH_API}/user`, {
+    headers: ghHeaders(token)
+  }, 1);
+  if (!userRes.ok) {
+    throw new Error(await parseGitHubError(userRes));
+  }
+  const user = await userRes.json();
+  return user?.login || '';
+}
+
+async function findExistingMyHubGists(token) {
+  const res = await fetchCloudWithRetry(`${GH_API}/gists?per_page=100`, {
+    headers: ghHeaders(token)
+  }, 1);
+  if (!res.ok) {
+    throw new Error(await parseGitHubError(res));
+  }
+  const list = await res.json();
+  if (!Array.isArray(list)) return [];
+  return list.filter(g => g && g.files && (g.files[GIST_FILE] || g.description === GIST_DESC));
+}
+
+async function createNewMyHubGist(token, username = '') {
+  const payload = buildPayload();
+  const res = await fetchCloudWithRetry(`${GH_API}/gists`, {
+    method: 'POST',
+    headers: ghHeaders(token, { 'Content-Type': 'application/json' }),
+    body: JSON.stringify({
+      description: GIST_DESC,
+      public: false,
+      files: { [GIST_FILE]: { content: JSON.stringify(payload) } }
+    })
+  });
+  if (!res.ok) throw new Error(await parseGitHubError(res));
+  const gist = await res.json();
+  CLOUD.token = token;
+  CLOUD.gistId = gist.id;
+  if (username) CLOUD.username = username;
+  CLOUD.etag = res.headers.get('ETag') || '';
+  CLOUD.lastSync = new Date().toLocaleString();
+  CLOUD.lastSyncMs = Date.now();
+  CLOUD.lastSyncedAt = payload.syncedAt;
+  CLOUD.lastDigest = computeSyncDigest(payload);
+  CLOUD.dirty = false;
+  CLOUD.lastError = '';
+  _discoveredGistsState = null;
+  setSyncDot('ok');
+  renderCloudPanel();
+  toast(`✓ Cloud sync ready${username ? ' (@' + username + ')' : ''}!`, 'ok');
+}
+
+// Smart 1-Step Connect: validates token, auto-finds existing MyHub Gist (or creates one)
+async function cloudSetup(tokenArg) {
+  const token = (typeof tokenArg === 'string' && tokenArg.trim())
+    ? tokenArg.trim()
+    : (document.querySelector('.cloud-token-input')?.value.trim() || '');
+  if (!token) { toast('Please paste your GitHub token first.', 'err'); return; }
+
+  const btns = document.querySelectorAll('.cloud-create-btn');
+  btns.forEach(b => { b.dataset.origText = b.textContent; b.textContent = 'Connecting to GitHub…'; b.disabled = true; });
+  _discoveredGistsState = null;
+
+  try {
+    const username = await verifyGitHubToken(token);
+    const existing = await findExistingMyHubGists(token);
+
+    if (existing.length === 0) {
+      await createNewMyHubGist(token, username);
+    } else if (existing.length === 1) {
+      CLOUD.token = token;
+      CLOUD.gistId = existing[0].id;
+      CLOUD.username = username;
+      CLOUD.etag = '';
+      CLOUD.lastSyncedAt = '';
+      CLOUD.lastError = '';
+      toast(`✓ Found your existing MyHub sync (@${username})! Syncing…`, 'ok');
+      await syncAndMergeNow();
+    } else {
+      // Multiple MyHub gists found — let user pick the right one in 1 click!
+      _discoveredGistsState = {
+        token,
+        username,
+        gists: existing.map(g => ({
+          id: g.id,
+          updatedAt: g.updated_at,
+          size: g.files?.[GIST_FILE]?.size || 0,
+          description: g.description || GIST_DESC
+        }))
+      };
+      toast(`Found ${existing.length} MyHub backups on @${username}. Choose one to connect!`, 'inf');
+      renderCloudPanel();
+    }
+  } catch (err) {
+    toast(formatSyncException(err), 'err');
+  } finally {
+    btns.forEach(b => { b.textContent = b.dataset.origText || 'Connect & Auto-Sync'; b.disabled = false; });
+  }
+}
+
+async function cloudSelectDiscoveredGist(gistId) {
+  if (!_discoveredGistsState) return;
+  const { token, username } = _discoveredGistsState;
+  _discoveredGistsState = null;
+  if (gistId === '__NEW__') {
+    try {
+      await createNewMyHubGist(token, username);
+    } catch (err) {
+      toast(formatSyncException(err), 'err');
+    }
+    return;
+  }
+  CLOUD.token = token;
+  CLOUD.gistId = gistId;
+  CLOUD.username = username;
+  CLOUD.etag = '';
+  CLOUD.lastSyncedAt = '';
+  CLOUD.lastError = '';
+  await syncAndMergeNow();
+}
+
+// Validate Token + Gist ID BEFORE saving them
+async function verifyAndConnectCredentials(token, gistId, knownUsername = '') {
+  const res = await fetchCloudWithRetry(`${GH_API}/gists/${gistId}`, {
+    headers: ghHeaders(token)
+  }, 1);
+  if (!res.ok) throw new Error(await parseGitHubError(res));
+
+  let username = knownUsername;
+  if (!username) {
+    try { username = await verifyGitHubToken(token); } catch {}
+  }
+
+  CLOUD.token = token;
+  CLOUD.gistId = gistId;
+  if (username) CLOUD.username = username;
+  CLOUD.etag = '';
+  CLOUD.lastSyncedAt = '';
+  CLOUD.lastError = '';
+  _discoveredGistsState = null;
+  return await syncAndMergeNow();
+}
+
+// Connect to existing Gist via Token & Gist ID (Advanced fallback)
+async function cloudConnect(tokenArg, gistIdArg) {
+  const token = (typeof tokenArg === 'string' && tokenArg.trim()) ? tokenArg.trim() : (document.querySelector('.cloud-token-input')?.value.trim() || '');
+  const gistId = (typeof gistIdArg === 'string' && gistIdArg.trim()) ? gistIdArg.trim() : (document.querySelector('.cloud-gist-input')?.value.trim() || '');
+  if (!token || !gistId) { toast('Both GitHub Token and Gist ID are required.', 'err'); return; }
+  try {
+    await verifyAndConnectCredentials(token, gistId);
+  } catch (err) {
+    toast(formatSyncException(err), 'err');
+  }
+}
+
+// Connect with 1-Click Pairing Key or Pairing URL
+async function cloudConnectPairingKey(keyArg) {
+  const keyInput = (typeof keyArg === 'string' && keyArg.trim())
+    ? keyArg.trim()
+    : (document.querySelector('.cloud-pair-key-input')?.value.trim() || '');
+  if (!keyInput) { toast('Please paste your Pairing Key or Pairing Link.', 'err'); return; }
+  const creds = decodePairingKey(keyInput);
+  if (!creds || !creds.token || !creds.gistId) {
+    toast('Invalid Pairing Key. Please re-copy it from your connected device.', 'err');
+    return;
+  }
+  const btns = document.querySelectorAll('.cloud-connect-pair-btn');
+  btns.forEach(b => { b.textContent = 'Verifying & Syncing…'; b.disabled = true; });
+  try {
+    await verifyAndConnectCredentials(creds.token, creds.gistId, creds.username);
+  } catch (err) {
+    toast('Pairing failed: ' + formatSyncException(err), 'err');
+  } finally {
+    btns.forEach(b => { b.textContent = '⚡ Connect & Sync'; b.disabled = false; });
+  }
+}
+
+// Update expired/rotated token in-place without losing Gist ID
+async function cloudUpdateToken(newTokenArg) {
+  const newToken = (typeof newTokenArg === 'string' && newTokenArg.trim())
+    ? newTokenArg.trim()
+    : (prompt('Paste your new GitHub Personal Access Token (with "gist" scope):') || '').trim();
+  if (!newToken) return;
+  try {
+    const username = await verifyGitHubToken(newToken);
+    const check = await fetchCloudWithRetry(`${GH_API}/gists/${CLOUD.gistId}`, {
+      headers: ghHeaders(newToken)
+    }, 1);
+    if (!check.ok) throw new Error(await parseGitHubError(check));
+    CLOUD.token = newToken;
+    if (username) CLOUD.username = username;
+    CLOUD.lastError = '';
+    toast('✓ Token updated! Syncing now…', 'ok');
+    await syncAndMergeNow();
+  } catch (err) {
+    toast(formatSyncException(err), 'err');
+  }
+}
+
+// 1-Click Bi-Directional Smart Merge & Sync
+async function syncAndMergeNow() {
+  if (!CLOUD.isConfigured()) { toast('Cloud sync is not connected yet.', 'err'); return; }
+  if (!navigator.onLine) {
+    CLOUD.lastError = 'Offline — changes saved locally and will sync when back online.';
+    setSyncDot('pending');
+    renderCloudPanel();
+    toast('You are offline. Changes will sync once reconnected.', 'inf');
+    return;
+  }
+  if (_isSyncing) {
+    _pendingSyncAfterCurrent = true;
+    return;
+  }
+
+  clearTimeout(_autoSyncTimer);
+  _autoSyncTimer = null;
+  _isSyncing = true;
+  setSyncDot('syncing');
+
+  const btns = document.querySelectorAll('.cloud-sync-now-btn');
+  btns.forEach(b => { b.textContent = 'Syncing…'; b.disabled = true; });
+
+  try {
+    // 1. Pull latest remote data (bypassing cache & ETag)
+    const res = await fetchCloudWithRetry(`${GH_API}/gists/${CLOUD.gistId}`, {
+      headers: ghHeaders(CLOUD.token)
+    });
+    if (!res.ok) throw new Error(await parseGitHubError(res));
+    const gist = await res.json();
+    const remoteData = await readGistPayload(gist);
+
+    if (remoteData) {
+      applyPayload(remoteData, true); // Tombstone-aware 3-way merge
+    }
+
+    // 2. Push unified state only if local differs from remote (or remote was empty)
+    const payload = buildPayload();
+    const localDigest = computeSyncDigest(payload);
+    const remoteDigest = remoteData ? computeSyncDigest(remoteData) : '';
+
+    if (remoteData && localDigest && localDigest === remoteDigest) {
+      const etag = res.headers.get('ETag');
+      if (etag) CLOUD.etag = etag;
+      CLOUD.lastSync = new Date().toLocaleString();
+      CLOUD.lastSyncMs = Date.now();
+      CLOUD.lastSyncedAt = remoteData.syncedAt || payload.syncedAt;
+      CLOUD.lastDigest = localDigest;
+      CLOUD.dirty = false;
+      CLOUD.lastError = '';
+    } else {
+      await pushPayloadToGist(payload);
+    }
+
+    setSyncDot('ok');
+    renderCloudPanel();
+    toast('✓ Synced & merged across your devices!', 'ok');
+  } catch (err) {
+    const msg = formatSyncException(err);
+    CLOUD.lastError = msg;
+    setSyncDot('err');
+    renderCloudPanel();
+    toast('Sync error: ' + msg, 'err');
+  } finally {
+    _isSyncing = false;
+    btns.forEach(b => {
+      b.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg> Sync Now';
+      b.disabled = false;
+    });
+    if (_pendingSyncAfterCurrent) {
+      _pendingSyncAfterCurrent = false;
+      scheduleAutoSync(1000);
+    }
+  }
+}
+
+// Force Pull (Replace local with cloud snapshot)
+async function forceSync() {
+  if (!CLOUD.isConfigured()) { toast('Connect cloud sync first.', 'err'); return; }
+  if (!confirm('Pull from cloud and replace local data?\n\nYour current local data will be replaced by the cloud copy.\n(An Undo snapshot is saved automatically).')) return;
+  clearTimeout(_autoSyncTimer);
+  _autoSyncTimer = null;
+  if (_isSyncing) return;
+  _isSyncing = true;
+  setSyncDot('syncing');
+
+  try {
+    const res = await fetchCloudWithRetry(`${GH_API}/gists/${CLOUD.gistId}`, {
+      headers: ghHeaders(CLOUD.token)
+    });
+    if (!res.ok) throw new Error(await parseGitHubError(res));
+    const gist = await res.json();
+    const cloudData = await readGistPayload(gist);
+    if (!cloudData) throw new Error('Sync file is empty or missing in Gist.');
+    applyPayload(cloudData, false);
     const etag = res.headers.get('ETag');
     if (etag) CLOUD.etag = etag;
     CLOUD.lastSync = new Date().toLocaleString();
-    CLOUD.lastSyncedAt = payload.syncedAt;
+    CLOUD.lastSyncMs = Date.now();
+    CLOUD.lastSyncedAt = cloudData.syncedAt || '';
+    CLOUD.lastDigest = computeSyncDigest(buildPayload());
+    CLOUD.dirty = false;
+    CLOUD.lastError = '';
     setSyncDot('ok');
     renderCloudPanel();
-    setTimeout(() => setSyncDot('idle'), 3000);
-  } catch (e) {
+    toast('✓ Replaced local data with latest cloud backup.', 'ok');
+  } catch (err) {
+    const msg = formatSyncException(err);
+    CLOUD.lastError = msg;
     setSyncDot('err');
-    setTimeout(() => setSyncDot('idle'), 5000);
+    renderCloudPanel();
+    toast('Pull failed: ' + msg, 'err');
   } finally {
     _isSyncing = false;
   }
 }
 
-// Background poll every 10s
-async function pollCloud() {
-  if (!CLOUD.isConfigured() || location.protocol === 'file:') return;
-  if (_autoSyncTimer || _isSyncing || _polling) return;
-  _polling = true;
-
-  try {
-    const headers = { 'Authorization': `token ${CLOUD.token}`, 'Accept': 'application/vnd.github+json' };
-    if (CLOUD.etag) headers['If-None-Match'] = CLOUD.etag;
-    const res = await fetchCloudWithRetry(`${GH_API}/gists/${CLOUD.gistId}`, { headers }, 1);
-    if (res.status === 304) { _polling = false; return; }
-    if (!res.ok) { _polling = false; return; }
-
-    const newEtag = res.headers.get('ETag');
-    if (newEtag) CLOUD.etag = newEtag;
-    const gist = await res.json();
-    const raw = gist.files[GIST_FILE]?.content;
-    if (!raw) { _polling = false; return; }
-
-    const cloudData = JSON.parse(raw);
-    const cloudTs = cloudData.syncedAt || '';
-    if (cloudTs && cloudTs === CLOUD.lastSyncedAt) { _polling = false; return; }
-
-    // Cloud has new data -> Smart Merge
-    applyPayload(cloudData, true);
-    CLOUD.lastSync = new Date().toLocaleString();
-    CLOUD.lastSyncedAt = cloudTs;
-    renderCloudPanel();
-    setSyncDot('ok');
-    setTimeout(() => setSyncDot('idle'), 3000);
-  } catch {}
-  _polling = false;
-}
-setInterval(pollCloud, 10000);
-
-// Setup new Gist from Token
-async function cloudSetup(tokenArg) {
-  const token = (typeof tokenArg === 'string' && tokenArg.trim()) ? tokenArg.trim() : (document.querySelector('.cloud-token-input')?.value.trim() || document.getElementById('cloud-token-input')?.value.trim() || '');
-  if (!token) { toast('Please enter your GitHub token.', 'err'); return; }
-  const btns = document.querySelectorAll('.cloud-create-btn, #cloud-create-btn');
-  btns.forEach(b => { b.textContent = 'Creating…'; b.disabled = true; });
-  try {
-    const res = await fetchCloudWithRetry(`${GH_API}/gists`, {
-      method: 'POST',
-      headers: { 'Authorization': `token ${token}`, 'Content-Type': 'application/json', 'Accept': 'application/vnd.github+json' },
-      body: JSON.stringify({ description: 'MyHub Dashboard Sync Data', public: false, files: { [GIST_FILE]: { content: JSON.stringify(buildPayload(), null, 2) } } })
-    });
-    if (!res.ok) { const e = await res.json(); throw new Error(e.message || `HTTP ${res.status}`); }
-    const gist = await res.json();
-    CLOUD.token = token;
-    CLOUD.gistId = gist.id;
-    CLOUD.lastSync = new Date().toLocaleString();
-    CLOUD.lastSyncedAt = new Date().toISOString();
-    toast('✓ Cloud sync configured & first backup created!', 'ok');
-    renderCloudPanel();
-  } catch (err) {
-    toast('Setup failed: ' + err.message, 'err');
-  } finally {
-    btns.forEach(b => { b.textContent = 'Create Cloud Gist & Start Syncing'; b.disabled = false; });
-  }
-}
-
-// Connect to existing Gist via Token & Gist ID
-async function cloudConnect(tokenArg, gistIdArg) {
-  const token = (typeof tokenArg === 'string' && tokenArg.trim()) ? tokenArg.trim() : (document.querySelector('.cloud-token-input')?.value.trim() || document.getElementById('cloud-token-input')?.value.trim() || '');
-  const gistId = (typeof gistIdArg === 'string' && gistIdArg.trim()) ? gistIdArg.trim() : (document.querySelector('.cloud-gist-input')?.value.trim() || document.getElementById('cloud-gist-input')?.value.trim() || '');
-  if (!token || !gistId) { toast('Token and Gist ID are both required.', 'err'); return; }
-  CLOUD.token = token;
-  CLOUD.gistId = gistId;
-  await syncAndMergeNow();
-}
-
-// Connect with 1-Click Pairing Key
-async function cloudConnectPairingKey(keyArg) {
-  const keyInput = (typeof keyArg === 'string' && keyArg.trim()) ? keyArg.trim() : (document.querySelector('.cloud-pair-key-input')?.value.trim() || document.getElementById('cloud-pair-key-input')?.value.trim() || '');
-  if (!keyInput) { toast('Please paste your Pairing Key.', 'err'); return; }
-  const creds = decodePairingKey(keyInput);
-  if (!creds || !creds.token || !creds.gistId) {
-    toast('Invalid Pairing Key format. Please re-copy from your main device.', 'err');
-    return;
-  }
-  CLOUD.token = creds.token;
-  CLOUD.gistId = creds.gistId;
-  toast('Pairing key applied! Syncing now…', 'ok');
-  await syncAndMergeNow();
-}
-
-// 1-Click Bi-Directional Smart Merge & Sync
-async function syncAndMergeNow() {
-  if (!CLOUD.isConfigured()) { toast('Cloud sync is not configured.', 'err'); return; }
-  setSyncDot('syncing');
-  const btns = document.querySelectorAll('.cloud-sync-now-btn, #cloud-sync-now-btn');
-  btns.forEach(b => { b.textContent = 'Syncing…'; b.disabled = true; });
-
-  try {
-    // 1. Pull remote data
-    const res = await fetchCloudWithRetry(`${GH_API}/gists/${CLOUD.gistId}`, {
-      headers: { 'Authorization': `token ${CLOUD.token}`, 'Accept': 'application/vnd.github+json' }
-    });
-    if (!res.ok) throw new Error(`Fetch failed: HTTP ${res.status}`);
-    const gist = await res.json();
-    const raw = gist.files[GIST_FILE]?.content;
-    if (raw) {
-      const remoteData = JSON.parse(raw);
-      applyPayload(remoteData, true); // Smart Merge
-    }
-
-    // 2. Push unified state
-    const payload = buildPayload();
-    const pushRes = await fetchCloudWithRetry(`${GH_API}/gists/${CLOUD.gistId}`, {
-      method: 'PATCH',
-      headers: { 'Authorization': `token ${CLOUD.token}`, 'Content-Type': 'application/json', 'Accept': 'application/vnd.github+json' },
-      body: JSON.stringify({ files: { [GIST_FILE]: { content: JSON.stringify(payload, null, 2) } } })
-    });
-    if (!pushRes.ok) throw new Error(`Push failed: HTTP ${pushRes.status}`);
-
-    CLOUD.etag = pushRes.headers.get('ETag') || '';
-    CLOUD.lastSync = new Date().toLocaleString();
-    CLOUD.lastSyncedAt = payload.syncedAt;
-    setSyncDot('ok');
-    renderCloudPanel();
-    toast(`✓ Synced & merged across all devices!`, 'ok');
-    setTimeout(() => setSyncDot('idle'), 3000);
-  } catch (err) {
-    setSyncDot('err');
-    toast('Sync error: ' + err.message, 'err');
-    setTimeout(() => setSyncDot('idle'), 5000);
-  } finally {
-    btns.forEach(b => {
-      b.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg> 🔄 Sync & Merge Now';
-      b.disabled = false;
-    });
-  }
-}
-
-// Force Sync (Pull & overwrite local)
-async function forceSync() {
-  if (!CLOUD.isConfigured()) { toast('Set up cloud sync first.', 'err'); return; }
-  if (!confirm('Force sync from cloud?\n\nThis will replace your local data with the cloud version.\n(A local recovery snapshot is automatically saved).')) return;
+// Force Push (Replace cloud with local snapshot)
+async function forcePushSync() {
+  if (!CLOUD.isConfigured()) { toast('Connect cloud sync first.', 'err'); return; }
+  if (!confirm('Push local data and overwrite cloud?\n\nThis replaces the cloud Gist with exactly what is on this device right now.')) return;
   clearTimeout(_autoSyncTimer);
   _autoSyncTimer = null;
+  if (_isSyncing) return;
+  _isSyncing = true;
   setSyncDot('syncing');
 
   try {
-    const res = await fetchCloudWithRetry(`${GH_API}/gists/${CLOUD.gistId}`, {
-      headers: { 'Authorization': `token ${CLOUD.token}`, 'Accept': 'application/vnd.github+json' }
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const gist = await res.json();
-    const raw = gist.files[GIST_FILE]?.content;
-    if (!raw) throw new Error('Data file not found in gist');
-    const cloudData = JSON.parse(raw);
-    applyPayload(cloudData, false); // Overwrite mode
-    CLOUD.lastSync = new Date().toLocaleString();
-    CLOUD.lastSyncedAt = cloudData.syncedAt || '';
+    const payload = buildPayload();
+    await pushPayloadToGist(payload);
     setSyncDot('ok');
     renderCloudPanel();
-    toast('✓ Local data replaced with latest cloud snapshot.', 'ok');
-    setTimeout(() => setSyncDot('idle'), 3000);
+    toast('✓ Cloud backup replaced with this device\'s data.', 'ok');
   } catch (err) {
+    const msg = formatSyncException(err);
+    CLOUD.lastError = msg;
     setSyncDot('err');
-    toast('Force sync failed: ' + err.message, 'err');
-    setTimeout(() => setSyncDot('idle'), 5000);
+    renderCloudPanel();
+    toast('Push failed: ' + msg, 'err');
+  } finally {
+    _isSyncing = false;
   }
 }
 
@@ -20716,6 +21589,8 @@ function rollbackSync() {
   try {
     const snap = JSON.parse(snapRaw);
     applyPayload(snap, false);
+    CLOUD.dirty = true;
+    scheduleAutoSync(1500);
     toast('✓ Reverted to pre-sync snapshot!', 'ok');
   } catch (e) {
     toast('Error restoring snapshot: ' + e.message, 'err');
@@ -20723,16 +21598,65 @@ function rollbackSync() {
 }
 
 function cloudDisconnect() {
-  if (!confirm('Disconnect cloud sync from this device?\n(Your local data will not be deleted).')) return;
+  if (!confirm('Disconnect cloud sync from this device?\n(Your local data and your GitHub Gist will both remain safe).')) return;
+  clearTimeout(_autoSyncTimer);
+  _autoSyncTimer = null;
   localStorage.removeItem('mh_gh_token');
   localStorage.removeItem('mh_gh_gist');
+  localStorage.removeItem('mh_gh_user');
   localStorage.removeItem('mh_cloud_last');
+  localStorage.removeItem('mh_cloud_last_ms');
   localStorage.removeItem('mh_cloud_synced_at');
   localStorage.removeItem('mh_cloud_etag');
+  localStorage.removeItem('mh_cloud_last_err');
+  localStorage.removeItem('mh_cloud_dirty');
+  localStorage.removeItem('mh_cloud_digest');
+  _discoveredGistsState = null;
   renderCloudPanel();
   setSyncDot('idle');
-  toast('Cloud sync disconnected.', 'inf');
+  toast('Cloud sync disconnected from this device.', 'inf');
 }
+
+// ─── LIVE SYNC LIFECYCLE TRIGGERS ─────────────────────────────────────────────
+setInterval(() => pollCloud(true), 20000);
+
+window.addEventListener('online', () => {
+  if (!CLOUD.isConfigured()) return;
+  CLOUD.lastError = '';
+  if (CLOUD.dirty) scheduleAutoSync(500);
+  else pollCloud(false);
+});
+
+window.addEventListener('offline', () => {
+  if (!CLOUD.isConfigured()) return;
+  CLOUD.lastError = 'Offline — changes are saved locally and will sync automatically when back online.';
+  setSyncDot('pending');
+  renderCloudPanel();
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && CLOUD.isConfigured() && navigator.onLine) {
+    if (CLOUD.dirty) scheduleAutoSync(400);
+    else pollCloud(true);
+  }
+});
+
+window.addEventListener('focus', () => {
+  if (!CLOUD.isConfigured() || !navigator.onLine) return;
+  const now = Date.now();
+  if (now - _lastFocusPollMs < 15000) return;
+  _lastFocusPollMs = now;
+  if (CLOUD.dirty) scheduleAutoSync(400);
+  else pollCloud(true);
+});
+
+window.addEventListener('pagehide', () => {
+  if (_autoSyncTimer) {
+    clearTimeout(_autoSyncTimer);
+    _autoSyncTimer = null;
+    CLOUD.dirty = true;
+  }
+});
 
 // ─── PURE JS QR CODE GENERATOR (ZERO DEPENDENCIES, FULL SPEC) ───────────────
 const QRCodeGenerator = (function() {
@@ -21285,79 +22209,157 @@ function renderCloudPanel() {
   containers.forEach(el => {
     if (location.protocol === 'file:') {
       el.innerHTML = `
-        <div style="background:var(--danger-dim);border:1px solid var(--danger);border-radius:9px;padding:14px;font-size:12.5px;color:var(--text-2);line-height:1.8;">
-          <strong style="color:var(--danger);">⚠ One small step needed for cloud sync</strong><br>
-          Browsers block API network calls when opened as a raw file (<code>file://</code>). Run the included local launcher:<br><br>
-          <strong style="color:var(--text);">Double-click <code>start-dashboard.bat</code></strong> or run:<br>
-          <code style="display:block;background:var(--surface-3);border-radius:6px;padding:8px 10px;margin:6px 0 10px;color:var(--accent-light);font-size:12px;user-select:all;">npx http-server -p 8000</code>
+        <div style="background:var(--danger-dim);border:1px solid var(--danger);border-radius:9px;padding:14px;font-size:12.5px;color:var(--text-2);line-height:1.7;">
+          <strong style="color:var(--danger);">⚠ Cloud sync needs an https:// or http:// URL</strong><br>
+          Browsers block GitHub API calls when opened directly as a local file (<code>file://</code>). Open your live Vercel URL or run <code>start-dashboard.bat</code>.
         </div>`;
       return;
     }
 
+    // Multiple existing MyHub gists discovered — let user choose in 1 click
+    if (_discoveredGistsState && Array.isArray(_discoveredGistsState.gists) && _discoveredGistsState.gists.length > 1) {
+      const { username, gists } = _discoveredGistsState;
+      const rows = gists.map((g, idx) => {
+        const updated = g.updatedAt ? new Date(g.updatedAt).toLocaleString() : 'Unknown date';
+        const kb = g.size ? `${(g.size / 1024).toFixed(1)} KB` : '';
+        return `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;background:var(--surface);border:1px solid var(--border);border-radius:8px;">
+            <div style="min-width:0;">
+              <div style="font-size:12px;font-weight:700;color:var(--text);">${idx === 0 ? '⭐ Most Recent Backup' : 'Backup #' + (idx + 1)} <span style="font-weight:400;color:var(--text-3);font-family:monospace;font-size:10.5px;">${esc(g.id.slice(0, 8))}</span></div>
+              <div style="font-size:11px;color:var(--text-3);">Updated ${esc(updated)}${kb ? ' · ' + kb : ''}</div>
+            </div>
+            <button class="btn btn-primary cloud-pick-gist-btn" data-gist-id="${esc(g.id)}" style="font-size:11.5px;padding:5px 12px;flex-shrink:0;">Use This</button>
+          </div>`;
+      }).join('');
+
+      el.innerHTML = `
+        <div style="background:var(--surface-2);border:1px solid var(--accent);border-radius:10px;padding:12px;">
+          <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:4px;">🔍 Found ${gists.length} MyHub Backups on @${esc(username)}</div>
+          <div style="font-size:11.5px;color:var(--text-3);margin-bottom:10px;">Pick which backup you want to sync with (usually the most recent one):</div>
+          <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px;">${rows}</div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn cloud-pick-gist-btn" data-gist-id="__NEW__" style="flex:1;justify-content:center;font-size:11.5px;">＋ Create Fresh Backup</button>
+            <button class="btn cloud-cancel-pick-btn" style="font-size:11.5px;color:var(--text-3);">Cancel</button>
+          </div>
+        </div>`;
+
+      el.querySelectorAll('.cloud-pick-gist-btn').forEach(btn => {
+        btn.addEventListener('click', () => cloudSelectDiscoveredGist(btn.dataset.gistId));
+      });
+      el.querySelector('.cloud-cancel-pick-btn')?.addEventListener('click', () => {
+        _discoveredGistsState = null;
+        renderCloudPanel();
+      });
+      return;
+    }
+
     if (CLOUD.isConfigured()) {
-      const pairingKey = encodePairingKey(CLOUD.token, CLOUD.gistId);
+      const pairingKey = encodePairingKey(CLOUD.token, CLOUD.gistId, CLOUD.username);
       const hasPrevBackup = !!localStorage.getItem('mh_sync_backup_prev');
       const cleanUrl = window.location.href.split('#')[0].split('?')[0];
       const pairUrl = cleanUrl + '#sync=' + encodeURIComponent(pairingKey);
+      const isLocalhost = /^(localhost|127\.0\.0\.1|\[::1\])$/i.test(location.hostname);
+      const hasErr = !!CLOUD.lastError;
+      const isOffline = !navigator.onLine;
+      const isPending = CLOUD.dirty;
+
+      const statusColor = hasErr ? 'var(--danger)' : ((isOffline || isPending) ? 'var(--warning)' : 'var(--success)');
+      const statusLabel = isOffline
+        ? 'Offline — Queued'
+        : hasErr
+          ? 'Attention Needed'
+          : _isSyncing
+            ? 'Syncing…'
+            : isPending
+              ? 'Saving Changes…'
+              : 'Synced & Live';
+      const relTime = CLOUD.lastSyncMs ? formatRelativeSyncTime(CLOUD.lastSyncMs) : '';
+      const lastSyncText = CLOUD.lastSync
+        ? (relTime ? `${relTime} (${CLOUD.lastSync})` : CLOUD.lastSync)
+        : 'Ready';
 
       el.innerHTML = `
-        <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:9px; padding:12px; margin-bottom:10px;">
-          <div style="display:flex; align-items:center; gap:7px; margin-bottom:6px;">
-            <div style="width:8px;height:8px;border-radius:50%;background:var(--success);flex-shrink:0;"></div>
-            <span style="font-size:13px;font-weight:700;color:var(--text);">Cloud Sync Active — Conflict-Free Engine</span>
-          </div>
-          <div style="display:flex;align-items:center;gap:6px;background:rgba(62,207,142,0.1);border:1px solid rgba(62,207,142,0.3);border-radius:7px;padding:6px 9px;margin-bottom:8px;">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
-            <span style="font-size:11.5px;color:var(--success);font-weight:600;">Auto-sync & Live Merge ON</span>
-          </div>
-          <div style="font-size:11px;color:var(--text-3);margin-bottom:8px;">
-            ${CLOUD.lastSync ? '🕐 Last synced: ' + CLOUD.lastSync : 'Connected — ready to sync'}
+        <!-- Live Sync Status Card -->
+        <div style="background:var(--surface-2);border:1px solid ${hasErr ? 'var(--danger)' : 'var(--border)'};border-radius:10px;padding:12px;margin-bottom:10px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+            <div style="display:flex;align-items:center;gap:7px;min-width:0;">
+              <div style="width:9px;height:9px;border-radius:50%;background:${statusColor};flex-shrink:0;"></div>
+              <span style="font-size:13px;font-weight:700;color:var(--text);">GitHub Cloud Sync</span>
+            </div>
+            <span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:12px;background:var(--surface);color:${statusColor};border:1px solid ${statusColor};">${esc(statusLabel)}</span>
           </div>
 
-          <!-- 1-Click Device Pairing Box -->
-          <div style="background:var(--surface);border:1px dashed var(--accent);border-radius:8px;padding:12px;margin-top:10px;">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
-              <div style="font-size:12.5px;font-weight:700;color:var(--accent-light);">📱 Pair Phone or Second Computer</div>
-              <span style="font-size:11px;background:var(--accent-dim);color:var(--accent-light);padding:2px 8px;border-radius:12px;font-weight:600;">Instant Connect</span>
-            </div>
-            <div style="font-size:11px;color:var(--text-3);margin-bottom:10px;">Choose either method to connect your second device:</div>
-            
-            <div style="display:flex;flex-direction:column;gap:8px;">
-              <button class="btn btn-primary cloud-copy-pair-btn" style="width:100%;justify-content:center;font-size:12px;">
-                📋 Copy 1-Click Pairing Key
-              </button>
-              <button class="btn cloud-toggle-qr-btn" style="width:100%;justify-content:center;font-size:12px;background:var(--surface-2);">
-                📷 Scan QR Code with Phone Camera
-              </button>
-            </div>
+          <div style="font-size:11.5px;color:var(--text-3);display:flex;flex-wrap:wrap;gap:6px 12px;margin-bottom:${hasErr ? '8px' : '2px'};">
+            ${CLOUD.username ? `<span>👤 <strong>@${esc(CLOUD.username)}</strong></span>` : ''}
+            <span>📄 <a href="https://gist.github.com/${encodeURIComponent(CLOUD.gistId)}" target="_blank" rel="noopener" style="color:var(--accent-light);text-decoration:none;font-family:monospace;">Gist ${esc(CLOUD.gistId.slice(0, 8))} ↗</a></span>
+            <span>🕐 ${esc(lastSyncText)}</span>
+          </div>
 
-            <div class="cloud-qr-wrapper hidden" style="margin-top:12px;padding:16px;background:#ffffff;border:1px solid rgba(0,0,0,0.15);border-radius:12px;text-align:center;color:#0d0b14;box-shadow:0 8px 30px rgba(0,0,0,0.25);">
-              <div style="font-size:13px;font-weight:700;color:#0d0b14;margin-bottom:4px;">📷 Point Phone Camera Here</div>
-              <div style="font-size:11.5px;color:#555566;margin-bottom:10px;">Opens MyHub on your phone & connects automatically</div>
-              <div class="cloud-qr-container" style="display:flex;justify-content:center;align-items:center;min-height:220px;margin:8px 0;"></div>
-              <div style="margin-top:10px;padding-top:10px;border-top:1px solid #e5e5ea;display:flex;flex-direction:column;gap:6px;">
-                <button class="btn cloud-copy-url-btn" style="font-size:11.5px;padding:6px 12px;background:#f2f2f7;color:#1c1c1e;border:1px solid #d1d1d6;justify-content:center;font-weight:600;">
-                  🔗 Copy Direct Pairing Link
-                </button>
+          ${hasErr ? `
+            <div style="background:var(--danger-dim);border:1px solid var(--danger);border-radius:8px;padding:9px 10px;margin-top:8px;font-size:11.5px;color:var(--text);line-height:1.5;">
+              <div style="font-weight:700;color:var(--danger);margin-bottom:3px;">⚠ Sync Issue</div>
+              <div style="margin-bottom:8px;">${esc(CLOUD.lastError)}</div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="btn btn-primary cloud-retry-btn" style="font-size:11px;padding:4px 10px;">↻ Retry Now</button>
+                <button class="btn cloud-update-token-btn" style="font-size:11px;padding:4px 10px;">🔑 Update Token</button>
               </div>
             </div>
+          ` : ''}
+        </div>
+
+        <!-- Primary Sync Button -->
+        <button class="btn btn-primary cloud-sync-now-btn" style="width:100%;justify-content:center;font-weight:700;margin-bottom:10px;">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+          Sync Now
+        </button>
+
+        <!-- Seamless Multi-Device Pairing Box -->
+        <div style="background:var(--surface-2);border:1px dashed var(--accent);border-radius:10px;padding:12px;margin-bottom:10px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+            <div style="font-size:12.5px;font-weight:700;color:var(--accent-light);">📱 Add Phone or Another Computer</div>
+            <span style="font-size:10.5px;background:var(--accent-dim);color:var(--accent-light);padding:2px 8px;border-radius:12px;font-weight:600;">1-Tap Pairing</span>
+          </div>
+          <div style="font-size:11px;color:var(--text-3);margin-bottom:9px;line-height:1.5;">Scan the QR code with your phone camera or open the pairing link — connects automatically with zero typing.</div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;">
+            <button class="btn btn-primary cloud-toggle-qr-btn" style="justify-content:center;font-size:11.5px;">
+              📷 Show QR Code
+            </button>
+            <button class="btn cloud-copy-url-btn" style="justify-content:center;font-size:11.5px;background:var(--surface);">
+              🔗 Copy Pairing Link
+            </button>
+          </div>
+          <button class="btn cloud-copy-pair-btn" style="width:100%;justify-content:center;font-size:11.5px;background:var(--surface);">
+            📋 Copy Pairing Key
+          </button>
+
+          <div class="cloud-qr-wrapper hidden" style="margin-top:10px;padding:14px;background:#ffffff;border:1px solid rgba(0,0,0,0.15);border-radius:12px;text-align:center;color:#0d0b14;box-shadow:0 8px 24px rgba(0,0,0,0.22);">
+            <div style="font-size:13px;font-weight:700;color:#0d0b14;margin-bottom:3px;">📷 Point Phone Camera Here</div>
+            <div style="font-size:11px;color:#555566;margin-bottom:8px;">Opens MyHub and connects your sync automatically</div>
+            ${isLocalhost ? `<div style="font-size:11px;background:#fff4e5;color:#8a4b00;border:1px solid #ffd599;border-radius:7px;padding:6px 8px;margin-bottom:8px;text-align:left;">⚠ You're on <code>localhost</code>. To scan from your phone, open your live <strong>Vercel URL</strong> first — or use <strong>Copy Pairing Key</strong> instead.</div>` : ''}
+            <div class="cloud-qr-container" style="display:flex;justify-content:center;align-items:center;min-height:210px;margin:6px 0;"></div>
           </div>
         </div>
 
-        <div style="display:flex;flex-direction:column;gap:6px;">
-          <button class="btn btn-primary cloud-sync-now-btn" style="width:100%;justify-content:center;font-weight:700;">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
-            🔄 Sync & Merge Now
-          </button>
-
-          <div style="display:flex;gap:6px;">
-            <button class="btn cloud-force-sync-btn" style="flex:1;justify-content:center;font-size:11.5px;" title="Overwrites local with cloud">
-              ⬇ Overwrite Local
+        <!-- Recovery & Advanced Controls -->
+        <details style="font-size:11.5px;color:var(--text-3);">
+          <summary style="cursor:pointer;padding:4px 2px;font-weight:600;">⚙ Advanced & Recovery Options</summary>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;">
+            <button class="btn cloud-force-sync-btn" style="justify-content:center;font-size:11px;" title="Replace this device's data with the cloud backup">
+              ⬇ Pull Cloud → Local
             </button>
-            ${hasPrevBackup ? `<button class="btn cloud-rollback-btn" style="flex:1;justify-content:center;font-size:11.5px;color:var(--warning);" title="Undo last sync">↩ Undo Sync</button>` : ''}
-            <button class="btn cloud-disconnect-btn" style="flex:1;justify-content:center;color:var(--danger);font-size:11.5px;">Disconnect</button>
+            <button class="btn cloud-force-push-btn" style="justify-content:center;font-size:11px;" title="Replace the cloud backup with this device's data">
+              ⬆ Push Local → Cloud
+            </button>
+            ${hasPrevBackup ? `<button class="btn cloud-rollback-btn" style="justify-content:center;font-size:11px;color:var(--warning);" title="Undo last sync">↩ Undo Last Sync</button>` : ''}
+            <button class="btn cloud-update-token-btn" style="justify-content:center;font-size:11px;" title="Replace an expired GitHub token">
+              🔑 Update Token
+            </button>
+            <button class="btn cloud-disconnect-btn" style="grid-column:1 / -1;justify-content:center;color:var(--danger);font-size:11px;margin-top:2px;">
+              Disconnect Sync on This Device
+            </button>
           </div>
-        </div>`;
+        </details>`;
 
       el.querySelector('.cloud-copy-pair-btn')?.addEventListener('click', () => {
         if (navigator.clipboard) {
@@ -21369,9 +22371,9 @@ function renderCloudPanel() {
 
       el.querySelector('.cloud-copy-url-btn')?.addEventListener('click', () => {
         if (navigator.clipboard) {
-          navigator.clipboard.writeText(pairUrl).then(() => toast('Pairing URL copied to clipboard! 🔗', 'ok'));
+          navigator.clipboard.writeText(pairUrl).then(() => toast('1-tap Pairing Link copied! Open it on your phone or second PC 🔗', 'ok'));
         } else {
-          prompt('Copy Pairing URL:', pairUrl);
+          prompt('Copy Pairing Link:', pairUrl);
         }
       });
 
@@ -21383,68 +22385,91 @@ function renderCloudPanel() {
         qrToggleBtn.addEventListener('click', () => {
           const isHidden = qrWrapper.classList.contains('hidden');
           if (isHidden) {
-            qrContainer.innerHTML = QRCodeGenerator.generateSVG(pairUrl, 220);
+            qrContainer.innerHTML = QRCodeGenerator.generateSVG(pairUrl, 210);
             qrWrapper.classList.remove('hidden');
             qrToggleBtn.textContent = '✕ Hide QR Code';
           } else {
             qrWrapper.classList.add('hidden');
-            qrToggleBtn.textContent = '📷 Scan QR Code with Phone Camera';
+            qrToggleBtn.textContent = '📷 Show QR Code';
           }
         });
       }
 
       el.querySelector('.cloud-sync-now-btn')?.addEventListener('click', syncAndMergeNow);
+      el.querySelector('.cloud-retry-btn')?.addEventListener('click', syncAndMergeNow);
       el.querySelector('.cloud-force-sync-btn')?.addEventListener('click', forceSync);
+      el.querySelector('.cloud-force-push-btn')?.addEventListener('click', forcePushSync);
       el.querySelector('.cloud-rollback-btn')?.addEventListener('click', rollbackSync);
+      el.querySelectorAll('.cloud-update-token-btn').forEach(b => b.addEventListener('click', () => cloudUpdateToken()));
       el.querySelector('.cloud-disconnect-btn')?.addEventListener('click', cloudDisconnect);
 
     } else {
       el.innerHTML = `
-        <!-- 1-Click Quick Connect (for second devices) -->
-        <div style="background:var(--surface-2);border:1px solid var(--accent);border-radius:9px;padding:12px;margin-bottom:14px;">
-          <div style="font-size:12.5px;font-weight:700;color:var(--accent-light);margin-bottom:4px;">⚡ Quick Connect (Pairing Key)</div>
-          <div style="font-size:11.5px;color:var(--text-3);margin-bottom:8px;">If you already set up MyHub on another device, paste the Pairing Key from there:</div>
-          <div class="fgrp" style="margin-bottom:8px;">
-            <input class="fin cloud-pair-key-input" type="text" placeholder="Paste MYHUB_SYNC_... key here" autocomplete="off" style="font-family:monospace;font-size:11px;">
+        <!-- Simple 1-Step GitHub Connect (Auto-Finds Existing Backup!) -->
+        <div style="background:var(--surface-2);border:1px solid var(--accent);border-radius:10px;padding:13px;margin-bottom:12px;">
+          <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:4px;">☁️ Connect with GitHub (Free & Private)</div>
+          <div style="font-size:11.5px;color:var(--text-3);margin-bottom:10px;line-height:1.55;">
+            Paste your GitHub token once — MyHub automatically finds your existing backup (no Gist ID needed!) or creates a private one.
           </div>
-          <button class="btn btn-primary cloud-connect-pair-btn" style="width:100%;justify-content:center;font-size:12px;">
+
+          <a href="https://github.com/settings/tokens/new?scopes=gist&description=MyHub+Bookmark+Sync" target="_blank" rel="noopener"
+             class="btn" style="width:100%;justify-content:center;font-size:12px;margin-bottom:9px;text-decoration:none;background:var(--surface);box-sizing:border-box;">
+            1. Open GitHub to Create Token (<code>gist</code> pre-checked) ↗
+          </a>
+
+          <div class="fgrp" style="margin-bottom:8px;">
+            <label class="flbl" style="display:flex;justify-content:space-between;align-items:center;">
+              <span>2. Paste GitHub Token</span>
+              <span style="font-size:10.5px;color:var(--text-3);font-weight:400;">Tip: pick "No expiration" or 90d+</span>
+            </label>
+            <div style="display:flex;gap:6px;">
+              <input class="fin cloud-token-input" type="password" placeholder="ghp_... or github_pat_..." autocomplete="off" style="flex:1;font-family:monospace;font-size:12px;">
+              <button type="button" class="btn cloud-toggle-vis-btn" title="Show / Hide token" style="padding:0 10px;flex-shrink:0;">👁</button>
+            </div>
+          </div>
+
+          <button class="btn btn-primary cloud-create-btn" style="width:100%;justify-content:center;font-weight:700;">
+            Connect & Auto-Sync
+          </button>
+        </div>
+
+        <!-- Second Device 1-Tap Pairing -->
+        <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px;">
+          <div style="font-size:12.5px;font-weight:700;color:var(--accent-light);margin-bottom:4px;">📱 Already Connected on Another Device?</div>
+          <div style="font-size:11.5px;color:var(--text-3);margin-bottom:8px;line-height:1.5;">
+            Scan the QR code from your other device, or paste a Pairing Key / Pairing Link below:
+          </div>
+          <div class="fgrp" style="margin-bottom:8px;">
+            <input class="fin cloud-pair-key-input" type="text" placeholder="Paste MYHUB_SYNC_... key or pairing URL" autocomplete="off" style="font-family:monospace;font-size:11px;">
+          </div>
+          <button class="btn cloud-connect-pair-btn" style="width:100%;justify-content:center;font-size:12px;background:var(--surface);">
             ⚡ Connect & Sync
           </button>
         </div>
 
-        <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;">
-          <div style="flex:1;height:1px;background:var(--border);"></div>
-          <span style="font-size:11px;color:var(--text-3);">or set up for the first time</span>
-          <div style="flex:1;height:1px;background:var(--border);"></div>
-        </div>
-
-        <!-- First time GitHub Token Setup -->
-        <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:9px;padding:12px;margin-bottom:12px;font-size:12px;color:var(--text-2);line-height:1.7;">
-          <strong style="color:var(--text);">First Time Setup (GitHub Free Gist):</strong><br>
-          1. Create a token on <a href="https://github.com/settings/tokens/new?scopes=gist&description=MyHub" target="_blank" style="color:var(--accent-light);font-weight:600;">GitHub Settings → Tokens</a> with <code>gist</code> checked.<br>
-          2. Paste your token below and click <strong>Create Cloud Gist</strong>:
-        </div>
-        <div class="fgrp" style="margin-bottom:8px;">
-          <label class="flbl">GitHub Personal Access Token</label>
-          <input class="fin cloud-token-input" type="password" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" autocomplete="off">
-        </div>
-        <button class="btn btn-primary cloud-create-btn" style="width:100%;justify-content:center;margin-bottom:12px;">
-          Create Cloud Gist & Start Syncing
-        </button>
-
         <!-- Advanced manual connect -->
-        <details style="font-size:11.5px;color:var(--text-3);margin-top:6px;">
-          <summary style="cursor:pointer;padding:4px 0;">Manual Token + Gist ID Connect</summary>
+        <details style="font-size:11.5px;color:var(--text-3);margin-top:4px;">
+          <summary style="cursor:pointer;padding:4px 0;">Advanced: Connect to a Specific Gist ID</summary>
           <div style="padding-top:8px;">
             <div class="fgrp" style="margin-bottom:6px;">
-              <label class="flbl">Gist ID</label>
-              <input class="fin cloud-gist-input" type="text" placeholder="Gist ID hash">
+              <label class="flbl">Specific Gist ID</label>
+              <input class="fin cloud-gist-input" type="text" placeholder="Paste Gist ID hash" style="font-family:monospace;font-size:11.5px;">
             </div>
             <button class="btn cloud-connect-btn" style="width:100%;justify-content:center;font-size:11.5px;">
-              Connect with Token & ID
+              Connect with Token & Gist ID
             </button>
           </div>
         </details>`;
+
+      const tokenInput = el.querySelector('.cloud-token-input');
+      const visBtn = el.querySelector('.cloud-toggle-vis-btn');
+      if (tokenInput && visBtn) {
+        visBtn.addEventListener('click', () => {
+          const isPwd = tokenInput.type === 'password';
+          tokenInput.type = isPwd ? 'text' : 'password';
+          visBtn.textContent = isPwd ? '🙈' : '👁';
+        });
+      }
 
       el.querySelector('.cloud-connect-pair-btn')?.addEventListener('click', () => {
         const key = el.querySelector('.cloud-pair-key-input')?.value.trim();
@@ -21464,6 +22489,7 @@ function renderCloudPanel() {
 }
 
 // Automatically apply Pairing Key from URL hash/search (#sync=MYHUB_SYNC_...)
+// Returns true if a pairing link was detected so startup skips duplicate pulls
 function handleIncomingPairingLink() {
   try {
     let pairKey = '';
@@ -21475,17 +22501,23 @@ function handleIncomingPairingLink() {
     }
     if (pairKey && pairKey.startsWith('MYHUB_SYNC_')) {
       const creds = decodePairingKey(pairKey);
+      // Immediately scrub credentials out of the URL bar/history
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState(null, '', window.location.pathname);
+      }
       if (creds && creds.token && creds.gistId) {
-        CLOUD.token = creds.token;
-        CLOUD.gistId = creds.gistId;
-        if (window.history && window.history.replaceState) {
-          window.history.replaceState(null, '', window.location.pathname);
-        }
-        toast('🎉 Pairing key applied! Syncing to your device…', 'ok');
-        syncAndMergeNow();
+        _pairedOnBoot = true;
+        toast('🎉 Pairing link detected! Verifying & syncing…', 'inf');
+        verifyAndConnectCredentials(creds.token, creds.gistId, creds.username).catch(err => {
+          toast('Pairing link failed: ' + formatSyncException(err), 'err');
+        });
+        return true;
+      } else {
+        toast('Invalid or incomplete pairing link.', 'err');
       }
     }
   } catch(e) {}
+  return false;
 }
 
 // ─── PWA INSTALLATION MANAGER ────────────────────────────────────────────────
@@ -23403,68 +24435,71 @@ function healVideoThumbnails() {
 }
 
 function init() {
-  chessEnsure();
-  healVideoThumbnails();
-  migrateNotes(); // Upgrade old string-keyed notes to multi-note array format
-  syncCustomTabsToNavTabs(); // Register any saved custom tabs before rendering nav
-  initIndexedDBStorage();
-  initCommandPalette();
-  handleIncomingShareTarget();
-  handleIncomingPairingLink();
-  initPWAInstall();
-  renderNav();
-  renderSidebar();
-  renderBookmarks();
-  renderTasks();
-  switchTab(S.settings.tab||'bookmarks');
-  initMobileNav();
-  initHeaderMediaPlayer();
-  updateAppBadge();
+  _suppressAutoSync = true;
+  try {
+    chessEnsure();
+    healVideoThumbnails();
+    migrateNotes(); // Upgrade old string-keyed notes to multi-note array format
+    syncCustomTabsToNavTabs(); // Register any saved custom tabs before rendering nav
+    captureSyncBaseline(); // Seed diff/deletion baseline before any user edits
+    initIndexedDBStorage();
+    initCommandPalette();
+    handleIncomingShareTarget();
+    initPWAInstall();
+    renderNav();
+    renderSidebar();
+    renderBookmarks();
+    renderTasks();
+    switchTab(S.settings.tab || 'bookmarks');
+    initMobileNav();
+    initHeaderMediaPlayer();
+    updateAppBadge();
+  } finally {
+    _suppressAutoSync = false;
+  }
 
-  // Show Force Sync button in header immediately if cloud is already configured
-  if(CLOUD.isConfigured()) {
+  // Handle incoming 1-tap pairing link (#sync=MYHUB_SYNC_...) before startup sync
+  const pairedNow = handleIncomingPairingLink();
+
+  // Show Force Sync button and status dot immediately if cloud is already configured
+  if (CLOUD.isConfigured()) {
     const hdrFsBtn = document.getElementById('hdr-force-sync-btn');
-    if(hdrFsBtn) hdrFsBtn.style.display = '';
+    if (hdrFsBtn) hdrFsBtn.style.display = '';
+    setSyncDot('idle');
   }
 
-  // Auto-load bookmarks if none saved locally
-  if(!S.bookmarks.length) {
-    fetch('./bookmarks_data.json').then(r=>r.json()).then(data=>{
-      if(data.bookmarks?.length){
-        S.bookmarks=data.bookmarks.map(b=>({id:b.id||uid(),name:b.name||'',url:b.url||'',category:b.category||'Uncategorized',description:b.description||'',createdAt:b.createdAt||Date.now()}));
-        save(); renderSidebar(); renderBookmarks(); toast(`Loaded ${S.bookmarks.length} bookmarks ✓`,'ok');
-      }
-    }).catch(()=>{});
-  }
-
-  // Auto-pull from GitHub Gist on startup if configured
-  if(CLOUD.isConfigured()) {
-    setSyncDot('syncing');
-    setTimeout(async()=>{
-      try {
-        const res = await fetchCloudWithRetry(`${GH_API}/gists/${CLOUD.gistId}`, {
-          headers:{ 'Authorization':`token ${CLOUD.token}`, 'Accept':'application/vnd.github+json' }
-        });
-        if(res.ok){
-          const etag = res.headers.get('ETag');
-          if(etag) CLOUD.etag = etag; // seed ETag so first poll is instant
-          const gist = await res.json();
-          const raw = gist.files[GIST_FILE]?.content;
-          if(raw){
-            const cloudData = JSON.parse(raw);
-            _suppressAutoSync = true;
-            applyPayload(cloudData);
-            _suppressAutoSync = false;
-            CLOUD.lastSync     = new Date().toLocaleString();
-            CLOUD.lastSyncedAt = cloudData.syncedAt || '';
-            renderCloudPanel();
-            toast('☁️ Synced from cloud','ok');
-          }
+  // Auto-load default bookmarks only on unconfigured brand-new devices
+  if (!S.bookmarks.length && !CLOUD.isConfigured() && !pairedNow) {
+    fetch('./bookmarks_data.json').then(r => r.json()).then(data => {
+      if (data.bookmarks?.length && !S.bookmarks.length) {
+        _suppressAutoSync = true;
+        try {
+          S.bookmarks = data.bookmarks.map(b => ({ id: b.id || uid(), name: b.name || '', url: b.url || '', category: b.category || 'Uncategorized', description: b.description || '', createdAt: b.createdAt || Date.now() }));
+          save();
+          captureSyncBaseline();
+          renderSidebar();
+          renderBookmarks();
+        } finally {
+          _suppressAutoSync = false;
         }
-        setSyncDot('ok');
-        setTimeout(()=>setSyncDot('idle'), 3000);
-      } catch(e){ setSyncDot('err'); setTimeout(()=>setSyncDot('idle'), 5000); }
-    }, 1200);
+        toast(`Loaded ${S.bookmarks.length} bookmarks ✓`, 'ok');
+      }
+    }).catch(() => {});
+  }
+
+  // Startup cloud sync (skipped if pairing link just started a sync)
+  if (CLOUD.isConfigured() && !pairedNow && location.protocol !== 'file:') {
+    setTimeout(async () => {
+      if (!navigator.onLine) {
+        setSyncDot('pending');
+        return;
+      }
+      if (CLOUD.dirty) {
+        await doAutoSync();
+      } else {
+        await pollCloud(false);
+      }
+    }, 450);
   }
 }
 
